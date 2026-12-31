@@ -2,6 +2,17 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Levels
+
+### 1.0.0
+
+- Members earn 15 to 25 XP for a message, once per minute at most, with a rate from x0.25 to x3. Channels, categories and roles can be left out.
+- `/rank` shows a rank card, and level-ups are announced with a card in the same channel, another channel or a private message.
+- Both cards are designed on the dashboard page, with layouts, backgrounds, a progress bar and a live preview.
+- Role rewards that add up or replace each other, and follow when XP is given or removed. They wait for Verifier.
+- `/levels` and the dashboard page show the leaderboard. `/give-xp`, `/remove-xp` and the page change XP.
+- `/level-reward` sets rewards without the page.
+
 ## Social Alerts
 
 ### 1.0.0

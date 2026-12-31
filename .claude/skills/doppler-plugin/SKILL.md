@@ -58,7 +58,7 @@ These rules come from Doppler's source at the commit in `.doppler-commit` (plugi
 - `request.read()` stops at 1 MB. For uploads, read `request.content` in pieces with a limit of your own, as `welcome/endpoints.py` does.
 - Return a dict, or `aiohttp.web.json_response({"message": "..."}, status=400)` for an expected error. The text of an unhandled exception is shown to the user, so wrap handlers.
 - Check types, lengths and allowed values on the server. `True` is an `int` in Python, and SQLite integers stop at 64 bits.
-- There is no Pillow. `welcome/png.py`, `font.py` and `card.py` read and write PNG and draw text with the standard library. Let the browser turn other formats into PNG, and draw with `asyncio.to_thread`.
+- There is no Pillow. `welcome/png.py`, `font.py` and `card.py` read and write PNG and draw text with the standard library. Let the browser turn other formats into PNG, and draw with `asyncio.to_thread`. `levels/` has the same `png.py` and `font.py`, and a test compares them: change both.
 - Send Discord IDs as strings.
 - The dashboard gives up after 60 seconds. Run longer work in the background and let the page ask for its status.
 - Endpoints are not told who is signed in. Record such actions as "Dashboard".
@@ -91,7 +91,7 @@ A page is one HTML file in an iframe with `sandbox="allow-scripts allow-modals"`
 - The Moderation plugin lives in `automod/`, its ID from before 2.0.0: Doppler ties settings and data to the ID.
 - Set `allowed_mentions` wherever user text is sent.
 - Handle `Forbidden`, `NotFound` and `HTTPException`, and name the missing permission.
-- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `history`, `purge`, `slowmode`, `user-info`, `role-info`, `server-info`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`, `automod`, `welcome`, `role-panel`, `serverlog`, `alerts`.
+- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `history`, `purge`, `slowmode`, `user-info`, `role-info`, `server-info`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`, `automod`, `welcome`, `role-panel`, `serverlog`, `alerts`, `rank`, `levels`, `give-xp`, `remove-xp`, `level-reward`.
 
 ## Other websites
 

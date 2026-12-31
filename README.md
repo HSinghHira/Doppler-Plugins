@@ -25,6 +25,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/welcome.png"><img src="docs/screenshots/welcome.png" width="440" alt="Welcome preview"></a></td>
 </tr>
 <tr>
+<td><h3>🏆 Levels</h3><hr>Members earn XP by chatting, level up and get role rewards. With a leaderboard, and rank and level-up cards you design on its dashboard page.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-levels"><b>Set up Levels →</b></a></td>
+<td><a href="docs/screenshots/levels.png"><img src="docs/screenshots/levels.png" width="440" alt="Levels preview"></a></td>
+</tr>
+<tr>
 <td><h3>🎨 Reaction Roles</h3><hr>Members react to a message to get a role. Make role questions and polls on its dashboard page, with emoji reactions, buttons or a dropdown menu.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-reaction-roles"><b>Set up Reaction Roles →</b></a></td>
 <td><a href="docs/screenshots/reactionroles.png"><img src="docs/screenshots/reactionroles.png" width="440" alt="Reaction Roles preview"></a></td>
 </tr>
@@ -178,6 +182,37 @@ If you update from version 1.0.0, your messages keep looking as they do. Press *
 - Discord does not tell a kick or ban from leaving, so those get a goodbye too.
 
 Welcome stores the ID and join time of members who joined since it was installed, and whether they were welcomed. It forgets them when they leave. It also stores the card designs and the backgrounds you upload.
+
+## Set up Levels
+
+It works as soon as it is installed: members earn 15 to 25 XP for a message, once per minute at most, and level-ups are announced in the channel where they happen. The bot needs View Channel and Send Messages there, Send Messages in Threads for threads, and Attach Files for the image.
+
+1. On the **Levels** page, open **Rewards**. Choose a level and a role, and press **Add**. In **Server Settings > Roles**, put the bot's own role above these roles, and give the bot Manage Roles.
+2. Under **No XP**, add channels, whole categories or roles that earn nothing, such as your bot commands channel.
+3. Open **Cards** to design the **rank card** and the **level-up card**. Start from a layout, choose a background or upload one, and drag the profile picture, the progress bar and the texts. The preview is the picture that the bot will post.
+4. Open **Settings** to choose where level-ups are announced, their message, the XP rate, and whether members keep all rewards or only the highest.
+
+The **Leaderboard** tab shows everybody's level, XP and messages. **Edit XP** gives, removes or sets XP, also for members who have none yet.
+
+**With Verifier:** in **Settings**, set **Who takes part** to "Only members with the role below" and choose Verifier's verified role as the **role they need**. While Verifier is installed, even if it is turned off, "Everyone on the server" gives XP but no role rewards, so that nobody gets in unverified by accident. If you do want rewards before verification, choose "Everyone on the server, also before verification". Levels only recognises Verifier by itself; for another plugin, choose its role in the same way.
+
+| Command | Who can use it |
+|---|---|
+| `/rank` | Everyone. Shows your rank card, or that of another member. |
+| `/levels` | Everyone. Shows the leaderboard, with buttons to turn the pages. |
+| `/give-xp`, `/remove-xp` | Manage Server. Role rewards follow. |
+| `/level-reward add`, `remove`, `list` | Manage Server. The same rewards as on the page. `list` also shows problems. |
+
+- Each level takes more XP than the last: 100 XP for level 1, 155 more for level 2 and 220 more for level 3. The highest level is 500.
+- Members get a new reward the next time they earn XP. **Update everyone now** gives it to all who qualify at once.
+- Levels only takes away roles that it gave, and does not give a role again that staff took away. Members who leave and come back keep their XP and get their rewards again.
+- Roles with staff permissions, such as Kick Members or Manage Messages, are never rewards. Permissions that a role has only in certain channels are not checked.
+- XP given by staff is not announced. Messages from before the plugin was installed do not count.
+- Cards can show Latin, Greek and Cyrillic letters. Emoji are left out, and for a name in another script the card shows the username.
+- The leaderboard is in Discord and on the dashboard. There is no public web page for members, because Doppler's dashboard is only for its operator.
+- Without a trusted source there is no page. The settings are then in Doppler's own form, rewards are set with commands, and cards use the standard design.
+
+Levels stores each member's ID, XP, number of messages, when they last earned XP and which roles it gave them. It never stores what they write. Members who leave are remembered until you press **Forget members who left**. It also stores the card designs and the backgrounds you upload.
 
 ## Set up Reaction Roles
 

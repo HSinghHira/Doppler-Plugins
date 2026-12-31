@@ -29,6 +29,7 @@ PAGES = {
     "tickets": ("#tab-tickets", "text=Refund for a duplicate order"),
     "verifier": ("#tab-members", "text=Robin"),
     "welcome": (),
+    "levels": ("#tab-designer",),
     "reactionroles": ("text=What is your gender?",),
     "socialalerts": (),
 }
