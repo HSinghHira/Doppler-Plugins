@@ -57,6 +57,8 @@ def test_template_is_not_mistaken_for_a_plugin():
 def test_pages_use_only_what_the_sandbox_allows():
     for folder in PLUGINS:
         page = load_manifest(folder).page
+        if page is None:
+            continue
         text = (folder / page.entry).read_text(encoding="utf-8")
         assert not re.search(r"<script[^>]+src=|<link|<form|localStorage|sessionStorage|_blank|innerHTML", text)
 
