@@ -3,34 +3,34 @@
 A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-hosted Discord bot. Some have their own page in Doppler's dashboard; the others are set up with its settings form and slash commands.
 
 <table>
-<tr><th width="460">Preview</th><th>Plugin</th></tr>
+<tr><th width="400">Plugin</th><th width="440">Preview</th></tr>
 <tr>
-<td width="460"><a href="docs/screenshots/tickets.png"><img src="docs/screenshots/tickets.png" width="460" alt="Tickets preview"></a></td>
-<td><b>🎫 Tickets</b><br>Members open private threads or channels from panels with buttons or a dropdown. Staff claim, close, reopen and delete them in Discord or from the dashboard, with transcripts if you want them.</td>
+<td><h3>🎫 Tickets</h3><hr>Members open private threads or channels from panels with buttons or a dropdown. Staff claim, close, reopen and delete them in Discord or from the dashboard, with transcripts if you want them.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-tickets"><b>Set up Tickets →</b></a></td>
+<td><a href="docs/screenshots/tickets.png"><img src="docs/screenshots/tickets.png" width="440" alt="Tickets preview"></a></td>
 </tr>
 <tr>
-<td width="460"><a href="docs/screenshots/verifier.png"><img src="docs/screenshots/verifier.png" width="460" alt="Verifier preview"></a></td>
-<td><b>✅ Verifier</b><br>New members pass a short check inside Discord to get a role. Suspicious accounts are held for staff to approve or reject.</td>
+<td><h3>✅ Verifier</h3><hr>New members pass a short check inside Discord to get a role. Suspicious accounts are held for staff to approve or reject.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-verifier"><b>Set up Verifier →</b></a></td>
+<td><a href="docs/screenshots/verifier.png"><img src="docs/screenshots/verifier.png" width="440" alt="Verifier preview"></a></td>
 </tr>
 <tr>
-<td width="460"><a href="docs/screenshots/autorole.png"><img src="docs/screenshots/autorole.png" width="460" alt="Auto Role preview"></a></td>
-<td><b>🎭 Auto Role</b><br>Gives new members up to three roles when they join or once they are verified, and new bots a role of their own. No dashboard page.</td>
+<td><h3>🎭 Auto Role</h3><hr>Gives new members up to three roles when they join or once they are verified, and new bots a role of their own.<br><br><sub>⚙️ Settings form and commands</sub><br><br><a href="#set-up-auto-role"><b>Set up Auto Role →</b></a></td>
+<td><a href="docs/screenshots/autorole.png"><img src="docs/screenshots/autorole.png" width="440" alt="Auto Role preview"></a></td>
 </tr>
 <tr>
-<td width="460"><a href="docs/screenshots/automod.png"><img src="docs/screenshots/automod.png" width="460" alt="AutoMod preview"></a></td>
-<td><b>🛡️ AutoMod</b><br>Removes spam, invite links to other servers and banned words, and times out members who keep going. No dashboard page.</td>
+<td><h3>🛡️ AutoMod</h3><hr>Removes spam, invite links to other servers and banned words, and times out members who keep going.<br><br><sub>⚙️ Settings form and commands</sub><br><br><a href="#set-up-automod"><b>Set up AutoMod →</b></a></td>
+<td><a href="docs/screenshots/automod.png"><img src="docs/screenshots/automod.png" width="440" alt="AutoMod preview"></a></td>
 </tr>
 <tr>
-<td width="460"><a href="docs/screenshots/welcome.png"><img src="docs/screenshots/welcome.png" width="460" alt="Welcome preview"></a></td>
-<td><b>👋 Welcome</b><br>Welcomes new members when they join or once they are verified, with image cards you design on its dashboard page, and says goodbye when they leave.</td>
+<td><h3>👋 Welcome</h3><hr>Welcomes new members when they join or once they are verified, with image cards you design on its dashboard page, and says goodbye when they leave.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-welcome"><b>Set up Welcome →</b></a></td>
+<td><a href="docs/screenshots/welcome.png"><img src="docs/screenshots/welcome.png" width="440" alt="Welcome preview"></a></td>
 </tr>
 <tr>
-<td width="460"><a href="docs/screenshots/reactionroles.png"><img src="docs/screenshots/reactionroles.png" width="460" alt="Reaction Roles preview"></a></td>
-<td><b>🎨 Reaction Roles</b><br>Members react to a message to get a role. Make role questions and polls on its dashboard page, with emoji reactions, buttons or a dropdown menu.</td>
+<td><h3>🎨 Reaction Roles</h3><hr>Members react to a message to get a role. Make role questions and polls on its dashboard page, with emoji reactions, buttons or a dropdown menu.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-reaction-roles"><b>Set up Reaction Roles →</b></a></td>
+<td><a href="docs/screenshots/reactionroles.png"><img src="docs/screenshots/reactionroles.png" width="440" alt="Reaction Roles preview"></a></td>
 </tr>
 <tr>
-<td width="460"><a href="docs/screenshots/serverlog.png"><img src="docs/screenshots/serverlog.png" width="460" alt="Server Log preview"></a></td>
-<td><b>📜 Server Log</b><br>Tells staff who joins and leaves, and which roles, names and channels change, with who did it. No dashboard page.</td>
+<td><h3>📜 Server Log</h3><hr>Tells staff who joins and leaves, and which roles, names and channels change, with who did it.<br><br><sub>⚙️ Settings form and commands</sub><br><br><a href="#set-up-server-log"><b>Set up Server Log →</b></a></td>
+<td><a href="docs/screenshots/serverlog.png"><img src="docs/screenshots/serverlog.png" width="440" alt="Server Log preview"></a></td>
 </tr>
 </table>
 
