@@ -1,0 +1,609 @@
+<!-- Runs in a sandboxed frame. It reaches the plugin only through window.doppler. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verifier</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 12px; background: #1e1f22; color: #dbdee1; font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+p { margin: 0; }
+.bar, .head, .actions, .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar, .head { justify-content: space-between; }
+.bar { margin-bottom: 12px; }
+.tabs { display: flex; gap: 4px; padding: 4px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; }
+.card { background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+.head { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid #3f4147; }
+h2, h3, label, legend, dt { margin: 0; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.hint { color: #a3a8b0; font-size: 12px; }
+input, select, textarea { width: 100%; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+textarea { min-height: 90px; resize: vertical; }
+input[type=color] { width: 56px; height: 36px; padding: 3px; }
+button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #35373c; }
+button.primary, .tabs [aria-selected=true] { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+button.primary:hover:not(:disabled) { background: #4338ca; }
+button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+button.danger:hover:not(:disabled) { background: #991b1b; }
+.tabs button { border-color: transparent; background: transparent; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.counts .card { margin: 0 0 12px; }
+.counts strong { display: block; color: #fff; font-size: 24px; line-height: 1.3; }
+.notice { padding: 10px 12px; margin-top: 8px; border-left: 3px solid; background: #1e1f22; border-radius: 4px; overflow-wrap: anywhere; }
+.notice.error { border-color: #f87171; }
+.notice.warning { border-color: #fbbf24; }
+.notice.good { border-color: #4ade80; }
+.filters { align-items: flex-end; margin-bottom: 12px; }
+.filters > div { flex: 1 1 130px; min-width: 0; }
+.filters > .wide { flex-basis: 200px; flex-grow: 2; }
+.member { display: flex; justify-content: space-between; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; margin-bottom: 8px; text-align: left; font-weight: 400; }
+.member span { min-width: 0; overflow-wrap: anywhere; }
+.member b { color: #fff; }
+.member small { display: block; color: #a3a8b0; font-size: 12px; }
+.member[aria-expanded=true] { border-color: #818cf8; margin-bottom: 0; border-radius: 4px 4px 0 0; }
+.badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #3f4147; color: #dbdee1; }
+.badge.verified { background: #14532d; color: #bbf7d0; }
+.badge.held { background: #713f12; color: #fef08a; }
+.badge.waiting { background: #3730a3; color: #e0e7ff; }
+.details { padding: 12px; margin-bottom: 8px; background: #1e1f22; border: 1px solid #818cf8; border-top: 0; border-radius: 0 0 4px 4px; }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 12px; }
+dd { margin: 0; overflow-wrap: anywhere; user-select: text; }
+ol { list-style: none; margin: 6px 0 12px; padding: 0; }
+ol li { padding: 4px 0; overflow-wrap: anywhere; }
+time { color: #a3a8b0; font-size: 12px; }
+.actions .grow { flex: 1 1 180px; min-width: 0; }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.field { margin-bottom: 12px; }
+.message { display: flex; gap: 12px; padding: 12px; background: #313338; border-radius: 6px; }
+.avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #4f46e5; color: #fff; display: grid; place-items: center; font-weight: 700; object-fit: cover; }
+.message > div:last-child { min-width: 0; flex: 1; }
+.app { padding: 1px 5px; margin-left: 4px; border-radius: 3px; background: #4f46e5; color: #fff; font-size: 10px; font-weight: 700; }
+.embed { padding: 10px 14px; margin-top: 4px; background: #2b2d31; border-left: 4px solid; border-radius: 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.embed strong { display: block; color: #fff; }
+.embed > strong { font-size: 15px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.buttons span { max-width: 100%; padding: 6px 14px; background: #248046; color: #fff; border-radius: 4px; font-weight: 600; overflow-wrap: anywhere; }
+#message { position: sticky; bottom: 8px; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; font-weight: 600; text-align: center; }
+#message.error { border-color: #f87171; color: #fca5a5; }
+#message.success { border-color: #4ade80; color: #86efac; }
+#message.warning { border-color: #fbbf24; color: #fcd34d; }
+@media (max-width: 700px) {
+  .editor { grid-template-columns: minmax(0, 1fr); }
+  .counts { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .counts .card { padding: 10px; }
+}
+progress { width: 100%; height: 8px; margin-top: 8px; accent-color: #818cf8; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="tabs" role="tablist" aria-label="Verifier sections">
+    <button type="button" role="tab" id="tab-overview" aria-controls="view-overview" aria-selected="true">Overview</button>
+    <button type="button" role="tab" id="tab-members" aria-controls="view-members" aria-selected="false" tabindex="-1">Members</button>
+    <button type="button" role="tab" id="tab-panel" aria-controls="view-panel" aria-selected="false" tabindex="-1">Panel editor</button>
+  </div>
+  <button type="button" id="refresh">Refresh</button>
+</div>
+
+<div id="view-overview" role="tabpanel" aria-labelledby="tab-overview">
+  <div class="counts">
+    <div class="card"><h2>Held</h2><strong id="count-held">–</strong><span class="hint">Waiting for staff</span></div>
+    <div class="card"><h2>Waiting</h2><strong id="count-waiting">–</strong><span class="hint">Not verified yet</span></div>
+    <div class="card"><h2>Verified</h2><strong id="count-verified_this_week">–</strong><span class="hint">In the last 7 days</span></div>
+    <div class="card"><h2>Kicked</h2><strong id="count-removed_this_week">–</strong><span class="hint">In the last 7 days</span></div>
+  </div>
+  <div class="card">
+    <h2>Setup</h2>
+    <div id="problems"><p class="hint">Loading…</p></div>
+  </div>
+  <div class="card">
+    <div class="head"><h2>Existing members</h2></div>
+    <p id="existing-text">Loading…</p>
+    <progress id="existing-progress" aria-label="Members done" hidden></progress>
+    <p class="actions" style="margin-top: 12px"><button type="button" id="existing-button" class="primary" data-off="1">Give them the role</button></p>
+  </div>
+</div>
+
+<div id="view-members" role="tabpanel" aria-labelledby="tab-members" hidden>
+  <div class="card">
+    <div class="filters">
+      <div class="wide"><label for="search">Search</label><input id="search" maxlength="100" placeholder="Name or user ID" autocomplete="off"></div>
+      <div><label for="status">Status</label>
+        <select id="status"></select></div>
+      <button type="button" id="search-button" class="primary">Search</button>
+    </div>
+    <p id="member-state" class="hint">Loading…</p>
+    <div id="member-list"></div>
+    <div class="bar" id="pager" hidden>
+      <button type="button" id="previous">Previous</button>
+      <span id="page-number" class="hint"></span>
+      <button type="button" id="next">Next</button>
+    </div>
+  </div>
+</div>
+
+<div id="view-panel" role="tabpanel" aria-labelledby="tab-panel" hidden>
+  <p id="panel-state" class="card">Loading…</p>
+  <div class="editor" id="editor" hidden>
+    <div class="card">
+      <div class="head"><h2>Panel</h2><span id="panel-status" class="hint"></span></div>
+      <div class="field"><label for="title">Title</label><input id="title" autocomplete="off"></div>
+      <div class="field"><label for="description">Description</label><textarea id="description"></textarea></div>
+      <div class="field"><label for="colour">Colour</label><br><input type="color" id="colour"></div>
+      <div class="field"><label for="button">Button text</label><input id="button" autocomplete="off"></div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="head"><h2>Preview</h2><span class="hint">Discord also applies formatting</span></div>
+        <div class="message">
+          <div id="avatar" class="avatar" aria-hidden="true">D</div>
+          <div>
+            <b id="bot-name">Doppler</b><span class="app">APP</span>
+            <div class="embed" id="preview"></div>
+            <div class="buttons" id="preview-buttons"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="field"><label for="channel">Channel</label><select id="channel"></select></div>
+        <div class="actions">
+          <button type="button" id="publish" class="primary">Publish</button>
+          <button type="button" id="save">Save draft</button>
+        </div>
+        <p id="publish-hint" class="hint"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p id="message" role="status" aria-live="polite" hidden></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const STATUSES = {
+  held: 'Held', waiting: 'Waiting', verified: 'Verified', rejected: 'Rejected', expired: 'Timed out', left: 'Left',
+};
+const EVENTS = {
+  joined: 'joined the server', held: 'held the member for staff', verified: 'verified the member',
+  rejected: 'rejected and kicked the member', expired: 'kicked the member', left: 'left the server',
+  role_removed: 'took the verified role away',
+};
+let busy = false;
+let view = 'overview';
+let page = 1;
+let expanded = null;      // id of the member whose details are shown
+let panel = null;         // the panel being edited
+let panelInfo = null;     // the server's last answer about it
+let savedPanel = '';      // JSON of the last saved version, to spot unsaved changes
+let bot = { name: 'Doppler', avatar: null };
+let existing = null;      // the server's last answer about existing members
+
+// ------------------------------------------------------------------ helpers
+
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name === 'text') node.textContent = value;
+    else if (name === 'on') for (const [event, handler] of Object.entries(value)) node.addEventListener(event, handler);
+    else if (name in node) node[name] = value;
+    else node.setAttribute(name, value);
+  }
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+
+function button(text, handler, className = '') {
+  return el('button', { type: 'button', text, className, on: { click: handler } });
+}
+
+let messageTimer;
+function say(text, kind = 'success') {
+  clearTimeout(messageTimer);
+  $('message').hidden = !text;
+  $('message').textContent = text;
+  $('message').className = kind;
+  if (kind === 'success') messageTimer = setTimeout(() => { $('message').hidden = true; }, 6000);
+}
+
+// Buttons whose state depends on something other than a running request.
+function updateControls() {
+  document.querySelectorAll('button, select').forEach((control) => {
+    control.disabled = busy || control.dataset.off === '1';
+  });
+}
+
+function setOff(control, off) {
+  control.dataset.off = off ? '1' : '';
+  updateControls();
+}
+
+// One request at a time, with the controls off until it finishes.
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  const focused = document.activeElement;
+  updateControls();
+  try {
+    await task();
+  } catch (error) {
+    say(error.message, 'error');
+  } finally {
+    busy = false;
+    updateControls();
+    // A disabled button loses focus, which would strand keyboard users.
+    if (focused !== document.body && focused?.isConnected && document.activeElement === document.body) focused.focus();
+  }
+}
+
+function when(seconds) {
+  return seconds ? new Date(seconds * 1000).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '–';
+}
+
+// ----------------------------------------------------------------- overview
+
+const COUNTS = ['held', 'waiting', 'verified_this_week', 'removed_this_week'];
+
+async function loadOverview() {
+  let data;
+  try {
+    data = await doppler.call('GET', '/overview');
+  } catch (error) {
+    COUNTS.forEach((name) => { $(`count-${name}`).textContent = '–'; });
+    $('problems').replaceChildren(el('p', { className: 'notice error', text: 'The overview could not be loaded. Use Refresh to try again.' }));
+    $('existing-text').textContent = 'This could not be loaded.';
+    $('existing-progress').hidden = true;
+    setOff($('existing-button'), true);
+    existing = null;
+    throw error;
+  }
+  COUNTS.forEach((name) => { $(`count-${name}`).textContent = data.counts[name]; });
+  const notices = data.problems.map((problem) => el('p', {
+    className: `notice ${problem.level}`,
+    text: `${problem.level === 'error' ? 'Needs fixing' : 'Worth checking'}: ${problem.text}`,
+  }));
+  if (data.rush) {
+    notices.unshift(el('p', { className: 'notice warning', text: 'Many members are joining right now, so new members are held for review.' }));
+  }
+  $('problems').replaceChildren(...(notices.length
+    ? notices : [el('p', { className: 'notice good', text: 'Everything is set up. New members can verify.' })]));
+  drawExisting(data.existing);
+}
+
+function members(count) {
+  return `${count} ${count === 1 ? 'member' : 'members'}`;
+}
+
+function drawExisting(data) {
+  existing = data;
+  const { progress, role, count } = data;
+  let text;
+  if (progress.running) text = `Giving out the role: ${progress.done + progress.failed} of ${progress.total} done. You can leave this page.`;
+  else if (progress.error) text = `Stopped after ${members(progress.done)}. ${progress.error}`;
+  else if (!role) text = 'Choose a verified role in the settings first.';
+  else if (count) text = `${members(count)} joined before Verifier and ${count === 1 ? 'does' : 'do'} not have @${role} yet. Give them the role before you hide channels, so nobody is locked out.`;
+  else text = `Everyone who joined before Verifier has @${role}.`;
+  if (!progress.running && !progress.error && progress.failed) text += ` It did not work for ${members(progress.failed)}, so try again.`;
+  $('existing-text').textContent = text;
+  $('existing-progress').hidden = !progress.running;
+  $('existing-progress').max = progress.total || 1;
+  $('existing-progress').value = progress.done + progress.failed;
+  setOff($('existing-button'), progress.running || !role || !count);
+}
+
+$('existing-button').addEventListener('click', () => {
+  if (!confirm(`Give @${existing.role} to ${members(existing.count)} without checking them?`)) return;
+  run(async () => {
+    await doppler.call('POST', '/existing', {});
+    await loadOverview();
+  });
+});
+
+// Follows the progress while the overview is on screen.
+setInterval(() => {
+  if (existing?.progress.running && view === 'overview' && !busy && !document.hidden) run(loadOverview);
+}, 3000);
+
+// ------------------------------------------------------------------ members
+
+$('status').append(el('option', { value: 'all', text: 'All' }),
+  ...Object.entries(STATUSES).map(([value, text]) => el('option', { value, text })));
+
+function membersPath() {
+  const query = new URLSearchParams({ status: $('status').value, q: $('search').value.trim(), page });
+  // The dashboard refuses any path that contains "..", even in a search.
+  return `/members?${query}`.replaceAll('.', '%2E');
+}
+
+async function loadMembers() {
+  let data;
+  try {
+    data = await doppler.call('GET', membersPath());
+    if (page > data.pages) {
+      page = data.pages;
+      data = await doppler.call('GET', membersPath());
+    }
+  } catch (error) {
+    $('member-list').replaceChildren();
+    $('pager').hidden = true;
+    $('member-state').hidden = false;
+    $('member-state').textContent = 'The members could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+
+  const filtered = $('search').value.trim() || $('status').value !== 'all';
+  $('member-state').hidden = data.total > 0;
+  $('member-state').textContent = filtered
+    ? 'No members match these filters.'
+    : 'Nobody has joined since Verifier was installed. New members appear here.';
+  $('pager').hidden = data.pages < 2;
+  $('page-number').textContent = `Page ${data.page} of ${data.pages}`;
+  setOff($('previous'), data.page <= 1);
+  setOff($('next'), data.page >= data.pages);
+
+  if (!data.members.some((member) => member.id === expanded)) expanded = null;
+  $('member-list').replaceChildren(...data.members.map(memberRow));
+  if (expanded !== null) await showDetails(expanded);
+}
+
+function memberRow(member) {
+  const row = el('button', {
+    type: 'button', className: 'member', id: `member-${member.id}`, 'aria-expanded': 'false',
+    on: { click: () => toggleDetails(member.id) },
+  },
+  el('span', {},
+    el('b', { text: member.name }),
+    el('small', { text: member.reasons.length ? member.reasons.join(' · ') : `Joined ${when(member.joined_at)}` })),
+  el('span', { className: `badge ${member.status}`, text: STATUSES[member.status] || member.status }));
+  return el('div', {}, row);
+}
+
+function hideDetails() {
+  document.querySelectorAll('.details').forEach((node) => node.remove());
+  document.querySelectorAll('.member').forEach((node) => node.setAttribute('aria-expanded', 'false'));
+}
+
+function toggleDetails(id) {
+  hideDetails();
+  if (expanded === id) {
+    expanded = null;
+    return;
+  }
+  expanded = id;
+  run(() => showDetails(id));
+}
+
+async function showDetails(id) {
+  const row = $(`member-${id}`);
+  if (!row) return;
+  hideDetails();
+  row.setAttribute('aria-expanded', 'true');
+  const box = el('div', { className: 'details' }, el('p', { className: 'hint', text: 'Loading…' }));
+  row.after(box);
+
+  let data;
+  try {
+    data = await doppler.call('GET', `/member?id=${id}`);
+  } catch (error) {
+    box.replaceChildren(el('p', { text: 'The details could not be loaded. Select the member again to retry.' }));
+    expanded = null;
+    throw error;
+  }
+  const { member, events } = data;
+  const facts = [
+    ['User ID', member.id], ['Joined', when(member.joined_at)], ['Last change', when(member.changed_at)],
+    ['Wrong answers', member.attempts],
+  ];
+  if (member.reasons.length) facts.push(['Warnings', member.reasons.join('. ')]);
+
+  let actions = null;
+  if (member.status === 'held' || member.status === 'waiting') {
+    const reason = el('input', { id: 'reason', maxLength: 200, autocomplete: 'off' });
+    actions = el('div', {}, el('label', { htmlFor: 'reason', text: 'Reason for rejecting (optional)' }),
+      el('div', { className: 'actions' }, el('div', { className: 'grow' }, reason),
+        button('Approve', () => approve(member), 'primary'),
+        button('Reject and kick', () => reject(member, reason.value.trim()), 'danger')));
+  }
+
+  box.replaceChildren(
+    el('dl', {}, ...facts.map(([name, value]) => el('div', {}, el('dt', { text: name }), el('dd', { text: value })))),
+    el('h3', { text: 'History' }),
+    el('ol', {}, ...events.map((event) => el('li', {},
+      el('b', { text: event.actor_name }),
+      ` ${EVENTS[event.kind] || event.kind}${event.detail ? `: ${event.detail}` : ''} `,
+      el('time', { text: when(event.at) })))),
+    ...(actions ? [actions] : []),
+  );
+}
+
+// Somebody may have decided in Discord meanwhile, so the list is loaded again either way.
+function decide(path, body, done) {
+  run(async () => {
+    try {
+      await doppler.call('POST', path, body);
+    } catch (error) {
+      await loadMembers().catch(() => {});
+      throw error;
+    }
+    await loadMembers();
+    say(done);
+  });
+}
+
+function approve(member) {
+  decide('/member/approve', { id: member.id }, `${member.name} is verified.`);
+}
+
+function reject(member, reason) {
+  if (!confirm(`Reject ${member.name} and kick them from the server?`)) return;
+  decide('/member/reject', { id: member.id, reason }, `${member.name} was rejected and kicked.`);
+}
+
+function search() {
+  page = 1;
+  expanded = null;
+  run(loadMembers);
+}
+
+// ------------------------------------------------------------- panel editor
+
+const isDirty = () => panel !== null && JSON.stringify(panel) !== savedPanel;
+
+function usePanel(data) {
+  panelInfo = data;
+  panel = data.panel;
+  savedPanel = JSON.stringify(panel);
+  $('title').maxLength = data.limits.title;
+  $('title').value = panel.title;
+  $('description').maxLength = data.limits.description;
+  $('description').value = panel.description;
+  $('colour').value = panel.colour.toLowerCase();
+  $('button').maxLength = data.limits.button;
+  $('button').value = panel.button;
+  drawPreview();
+}
+
+function drawStatus() {
+  let status = 'Not published yet';
+  if (isDirty()) status = 'Unsaved changes';
+  else if (panelInfo.published) {
+    const place = panelInfo.channel_name ? ` in #${panelInfo.channel_name}` : '';
+    status = panelInfo.changed ? `Draft differs from the panel${place}` : `Published${place}`;
+  }
+  $('panel-status').textContent = status;
+
+  const channel = $('channel').value;
+  $('publish-hint').textContent = !channel ? 'Choose where the panel should appear.'
+    : !panelInfo.published ? 'Posts the panel in this channel.'
+      : channel === panelInfo.channel_id ? 'Updates the panel that is already in this channel.'
+        : 'Posts the panel here and removes the current one.';
+  setOff($('publish'), !channel);
+}
+
+function drawPreview() {
+  const preview = $('preview');
+  preview.style.borderColor = panel.colour;
+  preview.replaceChildren(
+    el('strong', { text: panel.title || 'Title' }),
+    ...(panel.description ? [el('span', { text: panel.description })] : []),
+  );
+  $('preview-buttons').replaceChildren(el('span', { text: `✅ ${panel.button || 'Verify'}` }));
+  $('bot-name').textContent = bot.name;
+  drawStatus();
+}
+
+function drawBot() {
+  const initial = el('div', { id: 'avatar', className: 'avatar', text: [...bot.name][0] || 'D', 'aria-hidden': 'true' });
+  if (!bot.avatar) {
+    $('avatar').replaceWith(initial);
+    return;
+  }
+  $('avatar').replaceWith(el('img', {
+    id: 'avatar', className: 'avatar', alt: '', src: bot.avatar, on: { error: () => $('avatar').replaceWith(initial) },
+  }));
+}
+
+async function loadPanel() {
+  const [stored, options, identity] = await Promise.allSettled([
+    doppler.call('GET', '/panel'), doppler.call('GET', '/options'), doppler.bot(),
+  ]);
+  if (stored.status === 'rejected') {
+    $('editor').hidden = true;
+    $('panel-state').hidden = false;
+    $('panel-state').textContent = 'The panel could not be loaded. Use Refresh to try again.';
+    throw stored.reason;
+  }
+  if (identity.status === 'fulfilled') {
+    bot = { name: identity.value.global_name || identity.value.username || 'Doppler', avatar: identity.value.avatar_url };
+  }
+  drawBot();
+
+  const selected = $('channel').value || stored.value.channel_id || '';
+  const channels = options.status === 'fulfilled' ? options.value.channels : [];
+  $('channel').replaceChildren(
+    el('option', { value: '', text: channels.length ? 'Choose a channel' : 'No text channels available' }),
+    ...channels.map((channel) => el('option', {
+      value: channel.id, disabled: !channel.usable,
+      text: `#${channel.name}${channel.category ? ` (${channel.category})` : ''}${channel.usable ? '' : ' – missing permissions'}`,
+    })),
+  );
+  $('channel').value = channels.some((channel) => channel.id === selected && channel.usable) ? selected : '';
+
+  $('panel-state').hidden = true;
+  $('editor').hidden = false;
+  usePanel(stored.value);
+  if (options.status === 'rejected') throw new Error(`Channels could not be loaded. ${options.reason.message}`);
+}
+
+$('title').addEventListener('input', (event) => { panel.title = event.target.value; drawPreview(); });
+$('description').addEventListener('input', (event) => { panel.description = event.target.value; drawPreview(); });
+$('colour').addEventListener('input', (event) => { panel.colour = event.target.value.toUpperCase(); drawPreview(); });
+$('channel').addEventListener('change', drawStatus);
+$('button').addEventListener('input', (event) => { panel.button = event.target.value; drawPreview(); });
+$('save').addEventListener('click', () => run(async () => {
+  usePanel(await doppler.call('PUT', '/panel', { panel }));
+  say('Draft saved. Publish it to update Discord.');
+}));
+$('publish').addEventListener('click', () => {
+  const channel = $('channel').value;
+  if (panelInfo.published && channel !== panelInfo.channel_id
+    && !confirm('Move the panel to this channel? The current one will be deleted.')) return;
+  run(async () => {
+    const result = await doppler.call('POST', '/panel/publish', { channel_id: channel, panel });
+    usePanel(result);
+    say(result.warning || (result.updated ? 'The panel is updated.' : 'The panel is posted.'), result.warning ? 'warning' : 'success');
+  });
+});
+
+// --------------------------------------------------------------------- page
+
+const LOADERS = { overview: loadOverview, members: loadMembers, panel: loadPanel };
+const loaded = new Set();
+
+function load(name) {
+  return run(async () => {
+    await LOADERS[name]();
+    loaded.add(name);
+  });
+}
+
+function show(name) {
+  if (busy) return;
+  view = name;
+  for (const other of Object.keys(LOADERS)) {
+    const selected = other === name;
+    $(`view-${other}`).hidden = !selected;
+    $(`tab-${other}`).setAttribute('aria-selected', String(selected));
+    $(`tab-${other}`).tabIndex = selected ? 0 : -1;
+  }
+  say('');
+  // The overview and list change by themselves; unsaved panel edits must stay.
+  if (name !== 'panel' || !loaded.has(name)) load(name);
+}
+
+for (const name of Object.keys(LOADERS)) $(`tab-${name}`).addEventListener('click', () => show(name));
+document.querySelector('.tabs').addEventListener('keydown', (event) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!step || busy) return;
+  const names = Object.keys(LOADERS);
+  const name = names[(names.indexOf(view) + step + names.length) % names.length];
+  $(`tab-${name}`).focus();
+  show(name);
+});
+$('refresh').addEventListener('click', () => {
+  if (view === 'panel' && isDirty() && !confirm('Discard your unsaved changes?')) return;
+  say('');
+  load(view);
+});
+$('search-button').addEventListener('click', search);
+$('search').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) search(); });
+$('status').addEventListener('change', search);
+$('previous').addEventListener('click', () => { page -= 1; run(loadMembers); });
+$('next').addEventListener('click', () => { page += 1; run(loadMembers); });
+load('overview');
+</script>
+</body>
+</html>
