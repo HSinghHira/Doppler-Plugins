@@ -533,12 +533,12 @@ def test_progress_bar():
     chosen |= {"background": {"kind": "color", "color": "#000000"}, "dim": 0, "panel": 0, "texts": []}
     chosen["avatar"]["show"] = False
     chosen["bar"] |= {
-        "x": 100, "y": 150, "width": 400, "height": 40, "color": "#ff0000", "back": "#0000ff", "opacity": 100,
+        "x": 50, "y": 60, "width": 200, "height": 20, "color": "#ff0000", "back": "#0000ff", "opacity": 100,
     }
 
     def colors(done):
         data = png.decode(card.render(chosen, {}, (1, 1, b"\0\0\0"), done))[2]
-        return [tuple(data[(150 * design.WIDTH + x) * 3:][:3]) for x in (98, 130, 290, 310, 490, 502)]
+        return [tuple(data[(60 * design.WIDTH + x) * 3:][:3]) for x in (48, 65, 145, 155, 245, 252)]
 
     black, red, blue = (0, 0, 0), (255, 0, 0), (0, 0, 255)
     assert colors(0) == [black, blue, blue, blue, blue, black]
@@ -573,6 +573,48 @@ async def test_uploaded_background(levels):
     await levels.call("POST", "/backgrounds", {"name": "x", "data": wrong}, status=400)
     await levels.service.change_xp(levels.robin, "set", 200)
     assert (await levels.command("rank", levels.robin)).sent["file"]
+
+
+async def test_cards_from_1_0_0_are_made_smaller(levels):
+    old = copy.deepcopy(design.default("rank"))
+    old["background"] |= {"kind": "upload", "upload": "abc"}
+    old["avatar"] |= {"x": 1000, "y": 300, "size": 320, "ring": 24}
+    old["bar"] |= {"x": 0, "y": 0, "width": 1000, "height": 80}
+    old["texts"] = [{**old["texts"][0], "x": 500, "y": 150, "size": 140, "width": 1000},
+                    {**old["texts"][0], "x": 0, "y": 0, "size": 12, "width": 80}]
+    picture = png.encode(1000, 300, (b"\0\xff\0" * 1000) * 300)
+    folder = levels.service.cards.folder
+    folder.mkdir(parents=True)
+    (folder / "abc.png").write_bytes(picture)
+    await levels.store.add_background("abc", "mine")
+    await levels.store.db.execute("ALTER TABLE designs DROP COLUMN width")
+    await levels.store.db.execute("INSERT INTO designs (kind, design) VALUES ('rank', ?)", (json.dumps(old),))
+    await levels.store.db.execute("PRAGMA user_version = 1")
+    assert await levels.registry.reload("levels")
+
+    offered = await levels.call("GET", "/designer")
+    smaller = offered["designs"]["rank"]
+    assert design.clean(smaller, card.SAMPLES, font.FONTS, ("abc",)) == smaller
+    assert (smaller["avatar"]["x"], smaller["avatar"]["y"], smaller["avatar"]["size"]) == (450, 120, 128)
+    assert (smaller["bar"]["width"], smaller["bar"]["height"]) == (450, 32)
+    assert [(line["x"], line["y"], line["size"]) for line in smaller["texts"]] == [(225, 60, 63), (0, 0, 8)]
+    assert len(offered["uploads"]) == 1
+
+    await levels.call("PUT", "/design", {"kind": "rank", "design": smaller})
+    assert (await levels.call("GET", "/designer"))["designs"]["rank"] == smaller  # Not made smaller twice.
+    smaller |= {"dim": 0, "panel": 0, "texts": []}
+    smaller["avatar"]["show"] = smaller["bar"]["show"] = False
+    answer = await levels.call("POST", "/preview", {"kind": "rank", "design": smaller})
+    width, height, data = png.decode(base64.b64decode(answer["image"].split(",")[1]))
+    assert (width, height) == (450, 120) and data == b"\0\xff\0" * width * height
+
+
+def test_cover_cuts_the_edges():
+    red, green = b"\xff\0\0", b"\0\xff\0"
+    side = design.WIDTH // 2
+    row = red * side + green * design.WIDTH + red * side
+    assert card.cover((design.WIDTH * 2, design.HEIGHT, row * design.HEIGHT)) == \
+        green * design.WIDTH * design.HEIGHT
 
 
 @pytest.mark.parametrize("name", ["png.py", "font.py"])
