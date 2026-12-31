@@ -13,7 +13,8 @@ These rules come from Doppler's source at the commit in `.doppler-commit` (plugi
 2. **Build:** keep Discord rules in one service module that commands, buttons and endpoints share, as `tickets/service.py` does.
 3. **Preview:** put sample answers in `tests/fixtures/<id>.json`, run `python scripts/preview_page.py <id>`, and check Normal, Slow, Failed and Empty at full width and 400 px with the browser console open.
 4. **Test:** use the `doppler` and `http` fixtures in `tests/conftest.py`. They run Doppler's real loader, context and database; only Discord is faked, in `tests/fakes.py`. Cover reloads, an untrusted source, bad input, string IDs, permissions, simultaneous actions and database upgrades.
-5. **Release:** raise `version` in `plugin.json`, update `CHANGELOG.md`, run `python scripts/build_index.py --bot .bot`, then run every check in `CLAUDE.md`.
+5. **Picture:** the README's plugin table shows `docs/screenshots/<id>.png`. When a plugin is new or looks different, set it up in `scripts/take_screenshots.py` (pages) or `scripts/screenshot_messages.html` (no page), run `python scripts/take_screenshots.py <id>` and look at the result. In a cloud session, add `--chromium /opt/pw-browsers/chromium`.
+6. **Release:** raise `version` in `plugin.json`, update `CHANGELOG.md`, run `python scripts/build_index.py --bot .bot`, then run every check in `CLAUDE.md`.
 
 ## Manifest
 
