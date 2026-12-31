@@ -36,6 +36,10 @@ class ServerLogPlugin(Plugin):
             description="Channels and categories created, deleted or changed, including who can see them.",
         ),
         PluginSetting(
+            "log_voice", SettingType.BOOL, default=False, label="Voice channels",
+            description="Members joining, leaving and switching voice channels. This can be a lot on a busy server.",
+        ),
+        PluginSetting(
             "log_bot_changes", SettingType.BOOL, default=True, label="Include changes made by bots",
             description="Turn this off to leave out role, nickname and channel changes made by any bot, this one "
                         "included. The bot needs View Audit Log to tell who made a change.",

@@ -490,3 +490,34 @@ async def test_problems_with_the_log_channel(log, wrong, message):
 async def test_warns_about_a_public_log_channel(log):
     await log.set(log_channel_id=GENERAL)
     assert "Everyone can see" in await log.command("status")
+
+
+def voice(user_id, channel_id, **values):
+    return {
+        "user_id": str(user_id), "channel_id": channel_id and str(channel_id), "session_id": "x", "deaf": False,
+        "mute": False, "self_deaf": False, "self_mute": False, "self_video": False, "suppress": False, **values,
+    }
+
+
+async def test_voice_channels(log):
+    log.receive("channel_create", **channel(2050, "Games", 2, TEMPORARY, bitrate=64000, user_limit=0))
+    await log.entries()
+    log.receive("voice_state_update", **voice(OLLI, LOUNGE))
+    log.receive("voice_state_update", **voice(OLLI, None))
+    assert await log.entries() == []  # Off until somebody turns it on.
+
+    await log.set(log_voice=True, ignored_category_id=TEMPORARY)
+    log.receive("voice_state_update", **voice(OLLI, LOUNGE))
+    title, text = await log.entry()
+    assert title == "Voice channel joined" and "<@12> (olli)" in text and "#Lounge" in text
+    log.receive("voice_state_update", **voice(OLLI, LOUNGE, self_mute=True))
+    assert await log.entries() == []
+    log.receive("voice_state_update", **voice(OLLI, 2050))
+    title, text = await log.entry()
+    assert title == "Voice channel switched" and "#Lounge → #Games" in text
+    log.receive("voice_state_update", **voice(OLLI, None))  # Left a channel in the category to leave out.
+    assert await log.entries() == []
+    log.receive("voice_state_update", **voice(OLLI, LOUNGE))
+    assert (await log.entry())[0] == "Voice channel joined"
+    log.receive("voice_state_update", **voice(OLLI, None))
+    assert (await log.entry())[0] == "Voice channel left"

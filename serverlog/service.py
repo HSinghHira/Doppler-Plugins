@@ -31,6 +31,7 @@ LOGGED = (
     ("log_names", "members' names"),
     ("log_roles", "server roles"),
     ("log_channels", "channels"),
+    ("log_voice", "voice channels"),
 )
 NEEDED = (
     ("view_channel", "View Channel"),
@@ -318,6 +319,25 @@ class ServerLogService:
             changed is not None and time.monotonic() - changed < self.trail.memory
             and channel.category is not None and channel.overwrites == channel.category.overwrites
         )
+
+    # ------------------------------------------------------------------ voice
+
+    @tracked
+    async def voice_changed(self, member, before, after):
+        when = discord.utils.utcnow()
+        old, new = before.channel, after.channel
+        if old == new:
+            return  # Muted, or started a stream, for example.
+        settings = await self._wanted("log_voice")
+        channels = [channel for channel in (old, new) if channel is not None]
+        if not settings or all(self._left_out(settings, channel) for channel in channels):
+            return
+        # Discord's audit log does not say which member was moved or disconnected, so neither does this.
+        names = " → ".join(changes.channel_name(channel) for channel in channels)
+        title, colour = "Voice channel switched", BLUE
+        if len(channels) == 1:
+            title, colour = ("Voice channel joined", GREEN) if new else ("Voice channel left", RED)
+        self._write(title, colour, [changes.person(member), f"**Channel:** {names}"], when, member.id)
 
     # ---------------------------------------------------------------- sending
 
