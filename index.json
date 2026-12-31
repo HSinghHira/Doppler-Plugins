@@ -77,9 +77,9 @@
     {
       "id": "verifier",
       "name": "Verifier",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "api_version": "2.1",
-      "description": "Checks new members with a button and an emoji challenge, holds suspicious accounts for staff, and has a dashboard page.",
+      "description": "Checks new members with an emoji challenge or an image captcha, holds suspicious accounts for staff, and sets up your server from its dashboard page.",
       "author": "Hira",
       "icon": "✅",
       "requirements": [],
