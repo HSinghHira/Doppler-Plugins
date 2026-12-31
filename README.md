@@ -2,15 +2,37 @@
 
 A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-hosted Discord bot. Some have their own page in Doppler's dashboard; the others are set up with its settings form and slash commands.
 
-| Plugin | Preview | What it does |
-|---|---|---|
-| 🎫 **Tickets** | <a href="docs/screenshots/tickets.png"><img src="docs/screenshots/tickets.png" width="420" alt="Tickets preview"></a> | Members open private support threads from a button panel. Staff claim and close them in Discord or from the dashboard. |
-| ✅ **Verifier** | <a href="docs/screenshots/verifier.png"><img src="docs/screenshots/verifier.png" width="420" alt="Verifier preview"></a> | New members pass a short check inside Discord to get a role. Suspicious accounts are held for staff to approve or reject. |
-| 🎭 **Auto Role** | <a href="docs/screenshots/autorole.png"><img src="docs/screenshots/autorole.png" width="420" alt="Auto Role preview"></a> | Gives new members up to three roles when they join or once they are verified, and new bots a role of their own. No dashboard page. |
-| 🛡️ **AutoMod** | <a href="docs/screenshots/automod.png"><img src="docs/screenshots/automod.png" width="420" alt="AutoMod preview"></a> | Removes spam, invite links to other servers and banned words, and times out members who keep going. No dashboard page. |
-| 👋 **Welcome** | <a href="docs/screenshots/welcome.png"><img src="docs/screenshots/welcome.png" width="420" alt="Welcome preview"></a> | Welcomes new members when they join or once they are verified, with image cards you design on its dashboard page, and says goodbye when they leave. |
-| 🎨 **Reaction Roles** | <a href="docs/screenshots/reactionroles.png"><img src="docs/screenshots/reactionroles.png" width="420" alt="Reaction Roles preview"></a> | Members react to a message to get a role. Make role questions and polls on its dashboard page, with emoji reactions, buttons or a dropdown menu. |
-| 📜 **Server Log** | <a href="docs/screenshots/serverlog.png"><img src="docs/screenshots/serverlog.png" width="420" alt="Server Log preview"></a> | Tells staff who joins and leaves, and which roles, names and channels change, with who did it. No dashboard page. |
+<table>
+<tr><th width="460">Preview</th><th>Plugin</th></tr>
+<tr>
+<td width="460"><a href="docs/screenshots/tickets.png"><img src="docs/screenshots/tickets.png" width="460" alt="Tickets preview"></a></td>
+<td><b>🎫 Tickets</b><br>Members open private support threads from a button panel. Staff claim and close them in Discord or from the dashboard.</td>
+</tr>
+<tr>
+<td width="460"><a href="docs/screenshots/verifier.png"><img src="docs/screenshots/verifier.png" width="460" alt="Verifier preview"></a></td>
+<td><b>✅ Verifier</b><br>New members pass a short check inside Discord to get a role. Suspicious accounts are held for staff to approve or reject.</td>
+</tr>
+<tr>
+<td width="460"><a href="docs/screenshots/autorole.png"><img src="docs/screenshots/autorole.png" width="460" alt="Auto Role preview"></a></td>
+<td><b>🎭 Auto Role</b><br>Gives new members up to three roles when they join or once they are verified, and new bots a role of their own. No dashboard page.</td>
+</tr>
+<tr>
+<td width="460"><a href="docs/screenshots/automod.png"><img src="docs/screenshots/automod.png" width="460" alt="AutoMod preview"></a></td>
+<td><b>🛡️ AutoMod</b><br>Removes spam, invite links to other servers and banned words, and times out members who keep going. No dashboard page.</td>
+</tr>
+<tr>
+<td width="460"><a href="docs/screenshots/welcome.png"><img src="docs/screenshots/welcome.png" width="460" alt="Welcome preview"></a></td>
+<td><b>👋 Welcome</b><br>Welcomes new members when they join or once they are verified, with image cards you design on its dashboard page, and says goodbye when they leave.</td>
+</tr>
+<tr>
+<td width="460"><a href="docs/screenshots/reactionroles.png"><img src="docs/screenshots/reactionroles.png" width="460" alt="Reaction Roles preview"></a></td>
+<td><b>🎨 Reaction Roles</b><br>Members react to a message to get a role. Make role questions and polls on its dashboard page, with emoji reactions, buttons or a dropdown menu.</td>
+</tr>
+<tr>
+<td width="460"><a href="docs/screenshots/serverlog.png"><img src="docs/screenshots/serverlog.png" width="460" alt="Server Log preview"></a></td>
+<td><b>📜 Server Log</b><br>Tells staff who joins and leaves, and which roles, names and channels change, with who did it. No dashboard page.</td>
+</tr>
+</table>
 
 Select a picture to enlarge it. All names and messages in the pictures are samples. Auto Role, AutoMod and Server Log have no page, so theirs are drawings of what they write in Discord.
 
