@@ -28,6 +28,16 @@ Versions belong to each plugin, not to the repository.
 - A limit per minute, so that a raid does not flood the channel, and names that cannot post links or notify anybody.
 - `/welcome status` shows the setup and problems, and `/welcome preview` shows a message without posting it.
 
+## Server Log
+
+### 1.0.0
+
+- Logs members joining, leaving, being kicked or banned, and changes to their roles, nicknames, display names and usernames.
+- Logs roles and channels being created, deleted or changed, including permissions.
+- Says who made a change and why, taken from Discord's audit log.
+- Each kind can be turned off, and changes by bots or in one category can be left out.
+- `/serverlog status` shows the setup and problems, and `/serverlog test` sends a test entry.
+
 ## Auto Role
 
 ### 1.0.0

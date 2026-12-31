@@ -81,7 +81,7 @@ A page is one HTML file in an iframe with `sandbox="allow-scripts allow-modals"`
 - When buttons differ per message, a cog's `on_interaction` listener can answer them by `custom_id` instead of a registered view, as `reactionroles/` does. Call `view.stop()` before sending, so that discord.py does not listen as well.
 - Set `allowed_mentions` wherever user text is sent.
 - Handle `Forbidden`, `NotFound` and `HTTPException`, and name the missing permission.
-- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`, `automod`, `welcome`, `role-panel`.
+- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`, `automod`, `welcome`, `role-panel`, `serverlog`.
 
 ## Security
 
