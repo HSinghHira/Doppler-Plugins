@@ -15,6 +15,18 @@
       "services": []
     },
     {
+      "id": "serverlog",
+      "name": "Server Log",
+      "version": "1.0.0",
+      "api_version": "2.1",
+      "description": "Keeps a staff log of who joins and leaves, and of role, name and channel changes, with who made them.",
+      "author": "Hira",
+      "icon": "📜",
+      "requirements": [],
+      "path": "serverlog",
+      "services": []
+    },
+    {
       "id": "tickets",
       "name": "Tickets",
       "version": "1.0.0",
