@@ -1,4 +1,7 @@
 import asyncio
+import base64
+import json
+import sys
 from types import SimpleNamespace
 
 import discord
@@ -62,9 +65,10 @@ class Message:
     async def clear_reaction(self, emoji):
         self.reactions.remove(self._find(emoji))
 
-    async def edit(self, *, embed, view):
+    async def edit(self, *, embed, view, attachments):
         if self not in self.channel.messages:
             raise fakes.not_found()
+        self.files = {file.filename: file.fp.read() for file in attachments}
         self.embed, self.buttons = embed, [item.label for item in items(view)]
         return self
 
@@ -82,9 +86,10 @@ class Channel(fakes.TextChannel):
         super().__init__(guild, name)
         self.reaction_error, self.posted = None, []
 
-    async def send(self, content=None, **options):
+    async def send(self, content=None, *, files=(), **options):
         sent = await super().send(content, **options)
         self.messages[self.messages.index(sent)] = message = Message(sent, self)
+        message.files = {file.filename: file.fp.read() for file in files}
         self.posted.append(message)
         return message
 
@@ -175,8 +180,9 @@ class Harness:
         await self.react(emoji, kind="remove", **options)
 
     async def save(self, *entries, status=200, id=None, channel=None, **values):
-        panel = {"title": "Gender", "description": "", "colour": "#5865f2", "style": "reactions", "limit": 0,
-                 "entries": [dict(zip(("emoji", "role", "label"), entry, strict=False)) for entry in entries], **values}
+        keys = ("emoji", "role", "label", "action")
+        panel = {"title": "Gender", "description": "", "colour": "#5865f2", "ways": ["reactions"], "limit": 0,
+                 "entries": [dict(zip(keys, entry, strict=False)) for entry in entries], **values}
         channel_id = str(channel.id) if channel else None
         return await self.call("POST", "/panels/save", {"id": id, "panel": panel, "channel_id": channel_id}, status)
 
@@ -783,7 +789,7 @@ async def test_reactions_follow_changes(roles):
     roles.guild.roles.remove(roles.green)
     await roles.event("guild_role_delete", roles.green)
     assert message.shown() == ["👨"]
-    await roles.save(("👨", str(roles.red.id)), id=panel_id, style="buttons")
+    await roles.save(("👨", str(roles.red.id)), id=panel_id, ways=["buttons"])
     assert message.shown() == [] and message.buttons == ["Red"] and roles.channel.messages == [message]
 
 
@@ -809,7 +815,8 @@ async def test_the_page_creates_roles(roles):
     assert roles.robin.roles == [male]
     [panel] = (await roles.call("GET", "/panels"))["panels"]
     assert panel["id"] == result["id"] and panel["channel_name"] == "roles" and panel["problems"] == []
-    assert panel["entries"][0] == {"role": str(male.id), "label": "", "emoji": "👨", "description": ""}
+    assert panel["entries"][0] == {"role": str(male.id), "label": "", "emoji": "👨", "description": "",
+                                   "action": "give"}
 
 
 async def test_a_failed_post_leaves_nothing_behind(roles):
@@ -850,10 +857,10 @@ async def test_the_page_explains_mistakes(roles):
         ([("👨", "")], {}, "Choose a role"), ([("👨", "new")], {}, "becomes the role's name"),
         ([("", red)], {}, "needs an emoji"), ([("👨", red), ("👨", "none", "x")], {}, "different emoji"),
         ([("👨", red), ("👩", red)], {}, "only once"), ([("👨", "none")], {}, "needs a text"),
-        ([("👨", red)], {"limit": 2}, "either one"), ([("👨", "none", "x")], {"style": "buttons"}, "only work with"),
+        ([("👨", red)], {"limit": 2}, "either one"), ([("👨", "none", "x")], {"ways": ["buttons"]}, "only work with"),
         ([("👨", str(staff.id))], {}, "staff permissions"), ([("👨", "5")], {}, "no longer exists"),
         ([("👨", red)], {"title": " "}, "cannot be empty"), ([("👨", red)], {"limit": True}, "whole number"),
-        ([("👨", red)], {"style": "x"}, "Unknown style"), ([("👨", red)], {"colour": "red"}, "colour"),
+        ([("👨", red)], {"ways": ["x"]}, "at least one way"), ([("👨", red)], {"colour": "red"}, "colour"),
         ([("man", red)], {}, "single emoji"), ([("👨", red)], {"entries": 5}, "with entries"),
         ([("👨", red)], {"title": "\ud800"}, "cannot be saved"), ([], {}, "no roles yet"),
         ([("👨", "none", "x" * 80)] * 26, {}, "at most 25"),
@@ -871,7 +878,8 @@ async def test_the_page_explains_mistakes(roles):
 async def test_what_the_page_can_offer(roles):
     roles.channel.deny(roles.guild.me, "add_reactions")
     options = await roles.call("GET", "/options")
-    assert options["channels"][0]["missing"] == {"reactions": ["Add Reactions"], "buttons": [], "dropdown": []}
+    assert options["channels"][0]["missing"] == ["Add Reactions"]
+    assert "Add Reactions" in options["only_for"]["reactions"]
     offered = {role["name"]: role for role in options["roles"]}
     assert "@everyone" not in offered and offered["Red"] == {
         "id": str(roles.red.id), "name": "Red", "problem": None,
@@ -894,3 +902,187 @@ async def test_the_page_while_disconnected(roles):
     for path in ("/panels", "/options"):
         assert "connecting" in (await roles.call("GET", path, status=400))["message"]
     assert (await roles.call("GET", "/settings"))["connected"] is False
+
+
+# ------------------------------------------------ several ways on one message
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"x" * 1_200_000  # More than Doppler reads at once.
+
+
+async def test_all_ways_on_one_message(roles):
+    everything = [*answers(roles), ("👍", "none", "Just looking")]
+    await roles.save(*everything, ways=["dropdown", "buttons", "reactions"], limit=1, channel=roles.channel)
+    message = roles.message
+    assert message.shown() == ["👨", "👩", "👍"] and message.buttons == ["Red", "Blue", "Choose roles"]
+    await roles.react("👨")
+    assert "instead of" in await roles.press(roles.blue)
+    assert roles.robin.roles == [roles.blue] and message._find("👨").count == 1
+    # The menu, a second press and a vote keep the reactions in step as well.
+    await roles.react("👩")
+    await roles.choose(await roles.open(), roles.red)
+    assert roles.robin.roles == [roles.red] and message._find("👩").count == 1
+    await roles.react("👍")
+    assert roles.robin.roles == [] and message._find("👍").count == 2
+    await roles.press(roles.red)
+    assert roles.robin.roles == [roles.red] and message._find("👍").count == 1
+    await roles.react("👨")
+    await roles.press(roles.red)
+    assert roles.robin.roles == [] and message._find("👨").count == 1
+    assert "emoji reactions and buttons and dropdown menu" in await roles.command("list")
+
+
+async def test_buttons_and_a_menu_leave_room_for_each_other(roles):
+    many = [("", str(roles.guild.role(f"R{n}").id)) for n in range(25)]
+    answer = await roles.save(*many, ways=["buttons", "dropdown"], channel=roles.channel, status=400)
+    assert "at most 24" in answer["message"]
+    await roles.save(*many[:24], ways=["buttons", "dropdown"], channel=roles.channel)
+    assert len(roles.message.buttons) == 25
+
+
+# ------------------------------------------------- answers that remove a role
+
+
+async def test_a_reaction_that_removes_a_role(roles):
+    red = str(roles.red.id)
+    await roles.save(("🔔", red), ("🔕", red, "", "remove"), channel=roles.channel)
+    message = roles.message
+    assert message.embed.description.endswith(f"🔕 Remove <@&{red}>")
+    await roles.react("🔔")
+    await roles.react("🔕")
+    assert roles.robin.roles == []
+    # Both reactions are free to use again, and their removal changes nothing.
+    assert [reaction.count for reaction in message.reactions] == [1, 1]
+    roles.robin.roles = [roles.red]
+    for emoji in ("🔔", "🔕"):
+        await roles.react(emoji, kind="remove")
+    assert roles.robin.roles == [roles.red]
+    await roles.react("🔕", kind="remove")
+    assert roles.robin.roles == [roles.red]
+
+
+async def test_buttons_and_menu_that_remove_a_role(roles):
+    red, blue = str(roles.red.id), str(roles.blue.id)
+    entries = (("", red), ("", red, "", "remove"), ("", blue, "Leave blue", "remove"))
+    await roles.save(*entries, ways=["buttons", "dropdown"], limit=1, channel=roles.channel)
+    assert roles.message.buttons == ["Red", "Remove Red", "Leave blue", "Choose roles"]
+    drop = f"reactionroles:drop:{blue}"
+    assert "nothing changed" in (await roles.interact(drop)).last
+    roles.robin.roles = [roles.blue]
+    # Losing a role is not a choice, so it does not count for the limit.
+    await roles.press(roles.red)
+    assert roles.robin.roles == [roles.blue, roles.red]
+    assert "no longer have" in (await roles.interact(drop)).last
+
+    roles.robin.roles = [roles.blue, roles.red]
+    opened = await roles.open()
+    [menu] = items(opened.view)
+    assert [(option.label, option.default) for option in menu.options] == [
+        ("Red", True), ("Remove Red", False), ("Leave blue", False),
+    ]
+    assert menu.max_values == 3
+    answer = await roles.choose(opened, roles.red, SimpleNamespace(id=-roles.blue.id))
+    assert roles.robin.roles == [roles.red] and "Taken away" in answer.last
+    await roles.choose(opened, roles.red, SimpleNamespace(id=-roles.red.id))
+    assert roles.robin.roles == []
+
+
+async def test_removing_answers_keep_to_the_rules(roles):
+    red = str(roles.red.id)
+    await roles.save(("🔕", red, "", "remove"), ways=["reactions", "buttons"], channel=roles.channel)
+    roles.robin.roles = [roles.red]
+    roles.doppler.install(ROOT / "verifier")
+    await roles.react("🔕")
+    assert "not set up" in (await roles.interact(f"reactionroles:drop:{red}")).last
+    await roles.set(who="always")
+    roles.red._permissions = discord.Permissions(ban_members=True).value
+    await roles.react("🔕")
+    assert "tell an administrator" in (await roles.interact(f"reactionroles:drop:{red}")).last
+    assert roles.robin.roles == [roles.red] and roles.message._find("🔕").count == 1
+    for entry, text in ((("🔕", "new", "x", "remove"), "already exists"),
+                        (("🔕", "none", "x", "remove"), "needs a role"),
+                        (("🔕", red, "", "steal"), "only give")):
+        assert text in (await roles.save(entry, title="Other", status=400))["message"]
+
+
+async def test_commands_can_add_an_answer_that_removes(roles):
+    await roles.panel(roles.red)
+    assert "✅" in await roles.command("add-role", panel="Colours", role=roles.red, action="remove", label="Bye")
+    assert roles.message.buttons == ["Red", "Bye"]
+    await roles.command("remove-role", panel="Colours", role=roles.red)
+    assert roles.message.buttons == []
+
+
+# ------------------------------------------------------------ message design
+
+
+async def test_pictures_and_footer(roles):
+    data = base64.b64encode(PNG).decode()
+    upload = (await roles.call("POST", "/pictures", {"data": data}))["id"]
+    look = {"image": upload, "thumbnail": "https://example.com/a.png?x=1", "footer": "Ask staff"}
+    panel_id = (await roles.save(*answers(roles), channel=roles.channel, **look))["id"]
+    message = roles.message
+    assert message.files == {"image.png": PNG} and message.embed.image.url == "attachment://image.png"
+    assert (message.embed.thumbnail.url, message.embed.footer.text) == (look["thumbnail"], "Ask staff")
+    [panel] = (await roles.call("GET", "/panels"))["panels"]
+    assert {key: panel[key] for key in look} == look
+    shown = await roles.call("GET", f"/picture?id={upload.removeprefix('upload:')}")
+    assert shown["data"] == f"data:image/png;base64,{data}"
+
+    # Later changes keep the picture, and it is forgotten once nothing shows it.
+    await roles.command("edit", panel="Gender", title="Who?")
+    assert message.files == {"image.png": PNG} and message.embed.title == "Who?"
+    await roles.store.db.execute("UPDATE pictures SET uploaded_at = 0")
+    await roles.save(*answers(roles), id=panel_id, footer="x")
+    assert message.files == {} and message.embed.image.url is None and await roles.store.count_pictures() == 0
+
+
+async def test_wrong_pictures(roles):
+    for data, status, text in (
+        (b"<svg></svg>", 400, "Only PNG"), (b"", 400, "completely"), (PNG * 2, 413, "too large"),
+        (PNG * 3, 413, "too large"),
+    ):
+        answer = await roles.call("POST", "/pictures", {"data": base64.b64encode(data).decode()}, status)
+        assert text in answer["message"]
+    for picture, text in (
+        ("http://example.com/a.png", "https://"), ("javascript:alert(1)", "https://"), ("upload:../x", "https://"),
+        ("https://a", "https://"), (f"upload:{'0' * 32}.png", "gone"),
+    ):
+        answer = await roles.save(*answers(roles), image=picture, channel=roles.channel, status=400)
+        assert text in answer["message"], picture
+    assert "at most 200" in (await roles.save(*answers(roles), footer="x" * 201, status=400))["message"]
+    await roles.call("GET", "/picture?id=nope", status=400)
+    await roles.call("GET", f"/picture?id={'0' * 32}.png", status=404)
+    assert roles.channel.messages == [] and await roles.store.all() == []
+
+
+async def test_uploads_need_attach_files(roles):
+    upload = (await roles.call("POST", "/pictures", {"data": base64.b64encode(b"GIF89a").decode()}))["id"]
+    roles.channel.deny(roles.guild.me, "attach_files")
+    await roles.save(*answers(roles), channel=roles.channel)
+    answer = await roles.save(*answers(roles), title="Two", thumbnail=upload, channel=roles.channel, status=400)
+    assert "Attach Files" in answer["message"]
+
+
+@pytest.mark.parametrize("style", ["reactions", "buttons", "dropdown"])
+async def test_messages_from_earlier_versions_keep_working(roles, style):
+    await roles.save(*answers(roles), ways=[style], channel=roles.channel)
+    # The database exactly as version 1.1.0 left it.
+    old = [{"role_id": role.id, "label": "", "emoji": emoji, "description": ""}
+           for role, emoji in ((roles.red, "👨"), (roles.blue, "👩"))]
+    store = roles.store
+    await store.db.executescript("DROP TABLE panels; DROP TABLE pictures; PRAGMA user_version = 0;")
+    await store.db.executescript(sys.modules[type(store).__module__].MIGRATIONS[0] + "PRAGMA user_version = 1;")
+    await store.db.execute(
+        "INSERT INTO panels (id, title, description, colour, style, max_roles, roles, channel_id, message_id) "
+        "VALUES (1, 'Old', '', 0, ?, 1, ?, ?, ?)", (style, json.dumps(old), roles.channel.id, roles.message.id)
+    )
+    assert await roles.registry.reload("reactionroles"), roles.registry.errors
+    if style == "reactions":
+        await roles.react("👨")
+    elif style == "buttons":
+        await roles.press(roles.red)
+    else:
+        await roles.choose(await roles.open(), roles.red)
+    assert roles.robin.roles == [roles.red]
+    [panel] = (await roles.call("GET", "/panels"))["panels"]
+    assert panel["ways"] == [style] and panel["entries"][0]["action"] == "give"

@@ -13,77 +13,106 @@
           "title": "What is your gender?",
           "description": "React below.\nYou can change your mind at any time.",
           "colour": "#5865f2",
-          "style": "reactions",
           "limit": 1,
           "entries": [
             {
               "role": "1234567890123456721",
               "label": "Male",
               "emoji": "👨",
-              "description": ""
+              "description": "",
+              "action": "give"
             },
             {
               "role": "1234567890123456722",
               "label": "",
               "emoji": "👩",
-              "description": ""
+              "description": "",
+              "action": "give"
             },
             {
               "role": "none",
               "label": "Rather not say",
               "emoji": "<:doppler:123456789012345678>",
-              "description": "No role"
+              "description": "No role",
+              "action": "give"
+            },
+            {
+              "role": "1234567890123456721",
+              "action": "remove",
+              "label": "",
+              "emoji": "🚫",
+              "description": ""
             }
           ],
           "channel_id": "1234567890123456701",
           "channel_name": "roles",
-          "problems": []
+          "problems": [],
+          "ways": [
+            "reactions",
+            "buttons"
+          ],
+          "footer": "Questions? Ask the staff.",
+          "image": "",
+          "thumbnail": "upload:00000000000000000000000000000000.png"
         },
         {
           "id": "2",
           "title": "Notifications",
           "description": "",
           "colour": "#5865f2",
-          "style": "buttons",
           "limit": 0,
           "entries": [
             {
               "role": "1234567890123456723",
               "label": "",
               "emoji": "🎉",
-              "description": "Parties and game nights"
+              "description": "Parties and game nights",
+              "action": "give"
             },
             {
               "role": "1234567890123456720",
               "label": "",
               "emoji": "",
-              "description": ""
+              "description": "",
+              "action": "give"
             }
           ],
           "channel_id": null,
           "channel_name": null,
           "problems": [
             "@Admin is not given because it has staff permissions: Administrator."
-          ]
+          ],
+          "ways": [
+            "buttons"
+          ],
+          "footer": "",
+          "image": "",
+          "thumbnail": ""
         },
         {
           "id": "3",
           "title": "AVeryLongTitleWithoutAnySpacesAtAllThatHasToWrapSomewhereOnASmallScreen",
           "description": "",
           "colour": "#5865f2",
-          "style": "dropdown",
           "limit": 2,
           "entries": [
             {
               "role": "1234567890123456723",
               "label": "Events",
               "emoji": "",
-              "description": ""
+              "description": "",
+              "action": "give"
             }
           ],
           "channel_id": null,
           "channel_name": null,
-          "problems": []
+          "problems": [],
+          "ways": [
+            "dropdown"
+          ],
+          "footer": "",
+          "image": "",
+          "thumbnail": ""
         }
       ],
       "limits": {
@@ -93,7 +122,9 @@
         "title": 100,
         "description": 1000,
         "label": 80,
-        "role_description": 80
+        "role_description": 80,
+        "footer": 200,
+        "address": 500
       }
     },
     "GET /options": {
@@ -124,34 +155,24 @@
           "id": "1234567890123456701",
           "name": "roles",
           "category": "Welcome",
-          "missing": {
-            "reactions": [],
-            "buttons": [],
-            "dropdown": []
-          }
+          "missing": []
         },
         {
           "id": "1234567890123456702",
           "name": "general",
           "category": "",
-          "missing": {
-            "reactions": [],
-            "buttons": [],
-            "dropdown": []
-          }
+          "missing": [
+            "Attach Files"
+          ]
         },
         {
           "id": "1234567890123456703",
           "name": "staff",
           "category": "Team",
-          "missing": {
-            "reactions": [
-              "Add Reactions",
-              "Manage Messages"
-            ],
-            "buttons": [],
-            "dropdown": []
-          }
+          "missing": [
+            "Add Reactions",
+            "Manage Messages"
+          ]
         }
       ],
       "emojis": [
@@ -160,7 +181,17 @@
           "name": "doppler",
           "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Ccircle cx='4' cy='4' r='4' fill='%23818cf8'/%3E%3C/svg%3E"
         }
-      ]
+      ],
+      "only_for": {
+        "reactions": [
+          "Read Message History",
+          "Add Reactions",
+          "Manage Messages"
+        ],
+        "pictures": [
+          "Attach Files"
+        ]
+      }
     },
     "POST /panels/save": {
       "id": "1",
@@ -257,6 +288,12 @@
         }
       ],
       "hold_up": null
+    },
+    "GET /picture": {
+      "data": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNjAnIGhlaWdodD0nOTAnPjxyZWN0IHdpZHRoPScxNjAnIGhlaWdodD0nOTAnIGZpbGw9JyM0ZjQ2ZTUnLz48Y2lyY2xlIGN4PSc4MCcgY3k9JzQ1JyByPScyOCcgZmlsbD0nI2ZiYmYyNCcvPjwvc3ZnPg=="
+    },
+    "POST /pictures": {
+      "id": "upload:11111111111111111111111111111111.png"
     }
   },
   "empty": {
@@ -270,13 +307,25 @@
         "title": 100,
         "description": 1000,
         "label": 80,
-        "role_description": 80
+        "role_description": 80,
+        "footer": 200,
+        "address": 500
       }
     },
     "GET /options": {
       "roles": [],
       "channels": [],
-      "emojis": []
+      "emojis": [],
+      "only_for": {
+        "reactions": [
+          "Read Message History",
+          "Add Reactions",
+          "Manage Messages"
+        ],
+        "pictures": [
+          "Attach Files"
+        ]
+      }
     }
   }
 }
