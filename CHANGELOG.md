@@ -2,6 +2,14 @@
 
 Versions belong to each plugin, not to the repository.
 
+## AutoMod
+
+### 1.0.0
+
+- Removes banned words, invites to other servers, spam, repeated messages and mass mentions, also in edited and forwarded messages.
+- Short notices to members, timeouts after repeated violations, and reports in a log channel.
+- `/automod status` shows the setup and problems, `/automod test` tries a text, and `/automod ignore` leaves out channels and categories.
+
 ## Welcome
 
 ### 1.0.0
