@@ -1,0 +1,47 @@
+name: Check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      # .doppler-commit is the only place the pinned Doppler commit is written.
+      - name: Read the pinned Doppler commit
+        id: doppler
+        run: echo "commit=$(cat .doppler-commit)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v5
+        with:
+          repository: omka-1337/doppler
+          ref: ${{ steps.doppler.outputs.commit }}
+          path: .bot
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements-dev.txt
+            .bot/requirements.txt
+
+      - run: pip install -r .bot/requirements.txt -r requirements-dev.txt
+      - run: python scripts/build_index.py --bot .bot --check
+      - run: ruff check .
+      - run: pytest
