@@ -13,11 +13,13 @@ from .panel import (
     MAX_ROLES,
     MAX_TITLE,
     PREFIX,
+    REACTIONS,
     RoleError,
 )
 from .service import NO_MENTIONS, ReactionRolesService
 
 STYLES = [
+    app_commands.Choice(name="Emoji reactions", value=REACTIONS),
     app_commands.Choice(name="A button for each role", value=BUTTONS),
     app_commands.Choice(name="Dropdown menu", value=DROPDOWN),
 ]
@@ -133,7 +135,7 @@ class ReactionRolesCog(commands.Cog):
     @app_commands.describe(
         panel="The panel", role="The role that members can take",
         label="Text to show instead of the role's name. - goes back to the name",
-        emoji="An emoji to show with it. - removes it",
+        emoji="The emoji to react with, or to show on the button. - removes it",
         description="A few words about the role. - removes them",
     )
     @app_commands.autocomplete(panel=_titles)
@@ -212,6 +214,24 @@ class ReactionRolesCog(commands.Cog):
             chosen = {int(value) for value in interaction.data.get("values", ())}
             text, view = await self.service.choose(user_id, int(value), offered, chosen)
             await interaction.edit_original_response(content=text, view=view, allowed_mentions=NO_MENTIONS)
+
+    @commands.Cog.listener()
+    async def on_raw_reaction_add(self, payload: discord.RawReactionActionEvent):
+        if payload.guild_id and payload.user_id != self.service.bot.user.id:
+            await self._reaction(self.service.reacted(
+                payload.user_id, payload.channel_id, payload.message_id, str(payload.emoji)
+            ))
+
+    @commands.Cog.listener()
+    async def on_raw_reaction_remove(self, payload: discord.RawReactionActionEvent):
+        if payload.guild_id and payload.user_id != self.service.bot.user.id:
+            await self._reaction(self.service.unreacted(payload.user_id, payload.message_id, str(payload.emoji)))
+
+    async def _reaction(self, work):
+        try:
+            await work
+        except RoleError as error:
+            self.service.log.info("A reaction could not be handled: %s", error.message)
 
     @commands.Cog.listener()
     async def on_guild_role_update(self, before: discord.Role, after: discord.Role):

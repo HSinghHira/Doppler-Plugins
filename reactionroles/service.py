@@ -2,6 +2,7 @@
 
 import asyncio
 import functools
+import time
 from dataclasses import replace
 from weakref import WeakValueDictionary
 
@@ -14,15 +15,17 @@ from .panel import (
     MAX_LABEL,
     MAX_PANELS,
     MAX_ROLE_DESCRIPTION,
-    MAX_ROLES,
     MAX_TITLE,
+    REACTIONS,
     Entry,
     Panel,
     RoleError,
+    check_panel,
     clean_colour,
     clean_emoji,
     clean_line,
     clean_text,
+    emoji_key,
     menu_view,
     panel_embed,
     panel_view,
@@ -59,6 +62,14 @@ POST_PERMISSIONS = (
     ("send_messages", "Send Messages"),
     ("embed_links", "Embed Links"),
 )
+REACTION_PERMISSIONS = (
+    *POST_PERMISSIONS,
+    ("read_message_history", "Read Message History"),
+    ("add_reactions", "Add Reactions"),
+    ("manage_messages", "Manage Messages"),  # To take back a member's earlier choice.
+)
+NEW_ROLE = -1  # On the dashboard page: create a role with the entry's label as its name.
+OWN_REMOVAL_SECONDS = 30
 
 
 def mentions(role_ids) -> str:
@@ -99,6 +110,9 @@ class ReactionRolesService:
         self._idle.set()
         self._panel_lock = asyncio.Lock()
         self._locks: WeakValueDictionary = WeakValueDictionary()
+        # Reactions this plugin just took away. Discord reports them like any
+        # other, and they must not cost anybody a role.
+        self._own_removals: dict[tuple[int, int, str], float] = {}
 
     async def start(self):
         await self.store.migrate()
@@ -292,6 +306,102 @@ class ReactionRolesService:
                 text += "\n⚠️ A role you selected is no longer offered."
             return text, menu_view(panel, usable, result)
 
+    # -------------------------------------------------------------- reactions
+
+    @operation
+    async def reacted(self, user_id: int, channel_id: int, message_id: int, emoji: str):
+        """Somebody added a reaction to any message."""
+        if await self._reaction_entry(message_id, emoji) is None:
+            return
+        guild = self._require_guild()
+        message = guild.get_channel(channel_id).get_partial_message(message_id)
+        async with self._lock(user_id):
+            panel, entry = await self._reaction_entry(message_id, emoji) or (None, None)
+            if panel is None:
+                return
+            member = await self._fresh(guild, user_id)
+            if member.bot:
+                return
+            try:
+                await self._check_member(guild, member)
+                others = [other for other in panel.entries if other != entry] if panel.limit else []
+                held = {role.id for role in member.roles}
+                await self._take_choice(guild, member, panel, entry, others)
+            except RoleError as error:
+                # There is no private way to answer a reaction, so it disappears.
+                self.log.info("A reaction on the panel %r was taken back: %s", panel.title, error.message)
+                await self._take_back(message, user_id, [entry.emoji])
+                return
+            if others:
+                await self._take_back(message, user_id, await self._earlier(message, held, others))
+
+    async def _reaction_entry(self, message_id: int, emoji: str) -> tuple[Panel, Entry] | None:
+        panel = await self.store.by_message(message_id)
+        entry = panel.entry_for(emoji) if panel and panel.style == REACTIONS else None
+        return (panel, entry) if entry else None
+
+    async def _take_choice(self, guild, member, panel: Panel, entry: Entry, others: list[Entry]):
+        add = []
+        if entry.role_id:
+            role = guild.get_role(entry.role_id)
+            problem = await self._role_problem(guild, role) if role else "A role no longer exists."
+            if problem:
+                raise RoleError(problem)
+            add = [role] if role not in member.roles else []
+        taken = {other.role_id for other in others}
+        remove = [role for _, role in await self._usable(guild, panel) if role.id in taken and role in member.roles]
+        await self._change(member, add, remove, panel)
+
+    @staticmethod
+    async def _earlier(message, held: set[int], others: list[Entry]) -> list[str]:
+        """The emojis this member may have chosen before.
+
+        Their roles tell for answers with a role. For the rest, every emoji that
+        somebody other than the bot used has to be tried.
+        """
+        found = [other.emoji for other in others if other.role_id in held]
+        votes = {emoji_key(other.emoji): other.emoji for other in others if not other.role_id}
+        if votes:
+            try:
+                reactions = (await message.fetch()).reactions
+            except discord.HTTPException:
+                return found
+            for reaction in reactions:
+                emoji = votes.get(emoji_key(str(reaction.emoji)))
+                if emoji and reaction.count > int(reaction.me):
+                    found.append(emoji)
+        return found
+
+    async def _take_back(self, message, user_id: int, emojis: list[str]):
+        now = time.monotonic()
+        self._own_removals = {key: until for key, until in self._own_removals.items() if until > now}
+        for emoji in emojis:
+            key = (message.id, user_id, emoji_key(emoji))
+            self._own_removals[key] = now + OWN_REMOVAL_SECONDS
+            try:
+                await message.remove_reaction(emoji, discord.Object(user_id))
+            except discord.HTTPException as error:
+                self._own_removals.pop(key, None)
+                if not isinstance(error, discord.NotFound):
+                    self.log.warning("Could not take back a reaction. I need Manage Messages there: %s", error)
+
+    @operation
+    async def unreacted(self, user_id: int, message_id: int, emoji: str):
+        """Somebody's reaction was removed from any message."""
+        if self._own_removals.pop((message_id, user_id, emoji_key(emoji)), 0) > time.monotonic():
+            return
+        if await self._reaction_entry(message_id, emoji) is None:
+            return
+        guild = self._require_guild()
+        async with self._lock(user_id):
+            panel, entry = await self._reaction_entry(message_id, emoji) or (None, None)
+            role = guild.get_role(entry.role_id) if entry else None
+            if role is None or await self._role_problem(guild, role):
+                return
+            member = await self._fresh(guild, user_id)
+            if not member.bot and role in member.roles:
+                await self._change(member, [], [role], panel)
+
     # ----------------------------------------------------------------- panels
 
     async def _find(self, title: str) -> Panel:
@@ -311,6 +421,7 @@ class ReactionRolesService:
         exists. If it refuses, nothing is saved.
         """
         panel = self._without_deleted(guild, panel)
+        check_panel(panel)
         view = panel_view(panel, guild, preview=True)
         try:
             await show(panel_embed(panel), view)
@@ -323,9 +434,28 @@ class ReactionRolesService:
         await self.store.save(panel)
         return await self._refresh(guild, panel)
 
+    async def _add_reactions(self, message, panel: Panel):
+        """Add the reactions that are missing, and clear those that are no longer on the panel."""
+        wanted = {emoji_key(entry.emoji): entry.emoji for entry in panel.entries} if panel.style == REACTIONS else {}
+        present = {emoji_key(str(reaction.emoji)): reaction for reaction in message.reactions if reaction.me}
+        for key, reaction in present.items():
+            if key not in wanted:
+                await message.clear_reaction(reaction.emoji)
+        for key, emoji in wanted.items():
+            if key in present:
+                continue
+            try:
+                await message.add_reaction(emoji)
+            except discord.HTTPException as error:
+                if error.status == 400:
+                    raise RoleError(f"Discord does not accept {emoji} as an emoji. Choose another one.") from error
+                raise
+
     @staticmethod
     def _without_deleted(guild, panel: Panel) -> Panel:
-        return replace(panel, entries=tuple(e for e in panel.entries if guild.get_role(e.role_id) is not None))
+        return replace(panel, entries=tuple(
+            e for e in panel.entries if not e.role_id or guild.get_role(e.role_id) is not None
+        ))
 
     async def _refresh(self, guild, panel: Panel) -> str:
         """Bring the posted message up to date."""
@@ -335,13 +465,18 @@ class ReactionRolesService:
         try:
             if channel is not None:
                 message = channel.get_partial_message(panel.message_id)
-                await message.edit(embed=panel_embed(panel), view=panel_view(panel, guild))
+                edited = await message.edit(embed=panel_embed(panel), view=panel_view(panel, guild))
+                await self._add_reactions(edited, panel)
                 return ""
+        except RoleError as error:
+            return f"\n⚠️ {error.message}"
         except discord.NotFound:
             pass
         except discord.HTTPException as error:
             self.log.warning("Could not update the panel %r: %s", panel.title, error)
-            return "\n⚠️ The posted panel could not be updated. Check my permissions there, or post it again."
+            return (
+                "\n⚠️ The posted panel could not be updated. Check my permissions there and the emojis."
+            )
         await self.store.save(replace(panel, channel_id=0, message_id=0))
         return "\n⚠️ The posted panel was deleted. Post it again with `/role-panel post`."
 
@@ -415,8 +550,6 @@ class ReactionRolesService:
             entry = replace(known or Entry(role.id), **changes)
             if known:
                 entries = tuple(entry if e.role_id == role.id else e for e in panel.entries)
-            elif len(panel.entries) >= MAX_ROLES:
-                raise RoleError(f"A panel can have at most {MAX_ROLES} roles. Create another panel.")
             else:
                 entries = (*panel.entries, entry)
             panel = replace(panel, entries=entries)
@@ -439,31 +572,50 @@ class ReactionRolesService:
     async def post(self, channel, title: str) -> str:
         """Post a panel in a channel, and take away the one posted before."""
         guild = self._require_guild()
-        if not isinstance(channel, discord.TextChannel):
-            raise RoleError("A panel can only be posted in a text channel.")
-        granted = channel.permissions_for(guild.me)
-        missing = [name for attribute, name in POST_PERMISSIONS if not getattr(granted, attribute)]
-        if missing:
-            raise RoleError(f"In #{channel.name} I am missing: {', '.join(missing)}.")
         async with self._panel_lock:
             panel = self._without_deleted(guild, await self._find(title))
-            if not panel.entries:
-                raise RoleError("This panel has no roles yet. Add some with `/role-panel add-role`.")
-            try:
-                message = await channel.send(
-                    embed=panel_embed(panel), view=panel_view(panel, guild), allowed_mentions=NO_MENTIONS
-                )
-            except discord.HTTPException as error:
-                raise RoleError(
-                    "Discord did not accept the panel. Check my permissions in this channel, and whether every emoji "
-                    "on the panel still exists."
-                ) from error
-            await self.store.save(replace(panel, channel_id=channel.id, message_id=message.id))
-            removed = await self._remove_message(guild, panel)
-        text = f"✅ Posted **{panel.title}**."
-        if not removed:
-            text += "\n⚠️ The previous message could not be deleted. Delete it by hand; its buttons no longer work."
+            self._check_channel(guild, channel, panel)
+            _, warnings = await self._post(guild, channel, panel)
+        text = f"✅ Posted **{panel.title}**.{warnings}"
         return text + "".join(f"\n⚠️ {problem}" for problem in await self._problems(guild, panel))
+
+    @staticmethod
+    def missing_permissions(guild, channel, style: str) -> list[str]:
+        granted = channel.permissions_for(guild.me)
+        wanted = REACTION_PERMISSIONS if style == REACTIONS else POST_PERMISSIONS
+        return [name for attribute, name in wanted if not getattr(granted, attribute)]
+
+    def _check_channel(self, guild, channel, panel: Panel):
+        if not isinstance(channel, discord.TextChannel):
+            raise RoleError("A panel can only be posted in a text channel.")
+        missing = self.missing_permissions(guild, channel, panel.style)
+        if missing:
+            raise RoleError(f"In #{channel.name} I am missing: {', '.join(missing)}.")
+        if not panel.entries:
+            raise RoleError("This panel has no roles yet. Add some on the dashboard or with `/role-panel add-role`.")
+
+    async def _post(self, guild, channel, panel: Panel) -> tuple[Panel, str]:
+        """Post a panel, save where it is, and take away its earlier message."""
+        try:
+            message = await channel.send(
+                embed=panel_embed(panel), view=panel_view(panel, guild), allowed_mentions=NO_MENTIONS
+            )
+        except discord.HTTPException as error:
+            raise RoleError(
+                "Discord did not accept the panel. Check my permissions in this channel, and whether every emoji "
+                "on the panel still exists."
+            ) from error
+        try:
+            await self._add_reactions(message, panel)
+        except (RoleError, discord.HTTPException) as error:
+            await self._remove_message(guild, replace(panel, channel_id=channel.id, message_id=message.id))
+            if isinstance(error, RoleError):
+                raise
+            raise RoleError("Discord did not let me add the reactions. Check my permissions there.") from error
+        posted = await self.store.save(replace(panel, channel_id=channel.id, message_id=message.id))
+        if await self._remove_message(guild, panel):
+            return posted, ""
+        return posted, "\n⚠️ The previous message could not be deleted. Delete it by hand; it no longer works."
 
     async def _remove_message(self, guild, panel: Panel) -> bool:
         channel = guild.get_channel(panel.channel_id) if panel.message_id else None
@@ -513,12 +665,129 @@ class ReactionRolesService:
             posted = "not posted"
             if panel.message_id:
                 posted = f"https://discord.com/channels/{guild.id}/{panel.channel_id}/{panel.message_id}"
-            style = "dropdown menu" if panel.style == DROPDOWN else BUTTONS
+            style = {REACTIONS: "emoji reactions", DROPDOWN: "dropdown menu"}.get(panel.style, BUTTONS)
             limit = f"at most {panel.limit} each" if panel.limit else "no limit"
             lines.append(f"**{panel.title}** ({style}, {limit}): {posted}")
-            lines.append(f"Roles: {mentions(entry.role_id for entry in panel.entries) or 'none yet'}")
+            lines.append(f"Roles: {mentions(entry.role_id for entry in panel.entries if entry.role_id) or 'none yet'}")
             lines += [f"⚠️ {problem}" for problem in await self._problems(guild, panel) if problem != hold_up]
         return lines
+
+    # -------------------------------------------------------------- dashboard
+
+    @property
+    def guild(self) -> discord.Guild | None:
+        try:
+            return self._require_guild()
+        except RoleError:
+            return None
+
+    @operation
+    async def page(self) -> tuple[str | None, list[tuple[Panel, list[str]]]]:
+        """What is in the way of everything, and each panel with its own problems."""
+        guild, panels = self._require_guild(), await self.store.all()
+        hold_up = await self._hold_up(guild)
+        return hold_up, [
+            (panel, [problem for problem in await self._problems(guild, panel) if problem != hold_up])
+            for panel in panels
+        ]
+
+    @operation
+    async def role_choices(self) -> list[tuple[discord.Role, str | None]]:
+        guild = self._require_guild()
+        return [
+            (role, await self._role_problem(guild, role))
+            for role in sorted(guild.roles, reverse=True) if not role.is_default()
+        ]
+
+    @operation
+    async def save_panel(self, panel_id: int, wanted: Panel, channel_id: int) -> tuple[int, str]:
+        """Save what the page sent, and post it when a channel is given. Returns the panel's ID and warnings."""
+        guild = self._require_guild()
+        async with self._panel_lock:
+            before = await self.store.get(panel_id) if panel_id else Panel(title="")
+            if before is None:
+                raise RoleError("This message was deleted in the meantime.", 404)
+            if not panel_id and len(await self.store.all()) >= MAX_PANELS:
+                raise RoleError(f"There can be at most {MAX_PANELS} panels. Delete one first.")
+            await self._check_title(wanted.title, panel_id)
+            panel = replace(wanted, id=before.id, channel_id=before.channel_id, message_id=before.message_id)
+            await self._check_entries(guild, panel)
+            channel = guild.get_channel(channel_id) if channel_id else None
+            if channel_id or panel.message_id:
+                target = channel if channel_id else guild.get_channel(panel.channel_id)
+                if channel_id or target is not None:
+                    self._check_channel(guild, target, panel)
+
+            created: list[discord.Role] = []
+            try:
+                panel = await self._create_roles(guild, panel, created)
+                if channel is not None and (not panel.message_id or channel.id != panel.channel_id):
+                    panel, warnings = await self._post(guild, channel, panel)
+                else:
+                    panel = await self.store.save(panel)
+                    warnings = await self._refresh(guild, panel)
+                    if channel is not None and not (await self.store.get(panel.id)).message_id:
+                        # Somebody deleted the message by hand, so this is a new start.
+                        panel = replace(panel, channel_id=0, message_id=0)
+                        panel, warnings = await self._post(guild, channel, panel)
+            except Exception:
+                await self._delete_roles(created)
+                raise
+        return panel.id, warnings.strip().replace("⚠️ ", "").replace("`", "")
+
+    async def _check_entries(self, guild, panel: Panel):
+        # Several new roles are not the same role twice.
+        check_panel(replace(panel, entries=tuple(
+            replace(entry, role_id=-index) if entry.role_id == NEW_ROLE else entry
+            for index, entry in enumerate(panel.entries, start=1)
+        )))
+        for entry in panel.entries:
+            if entry.role_id == NEW_ROLE:
+                if not entry.label:
+                    raise RoleError("Enter a text for every new role. It becomes the role's name.")
+                if not guild.me.guild_permissions.manage_roles:
+                    raise RoleError("The bot is missing the Manage Roles permission.")
+            elif entry.role_id:
+                role = guild.get_role(entry.role_id)
+                problem = await self._role_problem(guild, role) if role else "A chosen role no longer exists."
+                if problem:
+                    raise RoleError(problem)
+
+    async def _create_roles(self, guild, panel: Panel, created: list) -> Panel:
+        entries = []
+        for entry in panel.entries:
+            if entry.role_id == NEW_ROLE:
+                try:
+                    role = await guild.create_role(name=entry.label, reason=f"Reaction Roles: for \"{panel.title}\"")
+                except discord.HTTPException as error:
+                    raise RoleError(f"Discord did not let me create the role {entry.label}.") from error
+                created.append(role)
+                entry = replace(entry, role_id=role.id, label="")
+            entries.append(entry)
+        # Discord announces new roles separately, and nothing works before that.
+        for _ in range(50):
+            if all(guild.get_role(role.id) for role in created):
+                return replace(panel, entries=tuple(entries))
+            await asyncio.sleep(0.1)
+        raise RoleError("Discord is slow to create the roles. Try again in a moment.", 503)
+
+    async def _delete_roles(self, roles):
+        for role in roles:
+            try:
+                await role.delete(reason="Reaction Roles: the message could not be saved")
+            except discord.HTTPException as error:
+                self.log.warning("Could not delete the unused role %r: %s", role.name, error)
+
+    @operation
+    async def delete_panel(self, panel_id: int) -> str:
+        guild = self._require_guild()
+        async with self._panel_lock:
+            panel = await self.store.get(panel_id)
+            if panel is None:
+                return ""
+            await self.store.delete(panel.id)
+            removed = await self._remove_message(guild, panel)
+        return "" if removed else "Its message in Discord could not be deleted. Delete it by hand."
 
     # ----------------------------------------------------------------- events
 

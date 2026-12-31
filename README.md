@@ -9,7 +9,7 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 | 🎭 Auto Role | `autorole` | Gives new members up to three roles when they join or once they are verified, and new bots a role of their own. No dashboard page. |
 | 🛡️ AutoMod | `automod` | Removes spam, invite links to other servers and banned words, and times out members who keep going. No dashboard page. |
 | 👋 Welcome | `welcome` | Welcomes new members when they join or once they are verified, with image cards you design on its dashboard page, and says goodbye when they leave. |
-| 🎨 Reaction Roles | `reactionroles` | Members pick their own roles from buttons or a dropdown menu. No dashboard page. |
+| 🎨 Reaction Roles | `reactionroles` | Members react to a message to get a role. Make role questions and polls on its dashboard page, with emoji reactions, buttons or a dropdown menu. |
 | 📜 Server Log | `serverlog` | Tells staff who joins and leaves, and which roles, names and channels change, with who did it. No dashboard page. |
 
 The plugins are written and tested against Doppler commit [`bc21b85`](https://github.com/omka-1337/doppler/commit/bc21b85fc22d7a1433f602bc9e2f2a76a382e03a) (plugin API 2.2).
@@ -135,14 +135,17 @@ Welcome stores the ID and join time of members who joined since it was installed
 
 ## Set up Reaction Roles
 
-1. In **Server Settings > Roles**, put the bot's own role above the roles members may choose, and give the bot Manage Roles. Where you post a panel it needs View Channel, Send Messages and Embed Links.
-2. Run `/role-panel create` with a title. Choose between a button for each role and a dropdown menu, and set a limit if members should not have all of the roles. With a limit of 1, a new choice replaces the old one.
-3. Add each role with `/role-panel add-role`. You can give it an emoji, a short description and a label. Each change shows you a private preview.
-4. Go to the channel where members should see it and run `/role-panel post`.
+1. In **Server Settings > Roles**, put the bot's own role above the roles members may choose, and give the bot Manage Roles.
+2. In the channel for the message, the bot needs View Channel, Send Messages and Embed Links. For emoji reactions it also needs Add Reactions, Read Message History and Manage Messages.
+3. Open the **Reaction Roles** page and pick an example, such as Gender, Notifications or Poll, or start empty.
+4. Give every answer an emoji, a text and a role. "New role with this name" creates the role for you. The preview shows what members will see.
+5. Choose a channel and press **Post**.
 
-With buttons, members press once to get a role and again to remove it. With a dropdown menu, they press **Choose roles** and get a private menu in which their current roles are already selected.
+Members react with 👨 and get the Male role; taking the reaction back takes the role away. You can let them choose only one answer, in which case a new reaction replaces the old one. "No role, only count votes" makes an ordinary poll answer. Instead of reactions, a message can have a button for each role or a private dropdown menu.
 
-**With Verifier:** in the plugin's settings, set **Who can choose roles** to "Only members with the role below" and choose Verifier's verified role as the **role they need**. While Verifier is installed, even if it is turned off, "Everyone on the server" lets nobody choose, so that nobody gets in unverified by accident. If you do want members to choose before verification, pick "Everyone on the server, also before verification" and still set the role they need: panels never hand that role out. If another plugin verifies your members, choose its role in the same way; Reaction Roles only recognises Verifier by itself.
+**With Verifier:** on the page, open **Settings**, set **Who can choose roles** to "Only members with the role below" and choose Verifier's verified role as the **role they need**. While Verifier is installed, even if it is turned off, "Everyone on the server" lets nobody choose, so that nobody gets in unverified by accident. If you do want members to choose before verification, pick "Everyone on the server, also before verification" and still set the role they need: panels never hand that role out. If another plugin verifies your members, choose its role in the same way; Reaction Roles only recognises Verifier by itself.
+
+The same messages, called panels, can be made with commands, also when the source is not trusted and there is no page:
 
 | Command | What it does |
 |---|---|
@@ -154,12 +157,13 @@ With buttons, members press once to get a role and again to remove it. With a dr
 | `/role-panel delete` | Deletes a panel and its message. Run it again with `confirm` to go ahead. |
 
 - All commands need Manage Roles, and staff can only add roles below their own highest role.
-- There can be 25 panels with up to 25 roles each. A posted panel is updated as soon as you change it.
+- There can be 25 messages with up to 25 roles each, or 20 with emoji reactions. A posted message is updated when you save it.
+- A reaction from somebody who may not choose roles yet disappears again. Reactions made while the bot is offline do nothing; members can take them back and react again.
 - Roles with staff permissions, such as Kick Members or Manage Messages, are never given. Permissions that a role has only in certain channels are not checked.
 - Members who still have to accept the server's rules in Discord do that first.
 - Taking a role off a panel, deleting the panel or losing the verified role does not take roles away from members.
 
-Reaction Roles stores the panels and where they are posted. It stores nothing about members.
+Reaction Roles stores the messages and where they are posted. It stores nothing about members.
 
 ## Set up AutoMod
 

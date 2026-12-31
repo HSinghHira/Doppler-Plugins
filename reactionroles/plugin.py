@@ -3,6 +3,7 @@
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
 from .cog import ReactionRolesCog
+from .endpoints import register_endpoints
 from .service import ReactionRolesService
 
 
@@ -16,8 +17,7 @@ class ReactionRolesPlugin(Plugin):
                 ("always", "Everyone on the server, also before verification"),
             ),
             description="With the Verifier plugin installed, \"Everyone on the server\" lets nobody choose, so that "
-                        "nobody gets in unverified. Choose one of the other two. The panels themselves are made in "
-                        "Discord with /role-panel.",
+                        "nobody gets in unverified. Choose one of the other two.",
         ),
         PluginSetting(
             "required_role_id", SettingType.ROLE, default=0, label="Role they need",
@@ -31,6 +31,7 @@ class ReactionRolesPlugin(Plugin):
             self.service = ReactionRolesService(self)
             await self.service.start()
             await self.ctx.add_cog(ReactionRolesCog(self.service))
+            register_endpoints(self, self.service)
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
             # would make the next attempt fail as well.

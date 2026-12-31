@@ -1,0 +1,282 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /panels": {
+      "hold_up": null,
+      "panels": [
+        {
+          "id": "1",
+          "title": "What is your gender?",
+          "description": "React below.\nYou can change your mind at any time.",
+          "colour": "#5865f2",
+          "style": "reactions",
+          "limit": 1,
+          "entries": [
+            {
+              "role": "1234567890123456721",
+              "label": "Male",
+              "emoji": "👨",
+              "description": ""
+            },
+            {
+              "role": "1234567890123456722",
+              "label": "",
+              "emoji": "👩",
+              "description": ""
+            },
+            {
+              "role": "none",
+              "label": "Rather not say",
+              "emoji": "<:doppler:123456789012345678>",
+              "description": "No role"
+            }
+          ],
+          "channel_id": "1234567890123456701",
+          "channel_name": "roles",
+          "problems": []
+        },
+        {
+          "id": "2",
+          "title": "Notifications",
+          "description": "",
+          "colour": "#5865f2",
+          "style": "buttons",
+          "limit": 0,
+          "entries": [
+            {
+              "role": "1234567890123456723",
+              "label": "",
+              "emoji": "🎉",
+              "description": "Parties and game nights"
+            },
+            {
+              "role": "1234567890123456720",
+              "label": "",
+              "emoji": "",
+              "description": ""
+            }
+          ],
+          "channel_id": null,
+          "channel_name": null,
+          "problems": [
+            "@Admin is not given because it has staff permissions: Administrator."
+          ]
+        },
+        {
+          "id": "3",
+          "title": "AVeryLongTitleWithoutAnySpacesAtAllThatHasToWrapSomewhereOnASmallScreen",
+          "description": "",
+          "colour": "#5865f2",
+          "style": "dropdown",
+          "limit": 2,
+          "entries": [
+            {
+              "role": "1234567890123456723",
+              "label": "Events",
+              "emoji": "",
+              "description": ""
+            }
+          ],
+          "channel_id": null,
+          "channel_name": null,
+          "problems": []
+        }
+      ],
+      "limits": {
+        "panels": 25,
+        "roles": 25,
+        "reactions": 20,
+        "title": 100,
+        "description": 1000,
+        "label": 80,
+        "role_description": 80
+      }
+    },
+    "GET /options": {
+      "roles": [
+        {
+          "id": "1234567890123456720",
+          "name": "Admin",
+          "problem": "@Admin is not given because it has staff permissions: Administrator."
+        },
+        {
+          "id": "1234567890123456721",
+          "name": "Male",
+          "problem": null
+        },
+        {
+          "id": "1234567890123456722",
+          "name": "Female <img src=x onerror=alert(1)>",
+          "problem": null
+        },
+        {
+          "id": "1234567890123456723",
+          "name": "Events",
+          "problem": null
+        }
+      ],
+      "channels": [
+        {
+          "id": "1234567890123456701",
+          "name": "roles",
+          "category": "Welcome",
+          "missing": {
+            "reactions": [],
+            "buttons": [],
+            "dropdown": []
+          }
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "general",
+          "category": "",
+          "missing": {
+            "reactions": [],
+            "buttons": [],
+            "dropdown": []
+          }
+        },
+        {
+          "id": "1234567890123456703",
+          "name": "staff",
+          "category": "Team",
+          "missing": {
+            "reactions": [
+              "Add Reactions",
+              "Manage Messages"
+            ],
+            "buttons": [],
+            "dropdown": []
+          }
+        }
+      ],
+      "emojis": [
+        {
+          "text": "<:doppler:123456789012345678>",
+          "name": "doppler",
+          "url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Ccircle cx='4' cy='4' r='4' fill='%23818cf8'/%3E%3C/svg%3E"
+        }
+      ]
+    },
+    "POST /panels/save": {
+      "id": "1",
+      "warning": null
+    },
+    "POST /panels/delete": {
+      "warning": null
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "who",
+          "type": "select",
+          "label": "Who can choose roles",
+          "description": "With the Verifier plugin installed, \"Everyone on the server\" lets nobody choose, so that nobody gets in unverified.",
+          "choices": [
+            {
+              "value": "everyone",
+              "label": "Everyone on the server"
+            },
+            {
+              "value": "role",
+              "label": "Only members with the role below, for example after verification"
+            },
+            {
+              "value": "always",
+              "label": "Everyone on the server, also before verification"
+            }
+          ],
+          "value": "everyone"
+        },
+        {
+          "key": "required_role_id",
+          "type": "role",
+          "label": "Role they need",
+          "description": "For Verifier, choose its verified role.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456721",
+              "label": "@Male",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "who",
+          "type": "select",
+          "label": "Who can choose roles",
+          "description": "With the Verifier plugin installed, \"Everyone on the server\" lets nobody choose, so that nobody gets in unverified.",
+          "choices": [
+            {
+              "value": "everyone",
+              "label": "Everyone on the server"
+            },
+            {
+              "value": "role",
+              "label": "Only members with the role below, for example after verification"
+            },
+            {
+              "value": "always",
+              "label": "Everyone on the server, also before verification"
+            }
+          ],
+          "value": "everyone"
+        },
+        {
+          "key": "required_role_id",
+          "type": "role",
+          "label": "Role they need",
+          "description": "For Verifier, choose its verified role.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456721",
+              "label": "@Male",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        }
+      ],
+      "hold_up": null
+    }
+  },
+  "empty": {
+    "GET /panels": {
+      "hold_up": "Verifier is installed, so nobody can choose roles before you decide how to combine the two.",
+      "panels": [],
+      "limits": {
+        "panels": 25,
+        "roles": 25,
+        "reactions": 20,
+        "title": 100,
+        "description": 1000,
+        "label": 80,
+        "role_description": 80
+      }
+    },
+    "GET /options": {
+      "roles": [],
+      "channels": [],
+      "emojis": []
+    }
+  }
+}
