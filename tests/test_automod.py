@@ -1,8 +1,10 @@
+"""The filters of the Moderation plugin, whose ID is still automod. The rest is in test_moderation.py."""
+
 import asyncio
 import json
 import sys
 import time
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import discord
@@ -41,18 +43,42 @@ class Channel(fakes.TextChannel):
 
 
 class Member(fakes.Member):
+    """A member that can be muted and written to, and tells the plugin about it as Discord does."""
+
     timed_out = None
+    timed_out_until = None
     timeout_error = None
+    dm_error = None
+    global_name = None
+    display_avatar = None
+
+    def __init__(self, guild, name, **options):
+        super().__init__(guild, name, **options)
+        self.name = name.lower()
+        self.private = []
+
+    @staticmethod
+    def _now():
+        return datetime.fromtimestamp(time.time(), UTC)  # Tests move this clock.
 
     def is_timed_out(self):
-        return self.timed_out is not None
+        return self.timed_out_until is not None and self.timed_out_until > self._now()
 
     async def timeout(self, until, *, reason):
         await asyncio.sleep(0)
         if self.timeout_error:
             raise self.timeout_error
-        assert self.timed_out is None
-        self.timed_out = (until, reason)
+        before = SimpleNamespace(timed_out_until=self.timed_out_until)
+        self.timed_out = until and (until, reason)
+        self.timed_out_until = until and self._now() + until
+        for listener in self.guild.bot.extra_events.get("on_member_update", []):
+            self.guild.tasks.append(asyncio.create_task(listener(before, self)))
+
+    async def send(self, content, *, allowed_mentions):
+        if self.dm_error:
+            raise self.dm_error
+        assert allowed_mentions.to_dict() == {"parse": []}
+        self.private.append(content)
 
 
 class Posted:
@@ -95,7 +121,12 @@ class Harness:
         self.guild.channels = [self.general, self.other, self.logs]
         self.guild.text_channels = list(self.guild.channels)
         self.guild.vanity_url_code = None
-        self.guild.me.guild_permissions = discord.Permissions(moderate_members=True)
+        self.guild.name = "Test"
+        self.guild.tasks = []
+        self.guild.me.roles = [self.guild.role("Doppler", position=50)]
+        self.guild.me.guild_permissions = discord.Permissions(
+            moderate_members=True, kick_members=True, ban_members=True
+        )
         self.robin = Member(self.guild, "Robin")
         self.admin = Member(self.guild, "Sam", manage_guild=True)
         self.guild.members = [self.robin, self.admin]
@@ -104,7 +135,8 @@ class Harness:
         self.bot.fetch_invite = self.fetch_invite
 
     plugin = property(lambda self: self.registry.loaded["automod"].instance)
-    service = property(lambda self: self.bot.get_cog("AutoModCog").service)
+    checker = property(lambda self: self.plugin.checker)
+    store = property(lambda self: self.plugin.moderation.store)
 
     async def fetch_invite(self, code, *, with_counts):
         self.lookups.append(code)
@@ -142,8 +174,8 @@ class Harness:
         ]
 
     async def command(self, name, user=None, **arguments):
-        cog = self.bot.get_cog("AutoModCog")
-        command = {command.name: command for command in cog.walk_app_commands()}[name]
+        cog = self.bot.get_cog("Hira Moderation commands")
+        command = {command.qualified_name: command for command in cog.walk_app_commands()}[f"automod {name}"]
         interaction = fakes.Interaction(user or self.admin, self.general)
         try:
             for check in command.checks:
@@ -167,7 +199,7 @@ async def test_reloading_leaves_nothing_behind(automod):
     for trusted in (False, True):
         automod.doppler.set_trusted(trusted)
         assert await automod.registry.reload("automod")
-        assert [command.name for command in automod.bot.tree.get_commands()] == ["automod"]
+        assert len(automod.bot.tree.get_commands()) == 13
         assert (await automod.post("badword")).gone
         assert len(automod.logs.messages) == 1
         automod.logs.messages.clear()
@@ -181,7 +213,7 @@ async def test_reloading_leaves_nothing_behind(automod):
 ])
 async def test_banned_words(automod, text):
     assert (await automod.post(text)).gone
-    assert automod.reports()[0][0] == "🛡️ Banned word"
+    assert automod.reports()[0][0] == "🛡️ Banned words"
 
 
 @pytest.mark.parametrize("text", ["badwords", "notspam", "very kind, not rude", "c", "", "*", "snake_case", "🛡️"])
@@ -271,7 +303,7 @@ async def test_members_are_counted_separately(automod):
 async def test_repeated_text_and_files(automod):
     messages = [await automod.post("Free  NITRO", seconds=-20 + number * 6) for number in range(4)]
     assert all(message.gone for message in messages)
-    assert automod.reports()[0][0] == "🛡️ Repeated message"
+    assert automod.reports()[0][0] == "🛡️ Repeated messages"
     kim = Member(automod.guild, "Kim")
     automod.guild.members.append(kim)
     pictures = [await automod.post("", author=kim, files=["a.png"], seconds=-20 + n * 6) for n in range(4)]
@@ -292,14 +324,14 @@ async def test_limits_can_be_turned_off(automod):
     await automod.set(spam_messages=0, repeat_limit=0, mention_limit=0)
     for _ in range(20):
         assert not (await automod.post("hi", mentions=range(60))).gone
-    assert (await automod.command("status")).count("off") == 3
+    assert (await automod.command("status")).count("off") == 9
 
 
 async def test_values_out_of_range(automod):
     await automod.set(spam_messages=1, spam_seconds=-5, repeat_limit=1, timeout_minutes=10**9, timeout_after=1)
     assert not (await automod.post("one")).gone
     assert (await automod.post("badword")).gone
-    assert automod.robin.timed_out[0] == timedelta(days=28)
+    assert automod.robin.timed_out[0] == timedelta(days=28, seconds=-60)
 
 
 async def test_edits(automod):
@@ -344,12 +376,12 @@ async def test_who_and_what_is_not_checked(automod):
 async def test_a_member_who_left_is_still_checked(automod):
     automod.guild.members.remove(automod.robin)
     await automod.set(timeout_after=1)
-    user = SimpleNamespace(id=automod.robin.id, bot=False, guild=automod.guild, mention="<@1>")
+    user = SimpleNamespace(id=automod.robin.id, bot=False, guild=automod.guild, mention="<@1>", name="robin")
     assert (await automod.post("badword", author=user)).gone
 
 
 async def test_ignored_channels(automod):
-    assert "ignores" in await automod.command("ignore", channel=automod.other)
+    assert "ignore" in await automod.command("ignore", channel=automod.other)
     assert not (await automod.post("badword", channel=automod.other)).gone
     # A real thread refuses to name its category while its channel is unknown.
     thread = fakes.Thread(automod.other, "Thread", discord.ChannelType.public_thread, True)
@@ -360,7 +392,7 @@ async def test_ignored_channels(automod):
     assert automod.other.mention in await automod.command("status")
     assert await automod.registry.reload("automod")
     assert not (await automod.post("badword", channel=automod.other)).gone
-    assert "checks" in await automod.command("ignore", channel=automod.other, ignored=False)
+    assert "check" in await automod.command("ignore", channel=automod.other, ignored=False)
     assert (await automod.post("badword", channel=automod.other)).gone
 
 
@@ -386,19 +418,19 @@ async def test_timeout_after_repeated_violations(automod):
         await automod.post("badword")
     assert automod.robin.timed_out is None
     await automod.post(INVITE + "theirs")
-    assert automod.robin.timed_out == (timedelta(minutes=10), "AutoMod: Invite link")
-    assert "Timed out for 10 minutes" in automod.reports()[-1][2]["Result"]
+    assert automod.robin.timed_out == (timedelta(minutes=10), "Automatic: 3 warnings within 1 hour")
+    assert "Muted until" in automod.reports()[-1][2]["Result"]
     # A running timeout is not replaced.
     for number in range(3):
         await automod.post(f"badword {number}")
-    assert "Timed out" not in automod.reports()[-1][2]["Result"]
+    assert "Muted" not in automod.reports()[-1][2]["Result"]
 
 
 async def test_simultaneous_violations_cause_one_timeout(automod):
     await automod.set(timeout_after=2)
     await asyncio.gather(*(automod.post(f"badword {number}") for number in range(3)))
     assert automod.robin.timed_out
-    assert [("Timed out" in fields["Result"]) for _, _, fields in automod.reports()].count(True) == 1
+    assert [("Muted" in fields.get("Result", "")) for _, _, fields in automod.reports()].count(True) == 1
 
 
 async def test_old_violations_do_not_count(automod, monkeypatch):
@@ -414,7 +446,6 @@ async def test_missing_permissions(automod, caplog):
     await automod.set(timeout_after=1)
     automod.general.deny(automod.guild.me, "manage_messages")
     automod.guild.me.guild_permissions = discord.Permissions.none()
-    automod.robin.timeout_error = fakes.forbidden()
     for _ in range(2):
         assert not (await automod.post("badword")).gone
     result = automod.reports()[0][2]["Result"]
@@ -422,7 +453,7 @@ async def test_missing_permissions(automod, caplog):
     assert automod.general.notices == []  # It would claim that the message is gone.
     assert sum("Manage Messages" in record.message for record in caplog.records) == 1
     status = await automod.command("status")
-    assert f"cannot delete messages in {automod.general.mention}." in status and "Timeout Members" in status
+    assert "cannot delete messages in #general." in status and "Timeout Members" in status
 
 
 async def test_notice_does_not_repeat_the_word_or_flood(automod):
@@ -449,7 +480,7 @@ async def test_works_without_a_log_channel(automod, problem):
     if problem == "forbidden":
         automod.logs.send_error = fakes.forbidden()
     else:
-        automod.guild.channels.append(SimpleNamespace(id=7, mention="<#7>"))
+        automod.guild.channels.append(SimpleNamespace(id=7, mention="<#7>", name="voice"))
         await automod.set(log_channel_id={"none": 0, "deleted": 5, "voice": 7}[problem])
     assert (await automod.post("badword")).gone
     if problem in ("deleted", "voice"):
@@ -458,7 +489,8 @@ async def test_works_without_a_log_channel(automod, problem):
 
 async def test_status(automod):
     status = await automod.command("status")
-    assert "**Banned words:** 5" in status and "10 min after 3 violations" in status and "⚠️" not in status
+    assert "**Banned words:** 5" in status and "⚠️" not in status
+    assert "10 minutes after 3 warnings within 1 hour" in status
     automod.logs.denied.clear()
     await automod.set(exempt_role_id=automod.guild.id)
     status = await automod.command("status")
@@ -468,7 +500,7 @@ async def test_status(automod):
 async def test_test_command(automod):
     assert "Banned word" in await automod.command("test", text="a badword")
     assert "Invite link" in await automod.command("test", text=INVITE + "theirs")
-    assert "would stay" in await automod.command("test", text="hello")
+    assert "No filter objects" in await automod.command("test", text="hello")
     assert automod.logs.messages == []
 
 
@@ -481,9 +513,9 @@ async def test_commands_need_manage_server(automod):
 
 
 async def test_idle_members_are_forgotten(automod, monkeypatch):
-    monkeypatch.setitem(vars(sys.modules["doppler_plugins.automod.service"]), "MAX_MEMBERS", 2)
+    monkeypatch.setitem(vars(sys.modules["doppler_plugins.automod.checker"]), "MAX_MEMBERS", 2)
     for name in ("A", "B", "C"):
         member = Member(automod.guild, name)
         automod.guild.members.append(member)
         await automod.post("hi", author=member, seconds=-100)
-    assert len(automod.service._recent) == 1
+    assert len(automod.checker._recent) == 1

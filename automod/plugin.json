@@ -1,13 +1,18 @@
 {
   "id": "automod",
-  "name": "AutoMod",
-  "version": "1.0.0",
+  "name": "Moderation",
+  "version": "2.0.0",
   "api_version": "2.1",
-  "description": "Removes spam, invite links to other servers and banned words, and times out members who keep going.",
+  "description": "Warnings with a history, mutes, kicks and temporary bans, filters for spam, links and banned words, punishments for repeat offenders, and a log of edited and deleted messages.",
   "author": "Hira",
   "icon": "🛡️",
   "entrypoint": "plugin.py",
   "homepage": "https://github.com/HSinghHira/Doppler-Plugins",
   "requirements": [],
-  "default_enabled": true
+  "default_enabled": true,
+  "page": {
+    "title": "Moderation",
+    "entry": "page.html",
+    "icon": "🛡️"
+  }
 }

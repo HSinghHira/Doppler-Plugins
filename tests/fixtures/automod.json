@@ -1,0 +1,1156 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "clash": null,
+      "problems": [
+        "The bot cannot delete messages in #staff. It needs Manage Messages."
+      ],
+      "totals": {
+        "warn": 14,
+        "mute": 4,
+        "kick": 1,
+        "ban": 2
+      },
+      "recent": [
+        {
+          "id": 48,
+          "user_id": "1234567890123456706",
+          "user_name": "robin",
+          "action": "mute",
+          "reason": "3 warnings within 1 hour",
+          "by_name": "Automatic",
+          "created_at": 1798699400,
+          "ends_at": 1798700000
+        },
+        {
+          "id": 47,
+          "user_id": "1234567890123456706",
+          "user_name": "robin",
+          "action": "warn",
+          "reason": "Invite links: discord.gg/example",
+          "by_name": "Automatic",
+          "created_at": 1798699395,
+          "ends_at": null
+        },
+        {
+          "id": 46,
+          "user_id": "1234567890123456707",
+          "user_name": "kim",
+          "action": "ban",
+          "reason": "Sold fake giveaways",
+          "by_name": "sam",
+          "created_at": 1798692800,
+          "ends_at": 1799218400
+        },
+        {
+          "id": 45,
+          "user_id": "1234567890123456706",
+          "user_name": "robin",
+          "action": "warn",
+          "reason": "Please keep it friendly",
+          "by_name": "alex",
+          "created_at": 1798691000,
+          "ends_at": null
+        },
+        {
+          "id": 44,
+          "user_id": "1234567890123456708",
+          "user_name": "AVeryLongMemberNameWithoutAnySpaces <img src=x onerror=alert(1)>",
+          "action": "unmute",
+          "reason": "",
+          "by_name": "Dashboard",
+          "created_at": 1798610000,
+          "ends_at": null
+        },
+        {
+          "id": 43,
+          "user_id": "1234567890123456708",
+          "user_name": "olli",
+          "action": "kick",
+          "reason": "Advertising after two warnings",
+          "by_name": "alex",
+          "created_at": 1798520000,
+          "ends_at": null
+        }
+      ],
+      "running": [
+        {
+          "user_id": "1234567890123456707",
+          "user_name": "kim",
+          "kind": "ban",
+          "ends_at": 1799218400
+        },
+        {
+          "user_id": "1234567890123456708",
+          "user_name": "olli",
+          "kind": "mute",
+          "ends_at": null
+        }
+      ]
+    },
+    "GET /members": {
+      "members": [
+        {
+          "id": "1234567890123456706",
+          "name": "robin",
+          "display_name": "Robin",
+          "here": true,
+          "warnings": 2
+        },
+        {
+          "id": "1234567890123456707",
+          "name": "kim",
+          "display_name": "kim",
+          "here": false,
+          "warnings": 0
+        }
+      ]
+    },
+    "GET /member": {
+      "id": "1234567890123456706",
+      "name": "robin",
+      "display_name": "Robin",
+      "here": true,
+      "bot": false,
+      "joined_at": 1789700000,
+      "muted_until": 1798700600,
+      "muted": true,
+      "immune": false,
+      "count": {
+        "warn": 2,
+        "mute": 1
+      },
+      "running": [],
+      "cases": [
+        {
+          "id": 48,
+          "user_id": "1234567890123456706",
+          "user_name": "robin",
+          "action": "mute",
+          "reason": "3 warnings within 1 hour",
+          "by_name": "Automatic",
+          "created_at": 1798699400,
+          "ends_at": 1798700000
+        },
+        {
+          "id": 47,
+          "user_id": "1234567890123456706",
+          "user_name": "robin",
+          "action": "warn",
+          "reason": "Invite links: discord.gg/example",
+          "by_name": "Automatic",
+          "created_at": 1798699395,
+          "ends_at": null
+        },
+        {
+          "id": 45,
+          "user_id": "1234567890123456706",
+          "user_name": "robin",
+          "action": "warn",
+          "reason": "Please keep it friendly",
+          "by_name": "alex",
+          "created_at": 1798691000,
+          "ends_at": null
+        }
+      ]
+    },
+    "GET /member?id=1234567890123456707": {
+      "id": "1234567890123456707",
+      "name": "kim",
+      "display_name": "kim",
+      "here": false,
+      "bot": false,
+      "joined_at": null,
+      "muted_until": null,
+      "muted": false,
+      "immune": false,
+      "count": {
+        "ban": 1
+      },
+      "running": [
+        {
+          "user_id": "1234567890123456707",
+          "user_name": "kim",
+          "kind": "ban",
+          "ends_at": 1799218400
+        }
+      ],
+      "cases": [
+        {
+          "id": 46,
+          "user_id": "1234567890123456707",
+          "user_name": "kim",
+          "action": "ban",
+          "reason": "Sold fake giveaways",
+          "by_name": "sam",
+          "created_at": 1798692800,
+          "ends_at": 1799218400
+        }
+      ]
+    },
+    "POST /act": {
+      "message": "✅ Muted **robin** until <t:1798703600:f>. Entry #49.\nThey could not be told, because they do not accept private messages."
+    },
+    "POST /history/remove": {
+      "message": "✅ Removed entry #45 of **robin**. A mute or ban that is running goes on."
+    },
+    "POST /history/clear": {
+      "message": "✅ Deleted 3 entries and 0 saved messages of <@1234567890123456706>. A mute or ban that is running goes on."
+    },
+    "POST /test": {
+      "found": [
+        {
+          "rule": "invites",
+          "name": "Invite links",
+          "detail": "discord.gg/example",
+          "action": "both"
+        }
+      ]
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "log_channel_id",
+          "type": "channel",
+          "label": "Log channel",
+          "description": "Optional. A private text channel where staff see every warning, punishment and removed message.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457741",
+              "label": "#general",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457742",
+              "label": "#showcase",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457743",
+              "label": "#mod-log",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123457743"
+        },
+        {
+          "key": "dm_member",
+          "type": "bool",
+          "label": "Tell members about punishments",
+          "description": "Sends a private message with the reason when somebody is warned by staff, muted, kicked or banned.",
+          "value": true
+        },
+        {
+          "key": "exempt_role_id",
+          "type": "role",
+          "label": "Role that is never checked",
+          "description": "Optional. Bots, administrators, members with Manage Messages and immune roles are never checked either.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457750",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457751",
+              "label": "@Artist",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457752",
+              "label": "@Member",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "notify",
+          "type": "bool",
+          "label": "Tell the member",
+          "description": "Posts a short notice in the channel and deletes it after 10 seconds.",
+          "value": true
+        },
+        {
+          "key": "banned_words",
+          "type": "text",
+          "label": "Banned words",
+          "description": "One word or phrase per line, or separated by commas. Only whole words count. Put * at the start or end to include longer words: spam* also finds spammer.",
+          "value": "badword\nspam*"
+        },
+        {
+          "key": "block_invites",
+          "type": "bool",
+          "label": "Do not allow invite links",
+          "description": "Invites to this server are always allowed.",
+          "value": true
+        },
+        {
+          "key": "allowed_invites",
+          "type": "text",
+          "label": "Allowed invites",
+          "description": "Invite links to other servers that members may post, one per line.",
+          "value": ""
+        },
+        {
+          "key": "block_links",
+          "type": "bool",
+          "label": "Do not allow links to websites",
+          "description": "Links to Discord itself are always allowed.",
+          "value": true
+        },
+        {
+          "key": "allowed_links",
+          "type": "text",
+          "label": "Allowed websites",
+          "description": "One per line, such as youtube.com. Their subdomains are included. GIFs that members pick in Discord are links too.",
+          "value": "tenor.com\ngiphy.com\nklipy.com"
+        },
+        {
+          "key": "spam_messages",
+          "type": "int",
+          "label": "Spam: number of messages",
+          "description": "This many messages in a row, within the time below, count as spam. At least 3; 0 turns it off.",
+          "min": 0,
+          "max": 50,
+          "value": 6
+        },
+        {
+          "key": "spam_seconds",
+          "type": "int",
+          "label": "Spam: within this many seconds",
+          "description": "",
+          "min": 1,
+          "max": 60,
+          "value": 5
+        },
+        {
+          "key": "repeat_limit",
+          "type": "int",
+          "label": "Same message repeated",
+          "description": "How often a member may not send the same message or file within 30 seconds, in any channel. At least 2; 0 turns it off.",
+          "min": 0,
+          "max": 20,
+          "value": 4
+        },
+        {
+          "key": "mention_limit",
+          "type": "int",
+          "label": "Most mentions in one message",
+          "description": "Members and roles count. 0 turns it off.",
+          "min": 0,
+          "max": 50,
+          "value": 8
+        },
+        {
+          "key": "caps_percent",
+          "type": "int",
+          "label": "Capital letters in percent",
+          "description": "Messages with at least this share of capitals. 70 is a good start and 50 the lowest. Messages with fewer than 10 letters are left alone. 0 turns it off.",
+          "min": 0,
+          "max": 100,
+          "value": 70
+        },
+        {
+          "key": "emoji_limit",
+          "type": "int",
+          "label": "Most emojis in one message",
+          "description": "0 turns it off.",
+          "min": 0,
+          "max": 100,
+          "value": 0
+        },
+        {
+          "key": "spoiler_limit",
+          "type": "int",
+          "label": "Most spoilers in one message",
+          "description": "0 turns it off.",
+          "min": 0,
+          "max": 50,
+          "value": 0
+        },
+        {
+          "key": "block_zalgo",
+          "type": "bool",
+          "label": "Do not allow distorted text",
+          "description": "",
+          "value": false
+        },
+        {
+          "key": "timeout_after",
+          "type": "int",
+          "label": "Mute after this many warnings",
+          "description": "Warnings from staff and from filters count together. After a mute, counting starts again. 0 never mutes anybody automatically.",
+          "min": 0,
+          "max": 20,
+          "value": 3
+        },
+        {
+          "key": "timeout_hours",
+          "type": "int",
+          "label": "Mute: warnings within this many hours",
+          "description": "",
+          "min": 1,
+          "max": 720,
+          "value": 1
+        },
+        {
+          "key": "timeout_minutes",
+          "type": "int",
+          "label": "Mute: length in minutes",
+          "description": "At most 28 days, which is 40320 minutes.",
+          "min": 1,
+          "max": 40320,
+          "value": 10
+        },
+        {
+          "key": "kick_after",
+          "type": "int",
+          "label": "Kick after this many warnings",
+          "description": "0 never kicks anybody automatically.",
+          "min": 0,
+          "max": 50,
+          "value": 0
+        },
+        {
+          "key": "ban_after",
+          "type": "int",
+          "label": "Ban after this many warnings",
+          "description": "0 never bans anybody automatically.",
+          "min": 0,
+          "max": 50,
+          "value": 0
+        },
+        {
+          "key": "ban_days",
+          "type": "int",
+          "label": "Ban: length in days",
+          "description": "0 bans for good.",
+          "min": 0,
+          "max": 365,
+          "value": 0
+        },
+        {
+          "key": "count_days",
+          "type": "int",
+          "label": "Kick and ban: warnings within this many days",
+          "description": "",
+          "min": 1,
+          "max": 365,
+          "value": 30
+        },
+        {
+          "key": "log_messages",
+          "type": "bool",
+          "label": "Log edited and deleted messages",
+          "description": "While this is on, the bot stores a copy of every new message, because Discord does not say what a deleted message was. Turning it off deletes the copies. Tell your members about it.",
+          "value": false
+        },
+        {
+          "key": "message_log_channel_id",
+          "type": "channel",
+          "label": "Channel for edited and deleted messages",
+          "description": "Optional. A private text channel. Without one, the log channel is used.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457741",
+              "label": "#general",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457742",
+              "label": "#showcase",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457743",
+              "label": "#mod-log",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "message_days",
+          "type": "int",
+          "label": "Keep copies of messages for this many days",
+          "description": "Edits and deletions of older messages are not logged.",
+          "min": 1,
+          "max": 30,
+          "value": 7
+        },
+        {
+          "key": "history_days",
+          "type": "int",
+          "label": "Keep the history for this many days",
+          "description": "Older warnings and punishments are deleted. 0 keeps them until somebody removes them.",
+          "min": 0,
+          "max": 3650,
+          "value": 365
+        }
+      ],
+      "rules": [
+        {
+          "id": "words",
+          "name": "Banned words",
+          "description": "Words and phrases that members may not write.",
+          "keys": [
+            "banned_words"
+          ],
+          "action": "both",
+          "channels": [],
+          "roles": []
+        },
+        {
+          "id": "invites",
+          "name": "Invite links",
+          "description": "Invites to other servers.",
+          "keys": [
+            "block_invites",
+            "allowed_invites"
+          ],
+          "action": "both",
+          "channels": [],
+          "roles": []
+        },
+        {
+          "id": "links",
+          "name": "Links",
+          "description": "Addresses of websites.",
+          "keys": [
+            "block_links",
+            "allowed_links"
+          ],
+          "action": "both",
+          "channels": [
+            "1234567890123457742"
+          ],
+          "roles": [
+            "1234567890123457751"
+          ]
+        },
+        {
+          "id": "spam",
+          "name": "Spam",
+          "description": "Many messages in a short time, also across channels.",
+          "keys": [
+            "spam_messages",
+            "spam_seconds"
+          ],
+          "action": "both",
+          "channels": [],
+          "roles": []
+        },
+        {
+          "id": "repeat",
+          "name": "Repeated messages",
+          "description": "The same text or file again and again.",
+          "keys": [
+            "repeat_limit"
+          ],
+          "action": "both",
+          "channels": [],
+          "roles": []
+        },
+        {
+          "id": "mentions",
+          "name": "Mentions",
+          "description": "Messages that notify many people.",
+          "keys": [
+            "mention_limit"
+          ],
+          "action": "both",
+          "channels": [],
+          "roles": []
+        },
+        {
+          "id": "caps",
+          "name": "Capital letters",
+          "description": "Messages that SHOUT.",
+          "keys": [
+            "caps_percent"
+          ],
+          "action": "both",
+          "channels": [],
+          "roles": []
+        },
+        {
+          "id": "emojis",
+          "name": "Emojis",
+          "description": "Messages full of emojis.",
+          "keys": [
+            "emoji_limit"
+          ],
+          "action": "both",
+          "channels": [],
+          "roles": []
+        },
+        {
+          "id": "spoilers",
+          "name": "Spoilers",
+          "description": "Messages with many hidden parts.",
+          "keys": [
+            "spoiler_limit"
+          ],
+          "action": "both",
+          "channels": [],
+          "roles": []
+        },
+        {
+          "id": "zalgo",
+          "name": "Distorted text",
+          "description": "Letters buried under stacked accents, also called zalgo.",
+          "keys": [
+            "block_zalgo"
+          ],
+          "action": "both",
+          "channels": [],
+          "roles": []
+        }
+      ],
+      "everywhere": [
+        "exempt_role_id",
+        "notify"
+      ],
+      "lists": {
+        "ignored_channels": [],
+        "immune_roles": [
+          "1234567890123457750"
+        ],
+        "unlogged_channels": []
+      },
+      "options": {
+        "channels": [
+          {
+            "id": "1234567890123457741",
+            "name": "#general"
+          },
+          {
+            "id": "1234567890123457742",
+            "name": "#showcase"
+          },
+          {
+            "id": "1234567890123457743",
+            "name": "#mod-log"
+          }
+        ],
+        "roles": [
+          {
+            "id": "1234567890123457750",
+            "name": "@Staff"
+          },
+          {
+            "id": "1234567890123457751",
+            "name": "@Artist"
+          },
+          {
+            "id": "1234567890123457752",
+            "name": "@Member"
+          }
+        ]
+      }
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "log_channel_id",
+          "type": "channel",
+          "label": "Log channel",
+          "description": "Optional. A private text channel where staff see every warning, punishment and removed message.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457741",
+              "label": "#general",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457742",
+              "label": "#showcase",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457743",
+              "label": "#mod-log",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123457743"
+        },
+        {
+          "key": "dm_member",
+          "type": "bool",
+          "label": "Tell members about punishments",
+          "description": "Sends a private message with the reason when somebody is warned by staff, muted, kicked or banned.",
+          "value": true
+        },
+        {
+          "key": "exempt_role_id",
+          "type": "role",
+          "label": "Role that is never checked",
+          "description": "Optional. Bots, administrators, members with Manage Messages and immune roles are never checked either.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457750",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457751",
+              "label": "@Artist",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457752",
+              "label": "@Member",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "notify",
+          "type": "bool",
+          "label": "Tell the member",
+          "description": "Posts a short notice in the channel and deletes it after 10 seconds.",
+          "value": true
+        },
+        {
+          "key": "banned_words",
+          "type": "text",
+          "label": "Banned words",
+          "description": "One word or phrase per line, or separated by commas. Only whole words count. Put * at the start or end to include longer words: spam* also finds spammer.",
+          "value": "badword\nspam*"
+        },
+        {
+          "key": "block_invites",
+          "type": "bool",
+          "label": "Do not allow invite links",
+          "description": "Invites to this server are always allowed.",
+          "value": true
+        },
+        {
+          "key": "allowed_invites",
+          "type": "text",
+          "label": "Allowed invites",
+          "description": "Invite links to other servers that members may post, one per line.",
+          "value": ""
+        },
+        {
+          "key": "block_links",
+          "type": "bool",
+          "label": "Do not allow links to websites",
+          "description": "Links to Discord itself are always allowed.",
+          "value": true
+        },
+        {
+          "key": "allowed_links",
+          "type": "text",
+          "label": "Allowed websites",
+          "description": "One per line, such as youtube.com. Their subdomains are included. GIFs that members pick in Discord are links too.",
+          "value": "tenor.com\ngiphy.com\nklipy.com"
+        },
+        {
+          "key": "spam_messages",
+          "type": "int",
+          "label": "Spam: number of messages",
+          "description": "This many messages in a row, within the time below, count as spam. At least 3; 0 turns it off.",
+          "min": 0,
+          "max": 50,
+          "value": 6
+        },
+        {
+          "key": "spam_seconds",
+          "type": "int",
+          "label": "Spam: within this many seconds",
+          "description": "",
+          "min": 1,
+          "max": 60,
+          "value": 5
+        },
+        {
+          "key": "repeat_limit",
+          "type": "int",
+          "label": "Same message repeated",
+          "description": "How often a member may not send the same message or file within 30 seconds, in any channel. At least 2; 0 turns it off.",
+          "min": 0,
+          "max": 20,
+          "value": 4
+        },
+        {
+          "key": "mention_limit",
+          "type": "int",
+          "label": "Most mentions in one message",
+          "description": "Members and roles count. 0 turns it off.",
+          "min": 0,
+          "max": 50,
+          "value": 8
+        },
+        {
+          "key": "caps_percent",
+          "type": "int",
+          "label": "Capital letters in percent",
+          "description": "Messages with at least this share of capitals. 70 is a good start and 50 the lowest. Messages with fewer than 10 letters are left alone. 0 turns it off.",
+          "min": 0,
+          "max": 100,
+          "value": 70
+        },
+        {
+          "key": "emoji_limit",
+          "type": "int",
+          "label": "Most emojis in one message",
+          "description": "0 turns it off.",
+          "min": 0,
+          "max": 100,
+          "value": 0
+        },
+        {
+          "key": "spoiler_limit",
+          "type": "int",
+          "label": "Most spoilers in one message",
+          "description": "0 turns it off.",
+          "min": 0,
+          "max": 50,
+          "value": 0
+        },
+        {
+          "key": "block_zalgo",
+          "type": "bool",
+          "label": "Do not allow distorted text",
+          "description": "",
+          "value": false
+        },
+        {
+          "key": "timeout_after",
+          "type": "int",
+          "label": "Mute after this many warnings",
+          "description": "Warnings from staff and from filters count together. After a mute, counting starts again. 0 never mutes anybody automatically.",
+          "min": 0,
+          "max": 20,
+          "value": 3
+        },
+        {
+          "key": "timeout_hours",
+          "type": "int",
+          "label": "Mute: warnings within this many hours",
+          "description": "",
+          "min": 1,
+          "max": 720,
+          "value": 1
+        },
+        {
+          "key": "timeout_minutes",
+          "type": "int",
+          "label": "Mute: length in minutes",
+          "description": "At most 28 days, which is 40320 minutes.",
+          "min": 1,
+          "max": 40320,
+          "value": 10
+        },
+        {
+          "key": "kick_after",
+          "type": "int",
+          "label": "Kick after this many warnings",
+          "description": "0 never kicks anybody automatically.",
+          "min": 0,
+          "max": 50,
+          "value": 0
+        },
+        {
+          "key": "ban_after",
+          "type": "int",
+          "label": "Ban after this many warnings",
+          "description": "0 never bans anybody automatically.",
+          "min": 0,
+          "max": 50,
+          "value": 0
+        },
+        {
+          "key": "ban_days",
+          "type": "int",
+          "label": "Ban: length in days",
+          "description": "0 bans for good.",
+          "min": 0,
+          "max": 365,
+          "value": 0
+        },
+        {
+          "key": "count_days",
+          "type": "int",
+          "label": "Kick and ban: warnings within this many days",
+          "description": "",
+          "min": 1,
+          "max": 365,
+          "value": 30
+        },
+        {
+          "key": "log_messages",
+          "type": "bool",
+          "label": "Log edited and deleted messages",
+          "description": "While this is on, the bot stores a copy of every new message, because Discord does not say what a deleted message was. Turning it off deletes the copies. Tell your members about it.",
+          "value": false
+        },
+        {
+          "key": "message_log_channel_id",
+          "type": "channel",
+          "label": "Channel for edited and deleted messages",
+          "description": "Optional. A private text channel. Without one, the log channel is used.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457741",
+              "label": "#general",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457742",
+              "label": "#showcase",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457743",
+              "label": "#mod-log",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "message_days",
+          "type": "int",
+          "label": "Keep copies of messages for this many days",
+          "description": "Edits and deletions of older messages are not logged.",
+          "min": 1,
+          "max": 30,
+          "value": 7
+        },
+        {
+          "key": "history_days",
+          "type": "int",
+          "label": "Keep the history for this many days",
+          "description": "Older warnings and punishments are deleted. 0 keeps them until somebody removes them.",
+          "min": 0,
+          "max": 3650,
+          "value": 365
+        }
+      ],
+      "rules": [
+        {
+          "id": "words",
+          "name": "Banned words",
+          "description": "Words and phrases that members may not write.",
+          "keys": [
+            "banned_words"
+          ],
+          "action": "both",
+          "channels": [],
+          "roles": []
+        },
+        {
+          "id": "invites",
+          "name": "Invite links",
+          "description": "Invites to other servers.",
+          "keys": [
+            "block_invites",
+            "allowed_invites"
+          ],
+          "action": "both",
+          "channels": [],
+          "roles": []
+        },
+        {
+          "id": "links",
+          "name": "Links",
+          "description": "Addresses of websites.",
+          "keys": [
+            "block_links",
+            "allowed_links"
+          ],
+          "action": "both",
+          "channels": [
+            "1234567890123457742"
+          ],
+          "roles": [
+            "1234567890123457751"
+          ]
+        },
+        {
+          "id": "spam",
+          "name": "Spam",
+          "description": "Many messages in a short time, also across channels.",
+          "keys": [
+            "spam_messages",
+            "spam_seconds"
+          ],
+          "action": "both",
+          "channels": [],
+          "roles": []
+        },
+        {
+          "id": "repeat",
+          "name": "Repeated messages",
+          "description": "The same text or file again and again.",
+          "keys": [
+            "repeat_limit"
+          ],
+          "action": "both",
+          "channels": [],
+          "roles": []
+        },
+        {
+          "id": "mentions",
+          "name": "Mentions",
+          "description": "Messages that notify many people.",
+          "keys": [
+            "mention_limit"
+          ],
+          "action": "both",
+          "channels": [],
+          "roles": []
+        },
+        {
+          "id": "caps",
+          "name": "Capital letters",
+          "description": "Messages that SHOUT.",
+          "keys": [
+            "caps_percent"
+          ],
+          "action": "both",
+          "channels": [],
+          "roles": []
+        },
+        {
+          "id": "emojis",
+          "name": "Emojis",
+          "description": "Messages full of emojis.",
+          "keys": [
+            "emoji_limit"
+          ],
+          "action": "both",
+          "channels": [],
+          "roles": []
+        },
+        {
+          "id": "spoilers",
+          "name": "Spoilers",
+          "description": "Messages with many hidden parts.",
+          "keys": [
+            "spoiler_limit"
+          ],
+          "action": "both",
+          "channels": [],
+          "roles": []
+        },
+        {
+          "id": "zalgo",
+          "name": "Distorted text",
+          "description": "Letters buried under stacked accents, also called zalgo.",
+          "keys": [
+            "block_zalgo"
+          ],
+          "action": "both",
+          "channels": [],
+          "roles": []
+        }
+      ],
+      "everywhere": [
+        "exempt_role_id",
+        "notify"
+      ],
+      "lists": {
+        "ignored_channels": [],
+        "immune_roles": [
+          "1234567890123457750"
+        ],
+        "unlogged_channels": []
+      },
+      "options": {
+        "channels": [
+          {
+            "id": "1234567890123457741",
+            "name": "#general"
+          },
+          {
+            "id": "1234567890123457742",
+            "name": "#showcase"
+          },
+          {
+            "id": "1234567890123457743",
+            "name": "#mod-log"
+          }
+        ],
+        "roles": [
+          {
+            "id": "1234567890123457750",
+            "name": "@Staff"
+          },
+          {
+            "id": "1234567890123457751",
+            "name": "@Artist"
+          },
+          {
+            "id": "1234567890123457752",
+            "name": "@Member"
+          }
+        ]
+      }
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "clash": "Moderation Essentials is turned on and has commands with the same names, so /ban, /kick, /mute, /unban, /unmute, /warn are not from this plugin. Under Plugins, turn Moderation Essentials off, then press Reload on this plugin.",
+      "problems": [],
+      "totals": {},
+      "recent": [],
+      "running": []
+    },
+    "GET /members": {
+      "members": []
+    },
+    "GET /member": {
+      "id": "1234567890123456706",
+      "name": "robin",
+      "display_name": "Robin",
+      "here": true,
+      "bot": false,
+      "joined_at": 1789700000,
+      "muted_until": null,
+      "muted": false,
+      "immune": false,
+      "count": {},
+      "running": [],
+      "cases": []
+    }
+  }
+}
