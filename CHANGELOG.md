@@ -4,6 +4,13 @@ Versions belong to each plugin, not to the repository.
 
 ## Reaction Roles
 
+### 1.1.0
+
+- Emoji reactions: members react to a message to get a role, and take the reaction back to lose it. With "Only one", a new reaction replaces the old one.
+- Dashboard page to make, preview, post, move and delete messages, with an emoji picker and examples for gender, age, notifications, games, colours and polls.
+- The page can create missing roles, and answers can count votes without giving a role.
+- The settings are on the page instead of in Doppler's form, unless the source is not trusted. Panels made with 1.0.0 keep working and can be edited on the page.
+
 ### 1.0.0
 
 - Panels where members choose their own roles, with a button for each role or a private dropdown menu that shows what they already have.
