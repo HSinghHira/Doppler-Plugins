@@ -1,5 +1,6 @@
 """What the dashboard page may call, at /api/plugin/reactionroles/..."""
 
+import base64
 import functools
 import json
 
@@ -8,10 +9,17 @@ from aiohttp import web
 
 from . import panel as rules
 from .panel import Entry, Panel, RoleError
-from .service import NEW_ROLE, ReactionRolesService
+from .service import (
+    NEW_ROLE,
+    PICTURE_PERMISSIONS,
+    REACTION_PERMISSIONS,
+    ReactionRolesService,
+)
 from .settings_form import SettingsError, SettingsForm
 
 MAX_BODY = 64 * 1024
+MAX_UPLOAD = 3 * 1024 * 1024  # 2 MB, written as text.
+KINDS = {"png": "png", "jpg": "jpeg", "gif": "gif", "webp": "webp"}
 
 
 def _id(value, name: str) -> int:
@@ -34,14 +42,15 @@ def _text(raw: dict, key: str) -> str:
     return value
 
 
-async def _read_object(request) -> dict:
-    if (request.content_length or 0) > MAX_BODY:
-        raise RoleError("The request is too large.", 413)
-    raw = await request.read()
-    if len(raw) > MAX_BODY:
-        raise RoleError("The request is too large.", 413)
+async def _read_object(request, limit: int = MAX_BODY) -> dict:
+    # In pieces, because request.read() stops at 1 MB.
+    raw = bytearray()
+    async for piece in request.content.iter_chunked(64 * 1024):
+        raw += piece
+        if len(raw) > limit:
+            raise RoleError("The request is too large.", 413)
     try:
-        body = json.loads(raw)
+        body = json.loads(bytes(raw))
     except (ValueError, RecursionError):
         raise RoleError("The request is not valid JSON.") from None
     if not isinstance(body, dict):
@@ -55,8 +64,6 @@ def read_panel(raw, bot) -> Panel:
         raise RoleError("The message must be a JSON object with entries.")
     if len(raw["entries"]) > rules.MAX_ROLES:
         raise RoleError(f"A message can have at most {rules.MAX_ROLES} answers.")
-    if raw.get("style") not in rules.STYLES:
-        raise RoleError("Unknown style.")
     limit = raw.get("limit")
     # bool is a kind of int in Python.
     if type(limit) is not int or not 0 <= limit <= rules.MAX_ROLES:
@@ -64,7 +71,10 @@ def read_panel(raw, bot) -> Panel:
     return Panel(
         title=rules.clean_line(_text(raw, "title"), "The title", rules.MAX_TITLE, required=True),
         description=rules.clean_text(_text(raw, "description"), "The text", rules.MAX_DESCRIPTION),
-        colour=rules.clean_colour(_text(raw, "colour")), style=raw["style"], limit=limit,
+        colour=rules.clean_colour(_text(raw, "colour")), style=rules.clean_style(raw.get("ways")), limit=limit,
+        footer=rules.clean_line(_text(raw, "footer"), "The footer", rules.MAX_FOOTER),
+        image=rules.clean_picture(_text(raw, "image"), "The large image"),
+        thumbnail=rules.clean_picture(_text(raw, "thumbnail"), "The small picture"),
         entries=tuple(_read_entry(entry, bot) for entry in raw["entries"]),
     )
 
@@ -76,7 +86,10 @@ def _read_entry(raw, bot) -> Entry:
     # Leaving the choice open must not quietly turn a role question into a poll.
     if role not in ("new", "none") and not _id(role, "role"):
         raise RoleError("Choose a role for every answer.")
+    if raw.get("action", "give") not in ("give", "remove"):
+        raise RoleError("An answer can only give a role or take it away.")
     return Entry(
+        removes=raw.get("action") == "remove",
         role_id={"new": NEW_ROLE, "none": 0}[role] if role in ("new", "none") else _id(role, "role"),
         label=rules.clean_line(_text(raw, "label"), "An answer's text", rules.MAX_LABEL),
         emoji=rules.clean_emoji(_text(raw, "emoji"), bot),
@@ -97,6 +110,8 @@ class Endpoints:
             ("POST", "/panels/save", self.save),
             ("POST", "/panels/delete", self.delete),
             ("GET", "/options", self.options),
+            ("POST", "/pictures", self.upload),
+            ("GET", "/picture", self.picture),
             ("GET", "/settings", self.settings),
             ("PUT", "/settings", self.save_settings),
         )
@@ -126,11 +141,15 @@ class Endpoints:
             "title": panel.title,
             "description": panel.description,
             "colour": f"#{panel.colour:06x}",
-            "style": panel.style,
+            "ways": [way for way in rules.WAYS if way in panel.ways],
+            "footer": panel.footer,
+            "image": panel.image,
+            "thumbnail": panel.thumbnail,
             "limit": panel.limit,
             "entries": [
                 {
                     "role": str(entry.role_id) if entry.role_id else "none",
+                    "action": "remove" if entry.removes else "give",
                     "label": entry.label, "emoji": entry.emoji, "description": entry.description,
                 } for entry in panel.entries
             ],
@@ -147,7 +166,8 @@ class Endpoints:
             "limits": {
                 "panels": rules.MAX_PANELS, "roles": rules.MAX_ROLES, "reactions": rules.MAX_REACTIONS,
                 "title": rules.MAX_TITLE, "description": rules.MAX_DESCRIPTION, "label": rules.MAX_LABEL,
-                "role_description": rules.MAX_ROLE_DESCRIPTION,
+                "role_description": rules.MAX_ROLE_DESCRIPTION, "footer": rules.MAX_FOOTER,
+                "address": rules.MAX_ADDRESS,
             },
         }
 
@@ -175,18 +195,38 @@ class Endpoints:
             "channels": [
                 {
                     "id": str(channel.id), "name": channel.name, "category": category.name if category else "",
-                    "missing": {
-                        style: self.service.missing_permissions(guild, channel, style) for style in rules.STYLES
-                    },
+                    "missing": self.service.missing_permissions(guild, channel),
                 }
                 for category, channels in guild.by_category() for channel in channels
                 if isinstance(channel, discord.TextChannel)
             ],
+            # Missing permissions that only matter with reactions or uploaded pictures.
+            "only_for": {
+                "reactions": [name for _, name in REACTION_PERMISSIONS],
+                "pictures": [name for _, name in PICTURE_PERMISSIONS],
+            },
             "emojis": [
                 {"text": str(emoji), "name": emoji.name, "url": str(emoji.url)}
                 for emoji in guild.emojis if emoji.is_usable()
             ],
         }
+
+    async def upload(self, request):
+        data = (await _read_object(request, MAX_UPLOAD)).get("data")
+        try:
+            content = base64.b64decode(data, validate=True) if isinstance(data, str) else b""
+        except ValueError:
+            content = b""
+        if not content:
+            raise RoleError("The picture did not arrive completely.")
+        return {"id": await self.service.add_picture(content)}
+
+    async def picture(self, request):
+        match = rules.UPLOAD.fullmatch("upload:" + request.query.get("id", ""))
+        if match is None:
+            raise RoleError("'id' must name an uploaded picture.")
+        data = await self.service.picture(match[1])
+        return {"data": f"data:image/{KINDS[match[2]]};base64,{base64.b64encode(data).decode()}"}
 
     async def settings(self, request):
         return await self.form.describe()

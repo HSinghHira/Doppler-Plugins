@@ -23,6 +23,10 @@ STYLES = [
     app_commands.Choice(name="A button for each role", value=BUTTONS),
     app_commands.Choice(name="Dropdown menu", value=DROPDOWN),
 ]
+ACTIONS = [
+    app_commands.Choice(name="Gives the role", value="give"),
+    app_commands.Choice(name="Takes the role away", value="remove"),
+]
 MAX_MESSAGE = 2000
 MAX_MESSAGES = 5
 
@@ -50,10 +54,10 @@ def in_messages(lines: list[str]) -> list[str]:
 
 def preview(interaction: discord.Interaction):
     """Shows staff what a panel will look like. Raises when Discord refuses it."""
-    async def show(embed: discord.Embed, view: discord.ui.View | None):
+    async def show(embed: discord.Embed, view: discord.ui.View | None, files: list[discord.File]):
         options = {"view": view} if view else {}
         await interaction.followup.send(
-            "Preview:", embed=embed, ephemeral=True, allowed_mentions=NO_MENTIONS, **options
+            "Preview:", embed=embed, files=files, ephemeral=True, allowed_mentions=NO_MENTIONS, **options
         )
     return show
 
@@ -133,21 +137,23 @@ class ReactionRolesCog(commands.Cog):
 
     @panels.command(name="add-role", description="Add a role to a panel, or change how it is shown there")
     @app_commands.describe(
-        panel="The panel", role="The role that members can take",
+        panel="The panel", role="The role that members can take or lose",
+        action="Whether choosing it gives the role or takes it away. Gives it by default",
         label="Text to show instead of the role's name. - goes back to the name",
         emoji="The emoji to react with, or to show on the button. - removes it",
         description="A few words about the role. - removes them",
     )
+    @app_commands.choices(action=ACTIONS)
     @app_commands.autocomplete(panel=_titles)
     @app_commands.checks.has_permissions(manage_roles=True)
     async def add_role(
-        self, interaction: discord.Interaction, panel: str, role: discord.Role,
+        self, interaction: discord.Interaction, panel: str, role: discord.Role, action: str = "give",
         label: app_commands.Range[str, 1, MAX_LABEL] | None = None, emoji: str | None = None,
         description: app_commands.Range[str, 1, MAX_ROLE_DESCRIPTION] | None = None,
     ):
         await interaction.response.defer(ephemeral=True, thinking=True)
         await reply(interaction, await self.service.add_role(
-            preview(interaction), interaction.user, panel, role, label, emoji, description
+            preview(interaction), interaction.user, panel, role, action == "remove", label, emoji, description
         ))
 
     @panels.command(name="remove-role", description="Take a role off a panel. Members who have it keep it")
@@ -198,9 +204,10 @@ class ReactionRolesCog(commands.Cog):
 
     async def _pressed(self, interaction: discord.Interaction, action: str, value: str):
         user_id = interaction.user.id
-        if action == "role":
+        if action in ("role", "drop"):
             await interaction.response.defer(ephemeral=True, thinking=True)
-            await reply(interaction, await self.service.toggle(user_id, interaction.message.id, int(value)))
+            key = -int(value) if action == "drop" else int(value)
+            await reply(interaction, await self.service.toggle(user_id, interaction.message.id, key))
         elif action == "open":
             await interaction.response.defer(ephemeral=True, thinking=True)
             text, view = await self.service.open_menu(user_id, interaction.message.id)

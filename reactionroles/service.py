@@ -2,6 +2,8 @@
 
 import asyncio
 import functools
+import hashlib
+import io
 import time
 from dataclasses import replace
 from weakref import WeakValueDictionary
@@ -63,11 +65,13 @@ POST_PERMISSIONS = (
     ("embed_links", "Embed Links"),
 )
 REACTION_PERMISSIONS = (
-    *POST_PERMISSIONS,
     ("read_message_history", "Read Message History"),
     ("add_reactions", "Add Reactions"),
     ("manage_messages", "Manage Messages"),  # To take back a member's earlier choice.
 )
+PICTURE_PERMISSIONS = (("attach_files", "Attach Files"),)
+MAX_PICTURE = 2 * 1024 * 1024
+MAX_STORED_PICTURES = 100
 NEW_ROLE = -1  # On the dashboard page: create a role with the entry's label as its name.
 OWN_REMOVAL_SECONDS = 30
 
@@ -225,8 +229,8 @@ class ReactionRolesService:
             raise RoleError("Discord could not change your roles right now. Try again in a moment.") from error
 
     @operation
-    async def toggle(self, user_id: int, message_id: int, role_id: int) -> str:
-        """A press on a role's button."""
+    async def toggle(self, user_id: int, message_id: int, key: int) -> str:
+        """A press on a role's button. The key is negative on a button that takes the role away."""
         guild = self._require_guild()
         async with self._lock(user_id):
             panel = await self.store.by_message(message_id)
@@ -234,8 +238,8 @@ class ReactionRolesService:
                 raise RoleError("This panel is no longer in use.")
             member = await self._fresh(guild, user_id)
             await self._check_member(guild, member)
-            role = guild.get_role(role_id)
-            if role is None or panel.entry(role_id) is None:
+            role, entry = guild.get_role(abs(key)), panel.entry(key)
+            if role is None or entry is None:
                 raise RoleError("This role is no longer offered here.")
             problem = await self._role_problem(guild, role)
             if problem:
@@ -244,10 +248,17 @@ class ReactionRolesService:
 
             if role in member.roles:
                 await self._change(member, [], [role], panel)
+                await self._drop_reactions(guild, panel, user_id, {role.id})
                 return f"➖ You no longer have {role.mention}."
-            others = [other for _, other in await self._usable(guild, panel) if other in member.roles]
+            if entry.removes:
+                return f"You do not have {role.mention}, so nothing changed."
+            others = [
+                other for given, other in await self._usable(guild, panel)
+                if not given.removes and other in member.roles
+            ]
             if panel.limit == 1:
                 await self._change(member, [role], others, panel)
+                await self._drop_reactions(guild, panel, user_id, {other.id for other in others}, keep=entry)
                 swapped = f" instead of {mentions(other.id for other in others)}" if others else ""
                 return f"✅ You now have {role.mention}{swapped}."
             if panel.limit and len(others) >= panel.limit:
@@ -270,8 +281,9 @@ class ReactionRolesService:
         usable = await self._usable(guild, panel)
         if not usable:
             raise RoleError("No role can be chosen here at the moment. Please tell an administrator.")
-        most = f" You can have at most {panel.limit}." if panel.limit and panel.limit < len(usable) else ""
-        held = {role.id for _, role in usable if role in member.roles}
+        choices = sum(not entry.removes for entry, _ in usable)
+        most = f" You can have at most {panel.limit}." if panel.limit and panel.limit < choices else ""
+        held = {role.id for entry, role in usable if not entry.removes and role in member.roles}
         return f"Select the roles you want and unselect the ones you do not.{most}", menu_view(panel, usable, held)
 
     @operation
@@ -281,7 +293,8 @@ class ReactionRolesService:
         """A choice in the private menu.
 
         `offered` is what that menu listed. A role added to the panel since then
-        was not turned down, so it is left alone.
+        was not turned down, so it is left alone. Negative numbers are answers that
+        take the role away.
         """
         guild = self._require_guild()
         async with self._lock(user_id):
@@ -291,17 +304,28 @@ class ReactionRolesService:
             member = await self._fresh(guild, user_id)
             await self._check_member(guild, member)
             usable = await self._usable(guild, panel)
-            held = {role.id for _, role in usable if role in member.roles}
-            add = [role for _, role in usable if role.id in chosen & offered and role.id not in held]
-            remove = [role for _, role in usable if role.id in (held & offered) - chosen]
-            result = (held | {role.id for role in add}) - {role.id for role in remove}
+            gives = [role for entry, role in usable if not entry.removes]
+            dropped = {role.id for entry, role in usable if entry.removes and entry.key in chosen & offered}
+            held = {role.id for role in gives if role in member.roles}
+            wanted = {role.id for role in gives if role.id in chosen & offered} - dropped
+            add = [role for role in gives if role.id in wanted - held]
+            unselected = (held & offered) - chosen
+            remove = [
+                role for role in {role.id: role for _, role in usable}.values()
+                if role.id in unselected | dropped and role in member.roles
+            ]
+            result = (held | wanted) - {role.id for role in remove}
             if add and panel.limit and len(result) > panel.limit:
                 raise RoleError(f"You can have at most {panel.limit} roles from this panel. Nothing was changed.")
             await self._change(member, add, remove, panel)
+            await self._drop_reactions(guild, panel, user_id, {role.id for role in remove})
             if not usable:
                 raise RoleError("No role can be chosen here at the moment. Please tell an administrator.")
             text = f"✅ Your roles from this panel: {mentions(sorted(result)) or 'none'}."
-            missing = chosen - {role.id for _, role in usable}
+            others = [role.id for role in remove if role.id in dropped]
+            if others:
+                text += f"\n➖ Taken away: {mentions(others)}."
+            missing = chosen - {entry.key for entry, _ in usable}
             if missing:
                 text += "\n⚠️ A role you selected is no longer offered."
             return text, menu_view(panel, usable, result)
@@ -311,6 +335,8 @@ class ReactionRolesService:
     @operation
     async def reacted(self, user_id: int, channel_id: int, message_id: int, emoji: str):
         """Somebody added a reaction to any message."""
+        # Whatever was taken back before, removing this one is their own decision.
+        self._own_removals.pop((message_id, user_id, emoji_key(emoji)), None)
         if await self._reaction_entry(message_id, emoji) is None:
             return
         guild = self._require_guild()
@@ -324,7 +350,12 @@ class ReactionRolesService:
                 return
             try:
                 await self._check_member(guild, member)
-                others = [other for other in panel.entries if other != entry] if panel.limit else []
+                if entry.removes:
+                    await self._take_away(guild, member, panel, entry)
+                    return
+                others = [
+                    other for other in panel.entries if other != entry and not other.removes
+                ] if panel.limit else []
                 held = {role.id for role in member.roles}
                 await self._take_choice(guild, member, panel, entry, others)
             except RoleError as error:
@@ -337,8 +368,34 @@ class ReactionRolesService:
 
     async def _reaction_entry(self, message_id: int, emoji: str) -> tuple[Panel, Entry] | None:
         panel = await self.store.by_message(message_id)
-        entry = panel.entry_for(emoji) if panel and panel.style == REACTIONS else None
+        entry = panel.entry_for(emoji) if panel and REACTIONS in panel.ways else None
         return (panel, entry) if entry else None
+
+    async def _take_away(self, guild, member, panel: Panel, entry: Entry):
+        """A reaction that costs a role. It is taken back afterwards, so that it can be used again."""
+        role = guild.get_role(entry.role_id)
+        problem = await self._role_problem(guild, role) if role else "A role no longer exists."
+        if problem:
+            raise RoleError(problem)
+        if role in member.roles:
+            await self._change(member, [], [role], panel)
+        await self._drop_reactions(guild, panel, member.id, {role.id})
+
+    async def _drop_reactions(self, guild, panel: Panel, user_id: int, role_ids: set[int], keep: Entry | None = None):
+        """Take back the reactions that no longer match a member's roles.
+
+        `keep` is the one answer they just chose where only one is allowed, so
+        their votes go as well.
+        """
+        channel = guild.get_channel(panel.channel_id)
+        if REACTIONS not in panel.ways or channel is None:
+            return
+        message = channel.get_partial_message(panel.message_id)
+        emojis = [entry.emoji for entry in panel.entries if entry.role_id in role_ids]
+        if keep is not None:
+            votes = [entry for entry in panel.entries if not entry.role_id]
+            emojis += await self._earlier(message, set(), votes)
+        await self._take_back(message, user_id, emojis)
 
     async def _take_choice(self, guild, member, panel: Panel, entry: Entry, others: list[Entry]):
         add = []
@@ -395,7 +452,7 @@ class ReactionRolesService:
         guild = self._require_guild()
         async with self._lock(user_id):
             panel, entry = await self._reaction_entry(message_id, emoji) or (None, None)
-            role = guild.get_role(entry.role_id) if entry else None
+            role = guild.get_role(entry.role_id) if entry and not entry.removes else None
             if role is None or await self._role_problem(guild, role):
                 return
             member = await self._fresh(guild, user_id)
@@ -424,7 +481,7 @@ class ReactionRolesService:
         check_panel(panel)
         view = panel_view(panel, guild, preview=True)
         try:
-            await show(panel_embed(panel), view)
+            await show(panel_embed(panel), view, await self._files(panel))
         except discord.HTTPException as error:
             if error.status == 400:
                 raise RoleError(
@@ -434,9 +491,18 @@ class ReactionRolesService:
         await self.store.save(panel)
         return await self._refresh(guild, panel)
 
+    async def _files(self, panel: Panel) -> list[discord.File]:
+        files = []
+        for shown_as, name in panel.uploads.items():
+            data = await self.store.picture(name)
+            if data is None:
+                raise RoleError("An uploaded picture is gone. Upload it again.")
+            files.append(discord.File(io.BytesIO(data), filename=shown_as))
+        return files
+
     async def _add_reactions(self, message, panel: Panel):
         """Add the reactions that are missing, and clear those that are no longer on the panel."""
-        wanted = {emoji_key(entry.emoji): entry.emoji for entry in panel.entries} if panel.style == REACTIONS else {}
+        wanted = {emoji_key(entry.emoji): entry.emoji for entry in panel.entries} if REACTIONS in panel.ways else {}
         present = {emoji_key(str(reaction.emoji)): reaction for reaction in message.reactions if reaction.me}
         for key, reaction in present.items():
             if key not in wanted:
@@ -465,7 +531,9 @@ class ReactionRolesService:
         try:
             if channel is not None:
                 message = channel.get_partial_message(panel.message_id)
-                edited = await message.edit(embed=panel_embed(panel), view=panel_view(panel, guild))
+                edited = await message.edit(
+                    embed=panel_embed(panel), view=panel_view(panel, guild), attachments=await self._files(panel)
+                )
                 await self._add_reactions(edited, panel)
                 return ""
         except RoleError as error:
@@ -527,7 +595,8 @@ class ReactionRolesService:
 
     @operation
     async def add_role(
-        self, show, staff, title: str, role, label: str | None, emoji: str | None, description: str | None
+        self, show, staff, title: str, role, removes: bool, label: str | None, emoji: str | None,
+        description: str | None,
     ) -> str:
         """Add a role to a panel, or change how it is shown there."""
         guild = self._require_guild()
@@ -546,10 +615,10 @@ class ReactionRolesService:
             changes["description"] = clean_line(description, "The role's description", MAX_ROLE_DESCRIPTION)
         async with self._panel_lock:
             panel = self._without_deleted(guild, await self._find(title))
-            known = panel.entry(role.id)
-            entry = replace(known or Entry(role.id), **changes)
+            known = panel.entry(-role.id if removes else role.id)
+            entry = replace(known or Entry(role.id, removes=removes), **changes)
             if known:
-                entries = tuple(entry if e.role_id == role.id else e for e in panel.entries)
+                entries = tuple(entry if e == known else e for e in panel.entries)
             else:
                 entries = (*panel.entries, entry)
             panel = replace(panel, entries=entries)
@@ -562,7 +631,7 @@ class ReactionRolesService:
         guild = self._require_guild()
         async with self._panel_lock:
             panel = await self._find(title)
-            if panel.entry(role.id) is None:
+            if all(entry.role_id != role.id for entry in panel.entries):
                 raise RoleError(f"@{role.name} is not on that panel.")
             panel = replace(panel, entries=tuple(e for e in panel.entries if e.role_id != role.id))
             warnings = await self._apply(guild, panel, show)
@@ -580,15 +649,15 @@ class ReactionRolesService:
         return text + "".join(f"\n⚠️ {problem}" for problem in await self._problems(guild, panel))
 
     @staticmethod
-    def missing_permissions(guild, channel, style: str) -> list[str]:
+    def missing_permissions(guild, channel, reactions: bool = True, pictures: bool = True) -> list[str]:
         granted = channel.permissions_for(guild.me)
-        wanted = REACTION_PERMISSIONS if style == REACTIONS else POST_PERMISSIONS
+        wanted = POST_PERMISSIONS + REACTION_PERMISSIONS * reactions + PICTURE_PERMISSIONS * pictures
         return [name for attribute, name in wanted if not getattr(granted, attribute)]
 
     def _check_channel(self, guild, channel, panel: Panel):
         if not isinstance(channel, discord.TextChannel):
             raise RoleError("A panel can only be posted in a text channel.")
-        missing = self.missing_permissions(guild, channel, panel.style)
+        missing = self.missing_permissions(guild, channel, REACTIONS in panel.ways, bool(panel.uploads))
         if missing:
             raise RoleError(f"In #{channel.name} I am missing: {', '.join(missing)}.")
         if not panel.entries:
@@ -596,9 +665,10 @@ class ReactionRolesService:
 
     async def _post(self, guild, channel, panel: Panel) -> tuple[Panel, str]:
         """Post a panel, save where it is, and take away its earlier message."""
+        files = await self._files(panel)
         try:
             message = await channel.send(
-                embed=panel_embed(panel), view=panel_view(panel, guild), allowed_mentions=NO_MENTIONS
+                embed=panel_embed(panel), view=panel_view(panel, guild), files=files, allowed_mentions=NO_MENTIONS
             )
         except discord.HTTPException as error:
             raise RoleError(
@@ -665,10 +735,12 @@ class ReactionRolesService:
             posted = "not posted"
             if panel.message_id:
                 posted = f"https://discord.com/channels/{guild.id}/{panel.channel_id}/{panel.message_id}"
-            style = {REACTIONS: "emoji reactions", DROPDOWN: "dropdown menu"}.get(panel.style, BUTTONS)
+            names = {REACTIONS: "emoji reactions", BUTTONS: "buttons", DROPDOWN: "dropdown menu"}
+            style = " and ".join(name for way, name in names.items() if way in panel.ways)
             limit = f"at most {panel.limit} each" if panel.limit else "no limit"
             lines.append(f"**{panel.title}** ({style}, {limit}): {posted}")
-            lines.append(f"Roles: {mentions(entry.role_id for entry in panel.entries if entry.role_id) or 'none yet'}")
+            role_ids = dict.fromkeys(entry.role_id for entry in panel.entries if entry.role_id)
+            lines.append(f"Roles: {mentions(role_ids) or 'none yet'}")
             lines += [f"⚠️ {problem}" for problem in await self._problems(guild, panel) if problem != hold_up]
         return lines
 
@@ -690,6 +762,32 @@ class ReactionRolesService:
             (panel, [problem for problem in await self._problems(guild, panel) if problem != hold_up])
             for panel in panels
         ]
+
+    @operation
+    async def add_picture(self, data: bytes) -> str:
+        """Keep an uploaded picture and return how a panel refers to it."""
+        kinds = {b"\x89PNG\r\n\x1a\n": "png", b"\xff\xd8\xff": "jpg", b"GIF87a": "gif", b"GIF89a": "gif"}
+        kind = next((kind for start, kind in kinds.items() if data.startswith(start)), None)
+        if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+            kind = "webp"
+        if kind is None:
+            raise RoleError("Only PNG, JPEG, GIF and WebP pictures can be used.")
+        if len(data) > MAX_PICTURE:
+            raise RoleError(f"The picture is too large. It can have at most {MAX_PICTURE // 1024 // 1024} MB.", 413)
+        async with self._panel_lock:
+            await self.store.forget_unused_pictures()
+            if await self.store.count_pictures() >= MAX_STORED_PICTURES:
+                raise RoleError("Too many pictures were uploaded. Unused ones are deleted after a day.")
+            name = f"{hashlib.sha256(data).hexdigest()[:32]}.{kind}"
+            await self.store.add_picture(name, data)
+        return f"upload:{name}"
+
+    @operation
+    async def picture(self, name: str) -> bytes:
+        data = await self.store.picture(name)
+        if data is None:
+            raise RoleError("That picture is gone. Upload it again.", 404)
+        return data
 
     @operation
     async def role_choices(self) -> list[tuple[discord.Role, str | None]]:
@@ -733,6 +831,7 @@ class ReactionRolesService:
             except Exception:
                 await self._delete_roles(created)
                 raise
+            await self.store.forget_unused_pictures()
         return panel.id, warnings.strip().replace("⚠️ ", "").replace("`", "")
 
     async def _check_entries(self, guild, panel: Panel):
@@ -743,6 +842,8 @@ class ReactionRolesService:
         )))
         for entry in panel.entries:
             if entry.role_id == NEW_ROLE:
+                if entry.removes:
+                    raise RoleError("An answer can only take away a role that already exists.")
                 if not entry.label:
                     raise RoleError("Enter a text for every new role. It becomes the role's name.")
                 if not guild.me.guild_permissions.manage_roles:
@@ -786,6 +887,7 @@ class ReactionRolesService:
             if panel is None:
                 return ""
             await self.store.delete(panel.id)
+            await self.store.forget_unused_pictures()
             removed = await self._remove_message(guild, panel)
         return "" if removed else "Its message in Discord could not be deleted. Delete it by hand."
 
@@ -797,7 +899,7 @@ class ReactionRolesService:
         guild = self._require_guild()
         async with self._panel_lock:
             for panel in await self.store.all():
-                if panel.entry(role_id) is None:
+                if all(entry.role_id != role_id for entry in panel.entries):
                     continue
                 current = self._without_deleted(guild, panel)
                 if current != panel:

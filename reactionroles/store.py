@@ -1,6 +1,7 @@
 """The panels and where they are posted. Nothing about members is kept."""
 
 import json
+import time
 from dataclasses import replace
 
 from .panel import Entry, Panel
@@ -20,16 +21,29 @@ MIGRATIONS = (
         message_id INTEGER NOT NULL DEFAULT 0
     );
     """,
+    """
+    ALTER TABLE panels ADD COLUMN footer TEXT NOT NULL DEFAULT '';
+    ALTER TABLE panels ADD COLUMN image TEXT NOT NULL DEFAULT '';
+    ALTER TABLE panels ADD COLUMN thumbnail TEXT NOT NULL DEFAULT '';
+    CREATE TABLE pictures (
+        name TEXT PRIMARY KEY,
+        data BLOB NOT NULL,
+        uploaded_at INTEGER NOT NULL
+    );
+    """,
 )
+KEEP_UNUSED_SECONDS = 24 * 3600
 
-COLUMNS = "id, title, description, colour, style, max_roles, roles, channel_id, message_id"
+COLUMNS = "id, title, description, colour, style, max_roles, roles, channel_id, message_id, footer, image, thumbnail"
 
 
 def _panel(row: tuple) -> Panel:
-    panel_id, title, description, colour, style, limit, roles, channel_id, message_id = row
+    panel_id, title, description, colour, style, limit, roles, channel_id, message_id, *look = row
+    footer, image, thumbnail = look
     return Panel(
         id=panel_id, title=title, description=description, colour=colour, style=style, limit=limit,
         entries=tuple(Entry(**entry) for entry in json.loads(roles)), channel_id=channel_id, message_id=message_id,
+        footer=footer, image=image, thumbnail=thumbnail,
     )
 
 
@@ -64,18 +78,38 @@ class Store:
         """Add the panel when its ID is 0, or replace the stored one. Returns it with its ID."""
         roles = json.dumps([entry.__dict__ for entry in panel.entries], ensure_ascii=False)
         values = (panel.title, panel.description, panel.colour, panel.style, panel.limit, roles,
-                  panel.channel_id, panel.message_id)
+                  panel.channel_id, panel.message_id, panel.footer, panel.image, panel.thumbnail)
         if panel.id:
             await self.db.execute(
                 "UPDATE panels SET title = ?, description = ?, colour = ?, style = ?, max_roles = ?, roles = ?, "
-                "channel_id = ?, message_id = ? WHERE id = ?", (*values, panel.id)
+                "channel_id = ?, message_id = ?, footer = ?, image = ?, thumbnail = ? WHERE id = ?", (*values, panel.id)
             )
             return panel
         panel_id = await self.db.execute(
-            "INSERT INTO panels (title, description, colour, style, max_roles, roles, channel_id, message_id) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", values
+            "INSERT INTO panels (title, description, colour, style, max_roles, roles, channel_id, message_id, "
+            "footer, image, thumbnail) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", values
         )
         return replace(panel, id=panel_id)
 
     async def delete(self, panel_id: int):
         await self.db.execute("DELETE FROM panels WHERE id = ?", (panel_id,))
+
+    async def add_picture(self, name: str, data: bytes):
+        await self.db.execute(
+            "INSERT OR REPLACE INTO pictures (name, data, uploaded_at) VALUES (?, ?, ?)", (name, data, int(time.time()))
+        )
+
+    async def picture(self, name: str) -> bytes | None:
+        row = await self.db.fetchone("SELECT data FROM pictures WHERE name = ?", (name,))
+        return row[0] if row else None
+
+    async def forget_unused_pictures(self):
+        """Not at once, because somebody may still be editing the message that a new one is for."""
+        used = {name for panel in await self.all() for name in panel.uploads.values()}
+        old = int(time.time()) - KEEP_UNUSED_SECONDS
+        for (name,) in await self.db.fetchall("SELECT name FROM pictures WHERE uploaded_at < ?", (old,)):
+            if name not in used:
+                await self.db.execute("DELETE FROM pictures WHERE name = ?", (name,))
+
+    async def count_pictures(self) -> int:
+        return (await self.db.fetchone("SELECT COUNT(*) FROM pictures"))[0]
