@@ -650,7 +650,7 @@ class TicketService:
 
         channel = guild.get_channel(config["ticket_channel_id"])
         if not config["ticket_channel_id"]:
-            add("error", "Choose a ticket channel in the plugin's settings.")
+            add("error", "Choose a ticket channel in the settings.")
         elif channel is None:
             add("error", "The ticket channel no longer exists or the bot cannot see it.")
         elif not isinstance(channel, discord.TextChannel):
@@ -662,7 +662,7 @@ class TicketService:
 
         role = guild.get_role(config["support_role_id"])
         if not config["support_role_id"]:
-            add("error", "Choose a support role in the plugin's settings. Until then only administrators are staff.")
+            add("error", "Choose a support role in the settings. Until then only administrators are staff.")
         elif role is None:
             add("error", "The support role no longer exists.")
         elif role.is_default():

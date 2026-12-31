@@ -232,6 +232,287 @@
       "updated": true,
       "message_id": "1234567890123456799",
       "warning": null
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "verified_role_id",
+          "type": "role",
+          "label": "Verified role",
+          "description": "Given to members who pass. The bot's own role must be above it.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@Admin",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "@Support",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456803",
+              "label": "@Verified",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456803"
+        },
+        {
+          "key": "check",
+          "type": "select",
+          "label": "Check",
+          "description": "The challenge asks members to press three emojis in the right order. It stops simple scripts, but not somebody who targets your server.",
+          "choices": [
+            {
+              "value": "emoji",
+              "label": "Emoji challenge"
+            },
+            {
+              "value": "button",
+              "label": "One press of the button"
+            }
+          ],
+          "value": "emoji"
+        },
+        {
+          "key": "review_channel_id",
+          "type": "channel",
+          "label": "Review channel",
+          "description": "A private staff channel where held members are posted with Approve and Reject buttons.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#support",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#welcome",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#staff",
+              "group": "Team"
+            }
+          ],
+          "value": "1234567890123456703"
+        },
+        {
+          "key": "reviewer_role_id",
+          "type": "role",
+          "label": "Review staff role",
+          "description": "Members with it can approve held members, or reject and kick them. Administrators always can.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@Admin",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "@Support",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456803",
+              "label": "@Verified",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "min_account_days",
+          "type": "int",
+          "label": "Hold accounts newer than (days)",
+          "description": "Staff decide about accounts younger than this. 0 turns this off.",
+          "min": 0,
+          "max": 3650,
+          "value": 7
+        },
+        {
+          "key": "hold_without_avatar",
+          "type": "bool",
+          "label": "Hold accounts without a profile picture",
+          "description": "Many real newcomers have no picture either, so expect more to review.",
+          "value": false
+        },
+        {
+          "key": "rush_joins",
+          "type": "int",
+          "label": "Join rush (members per minute)",
+          "description": "When this many join within a minute, they and everyone after them are held until it has been calm for 10 minutes. 0 turns this off.",
+          "min": 0,
+          "max": 1000,
+          "value": 10
+        },
+        {
+          "key": "kick_after_hours",
+          "type": "int",
+          "label": "Kick unverified after (hours)",
+          "description": "0 turns this off. Members who joined before Verifier was installed and members held for staff are never kicked. Anyone already over the limit is kicked after saving.",
+          "min": 0,
+          "max": 8760,
+          "value": 0
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "verified_role_id",
+          "type": "role",
+          "label": "Verified role",
+          "description": "Given to members who pass. The bot's own role must be above it.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@Admin",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "@Support",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456803",
+              "label": "@Verified",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456803"
+        },
+        {
+          "key": "check",
+          "type": "select",
+          "label": "Check",
+          "description": "The challenge asks members to press three emojis in the right order. It stops simple scripts, but not somebody who targets your server.",
+          "choices": [
+            {
+              "value": "emoji",
+              "label": "Emoji challenge"
+            },
+            {
+              "value": "button",
+              "label": "One press of the button"
+            }
+          ],
+          "value": "emoji"
+        },
+        {
+          "key": "review_channel_id",
+          "type": "channel",
+          "label": "Review channel",
+          "description": "A private staff channel where held members are posted with Approve and Reject buttons.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#support",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#welcome",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#staff",
+              "group": "Team"
+            }
+          ],
+          "value": "1234567890123456703"
+        },
+        {
+          "key": "reviewer_role_id",
+          "type": "role",
+          "label": "Review staff role",
+          "description": "Members with it can approve held members, or reject and kick them. Administrators always can.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@Admin",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "@Support",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456803",
+              "label": "@Verified",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "min_account_days",
+          "type": "int",
+          "label": "Hold accounts newer than (days)",
+          "description": "Staff decide about accounts younger than this. 0 turns this off.",
+          "min": 0,
+          "max": 3650,
+          "value": 7
+        },
+        {
+          "key": "hold_without_avatar",
+          "type": "bool",
+          "label": "Hold accounts without a profile picture",
+          "description": "Many real newcomers have no picture either, so expect more to review.",
+          "value": false
+        },
+        {
+          "key": "rush_joins",
+          "type": "int",
+          "label": "Join rush (members per minute)",
+          "description": "When this many join within a minute, they and everyone after them are held until it has been calm for 10 minutes. 0 turns this off.",
+          "min": 0,
+          "max": 1000,
+          "value": 10
+        },
+        {
+          "key": "kick_after_hours",
+          "type": "int",
+          "label": "Kick unverified after (hours)",
+          "description": "0 turns this off. Members who joined before Verifier was installed and members held for staff are never kicked. Anyone already over the limit is kicked after saving.",
+          "min": 0,
+          "max": 8760,
+          "value": 0
+        }
+      ],
+      "problems": 1
     }
   },
   "empty": {
@@ -282,6 +563,109 @@
         "description": 2000,
         "button": 80
       }
+    },
+    "GET /settings": {
+      "connected": false,
+      "fields": [
+        {
+          "key": "verified_role_id",
+          "type": "role",
+          "label": "Verified role",
+          "description": "Given to members who pass. The bot's own role must be above it.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456803",
+              "label": "ID 1234567890123456803"
+            }
+          ],
+          "value": "1234567890123456803"
+        },
+        {
+          "key": "check",
+          "type": "select",
+          "label": "Check",
+          "description": "The challenge asks members to press three emojis in the right order. It stops simple scripts, but not somebody who targets your server.",
+          "choices": [
+            {
+              "value": "emoji",
+              "label": "Emoji challenge"
+            },
+            {
+              "value": "button",
+              "label": "One press of the button"
+            }
+          ],
+          "value": "emoji"
+        },
+        {
+          "key": "review_channel_id",
+          "type": "channel",
+          "label": "Review channel",
+          "description": "A private staff channel where held members are posted with Approve and Reject buttons.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "ID 1234567890123456703"
+            }
+          ],
+          "value": "1234567890123456703"
+        },
+        {
+          "key": "reviewer_role_id",
+          "type": "role",
+          "label": "Review staff role",
+          "description": "Members with it can approve held members, or reject and kick them. Administrators always can.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "min_account_days",
+          "type": "int",
+          "label": "Hold accounts newer than (days)",
+          "description": "Staff decide about accounts younger than this. 0 turns this off.",
+          "min": 0,
+          "max": 3650,
+          "value": 7
+        },
+        {
+          "key": "hold_without_avatar",
+          "type": "bool",
+          "label": "Hold accounts without a profile picture",
+          "description": "Many real newcomers have no picture either, so expect more to review.",
+          "value": false
+        },
+        {
+          "key": "rush_joins",
+          "type": "int",
+          "label": "Join rush (members per minute)",
+          "description": "When this many join within a minute, they and everyone after them are held until it has been calm for 10 minutes. 0 turns this off.",
+          "min": 0,
+          "max": 1000,
+          "value": 10
+        },
+        {
+          "key": "kick_after_hours",
+          "type": "int",
+          "label": "Kick unverified after (hours)",
+          "description": "0 turns this off. Members who joined before Verifier was installed and members held for staff are never kicked. Anyone already over the limit is kicked after saving.",
+          "min": 0,
+          "max": 8760,
+          "value": 0
+        }
+      ]
     }
   }
 }

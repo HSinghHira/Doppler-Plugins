@@ -71,6 +71,14 @@ fieldset .field { margin-bottom: 8px; }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .buttons span { max-width: 100%; padding: 6px 14px; background: #4e5058; color: #fff; border-radius: 4px; font-weight: 600; overflow-wrap: anywhere; }
 .emoji { width: 1.3em; height: 1.3em; vertical-align: -.3em; object-fit: contain; }
+.setting + .setting { margin-top: 16px; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; cursor: pointer; }
+input[type=number] { max-width: 160px; }
+.setting label { display: block; margin-bottom: 4px; }
+.setting label.check { display: flex; }
+#settings-actions { margin-top: 16px; }
+#settings-offline { margin-bottom: 16px; }
 #message { position: sticky; bottom: 8px; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; font-weight: 600; text-align: center; }
 #message.error { border-color: #f87171; color: #fca5a5; }
 #message.success { border-color: #4ade80; color: #86efac; }
@@ -88,6 +96,7 @@ fieldset .field { margin-bottom: 8px; }
     <button type="button" role="tab" id="tab-overview" aria-controls="view-overview" aria-selected="true">Overview</button>
     <button type="button" role="tab" id="tab-tickets" aria-controls="view-tickets" aria-selected="false" tabindex="-1">Tickets</button>
     <button type="button" role="tab" id="tab-panel" aria-controls="view-panel" aria-selected="false" tabindex="-1">Panel editor</button>
+    <button type="button" role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1">Settings</button>
   </div>
   <button type="button" id="refresh">Refresh</button>
 </div>
@@ -158,6 +167,18 @@ fieldset .field { margin-bottom: 8px; }
   </div>
 </div>
 
+<div id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+  <p id="settings-state" class="card">Loading…</p>
+  <div class="card" id="settings-form" hidden>
+    <p id="settings-offline" class="hint" hidden>The bot is not connected to Discord, so channels and roles cannot be changed right now.</p>
+    <div id="settings-fields"></div>
+    <div class="actions" id="settings-actions">
+      <button type="button" id="settings-save" class="primary" data-off="1">Save settings</button>
+      <span id="settings-status" class="hint" role="status"></span>
+    </div>
+  </div>
+</div>
+
 <p id="message" role="status" aria-live="polite" hidden></p>
 
 <script>
@@ -174,6 +195,8 @@ let panel = null;         // the panel being edited
 let panelInfo = null;     // the server's last answer about it
 let savedPanel = '';      // JSON of the last saved version, to spot unsaved changes
 let bot = { name: 'Doppler', avatar: null };
+let settings = [];        // the settings as the server last described them
+let savedSettings = {};   // their saved values, to spot unsaved changes
 
 // ------------------------------------------------------------------ helpers
 
@@ -204,7 +227,7 @@ function say(text, kind = 'success') {
 
 // Buttons whose state depends on something other than a running request.
 function updateControls() {
-  document.querySelectorAll('button, select').forEach((control) => {
+  document.querySelectorAll('button, select, .setting input, .setting textarea').forEach((control) => {
     control.disabled = busy || control.dataset.off === '1';
   });
 }
@@ -567,9 +590,110 @@ $('publish').addEventListener('click', () => {
   });
 });
 
+// ----------------------------------------------------------------- settings
+
+function settingValue(field) {
+  const control = $(`setting-${field.key}`);
+  if (field.type === 'bool') return control.checked;
+  if (field.type === 'int') return control.value === '' ? null : Number(control.value);
+  return control.value;
+}
+
+// Only what was changed is sent, so a deleted channel does not get in the way of the rest.
+function changedSettings() {
+  return Object.fromEntries(settings.map((field) => [field.key, settingValue(field)])
+    .filter(([key, value]) => value !== savedSettings[key]));
+}
+
+const settingsDirty = () => Object.keys(changedSettings()).length > 0;
+
+function settingChoices(field) {
+  const options = field.choices.map((choice) => [choice.group || '', el('option', { value: choice.value, text: choice.label })]);
+  const nodes = [];
+  for (const [group, option] of options) {
+    const last = nodes.at(-1);
+    if (!group) nodes.push(option);
+    else if (last?.label === group && last.tagName === 'OPTGROUP') last.append(option);
+    else nodes.push(el('optgroup', { label: group }, option));
+  }
+  return nodes;
+}
+
+function drawSetting(field, connected) {
+  const id = `setting-${field.key}`;
+  const hint = el('p', { className: 'hint', id: `${id}-hint`, text: field.description });
+  const options = { id, 'aria-describedby': hint.id };
+  if (field.type === 'bool') {
+    const box = el('input', { ...options, type: 'checkbox', checked: field.value });
+    return el('div', { className: 'setting' }, el('label', { className: 'check' }, box, field.label), hint);
+  }
+  let control;
+  if (field.choices) {
+    control = el('select', options, ...settingChoices(field));
+    control.dataset.off = !connected && field.type !== 'select' ? '1' : '';
+  } else if (field.type === 'text') {
+    control = el('textarea', options);
+  } else {
+    control = el('input', { ...options, autocomplete: 'off', type: field.type === 'int' ? 'number' : 'text' });
+    if (field.type === 'int') for (const limit of ['min', 'max']) if (field[limit] !== null) control[limit] = field[limit];
+  }
+  control.value = field.value;
+  return el('div', { className: 'setting' }, el('label', { htmlFor: id, text: field.label }), control, hint);
+}
+
+function drawSettingsStatus() {
+  const dirty = settingsDirty();
+  $('settings-status').textContent = dirty ? 'Unsaved changes' : '';
+  setOff($('settings-save'), !dirty);
+}
+
+function useSettings(data) {
+  settings = data.fields;
+  $('settings-fields').replaceChildren(...settings.map((field) => drawSetting(field, data.connected)));
+  savedSettings = Object.fromEntries(settings.map((field) => [field.key, settingValue(field)]));
+  $('settings-offline').hidden = data.connected;
+  drawSettingsStatus();
+}
+
+async function loadSettings() {
+  let data;
+  try {
+    data = await doppler.call('GET', '/settings');
+  } catch (error) {
+    settings = [];
+    $('settings-form').hidden = true;
+    $('settings-state').hidden = false;
+    $('settings-state').textContent = 'The settings could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  $('settings-state').hidden = true;
+  $('settings-form').hidden = false;
+  useSettings(data);
+}
+
+function saveSettings() {
+  const values = changedSettings();
+  if (busy || !Object.keys(values).length) return;
+  const hours = values.auto_close_hours;
+  if (hours > 0 && (!savedSettings.auto_close_hours || hours < savedSettings.auto_close_hours)
+    && !confirm(`Close tickets after ${hours} inactive hours? Those that are already inactive for this long close within minutes.`)) return;
+  run(async () => {
+    const data = await doppler.call('PUT', '/settings', { values });
+    useSettings(data);
+    if (data.problems) say('Saved. The overview shows what still needs fixing.', 'warning');
+    else say('Settings saved.');
+  });
+}
+
+$('settings-fields').addEventListener('input', drawSettingsStatus);
+$('settings-fields').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing && event.target.tagName === 'INPUT') saveSettings();
+});
+$('settings-save').addEventListener('click', saveSettings);
+
 // --------------------------------------------------------------------- page
 
-const LOADERS = { overview: loadOverview, tickets: loadTickets, panel: loadPanel };
+const LOADERS = { overview: loadOverview, tickets: loadTickets, panel: loadPanel, settings: loadSettings };
 const loaded = new Set();
 
 function load(name) {
@@ -589,8 +713,9 @@ function show(name) {
     $(`tab-${other}`).tabIndex = selected ? 0 : -1;
   }
   say('');
-  // The overview and list change by themselves; unsaved panel edits must stay.
-  if (name !== 'panel' || !loaded.has(name)) load(name);
+  // The other views change by themselves; unsaved edits must stay.
+  const keep = { panel: loaded.has('panel'), settings: settingsDirty() }[name];
+  if (!keep) load(name);
 }
 
 for (const name of Object.keys(LOADERS)) $(`tab-${name}`).addEventListener('click', () => show(name));
@@ -603,7 +728,8 @@ document.querySelector('.tabs').addEventListener('keydown', (event) => {
   show(name);
 });
 $('refresh').addEventListener('click', () => {
-  if (view === 'panel' && isDirty() && !confirm('Discard your unsaved changes?')) return;
+  const dirty = { panel: isDirty, settings: settingsDirty }[view]?.();
+  if (dirty && !confirm('Discard your unsaved changes?')) return;
   say('');
   load(view);
 });

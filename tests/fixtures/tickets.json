@@ -400,6 +400,229 @@
       "updated": true,
       "message_id": "1234567890123456799",
       "warning": null
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "ticket_channel_id",
+          "type": "channel",
+          "label": "Ticket channel",
+          "description": "A text channel. Each ticket becomes a private thread in it, so members must be able to view it and send messages in threads.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#support",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#welcome",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#staff",
+              "group": "Team"
+            }
+          ],
+          "value": "1234567890123456701"
+        },
+        {
+          "key": "support_role_id",
+          "type": "role",
+          "label": "Support role",
+          "description": "Mentioned in every new ticket. Members with it can claim, close and manage tickets.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@Admin",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "@Support",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456803",
+              "label": "@Verified",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456802"
+        },
+        {
+          "key": "log_channel_id",
+          "type": "channel",
+          "label": "Log channel",
+          "description": "Where a summary is posted when a ticket closes. Leave empty for no summaries.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#support",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#welcome",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#staff",
+              "group": "Team"
+            },
+            {
+              "value": "1234567890123456799",
+              "label": "ID 1234567890123456799 (deleted or hidden from the bot)"
+            }
+          ],
+          "value": "1234567890123456799"
+        },
+        {
+          "key": "max_open_per_member",
+          "type": "int",
+          "label": "Open tickets per member",
+          "description": "How many tickets one member can have open at the same time.",
+          "min": 1,
+          "max": 25,
+          "value": 2
+        },
+        {
+          "key": "auto_close_hours",
+          "type": "int",
+          "label": "Close after inactive hours",
+          "description": "0 turns this off. Tickets that are already inactive for this long close within a few minutes of saving.",
+          "min": 0,
+          "max": 8760,
+          "value": 0
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "ticket_channel_id",
+          "type": "channel",
+          "label": "Ticket channel",
+          "description": "A text channel. Each ticket becomes a private thread in it, so members must be able to view it and send messages in threads.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#support",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#welcome",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#staff",
+              "group": "Team"
+            }
+          ],
+          "value": "1234567890123456701"
+        },
+        {
+          "key": "support_role_id",
+          "type": "role",
+          "label": "Support role",
+          "description": "Mentioned in every new ticket. Members with it can claim, close and manage tickets.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@Admin",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "@Support",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456803",
+              "label": "@Verified",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456802"
+        },
+        {
+          "key": "log_channel_id",
+          "type": "channel",
+          "label": "Log channel",
+          "description": "Where a summary is posted when a ticket closes. Leave empty for no summaries.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#support",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#welcome",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#staff",
+              "group": "Team"
+            },
+            {
+              "value": "1234567890123456799",
+              "label": "ID 1234567890123456799 (deleted or hidden from the bot)"
+            }
+          ],
+          "value": "1234567890123456799"
+        },
+        {
+          "key": "max_open_per_member",
+          "type": "int",
+          "label": "Open tickets per member",
+          "description": "How many tickets one member can have open at the same time.",
+          "min": 1,
+          "max": 25,
+          "value": 2
+        },
+        {
+          "key": "auto_close_hours",
+          "type": "int",
+          "label": "Close after inactive hours",
+          "description": "0 turns this off. Tickets that are already inactive for this long close within a few minutes of saving.",
+          "min": 0,
+          "max": 8760,
+          "value": 0
+        }
+      ],
+      "problems": 1
     }
   },
   "empty": {
@@ -448,6 +671,80 @@
         "category_description": 200,
         "emoji": 64
       }
+    },
+    "GET /settings": {
+      "connected": false,
+      "fields": [
+        {
+          "key": "ticket_channel_id",
+          "type": "channel",
+          "label": "Ticket channel",
+          "description": "A text channel. Each ticket becomes a private thread in it, so members must be able to view it and send messages in threads.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "ID 1234567890123456701"
+            }
+          ],
+          "value": "1234567890123456701"
+        },
+        {
+          "key": "support_role_id",
+          "type": "role",
+          "label": "Support role",
+          "description": "Mentioned in every new ticket. Members with it can claim, close and manage tickets.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "ID 1234567890123456802"
+            }
+          ],
+          "value": "1234567890123456802"
+        },
+        {
+          "key": "log_channel_id",
+          "type": "channel",
+          "label": "Log channel",
+          "description": "Where a summary is posted when a ticket closes. Leave empty for no summaries.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456799",
+              "label": "ID 1234567890123456799"
+            }
+          ],
+          "value": "1234567890123456799"
+        },
+        {
+          "key": "max_open_per_member",
+          "type": "int",
+          "label": "Open tickets per member",
+          "description": "How many tickets one member can have open at the same time.",
+          "min": 1,
+          "max": 25,
+          "value": 2
+        },
+        {
+          "key": "auto_close_hours",
+          "type": "int",
+          "label": "Close after inactive hours",
+          "description": "0 turns this off. Tickets that are already inactive for this long close within a few minutes of saving.",
+          "min": 0,
+          "max": 8760,
+          "value": 0
+        }
+      ]
     }
   }
 }

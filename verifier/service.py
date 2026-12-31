@@ -191,7 +191,7 @@ class VerifierService:
     def _role_problem(self, guild, role_id: int) -> str | None:
         """Why the verified role cannot be given, or None when it can."""
         if not role_id:
-            return "Choose a verified role in the plugin's settings."
+            return "Choose a verified role in the settings."
         role = guild.get_role(role_id)
         if role is None:
             return "The verified role no longer exists."
