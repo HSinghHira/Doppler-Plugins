@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BOT = ROOT / ".bot"
 if not (BOT / "dopplerbot").is_dir():
     pytest.exit('No Doppler checkout at .bot. See "Development" in README.md.', returncode=4)
-sys.path[:0] = [str(BOT), str(ROOT / "scripts"), str(ROOT / "tests")]
+sys.path[:0] = [str(BOT), str(ROOT), str(ROOT / "scripts"), str(ROOT / "tests")]
 
 import fakes  # noqa: E402
 from aiohttp import web  # noqa: E402
