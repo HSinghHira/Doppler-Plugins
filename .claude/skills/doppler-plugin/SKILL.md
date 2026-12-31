@@ -1,0 +1,81 @@
+---
+name: doppler-plugin
+description: Rules and workflow for Doppler Discord bot plugins in this repository. Use when creating, changing, reviewing, previewing, testing or releasing a plugin, its dashboard page, its endpoints or its settings.
+---
+
+# Doppler plugins
+
+These rules come from Doppler's source at the commit in `.doppler-commit` (plugin API 2.2). When this file and the source disagree, follow the source and correct this file. The relevant source is `.bot/dopplerbot/plugins/`, `.bot/broker/sources.py` and "PLUGIN PAGES" in `.bot/web/static/script.js`. `tickets/` is the worked example.
+
+## Workflow
+
+1. **Create:** `python scripts/new_plugin.py <id> --name "My Plugin" --icon 🧩 [--no-page]`. The result already loads; replace its notes example with the real feature.
+2. **Build:** keep Discord rules in one service module that commands, buttons and endpoints share, as `tickets/service.py` does.
+3. **Preview:** put sample answers in `tests/fixtures/<id>.json`, run `python scripts/preview_page.py <id>`, and check Normal, Slow, Failed and Empty at full width and 400 px with the browser console open.
+4. **Test:** use the `doppler` and `http` fixtures in `tests/conftest.py`. They run Doppler's real loader, context and database; only Discord is faked, in `tests/fakes.py`. Cover reloads, an untrusted source, bad input, string IDs, permissions, simultaneous actions and database upgrades.
+5. **Release:** raise `version` in `plugin.json`, update `CHANGELOG.md`, run `python scripts/build_index.py --bot .bot`, then run every check in `CLAUDE.md`.
+
+## Manifest
+
+- `id` is 2-32 lowercase letters, digits and underscores, starts with a letter and equals the folder name.
+- Use `api_version` `2.1`. Use `2.2` only with `ctx.economy`.
+- `requirements` is only displayed. Nothing is installed, so use the standard library and what `.bot/requirements.txt` brings (`discord.py`, `aiohttp`, `httpx`, `aiosqlite`).
+- Do not declare `services` (containers) unless asked.
+
+## Loading and unloading
+
+- Import Doppler code only from `dopplerbot.plugins.api`, and a plugin's own files relatively. Define exactly one `Plugin` subclass in the entrypoint.
+- `setup()` runs before login on a normal start, but while connected after an install or reload. Never await `bot.wait_until_ready()` in it: start a task that waits.
+- Register with `await ctx.add_cog(...)`, `ctx.add_view(...)` and `ctx.add_endpoint(...)`, never through the bot.
+- When `setup()` raises, Doppler removes nothing. Do what can fail first, and call `await self.ctx._unregister()` before raising again. It is private, but there is no public way to take an endpoint back.
+- Cancel every task in `teardown()`. Doppler closes the database before it removes cogs, and a late query would silently open it again, so refuse new work and wait for running work first.
+- Sending a message with a view registers that view for the message, outside `ctx`. Call `view.stop()` after sending a persistent one, so that the view given to `ctx.add_view` answers. Otherwise old code keeps answering after a reload.
+- Stop views and forms that are still waiting when the plugin unloads.
+
+## Settings and data
+
+- Simple options go in `SETTINGS`; lists, editors, live state and actions go on the page. Use `hidden=True` for state that persists but is not shown.
+- `settings.get()` raises for an undeclared key. `settings.set()` and the dashboard form do not validate, so bring values back into range when reading them. The channel picker offers every kind of channel, so check the type.
+- `ctx.db` has `execute`, `executemany`, `executescript`, `fetchone` and `fetchall`. Rows are plain tuples. Always use parameters.
+- Create tables in `setup()` and track changes with `PRAGMA user_version`. Never change a released migration; add one. Run each inside `BEGIN`/`COMMIT`, and roll back with `execute("ROLLBACK")`, because `executescript` commits first.
+- Files go in `ctx.data_dir`. Do not read other plugins' data or Doppler's own database.
+
+## Endpoints
+
+- `ctx.add_endpoint("GET", "/items", handler)` answers at `/api/plugin/<id>/items`. Paths match exactly: pass IDs in the query or JSON body.
+- It raises `PermissionError` for an untrusted source. Catch it, log one warning and keep the Discord features working.
+- Return a dict, or `aiohttp.web.json_response({"message": "..."}, status=400)` for an expected error. The text of an unhandled exception is shown to the user, so wrap handlers.
+- Check types, lengths and allowed values on the server. `True` is an `int` in Python, and SQLite integers stop at 64 bits.
+- Send Discord IDs as strings.
+- The dashboard gives up after 60 seconds. Run longer work in the background and let the page ask for its status.
+- Endpoints are not told who is signed in. Record such actions as "Dashboard".
+
+## Pages
+
+A page is one HTML file in an iframe with `sandbox="allow-scripts allow-modals"`.
+
+- Inline all CSS and JavaScript. Do not load Tailwind or anything else the page needs from the internet.
+- There is no storage, cookies, form submission, popups, new tabs or downloads. Use `type="button"`, handle Enter yourself, and show URLs as selectable text.
+- `await doppler.call(method, path, body)` reaches this plugin's endpoints and `await doppler.bot()` returns `username`, `global_name` and `avatar_url`. Both reject on failure: handle it.
+- The dashboard refuses any path containing `..`, even in a query string. Encode dots in search text as `%2E`.
+- Do not call `focus()` before the user has clicked: the browser logs an error.
+- The page loads once, when its tab is first opened. Add a refresh button, and pause polling while `document.hidden`.
+- Offer channels or roles through an `/options` endpoint, and handle a bot that is not connected yet.
+- Needed on every page: loading, empty, error and success states; confirmation before anything destructive; buttons disabled during a request; labelled inputs; visible focus; readable contrast; a layout that works at 400 px.
+- Insert user text with `textContent`, never `innerHTML`.
+- Colours: background `#1e1f22`, panels `#2b2d31`, borders `#3f4147`, hover `#35373c`, primary `#4f46e5`. Compact cards with small uppercase labels.
+
+## Discord
+
+- One server per install. Intents: defaults, message content, voice states, guilds and members. There is no presence.
+- Give admin commands both `@app_commands.default_permissions(...)` and a runtime check.
+- `defer()` before work that may take more than 3 seconds.
+- Persistent views need `timeout=None` and fixed `custom_id`s that start with the plugin ID.
+- Set `allowed_mentions` wherever user text is sent.
+- Handle `Forbidden`, `NotFound` and `HTTPException`, and name the missing permission.
+- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `play`, `ticket`, `ticket-panel`.
+
+## Security
+
+- Plugin code runs in the bot's process and can read its token. Never log, return or store tokens or secrets.
+- No `eval`, `exec`, shell commands or code downloaded at runtime.
