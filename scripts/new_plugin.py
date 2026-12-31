@@ -29,6 +29,7 @@ RESERVED = {
     # folders of this repository
     "scripts", "template", "tests", "node_modules",
 }
+PAGE_FILES = {"fixture.json.tmpl", "page.html.tmpl", "endpoints.py.tmpl", "settings_form.py.tmpl"}
 PAGE_BLOCK = re.compile(r"^[ \t]*# <page>\n(.*?)^[ \t]*# </page>\n", re.DOTALL | re.MULTILINE)
 
 
@@ -88,7 +89,7 @@ def create(root: Path, bot: Path, plugin_id: str, name: str, icon: str, page: bo
                 destination = fixture
             else:
                 destination = target / source.name.removesuffix(".tmpl")
-            if not page and source.name in ("fixture.json.tmpl", "page.html.tmpl", "endpoints.py.tmpl"):
+            if not page and source.name in PAGE_FILES:
                 continue
             text = render(source.read_text(encoding="utf-8"), plugin_id, name, icon, page)
             if destination.name == build_index.MANIFEST and not page:

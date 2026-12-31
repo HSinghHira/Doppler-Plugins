@@ -4,6 +4,7 @@ import json
 
 from aiohttp import web
 
+from .settings_form import SettingsError, SettingsForm
 from .store import MAX_TEXT
 
 MAX_BODY = 16 * 1024
@@ -26,8 +27,9 @@ async def read_object(request) -> dict | None:
 
 
 class Endpoints:
-    def __init__(self, plugin):
+    def __init__(self, plugin, form: SettingsForm):
         self.store = plugin.store
+        self.form = form
 
     async def list_notes(self, request):
         return {"notes": await self.store.latest(MAX_LISTED), "max_length": MAX_TEXT}
@@ -54,12 +56,30 @@ class Endpoints:
             return error("That note no longer exists.", 404)
         return {"deleted": note_id}
 
+    async def settings(self, request):
+        return await self.form.describe()
+
+    async def save_settings(self, request):
+        body = await read_object(request)
+        if body is None:
+            return error("The request must be a small JSON object.")
+        try:
+            await self.form.save(body.get("values"))
+        except SettingsError as problem:
+            return error(problem.message, problem.status)
+        return await self.form.describe()
+
 
 def register_endpoints(plugin):
-    endpoints = Endpoints(plugin)
+    form = SettingsForm(plugin)
+    endpoints = Endpoints(plugin, form)
     try:
         plugin.ctx.add_endpoint("GET", "/notes", endpoints.list_notes)
         plugin.ctx.add_endpoint("POST", "/notes", endpoints.add_note)
         plugin.ctx.add_endpoint("POST", "/notes/delete", endpoints.delete_note)
+        plugin.ctx.add_endpoint("GET", "/settings", endpoints.settings)
+        plugin.ctx.add_endpoint("PUT", "/settings", endpoints.save_settings)
     except PermissionError:
         plugin.log.warning("The dashboard page is off because this plugin's source is not trusted.")
+    else:
+        form.hide_generated_form()

@@ -9,7 +9,21 @@
       ]
     },
     "POST /notes": {"id": 3},
-    "POST /notes/delete": {"deleted": 1}
+    "POST /notes/delete": {"deleted": 1},
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {"key": "heading", "type": "string", "label": "Heading", "value": "Notes",
+         "description": "Shown above the list. Only the first 100 characters are used."}
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {"key": "heading", "type": "string", "label": "Heading", "value": "Notes",
+         "description": "Shown above the list. Only the first 100 characters are used."}
+      ]
+    }
   },
   "empty": {
     "GET /notes": {"max_length": 150, "notes": []}

@@ -12,17 +12,27 @@ body { margin: 0; padding: 12px; background: #1e1f22; color: #dbdee1; font: 13px
 .card { background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
 .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
 h2, label { margin: 0; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.actions { display: flex; gap: 8px; align-items: center; }
+.hint { margin: 4px 0 0; color: #a3a8b0; font-size: 12px; }
 .row { display: flex; gap: 8px; margin-top: 6px; }
-input { flex: 1; min-width: 0; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+input, select, textarea { flex: 1; width: 100%; min-width: 0; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
 button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
 button:hover:not(:disabled) { background: #35373c; }
 button.primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
 button.primary:hover:not(:disabled) { background: #4338ca; }
-button:disabled { opacity: .5; cursor: default; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
 :focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
 ul { list-style: none; margin: 0; padding: 0; }
 li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #3f4147; }
 li span { min-width: 0; overflow-wrap: anywhere; }
+.setting + .setting { margin-top: 16px; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; cursor: pointer; }
+input[type=number] { max-width: 160px; }
+.setting label { display: block; margin-bottom: 4px; }
+.setting label.check { display: flex; }
+#settings-actions { margin-top: 16px; }
+#settings-offline { margin-bottom: 16px; }
 #message { min-height: 20px; margin: 0; }
 .error { color: #fca5a5; }
 .success { color: #86efac; }
@@ -41,28 +51,65 @@ li span { min-width: 0; overflow-wrap: anywhere; }
   <p id="state">Loading…</p>
   <ul id="notes"></ul>
 </section>
+<section class="card">
+  <div class="head"><h2>Settings</h2></div>
+  <p id="settings-state">Loading…</p>
+  <div id="settings-form" hidden>
+    <p id="settings-offline" class="hint" hidden>The bot is not connected to Discord, so channels and roles cannot be changed right now.</p>
+    <div id="settings-fields"></div>
+    <div class="actions" id="settings-actions">
+      <button type="button" id="settings-save" class="primary" data-off="1">Save settings</button>
+      <span id="settings-status" class="hint" role="status"></span>
+    </div>
+  </div>
+</section>
 <p id="message" role="status" aria-live="polite"></p>
 <script>
 const $ = (id) => document.getElementById(id);
 let busy = false;
+let settings = [];        // the settings as the server last described them
+let savedSettings = {};   // their saved values, to spot unsaved changes
+
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name === 'text') node.textContent = value;
+    else if (name in node) node[name] = value;
+    else node.setAttribute(name, value);
+  }
+  node.append(...children);
+  return node;
+}
+
+// Controls are off during a request, and while data-off says so.
+function updateControls() {
+  document.querySelectorAll('button, select, .setting input, .setting textarea').forEach((control) => {
+    control.disabled = busy || control.dataset.off === '1';
+  });
+}
+
+function setOff(control, off) {
+  control.dataset.off = off ? '1' : '';
+  updateControls();
+}
 
 function say(text, kind = '') {
   $('message').textContent = text;
   $('message').className = kind;
 }
 
-// One request at a time, with every button off until it finishes.
+// One request at a time, with the controls off until it finishes.
 async function run(task) {
   if (busy) return;
   busy = true;
-  document.querySelectorAll('button').forEach((button) => { button.disabled = true; });
+  updateControls();
   try {
     await task();
   } catch (error) {
     say(error.message, 'error');
   } finally {
     busy = false;
-    document.querySelectorAll('button').forEach((button) => { button.disabled = false; });
+    updateControls();
   }
 }
 
@@ -114,12 +161,119 @@ function add() {
   });
 }
 
+// ----------------------------------------------------------------- settings
+
+function settingValue(field) {
+  const control = $(`setting-${field.key}`);
+  if (field.type === 'bool') return control.checked;
+  if (field.type === 'int') return control.value === '' ? null : Number(control.value);
+  return control.value;
+}
+
+// Only what was changed is sent, so a deleted channel does not get in the way of the rest.
+function changedSettings() {
+  return Object.fromEntries(settings.map((field) => [field.key, settingValue(field)])
+    .filter(([key, value]) => value !== savedSettings[key]));
+}
+
+const settingsDirty = () => Object.keys(changedSettings()).length > 0;
+
+function settingChoices(field) {
+  const options = field.choices.map((choice) => [choice.group || '', el('option', { value: choice.value, text: choice.label })]);
+  const nodes = [];
+  for (const [group, option] of options) {
+    const last = nodes.at(-1);
+    if (!group) nodes.push(option);
+    else if (last?.label === group && last.tagName === 'OPTGROUP') last.append(option);
+    else nodes.push(el('optgroup', { label: group }, option));
+  }
+  return nodes;
+}
+
+function drawSetting(field, connected) {
+  const id = `setting-${field.key}`;
+  const hint = el('p', { className: 'hint', id: `${id}-hint`, text: field.description });
+  const options = { id, 'aria-describedby': hint.id };
+  if (field.type === 'bool') {
+    const box = el('input', { ...options, type: 'checkbox', checked: field.value });
+    return el('div', { className: 'setting' }, el('label', { className: 'check' }, box, field.label), hint);
+  }
+  let control;
+  if (field.choices) {
+    control = el('select', options, ...settingChoices(field));
+    control.dataset.off = !connected && field.type !== 'select' ? '1' : '';
+  } else if (field.type === 'text') {
+    control = el('textarea', options);
+  } else {
+    control = el('input', { ...options, autocomplete: 'off', type: field.type === 'int' ? 'number' : 'text' });
+    if (field.type === 'int') for (const limit of ['min', 'max']) if (field[limit] !== null) control[limit] = field[limit];
+  }
+  control.value = field.value;
+  return el('div', { className: 'setting' }, el('label', { htmlFor: id, text: field.label }), control, hint);
+}
+
+function drawSettingsStatus() {
+  const dirty = settingsDirty();
+  $('settings-status').textContent = dirty ? 'Unsaved changes' : '';
+  setOff($('settings-save'), !dirty);
+}
+
+function useSettings(data) {
+  settings = data.fields;
+  $('settings-fields').replaceChildren(...settings.map((field) => drawSetting(field, data.connected)));
+  savedSettings = Object.fromEntries(settings.map((field) => [field.key, settingValue(field)]));
+  $('settings-offline').hidden = data.connected;
+  drawSettingsStatus();
+}
+
+async function loadSettings() {
+  let data;
+  try {
+    data = await doppler.call('GET', '/settings');
+  } catch (error) {
+    settings = [];
+    $('settings-form').hidden = true;
+    $('settings-state').hidden = false;
+    $('settings-state').textContent = 'The settings could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  $('settings-state').hidden = true;
+  $('settings-form').hidden = false;
+  useSettings(data);
+}
+
+function saveSettings() {
+  const values = changedSettings();
+  if (busy || !Object.keys(values).length) return;
+  run(async () => {
+    useSettings(await doppler.call('PUT', '/settings', { values }));
+    say('Settings saved.', 'success');
+  });
+}
+
+$('settings-fields').addEventListener('input', drawSettingsStatus);
+$('settings-fields').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing && event.target.tagName === 'INPUT') saveSettings();
+});
+$('settings-save').addEventListener('click', saveSettings);
+
 $('add').addEventListener('click', add);
 $('text').addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && !event.isComposing) add();
 });
-$('refresh').addEventListener('click', () => run(async () => { say(''); await load(); }));
-run(load);
+async function loadAll() {
+  // Both cards show their own error, so one that fails does not hide the other.
+  const results = await Promise.allSettled([load(), loadSettings()]);
+  const failed = results.find((result) => result.status === 'rejected');
+  if (failed) throw failed.reason;
+}
+
+$('refresh').addEventListener('click', () => {
+  if (settingsDirty() && !confirm('Discard your unsaved changes?')) return;
+  say('');
+  run(loadAll);
+});
+run(loadAll);
 </script>
 </body>
 </html>

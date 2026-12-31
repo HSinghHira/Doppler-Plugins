@@ -113,10 +113,11 @@ async def test_scaffolded_plugin_works_as_generated(repo, doppler, http, page):
     for _ in range(2):
         assert await doppler.registry.load("my_demo"), doppler.registry.errors
         assert [command.name for command in doppler.bot.tree.get_commands()] == ["my_demo"]
-        assert len(endpoints.declared()) == (3 if page else 0)
+        assert len(endpoints.declared()) == (5 if page else 0)
         assert await doppler.registry.unload("my_demo")
         assert doppler.bot.tree.get_commands() == []
     assert (target / "page.html").exists() is page
+    assert (target / "settings_form.py").exists() is page
     assert (repo / "tests" / "fixtures" / "my_demo.json").exists() is page
     if not page:
         return
@@ -133,6 +134,14 @@ async def test_scaffolded_plugin_works_as_generated(repo, doppler, http, page):
     assert (await http.post("/my_demo/notes/delete", json={"id": 999})).status == 404
     assert (await (await http.get("/my_demo/notes")).json())["notes"] == [{"id": note_id, "text": "Hello"}]
     assert (await http.post("/my_demo/notes/delete", json={"id": note_id})).status == 200
+
+    # The settings are on the page, so Doppler's own form no longer shows them.
+    (entry,) = await doppler.registry.describe()
+    assert entry["settings_schema"] == []
+    saved = await http.put("/my_demo/settings", json={"values": {"heading": " Our \n notes "}})
+    assert saved.status == 200 and (await saved.json())["fields"][0]["value"] == "Our notes"
+    for bad in ({"heading": 1}, {"heading": "x" * 4001}, {"heading": "\ud800"}, {"nope": "x"}, None):
+        assert (await http.put("/my_demo/settings", json={"values": bad})).status == 400
 
 
 async def test_scaffolded_plugin_loads_untrusted(repo, doppler):
