@@ -1,7 +1,9 @@
-"""The emoji challenge and the checks that decide who staff should look at."""
+"""The challenges and the checks that decide who staff should look at."""
 
 import secrets
 import time
+
+from .captcha import new_code, normalise
 
 EMOJIS = ("🍎", "🚗", "🐱", "🌵", "⚽", "🎸", "🔑", "🍕", "🚀", "🌙", "🐟", "☂️", "🎁", "🏠", "🦋", "🍄")
 CHOICES = 8
@@ -19,6 +21,7 @@ REASONS = {
     "failed": f"Got the challenge wrong {MAX_ATTEMPTS} times",
     "rejected": "Staff rejected this member before",
     "returned": "Left with an unanswered warning and came back",
+    "asked": "Asked staff for help instead of reading the picture",
     "role_removed": "The verified role was taken away",
 }
 
@@ -50,6 +53,17 @@ class Challenge:
             return False
         self.pressed.append(emoji)
         return True
+
+
+class ImageChallenge:
+    """Type the code from a picture. It counts once, however often it is sent."""
+
+    def __init__(self):
+        self.code = new_code()
+        self.used = False
+
+    def matches(self, text: str) -> bool:
+        return normalise(text) == self.code
 
 
 def account_reasons(member, min_days: int, hold_without_avatar: bool) -> list[str]:

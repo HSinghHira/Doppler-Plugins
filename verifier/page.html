@@ -73,6 +73,14 @@ input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-
 input[type=number] { max-width: 160px; }
 .setting label { display: block; margin-bottom: 4px; }
 .setting label.check { display: flex; }
+.steps { list-style: decimal; padding-left: 20px; }
+.steps ul, #undo-details ul { margin: 4px 0; padding-left: 18px; }
+.steps li, #undo-details li { overflow-wrap: anywhere; }
+#setup-plan { margin-top: 14px; }
+#setup-plan > * + *, #undo-details > * + * { margin-top: 10px; }
+.keep { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; max-height: 260px; overflow: auto; }
+label.check { color: #dbdee1; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; min-width: 0; overflow-wrap: anywhere; }
+.setting label.check { font-weight: 600; }
 #settings-actions { margin-top: 16px; }
 #settings-offline { margin-bottom: 16px; }
 #message { position: sticky; bottom: 8px; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; font-weight: 600; text-align: center; }
@@ -106,8 +114,25 @@ progress { width: 100%; height: 8px; margin-top: 8px; accent-color: #818cf8; }
     <div class="card"><h2>Kicked</h2><strong id="count-removed_this_week">–</strong><span class="hint">In the last 7 days</span></div>
   </div>
   <div class="card">
-    <h2>Setup</h2>
+    <h2>Status</h2>
     <div id="problems"><p class="hint">Loading…</p></div>
+  </div>
+  <div class="card" id="setup-card">
+    <div class="head"><h2>Server setup</h2></div>
+    <p id="setup-text">Loading…</p>
+    <progress id="setup-progress" aria-label="Setup progress" hidden></progress>
+    <div id="setup-plan" hidden></div>
+    <p class="actions" style="margin-top: 12px">
+      <button type="button" id="setup-check" class="primary" data-off="1">Show what would change</button>
+      <button type="button" id="setup-start" class="primary" data-off="1" hidden>Set up now</button>
+      <button type="button" id="setup-cancel" hidden>Cancel</button>
+    </p>
+  </div>
+  <div class="card" id="undo-card" hidden>
+    <div class="head"><h2>Undo the setup</h2></div>
+    <div id="undo-details"></div>
+    <label class="check" id="undo-delete-row" style="margin-top: 12px"><input type="checkbox" id="undo-delete"> <span id="undo-delete-text"></span></label>
+    <p class="actions" style="margin-top: 12px"><button type="button" id="undo-button" class="danger" data-off="1">Undo setup</button></p>
   </div>
   <div class="card">
     <div class="head"><h2>Existing members</h2></div>
@@ -203,6 +228,8 @@ let savedPanel = '';      // JSON of the last saved version, to spot unsaved cha
 let bot = { name: 'Doppler', avatar: null };
 let settings = [];        // the settings as the server last described them
 let savedSettings = {};   // their saved values, to spot unsaved changes
+let setupPlan = null;     // the setup plan on screen, exactly as the server described it
+let setupProgress = null;
 let existing = null;      // the server's last answer about existing members
 
 // ------------------------------------------------------------------ helpers
@@ -234,7 +261,7 @@ function say(text, kind = 'success') {
 
 // Buttons whose state depends on something other than a running request.
 function updateControls() {
-  document.querySelectorAll('button, select, .setting input, .setting textarea').forEach((control) => {
+  document.querySelectorAll('button, select, .setting input, .setting textarea, #setup-card input, #undo-card input').forEach((control) => {
     control.disabled = busy || control.dataset.off === '1';
   });
 }
@@ -281,6 +308,11 @@ async function loadOverview() {
     $('existing-progress').hidden = true;
     setOff($('existing-button'), true);
     existing = null;
+    clearPlan();
+    $('setup-text').textContent = 'This could not be loaded.';
+    $('setup-progress').hidden = true;
+    setOff($('setup-check'), true);
+    $('undo-card').hidden = true;
     throw error;
   }
   COUNTS.forEach((name) => { $(`count-${name}`).textContent = data.counts[name]; });
@@ -294,7 +326,120 @@ async function loadOverview() {
   $('problems').replaceChildren(...(notices.length
     ? notices : [el('p', { className: 'notice good', text: 'Everything is set up. New members can verify.' })]));
   drawExisting(data.existing);
+  drawSetup(data.setup, data.connected);
 }
+
+// ------------------------------------------------------------- server setup
+
+function list(items) {
+  return el('ul', {}, ...items.map((text) => el('li', { text })));
+}
+
+function clearPlan() {
+  setupPlan = null;
+  $('setup-plan').hidden = true;
+  $('setup-plan').replaceChildren();
+  $('setup-start').hidden = true;
+  $('setup-cancel').hidden = true;
+  $('setup-check').hidden = false;
+}
+
+function drawSetup({ progress, undo }, connected) {
+  setupProgress = progress;
+  const undoing = progress.kind === 'undo';
+  if (progress.running) clearPlan();
+  let text = 'Creates the role and the verification channel, gives existing members the role, and then hides the other channels from unverified members. You see every change first.';
+  if (progress.running) text = `${progress.text || 'Starting'}${progress.total ? `: ${progress.done} of ${progress.total}` : ''}. You can leave this page.`;
+  else if (progress.error) text = `${undoing ? 'The undo' : 'The setup'} stopped. ${progress.error}`;
+  else if (progress.kind) text = undoing ? 'The setup was undone.' : 'The setup is done. New members can verify.';
+  $('setup-text').replaceChildren(text, ...(progress.running ? [] : progress.notes.map((note) => el('span', { className: 'notice warning', style: 'display: block', text: note }))));
+  $('setup-progress').hidden = !progress.running;
+  $('setup-progress').max = progress.total || 1;
+  $('setup-progress').value = progress.total ? progress.done : 0;
+  setOff($('setup-check'), progress.running || !connected);
+
+  $('undo-card').hidden = !undo || progress.running;
+  if (!undo) return;
+  const parts = [];
+  if (undo.back.length) parts.push(el('div', {}, 'Puts View Channel back to what it was for:', list(undo.back)));
+  if (undo.edited.length) parts.push(el('div', { className: 'notice warning' }, 'Stays as it is, because somebody changed it since the setup:', list(undo.edited)));
+  if (undo.exposed.length) parts.push(el('div', { className: 'notice warning' }, 'These channels were made after the setup and become visible to everyone. Make them private first if they should not be:', list(undo.exposed)));
+  if (!undo.back.length) parts.push(el('p', { text: 'All permissions are already back as they were.' }));
+  $('undo-details').replaceChildren(...parts);
+  $('undo-delete-row').hidden = !undo.created.length;
+  $('undo-delete-text').textContent = `Also delete ${undo.created.join(' and ')}, which the setup created`;
+  if (!undo.created.length) $('undo-delete').checked = false;
+  setOff($('undo-button'), progress.running || !connected);
+}
+
+async function loadPlan(keep) {
+  let plan;
+  try {
+    plan = await doppler.call('POST', '/setup/plan', keep ? { keep } : {});
+  } catch (error) {
+    clearPlan();
+    throw error;
+  }
+  setupPlan = plan;
+  const boxes = plan.channels.map((channel) => {
+    const box = el('input', { type: 'checkbox', checked: channel.keep, on: { change: changeKept } });
+    box.dataset.channel = channel.id;
+    box.dataset.off = channel.fixed ? '1' : '';
+    return el('label', { className: 'check' }, box, el('span', { text: `#${channel.name}${channel.fixed ? ' (panel)' : ''}` }));
+  });
+  $('setup-plan').replaceChildren(
+    ...plan.blockers.map((text) => el('p', { className: 'notice error', text: `Needs fixing: ${text}` })),
+    ...(plan.steps.length ? [
+      ...(boxes.length ? [el('h3', { text: 'Stay visible to everyone' }), el('div', { className: 'keep' }, ...boxes)] : []),
+      el('h3', { text: 'What happens, in this order' }),
+      el('ol', { className: 'steps' }, ...plan.steps.map((step) => el('li', {}, step.text, ...(step.items.length ? [list(step.items)] : [])))),
+      ...(plan.unverified ? [el('p', { className: 'notice warning', text: `${members(plan.unverified)} without the role ${plan.unverified === 1 ? 'is' : 'are'} still waiting or held, and will only see the channels that stay visible.` })] : []),
+    ] : [el('p', { className: 'notice good', text: 'Everything is already set up. There is nothing to change.' })]),
+  );
+  $('setup-plan').hidden = false;
+  $('setup-check').hidden = true;
+  $('setup-cancel').hidden = false;
+  $('setup-start').hidden = !plan.steps.length;
+  setOff($('setup-start'), plan.blockers.length > 0);
+}
+
+const keptChannels = () => [...document.querySelectorAll('#setup-plan [data-channel]')].filter((box) => box.checked).map((box) => box.dataset.channel);
+
+function changeKept(event) {
+  const channel = event.target.dataset.channel;
+  const scroll = document.querySelector('.keep').scrollTop;
+  run(async () => {
+    await loadPlan(keptChannels());
+    document.querySelector('.keep').scrollTop = scroll;
+  }).then(() => document.querySelector(`[data-channel="${channel}"]`)?.focus());
+}
+
+$('setup-check').addEventListener('click', () => run(() => loadPlan()));
+$('setup-cancel').addEventListener('click', clearPlan);
+$('setup-start').addEventListener('click', () => {
+  if (!confirm('Make these changes to your server now?')) return;
+  run(async () => {
+    try {
+      await doppler.call('POST', '/setup', { keep: keptChannels(), plan: setupPlan.plan });
+    } catch (error) {
+      await loadPlan(keptChannels()).catch(() => {});
+      throw error;
+    }
+    clearPlan();
+    await loadOverview();
+  });
+});
+$('undo-button').addEventListener('click', () => {
+  const remove = $('undo-delete').checked;
+  if (!confirm(remove
+    ? 'Undo the setup and delete the role and channel it created? New members can then no longer verify, and other plugins that use the role lose it.'
+    : 'Undo the setup? Unverified members can then see your channels again.')) return;
+  run(async () => {
+    await doppler.call('POST', '/setup/undo', { delete: remove });
+    clearPlan();
+    await loadOverview();
+  });
+});
 
 function members(count) {
   return `${count} ${count === 1 ? 'member' : 'members'}`;
@@ -327,7 +472,7 @@ $('existing-button').addEventListener('click', () => {
 
 // Follows the progress while the overview is on screen.
 setInterval(() => {
-  if (existing?.progress.running && view === 'overview' && !busy && !document.hidden) run(loadOverview);
+  if ((existing?.progress.running || setupProgress?.running) && view === 'overview' && !busy && !document.hidden) run(loadOverview);
 }, 3000);
 
 // ------------------------------------------------------------------ members

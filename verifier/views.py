@@ -1,15 +1,18 @@
-"""The panel's button, the emoji challenge and the review buttons.
+"""The panel's button, the challenges and the review buttons.
 
 Panel and review buttons have fixed custom ids and look everything up when they
 are pressed, so they keep working after a restart or reload. A challenge only
 lives in memory and has to be started again.
 """
 
+import asyncio
+import io
 import weakref
 
 import discord
 
-from .challenge import STEPS, Challenge
+from .captcha import LENGTH, draw
+from .challenge import STEPS, Challenge, ImageChallenge
 from .errors import VerifierError
 from .service import VerifierService
 
@@ -17,16 +20,21 @@ START_ID = "verifier:start"
 APPROVE_ID = "verifier:approve"
 REJECT_ID = "verifier:reject"
 CHALLENGE_SECONDS = 120
+IMAGE_SECONDS = 300
 
 # The challenge each member has open. Doppler does not know about these, so the
 # plugin stops them when it unloads.
 _open: weakref.WeakValueDictionary = weakref.WeakValueDictionary()
+_forms: weakref.WeakSet = weakref.WeakSet()
 
 
 def stop_waiting():
     for view in list(_open.values()):
         view.stop()
     _open.clear()
+    for form in list(_forms):
+        form.stop()
+    _forms.clear()
 
 
 async def reply(interaction: discord.Interaction, text: str):
@@ -74,8 +82,13 @@ class PanelView(_VerifierView):
         earlier = _open.pop(interaction.user.id, None)
         if earlier is not None:
             earlier.stop()
-        view = ChallengeView(self.service, result, interaction)
-        _open[interaction.user.id] = view
+        if isinstance(result, ImageChallenge):
+            picture = await asyncio.to_thread(draw, result.code)
+            view = _open[interaction.user.id] = ImageView(self.service, result, interaction)
+            file = discord.File(io.BytesIO(picture), "code.png")
+            await interaction.followup.send(view.text, view=view, file=file, ephemeral=True)
+            return
+        view = _open[interaction.user.id] = ChallengeView(self.service, result, interaction)
         await interaction.followup.send(view.text, view=view, ephemeral=True)
 
 
@@ -88,11 +101,37 @@ class _EmojiButton(discord.ui.Button):
         await self.view.pressed(interaction, self.choice)
 
 
-class ChallengeView(_VerifierView):
-    def __init__(self, service: VerifierService, challenge: Challenge, origin: discord.Interaction):
-        super().__init__(service, timeout=CHALLENGE_SECONDS)
-        self.challenge = challenge
+class _TimedView(_VerifierView):
+    """A challenge that waits for its member for a while."""
+
+    def __init__(self, service: VerifierService, origin: discord.Interaction, seconds: int):
+        super().__init__(service, timeout=seconds)
         self.origin = origin
+
+    async def finish(self, interaction: discord.Interaction, work):
+        """Take the challenge away and show what came of it."""
+        self.stop()
+        await interaction.response.edit_message(content="Checking…", view=None, attachments=[])
+        try:
+            result = await work()
+        except VerifierError as error:
+            result = f"❌ {error.message}"
+        await interaction.edit_original_response(content=result)
+
+    async def on_timeout(self):
+        try:
+            await self.origin.edit_original_response(
+                content="⌛ This check expired. Press the button on the panel to start again.",
+                view=None, attachments=[],
+            )
+        except discord.HTTPException:
+            pass  # The member closed the message.
+
+
+class ChallengeView(_TimedView):
+    def __init__(self, service: VerifierService, challenge: Challenge, origin: discord.Interaction):
+        super().__init__(service, origin, CHALLENGE_SECONDS)
+        self.challenge = challenge
         for index, emoji in enumerate(challenge.choices):
             self.add_item(_EmojiButton(emoji, index // 4))
 
@@ -111,21 +150,55 @@ class ChallengeView(_VerifierView):
         if not self.challenge.complete:
             await interaction.response.edit_message(content=self.text)
             return
-        self.stop()
-        await interaction.response.edit_message(content="Checking…", view=None)
-        try:
-            result = await self.service.answer(interaction.user, self.challenge.passed)
-        except VerifierError as error:
-            result = f"❌ {error.message}"
-        await interaction.edit_original_response(content=result)
+        await self.finish(interaction, lambda: self.service.answer(interaction.user, self.challenge.passed))
 
-    async def on_timeout(self):
-        try:
-            await self.origin.edit_original_response(
-                content="⌛ This check expired. Press the button on the panel to start again.", view=None
+
+class ImageView(_TimedView):
+    text = (
+        f"Type the {LENGTH} letters and numbers from the picture.\n"
+        "Hard to read? Press the button on the panel again for a new picture."
+    )
+
+    def __init__(self, service: VerifierService, challenge: ImageChallenge, origin: discord.Interaction):
+        super().__init__(service, origin, IMAGE_SECONDS)
+        self.challenge = challenge
+
+    async def claim(self, interaction: discord.Interaction) -> bool:
+        """Whether this is the first and only answer to a picture that still counts."""
+        if self.challenge.used or self.is_finished():
+            await reply(interaction, "⌛ That picture does not count any more. Press the button on the panel again.")
+            return False
+        self.challenge.used = True
+        return True
+
+    @discord.ui.button(label="Enter the code", emoji="⌨️", style=discord.ButtonStyle.primary)
+    async def enter(self, interaction: discord.Interaction, button: discord.ui.Button):
+        form = CodeForm(self)
+        _forms.add(form)
+        await interaction.response.send_modal(form)
+
+    @discord.ui.button(label="I can't read pictures", style=discord.ButtonStyle.secondary)
+    async def ask(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if await self.claim(interaction):
+            await self.finish(interaction, lambda: self.service.ask_staff(interaction.user))
+
+
+class CodeForm(discord.ui.Modal, title="Enter the code"):
+    code = discord.ui.TextInput(label="Letters and numbers from the picture", max_length=2 * LENGTH)
+
+    def __init__(self, picture: ImageView):
+        super().__init__(timeout=IMAGE_SECONDS)
+        self.picture = picture
+
+    async def on_submit(self, interaction: discord.Interaction):
+        if await self.picture.claim(interaction):
+            passed = self.picture.challenge.matches(self.code.value)
+            await self.picture.finish(
+                interaction, lambda: self.picture.service.answer(interaction.user, passed)
             )
-        except discord.HTTPException:
-            pass  # The member closed the message.
+
+    async def on_error(self, interaction, error):
+        await report(self.picture.service, interaction, error)
 
 
 class ReviewView(_VerifierView):

@@ -14,9 +14,10 @@ from weakref import WeakValueDictionary
 
 import discord
 
-from .challenge import MAX_ATTEMPTS, Challenge, account_reasons, describe
+from .challenge import MAX_ATTEMPTS, Challenge, ImageChallenge, account_reasons, describe
 from .errors import VerifierError
 from .panel import DEFAULT_PANEL, panel_embed, validate_panel
+from .server_setup import ServerSetup
 from .store import VerifierStore, now
 
 WEEK = 7 * 24 * 3600
@@ -136,6 +137,7 @@ class VerifierService:
         self._rush_until = 0.0
         self._backfill: asyncio.Task | None = None
         self.backfill = {"running": False, "total": 0, "done": 0, "failed": 0, "error": None}
+        self.setup = ServerSetup(self)
 
     async def start(self):
         await self.store.migrate()
@@ -150,6 +152,12 @@ class VerifierService:
         if self._backfill is not None:
             self._backfill.cancel()
             await asyncio.gather(self._backfill, return_exceptions=True)
+        await self.setup.stop()
+
+    @operation
+    async def guarded(self, action, *args):
+        """Run one step of a longer job, which teardown waits for like any other action."""
+        return await action(*args)
 
     def _lock(self, user_id: int) -> asyncio.Lock:
         return self._locks.setdefault(user_id, asyncio.Lock())
@@ -174,7 +182,7 @@ class VerifierService:
             "verified_role_id": values["verified_role_id"],
             "review_channel_id": values["review_channel_id"],
             "reviewer_role_id": values["reviewer_role_id"],
-            "challenge": values["check"] != "button",
+            "check": values["check"] if values["check"] in ("button", "image") else "emoji",
             "min_account_days": min(max(values["min_account_days"], 0), 3650),
             "hold_without_avatar": values["hold_without_avatar"],
             "rush_joins": max(values["rush_joins"], 0),
@@ -325,15 +333,25 @@ class VerifierService:
     # -------------------------------------------------------------- verifying
 
     @operation
-    async def begin(self, member) -> Challenge | str:
+    async def begin(self, member) -> Challenge | ImageChallenge | str:
         """Answer the panel's button: a challenge to solve, or what happened instead."""
         async with self._lock(member.id):
             role, record = await self._ready_to_verify(member)
             if isinstance(record, str):
                 return record
-            if (await self.config())["challenge"]:
-                return Challenge()
-            return await self._decide(member, role, record)
+            check = (await self.config())["check"]
+            if check == "button":
+                return await self._decide(member, role, record)
+            return ImageChallenge() if check == "image" else Challenge()
+
+    @operation
+    async def ask_staff(self, member) -> str:
+        """Not everybody can read a picture, so staff may decide instead."""
+        async with self._lock(member.id):
+            _, record = await self._ready_to_verify(member)
+            if isinstance(record, str):
+                return record
+            return await self._hold(member, [*record["reasons"], "asked"])
 
     async def _ready_to_verify(self, member):
         role_id = (await self.config())["verified_role_id"]
@@ -374,7 +392,7 @@ class VerifierService:
                 return await self._hold(member, [*record["reasons"], "failed"])
             left = MAX_ATTEMPTS - attempts
             return (
-                "❌ That was not the right order. Press the button on the panel to try again. "
+                "❌ That was not right. Press the button on the panel to try again. "
                 f"You have {left} {'try' if left == 1 else 'tries'} left."
             )
 
@@ -544,8 +562,8 @@ class VerifierService:
     async def start_backfill(self) -> dict:
         """Give the role to existing members in the background, as Discord limits how fast that goes."""
         guild = self._require_guild()
-        if self.backfill["running"]:
-            raise VerifierError("Existing members are already being given the role.", 409)
+        if self.backfill["running"] or self.setup.running:
+            raise VerifierError("Verifier is already changing the server. Wait until it is done.", 409)
         # Set before anything is awaited, so that a second press cannot start another.
         self.backfill = {"running": True, "total": 0, "done": 0, "failed": 0, "error": None}
         try:
@@ -675,6 +693,9 @@ class VerifierService:
 
     @operation
     async def publish(self, channel, raw=None, always_new: bool = False) -> dict:
+        return await self.post_panel(channel, raw, always_new)
+
+    async def post_panel(self, channel, raw=None, always_new: bool = False) -> dict:
         """Post the panel in a channel, or update the one that is already there."""
         if not isinstance(channel, discord.TextChannel):
             raise VerifierError("The panel can only be posted in a text channel.")
@@ -746,7 +767,20 @@ class VerifierService:
                 "count": len(await self._existing(guild, role_id)) if role else 0,
                 "progress": self.backfill,
             },
+            "setup": {"progress": self.setup.progress, "undo": await self.setup.undo_plan()},
         }
+
+    @operation
+    async def plan_setup(self, keep: list[int] | None) -> dict:
+        return await self.setup.plan(keep)
+
+    @operation
+    async def start_setup(self, keep: list[int], shown: str) -> dict:
+        return await self.setup.start(keep, shown)
+
+    @operation
+    async def undo_setup(self, delete: bool) -> dict:
+        return await self.setup.start_undo(delete)
 
     @operation
     async def problems(self) -> list[dict]:
@@ -803,12 +837,17 @@ class VerifierService:
                 channel for _, channels in guild.by_category() for channel in channels
                 if panel_channel is None or channel.id != panel_channel.id
             ]
-            visible = [f"#{c.name}" for c in others if c.permissions_for(guild.default_role).view_channel]
+            # Channels the operator chose to keep open during setup need no reminder.
+            chosen = {c["channel_id"] for c in await self.store.changes() if c["kind"] == "overwrite" and c["after"]}
+            visible = [
+                f"#{c.name}" for c in others
+                if c.id not in chosen and c.permissions_for(guild.default_role).view_channel
+            ]
             if visible:
                 names = ", ".join(visible[:LISTED_CHANNELS])
                 more = f" and {len(visible) - LISTED_CHANNELS} more" if len(visible) > LISTED_CHANNELS else ""
-                add("warning", f"Unverified members can see {names}{more}. To hide a channel, deny View Channel to "
-                               f"@everyone and allow it for @{role.name}.")
+                add("warning", f"Unverified members can see {names}{more}. Hide them with the server setup below, or "
+                               f"deny View Channel to @everyone and allow it for @{role.name} yourself.")
             if others and not any(c.permissions_for(role).view_channel for c in others):
                 add("warning", f"@{role.name} does not open any channel. Allow it View Channel where verified "
                                "members belong.")

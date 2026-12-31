@@ -34,6 +34,33 @@
           "failed": 0,
           "error": null
         }
+      },
+      "setup": {
+        "progress": {
+          "kind": null,
+          "running": false,
+          "text": "",
+          "done": 0,
+          "total": 0,
+          "error": null,
+          "notes": []
+        },
+        "undo": {
+          "back": [
+            "@everyone in the server's role settings",
+            "@everyone in #rules"
+          ],
+          "edited": [
+            "@everyone in #media"
+          ],
+          "exposed": [
+            "#new-ideas"
+          ],
+          "created": [
+            "@Verified",
+            "#verify"
+          ]
+        }
       }
     },
     "GET /options": {
@@ -268,11 +295,15 @@
           "key": "check",
           "type": "select",
           "label": "Check",
-          "description": "The challenge asks members to press three emojis in the right order. It stops simple scripts, but not somebody who targets your server.",
+          "description": "Press three emojis in the right order, or type the five characters from a picture. Both stop simple scripts, but not somebody who targets your server.",
           "choices": [
             {
               "value": "emoji",
               "label": "Emoji challenge"
+            },
+            {
+              "value": "image",
+              "label": "Image captcha"
             },
             {
               "value": "button",
@@ -513,6 +544,91 @@
         }
       ],
       "problems": 1
+    },
+    "POST /setup/plan": {
+      "blockers": [],
+      "steps": [
+        {
+          "text": "Give @Verified to 42 existing members and 3 bots. If this fails for anyone, setup stops here.",
+          "items": []
+        },
+        {
+          "text": "Keep these channels visible to everyone:",
+          "items": [
+            "#verify",
+            "#rules"
+          ]
+        },
+        {
+          "text": "Hide these channels from unverified members:",
+          "items": [
+            "#general",
+            "#media",
+            "#a-channel-with-quite-a-long-name-in-it"
+          ]
+        },
+        {
+          "text": "Take View Channel from @everyone in the server's role settings and give it to @Verified. Channels made later are then hidden as well.",
+          "items": []
+        }
+      ],
+      "unverified": 2,
+      "channels": [
+        {
+          "id": "1234567890123456701",
+          "name": "verify",
+          "category": "",
+          "keep": true,
+          "fixed": true
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "rules",
+          "category": "",
+          "keep": true,
+          "fixed": false
+        },
+        {
+          "id": "1234567890123456703",
+          "name": "general",
+          "category": "",
+          "keep": false,
+          "fixed": false
+        },
+        {
+          "id": "1234567890123456704",
+          "name": "media",
+          "category": "",
+          "keep": false,
+          "fixed": false
+        },
+        {
+          "id": "1234567890123456705",
+          "name": "a-channel-with-quite-a-long-name-in-it",
+          "category": "",
+          "keep": false,
+          "fixed": false
+        }
+      ],
+      "plan": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "POST /setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "done": 0,
+      "total": 0,
+      "error": null,
+      "notes": []
+    },
+    "POST /setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "done": 0,
+      "total": 0,
+      "error": null,
+      "notes": []
     }
   },
   "empty": {
@@ -536,6 +652,18 @@
           "failed": 0,
           "error": null
         }
+      },
+      "setup": {
+        "progress": {
+          "kind": null,
+          "running": false,
+          "text": "",
+          "done": 0,
+          "total": 0,
+          "error": null,
+          "notes": []
+        },
+        "undo": null
       }
     },
     "GET /options": {
@@ -666,6 +794,13 @@
           "value": 0
         }
       ]
+    },
+    "POST /setup/plan": {
+      "blockers": [],
+      "steps": [],
+      "unverified": 0,
+      "channels": [],
+      "plan": "0000000000000000000000000000000000000000000000000000000000000000"
     }
   }
 }

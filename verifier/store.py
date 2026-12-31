@@ -40,6 +40,20 @@ MIGRATIONS = (
     );
     INSERT OR IGNORE INTO panel (id, installed_at) VALUES (1, CAST(strftime('%s', 'now') AS INTEGER));
     """,
+    # What one-click setup changed. "before" and "after" are View Channel:
+    # 1 allowed, 0 denied, empty for no rule. For a created role, "before" is
+    # the role that was chosen until then.
+    """
+    CREATE TABLE IF NOT EXISTS setup_changes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        kind TEXT NOT NULL CHECK (kind IN ('role', 'channel', 'base', 'overwrite')),
+        target_id INTEGER NOT NULL,
+        channel_id INTEGER,
+        before INTEGER,
+        after INTEGER,
+        at INTEGER NOT NULL
+    );
+    """,
 )
 
 _COLUMNS = (
@@ -200,3 +214,24 @@ class VerifierStore:
             "UPDATE panel SET published = ?, channel_id = ?, message_id = ? WHERE id = 1",
             (json.dumps(panel), channel_id, message_id),
         )
+
+    async def clear_published(self):
+        await self.db.execute(
+            "UPDATE panel SET published = NULL, channel_id = NULL, message_id = NULL WHERE id = 1"
+        )
+
+    # ----------------------------------------------------------------- setup
+
+    async def add_change(self, kind: str, target_id: int, channel_id: int | None, before, after):
+        await self.db.execute(
+            "INSERT INTO setup_changes (kind, target_id, channel_id, before, after, at) VALUES (?, ?, ?, ?, ?, ?)",
+            (kind, target_id, channel_id, before, after, now()),
+        )
+
+    async def changes(self) -> list[dict]:
+        names = ("id", "kind", "target_id", "channel_id", "before", "after", "at")
+        rows = await self.db.fetchall(f"SELECT {', '.join(names)} FROM setup_changes ORDER BY id")  # noqa: S608
+        return [dict(zip(names, row, strict=True)) for row in rows]
+
+    async def drop_change(self, change_id: int):
+        await self.db.execute("DELETE FROM setup_changes WHERE id = ?", (change_id,))

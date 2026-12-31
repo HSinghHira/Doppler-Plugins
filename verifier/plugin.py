@@ -18,9 +18,11 @@ class VerifierPlugin(Plugin):
         ),
         PluginSetting(
             "check", SettingType.SELECT, default="emoji", label="Check",
-            choices=(("emoji", "Emoji challenge"), ("button", "One press of the button")),
-            description="The challenge asks members to press three emojis in the right order. It stops simple "
-                        "scripts, but not somebody who targets your server.",
+            choices=(
+                ("emoji", "Emoji challenge"), ("image", "Image captcha"), ("button", "One press of the button"),
+            ),
+            description="Press three emojis in the right order, or type the five characters from a picture. Both stop "
+                        "simple scripts, but not somebody who targets your server.",
         ),
         PluginSetting(
             "review_channel_id", SettingType.CHANNEL, default=0, label="Review channel",

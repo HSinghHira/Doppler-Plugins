@@ -17,6 +17,7 @@ MAX_BODY = 32 * 1024
 MAX_SEARCH = 100
 PAGE_SIZE = 20
 MAX_PAGE = 100_000
+MAX_CHANNELS = 1000
 
 
 def _whole_number(value, name: str, highest: int = 2**63 - 1) -> int:
@@ -49,6 +50,12 @@ def _id(value: int | None) -> str | None:
     return None if value is None else str(value)
 
 
+def _channels(value) -> list[int]:
+    if not isinstance(value, list) or len(value) > MAX_CHANNELS:
+        raise VerifierError("'keep' must be a list of channels.")
+    return [_whole_number(item, "keep") for item in value]
+
+
 def _public(record: dict) -> dict:
     return {
         "id": _id(record["user_id"]),
@@ -71,6 +78,9 @@ class Endpoints:
             ("GET", "/overview", self.overview),
             ("GET", "/options", self.options),
             ("POST", "/existing", self.existing),
+            ("POST", "/setup/plan", self.plan_setup),
+            ("POST", "/setup", self.start_setup),
+            ("POST", "/setup/undo", self.undo_setup),
             ("GET", "/members", self.members),
             ("GET", "/member", self.member),
             ("POST", "/member/approve", self.approve),
@@ -107,6 +117,24 @@ class Endpoints:
 
     async def existing(self, request):
         return await self.service.start_backfill()
+
+    async def plan_setup(self, request):
+        body = await _read_object(request)
+        plan = await self.service.plan_setup(None if body.get("keep") is None else _channels(body["keep"]))
+        return {key: value for key, value in plan.items() if key != "changes"}
+
+    async def start_setup(self, request):
+        body = await _read_object(request)
+        shown = body.get("plan")
+        if not isinstance(shown, str) or len(shown) != 64:
+            raise VerifierError("Check the changes before you start the setup.")
+        return await self.service.start_setup(_channels(body.get("keep")), shown)
+
+    async def undo_setup(self, request):
+        delete = (await _read_object(request)).get("delete", False)
+        if not isinstance(delete, bool):
+            raise VerifierError("'delete' must be true or false.")
+        return await self.service.undo_setup(delete)
 
     async def members(self, request):
         status = request.query.get("status", "all")
