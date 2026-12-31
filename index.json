@@ -4,10 +4,10 @@
   "plugins": [
     {
       "id": "automod",
-      "name": "AutoMod",
-      "version": "1.0.0",
+      "name": "Moderation",
+      "version": "2.0.0",
       "api_version": "2.1",
-      "description": "Removes spam, invite links to other servers and banned words, and times out members who keep going.",
+      "description": "Warnings with a history, mutes, kicks and temporary bans, filters for spam, links and banned words, punishments for repeat offenders, and a log of edited and deleted messages.",
       "author": "Hira",
       "icon": "🛡️",
       "requirements": [],
@@ -41,9 +41,9 @@
     {
       "id": "serverlog",
       "name": "Server Log",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "api_version": "2.1",
-      "description": "Keeps a staff log of who joins and leaves, and of role, name and channel changes, with who made them.",
+      "description": "Keeps a staff log of who joins and leaves, and of role, name and channel changes, with who made them. Voice joins and leaves if you want.",
       "author": "Hira",
       "icon": "📜",
       "requirements": [],

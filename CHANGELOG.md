@@ -36,7 +36,20 @@ Versions belong to each plugin, not to the repository.
 - An optional limit on the roles a member can have from a panel. A limit of 1 swaps them.
 - Never gives roles with staff permissions, and lets nobody choose before verification unless told to.
 
-## AutoMod
+## Moderation
+
+Called AutoMod before 2.0.0. The ID is still `automod`, so settings are kept.
+
+### 2.0.0
+
+- New commands to warn, mute, unmute, kick, ban and unban, with bans and mutes for a time or without an end, and to delete messages, set slowmode and show information. They replace Doppler's Moderation Essentials. If both are on, this plugin leaves the shared commands to the other one and says so.
+- Every warning and punishment is kept in a history that staff can view, correct and clear. It is stored for 365 days unless you change that.
+- Warnings from staff and filters count together and survive a restart. Automatic kicks and bans can be turned on.
+- New filters for links, capital letters, emojis, spoilers and distorted text, all off at first.
+- Each filter can delete, warn or both, and have its own excluded channels and roles.
+- Roles whose members cannot be punished.
+- A log of edited and deleted messages, off at first.
+- Dashboard page for the history, the filters and the settings, which are no longer in Doppler's own form.
 
 ### 1.0.0
 
@@ -61,6 +74,10 @@ Versions belong to each plugin, not to the repository.
 - `/welcome status` shows the setup and problems, and `/welcome preview` shows a message without posting it.
 
 ## Server Log
+
+### 1.1.0
+
+- Can log members joining, leaving and switching voice channels. This is off at first.
 
 ### 1.0.0
 

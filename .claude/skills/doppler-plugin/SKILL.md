@@ -87,9 +87,11 @@ A page is one HTML file in an iframe with `sandbox="allow-scripts allow-modals"`
 - `defer()` before work that may take more than 3 seconds.
 - Persistent views need `timeout=None` and fixed `custom_id`s that start with the plugin ID.
 - When buttons differ per message, a cog's `on_interaction` listener can answer them by `custom_id` instead of a registered view, as `reactionroles/` does. Call `view.stop()` before sending, so that discord.py does not listen as well.
+- A command name can exist once. Registering a taken one raises, and leaves the other plugin's listeners behind on a normal start. `automod/clash.py` lets the official Moderation Essentials go first.
+- The Moderation plugin lives in `automod/`, its ID from before 2.0.0: Doppler ties settings and data to the ID.
 - Set `allowed_mentions` wherever user text is sent.
 - Handle `Forbidden`, `NotFound` and `HTTPException`, and name the missing permission.
-- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`, `automod`, `welcome`, `role-panel`, `serverlog`, `alerts`.
+- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `history`, `purge`, `slowmode`, `user-info`, `role-info`, `server-info`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`, `automod`, `welcome`, `role-panel`, `serverlog`, `alerts`.
 
 ## Other websites
 

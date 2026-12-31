@@ -17,8 +17,8 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/autorole.png"><img src="docs/screenshots/autorole.png" width="440" alt="Auto Role preview"></a></td>
 </tr>
 <tr>
-<td><h3>🛡️ AutoMod</h3><hr>Removes spam, invite links to other servers and banned words, and times out members who keep going.<br><br><sub>⚙️ Settings form and commands</sub><br><br><a href="#set-up-automod"><b>Set up AutoMod →</b></a></td>
-<td><a href="docs/screenshots/automod.png"><img src="docs/screenshots/automod.png" width="440" alt="AutoMod preview"></a></td>
+<td><h3>🛡️ Moderation</h3><hr>Warn, mute, kick and ban with a history for every member. Filters remove spam, links and banned words, and repeat offenders are punished automatically. Logs edited and deleted messages if you want.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-moderation"><b>Set up Moderation →</b></a></td>
+<td><a href="docs/screenshots/automod.png"><img src="docs/screenshots/automod.png" width="440" alt="Moderation preview"></a></td>
 </tr>
 <tr>
 <td><h3>👋 Welcome</h3><hr>Welcomes new members when they join or once they are verified, with image cards you design on its dashboard page, and says goodbye when they leave.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-welcome"><b>Set up Welcome →</b></a></td>
@@ -38,7 +38,7 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 </tr>
 </table>
 
-Select a picture to enlarge it. All names and messages in the pictures are samples. Auto Role, AutoMod and Server Log have no page, so theirs are drawings of what they write in Discord.
+Select a picture to enlarge it. All names and messages in the pictures are samples. Auto Role and Server Log have no page, so theirs are drawings of what they write in Discord.
 
 The plugins are written and tested against Doppler commit [`bc21b85`](https://github.com/omka-1337/doppler/commit/bc21b85fc22d7a1433f602bc9e2f2a76a382e03a) (plugin API 2.2).
 
@@ -257,37 +257,65 @@ Without a trusted source there is no page. The commands still work, and the keys
 
 Social Alerts stores what you follow and the IDs of posts it has dealt with, which it forgets a month after they disappear from the platform. Keys are kept in Doppler's settings database; the page never shows them.
 
-## Set up AutoMod
+## Set up Moderation
 
-1. Give the bot Manage Messages and Timeout Members, and put its role above your members' roles.
-2. In the plugin's settings, enter the **banned words** and, if you like, choose a private **log channel**. The bot needs View Channel, Send Messages and Embed Links there.
-3. Run `/automod status` in Discord. It shows the filters and anything that keeps them from working.
+This plugin was called AutoMod before version 2.0.0. Updating keeps your settings; its ID is still `automod`.
 
-Spam, repeated messages, mass mentions and invites to other servers are removed as soon as the plugin runs. Each limit can be changed or turned off in the settings:
+**If you use Doppler's Moderation Essentials**, switch over in this order, because both have commands such as `/ban`:
 
-| Filter | Removes |
-|---|---|
-| Banned words | Whole words and phrases, in any capitalisation. `spam*` also finds "spammer", `*spam*` finds it anywhere in a word. |
-| Invite links | Invites to other servers, and invites that no longer work. Invites to this server and the ones you allow stay. |
-| Spam | 6 messages within 5 seconds, also across channels |
-| Repeated message | The same text or file 4 times within 30 seconds, also across channels |
-| Mentions | More than 8 members and roles in one message |
+1. Under **Plugins**, turn **Moderation Essentials** off.
+2. In **Browse**, install Moderation, or press **Reinstall** if you have AutoMod.
+3. If you installed Moderation first, press **Reload** on it after turning the other one off.
 
-A member gets a short notice that disappears after 10 seconds. After 3 violations within an hour they are timed out for 10 minutes. A burst of spam counts as one violation, or more if it goes on for over 10 seconds. AutoMod never kicks or bans.
+While both are on, Moderation leaves `/kick`, `/ban`, `/unban`, `/mute`, `/unmute` and `/warn` to the official plugin. Everything else works, and the page says what to do. Log settings and earlier warnings of the official plugin are not taken over.
+
+Then set it up:
+
+1. Give the bot Manage Messages, Timeout Members, Kick Members and Ban Members, and Manage Channels for `/slowmode`. Put its role above your members' roles.
+2. On the **Moderation** page, open **Settings** and choose a private **log channel**. The bot needs View Channel, Send Messages and Embed Links there, and Attach Files for the message log.
+3. Open **Filters** and enter the **banned words**. The **History** tab lists anything that is still in the way.
 
 | Command | Who can use it |
 |---|---|
-| `/automod status` | Manage Server. Shows the filters and problems. |
-| `/automod test` | Manage Server. Tells whether a text would be removed, without posting it. |
-| `/automod ignore` | Manage Server. Leaves a channel or a whole category alone, or checks it again with `ignored` set to False. |
+| `/warn`, `/mute`, `/unmute` | Timeout Members. Without a duration, a mute lasts until somebody ends it. |
+| `/kick` | Kick Members |
+| `/ban`, `/unban` | Ban Members. With a duration such as `7d`, the ban ends by itself. |
+| `/history show`, `/history remove` | Timeout Members. Shows a member's warnings and punishments, or removes one. |
+| `/history clear` | Manage Server. Deletes everything stored about somebody. |
+| `/purge` | Manage Messages. Deletes up to 500 messages, or those of one member. |
+| `/slowmode` | Manage Channels |
+| `/user-info`, `/role-info`, `/server-info` | Shown to people with Timeout Members. You can offer them to everybody under **Server Settings > Integrations**; only staff see the history. |
+| `/automod status`, `test`, `ignore`, `immune` | Manage Server. Shows the filters and problems, tests a text, and sets ignored channels and immune roles. |
 
-- Bots, administrators, members with Manage Messages and the role you choose are never checked.
-- Edited messages, forwarded messages and polls are checked for words and invites too.
-- Languages that are written without spaces, such as Chinese or Japanese, need `*` on both sides of a word.
+Staff can only punish members below their own highest role. The owner and members with an **immune role** cannot be punished, neither by staff nor by filters. On the page, you can also look up members, act and remove entries. Those actions are recorded as "Dashboard".
 
-**What it cannot do:** it does not recognise deliberate misspellings, text in pictures, other link shorteners, thread titles or member names. Add misspellings and shorteners such as `dsc.gg` to the banned words.
+**Filters**
 
-AutoMod stores nothing about members. Violations are counted in memory and start at zero when the bot restarts or the plugin reloads. Removed messages are only kept in your log channel, up to 1,000 characters each.
+| Filter | Finds | At first |
+|---|---|---|
+| Banned words | Whole words and phrases, in any capitalisation. `spam*` also finds "spammer", `*spam*` finds it anywhere in a word. | On |
+| Invite links | Invites to other servers, and invites that no longer work | On |
+| Spam | 6 messages within 5 seconds, also across channels | On |
+| Repeated messages | The same text or file 4 times within 30 seconds | On |
+| Mentions | More than 8 members and roles in one message | On |
+| Links | Websites that you did not allow | Off |
+| Capital letters, emojis, spoilers | More than the limit you set | Off |
+| Distorted text | Letters with stacks of accents, also called zalgo | Off |
+
+Each filter can delete the message, warn the member or do both, and have channels and roles it leaves alone. Bots, administrators and members with Manage Messages are never checked.
+
+**Repeat offenders:** warnings from staff and from filters count together. After 3 within an hour, a member is muted for 10 minutes. Automatic kicks and bans are off until you set a number of warnings for them.
+
+**Edited and deleted messages** are not logged until you turn that on. The bot then stores a copy of every new message for 7 days, or up to 30, because Discord does not say what a deleted message was. Tell your members about it. You can leave out channels, and turning it off deletes all copies. The log does not say who deleted a message.
+
+- Discord mutes for at most 28 days. Longer mutes are renewed while the bot is running.
+- Bans that end while the bot is offline are lifted when it is back.
+- Kicks, bans and timeouts given with Discord's own menus are not added to the history. **Server Log** notes kicks and bans.
+- Languages that are written without spaces, such as Chinese or Japanese, need `*` on both sides of a banned word.
+
+**What it cannot do:** it does not recognise deliberate misspellings, text in pictures, thread titles or member names.
+
+Moderation stores the ID, name, reason, time and staff member of every warning and punishment for 365 days, which you can change. Until version 2.0.0, violations were only counted in memory. Without a trusted source there is no page: the commands work and the settings are in Doppler's own form, but the choices for single filters are not available.
 
 ## Set up Server Log
 
@@ -303,6 +331,7 @@ AutoMod stores nothing about members. Violations are counted in memory and start
 | Members' names | Nicknames, display names and usernames |
 | Server roles | Created, deleted, and changes to the name, colour, icon, permissions and display options |
 | Channels and categories | Created, deleted, and changes to the name, type, category, topic, limits and permissions |
+| Voice channels | Members joining, leaving and switching. Off until you turn it on. |
 
 | Command | Who can use it |
 |---|---|
@@ -312,7 +341,7 @@ AutoMod stores nothing about members. Violations are counted in memory and start
 - Entries arrive a few seconds late, because the plugin waits for Discord's audit log. Their time is when the change happened.
 - If temporary voice channels fill the log, choose their category as the **category to leave out**.
 - When a category's permissions change, the channels that follow it are not listed one by one.
-- Edited and deleted messages are not logged. Doppler's official **Moderation Essentials** can do that.
+- Edited and deleted messages are not logged. **Moderation** can do that.
 - Threads, and roles or channels that only move to another position, are not logged. Members removed with Discord's Prune button show up as leaving.
 - Changes made while the bot is offline or the plugin is turned off are not logged.
 

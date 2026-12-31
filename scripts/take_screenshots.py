@@ -25,13 +25,14 @@ WIDTH, HEIGHT = 960, 600
 
 # What to press before a page is photographed.
 PAGES = {
+    "automod": (),
     "tickets": ("#tab-tickets", "text=Refund for a duplicate order"),
     "verifier": ("#tab-members", "text=Robin"),
     "welcome": (),
     "reactionroles": ("text=What is your gender?",),
     "socialalerts": (),
 }
-WITHOUT_PAGE = ("autorole", "automod", "serverlog")
+WITHOUT_PAGE = ("autorole", "serverlog")
 
 # The fixtures hold hostile and very long names on purpose. They only confuse in a picture.
 TIDY = ((" <img src=x onerror=alert(1)>", ""), ("AVeryLongMemberNameWithoutAnySpaces", "Charlie"))
