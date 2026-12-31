@@ -2,15 +2,17 @@
 
 A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-hosted Discord bot. Some have their own page in Doppler's dashboard; the others are set up with its settings form and slash commands.
 
-| Plugin | ID | What it does |
+| Plugin | Preview | What it does |
 |---|---|---|
-| 🎫 Tickets | `tickets` | Members open private support threads from a button panel. Staff claim and close them in Discord or from the dashboard. |
-| ✅ Verifier | `verifier` | New members pass a short check inside Discord to get a role. Suspicious accounts are held for staff to approve or reject. |
-| 🎭 Auto Role | `autorole` | Gives new members up to three roles when they join or once they are verified, and new bots a role of their own. No dashboard page. |
-| 🛡️ AutoMod | `automod` | Removes spam, invite links to other servers and banned words, and times out members who keep going. No dashboard page. |
-| 👋 Welcome | `welcome` | Welcomes new members when they join or once they are verified, with image cards you design on its dashboard page, and says goodbye when they leave. |
-| 🎨 Reaction Roles | `reactionroles` | Members react to a message to get a role. Make role questions and polls on its dashboard page, with emoji reactions, buttons or a dropdown menu. |
-| 📜 Server Log | `serverlog` | Tells staff who joins and leaves, and which roles, names and channels change, with who did it. No dashboard page. |
+| 🎫 **Tickets** | <a href="docs/screenshots/tickets.png"><img src="docs/screenshots/tickets.png" width="420" alt="Tickets preview"></a> | Members open private support threads from a button panel. Staff claim and close them in Discord or from the dashboard. |
+| ✅ **Verifier** | <a href="docs/screenshots/verifier.png"><img src="docs/screenshots/verifier.png" width="420" alt="Verifier preview"></a> | New members pass a short check inside Discord to get a role. Suspicious accounts are held for staff to approve or reject. |
+| 🎭 **Auto Role** | <a href="docs/screenshots/autorole.png"><img src="docs/screenshots/autorole.png" width="420" alt="Auto Role preview"></a> | Gives new members up to three roles when they join or once they are verified, and new bots a role of their own. No dashboard page. |
+| 🛡️ **AutoMod** | <a href="docs/screenshots/automod.png"><img src="docs/screenshots/automod.png" width="420" alt="AutoMod preview"></a> | Removes spam, invite links to other servers and banned words, and times out members who keep going. No dashboard page. |
+| 👋 **Welcome** | <a href="docs/screenshots/welcome.png"><img src="docs/screenshots/welcome.png" width="420" alt="Welcome preview"></a> | Welcomes new members when they join or once they are verified, with image cards you design on its dashboard page, and says goodbye when they leave. |
+| 🎨 **Reaction Roles** | <a href="docs/screenshots/reactionroles.png"><img src="docs/screenshots/reactionroles.png" width="420" alt="Reaction Roles preview"></a> | Members react to a message to get a role. Make role questions and polls on its dashboard page, with emoji reactions, buttons or a dropdown menu. |
+| 📜 **Server Log** | <a href="docs/screenshots/serverlog.png"><img src="docs/screenshots/serverlog.png" width="420" alt="Server Log preview"></a> | Tells staff who joins and leaves, and which roles, names and channels change, with who did it. No dashboard page. |
+
+Select a picture to enlarge it. All names and messages in the pictures are samples. Auto Role, AutoMod and Server Log have no page, so theirs are drawings of what they write in Discord.
 
 The plugins are written and tested against Doppler commit [`bc21b85`](https://github.com/omka-1337/doppler/commit/bc21b85fc22d7a1433f602bc9e2f2a76a382e03a) (plugin API 2.2).
 
@@ -251,6 +253,13 @@ python scripts/preview_page.py tickets
 ```
 
 The answers come from `tests/fixtures/<id>.json`. The bar at the top simulates slow, failed and empty responses, and a 400 px wide page.
+
+**Retake the pictures** in this file after changing how a plugin looks. Each is named after the plugin's folder, which is also its ID:
+
+```sh
+pip install playwright && playwright install chromium
+python scripts/take_screenshots.py tickets
+```
 
 **Test**:
 
