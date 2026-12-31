@@ -43,6 +43,7 @@ These rules come from Doppler's source at the commit in `.doppler-commit` (plugi
 ## Working next to other plugins
 
 - Anything that gives members access must not let them around Verifier. `"verifier" in bot.plugins.manifests` tells whether it is installed, also while it is reloading or turned off. Let operators choose the role to wait for instead of reading Verifier's settings.
+- Do not announce people in public before they are verified, as `welcome/` shows. Names are chosen by strangers: take links, mentions and formatting out of them.
 
 ## Endpoints
 
@@ -79,7 +80,7 @@ A page is one HTML file in an iframe with `sandbox="allow-scripts allow-modals"`
 - Persistent views need `timeout=None` and fixed `custom_id`s that start with the plugin ID.
 - Set `allowed_mentions` wherever user text is sent.
 - Handle `Forbidden`, `NotFound` and `HTTPException`, and name the missing permission.
-- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`.
+- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`, `welcome`.
 
 ## Security
 
