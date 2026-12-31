@@ -7,6 +7,7 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 | 🎫 Tickets | `tickets` | Members open private support threads from a button panel. Staff claim and close them in Discord or from the dashboard. |
 | ✅ Verifier | `verifier` | New members pass a short check inside Discord to get a role. Suspicious accounts are held for staff to approve or reject. |
 | 🎭 Auto Role | `autorole` | Gives new members up to three roles when they join or once they are verified, and new bots a role of their own. No dashboard page. |
+| 👋 Welcome | `welcome` | Welcomes new members when they join or once they are verified, and says goodbye when they leave. No dashboard page. |
 
 The plugins are written and tested against Doppler commit [`bc21b85`](https://github.com/omka-1337/doppler/commit/bc21b85fc22d7a1433f602bc9e2f2a76a382e03a) (plugin API 2.2).
 
@@ -29,7 +30,7 @@ Marking a source as trusted also lets its plugins:
 - answer requests from those pages, behind your dashboard login
 - start extra containers they declare. No plugin in this repository does.
 
-Without trust, the plugins still work in Discord and keep their settings forms, but have no dashboard pages. Auto Role has none and works the same either way.
+Without trust, the plugins still work in Discord and keep their settings forms, but have no dashboard pages. Auto Role and Welcome have none and work the same either way.
 
 ## Set up Tickets
 
@@ -99,6 +100,29 @@ Verifier stores each new member's ID, name, status, warnings and join time, and 
 - Changing the roles later only affects new members. Use `/autorole give-all` for the others.
 
 Auto Role stores the ID and join time of members who joined since it was installed or got the role to wait for, and which roles it gave them. It forgets them when they leave.
+
+## Set up Welcome
+
+1. In the plugin's settings, choose a **welcome channel**, a **goodbye channel** or both. They must be normal text channels, and can be the same one. The bot needs View Channel, Send Messages and, for cards, Embed Links there.
+2. Write the messages. These are filled in for you: `{mention}`, `{name}`, `{username}`, `{server}` and `{count}` (the number of members). To link a channel, write `<#ID>` with the channel's ID.
+3. Choose cards or plain text, and save. A **private welcome message** is sent as a direct message as well, if you write one.
+4. Run `/welcome preview` and `/welcome status` in Discord.
+
+**With Verifier:** set **Welcome members** to "Once they have the role below" and choose Verifier's verified role as the **role to wait for**. Members are then welcomed when they pass or staff approve them, in a channel they can see by then. Whoever leaves or is rejected before that is never mentioned, neither on arrival nor on leaving.
+
+| Command | Who can use it |
+|---|---|
+| `/welcome status` | Manage Server. Shows the setup and problems. |
+| `/welcome preview` | Manage Server. Shows the welcome, goodbye or private message as it would look for you. Nobody else sees it. |
+
+- Bots are not announced. Members who still have to accept the server's rules in Discord are welcomed after that.
+- Members who were here before the plugin are never welcomed, also not when they all get the role to wait for.
+- At most 10 welcomes and 10 goodbyes are posted per minute. In a rush, the other newcomers follow later if they are still here; further goodbyes are left out.
+- Members who joined while the bot was offline are welcomed when it is back, within a day. Goodbyes from that time are not made up for.
+- Only the new member is ever notified, and links and formatting in member names do not work.
+- Discord does not tell a kick or ban from leaving, so those get a goodbye too.
+
+Welcome stores the ID and join time of members who joined since it was installed, and whether they were welcomed. It forgets them when they leave.
 
 ## Development
 
