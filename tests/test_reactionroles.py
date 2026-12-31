@@ -19,6 +19,79 @@ class Member(fakes.Member):
         self.roles = [role for role in self.roles if role not in roles]
 
 
+class Reaction:
+    def __init__(self, emoji):
+        self.emoji, self.users = emoji, []
+
+    count = property(lambda self: len(self.users))
+    me = property(lambda self: BOT in self.users)
+
+
+BOT = object()
+
+
+class Message:
+    """A posted message with reactions, which only change through the calls the plugin makes."""
+
+    def __init__(self, sent, channel):
+        self.__dict__.update(sent.__dict__)
+        self.reactions, self.channel, self.calls = [], channel, []
+
+    def _find(self, emoji):
+        return next((reaction for reaction in self.reactions if reaction.emoji == emoji), None)
+
+    async def fetch(self):
+        return self
+
+    async def add_reaction(self, emoji, user=BOT):
+        await asyncio.sleep(0)
+        if self.channel.reaction_error:
+            raise self.channel.reaction_error
+        if self._find(emoji) is None:
+            self.reactions.append(Reaction(emoji))
+        self._find(emoji).users.append(user)
+
+    async def remove_reaction(self, emoji, member):
+        await asyncio.sleep(0)
+        self.calls.append(emoji)
+        reaction = self._find(emoji)
+        if reaction is None or member.id not in reaction.users:
+            raise fakes.not_found()
+        reaction.users.remove(member.id)
+
+    async def clear_reaction(self, emoji):
+        self.reactions.remove(self._find(emoji))
+
+    async def edit(self, *, embed, view):
+        if self not in self.channel.messages:
+            raise fakes.not_found()
+        self.embed, self.buttons = embed, [item.label for item in items(view)]
+        return self
+
+    async def delete(self):
+        if self not in self.channel.messages:
+            raise fakes.not_found()
+        self.channel.messages.remove(self)
+
+    def shown(self):
+        return [reaction.emoji for reaction in self.reactions]
+
+
+class Channel(fakes.TextChannel):
+    def __init__(self, guild, name):
+        super().__init__(guild, name)
+        self.reaction_error, self.posted = None, []
+
+    async def send(self, content=None, **options):
+        sent = await super().send(content, **options)
+        self.messages[self.messages.index(sent)] = message = Message(sent, self)
+        self.posted.append(message)
+        return message
+
+    def get_partial_message(self, message_id):
+        return next(message for message in self.posted if message.id == message_id)
+
+
 class Interaction(fakes.Interaction):
     """Also keeps what was shown, and lets Discord refuse a message."""
 
@@ -43,9 +116,10 @@ def items(view):
 class Harness:
     """Drives Reaction Roles through the commands, presses and events people use."""
 
-    def __init__(self, doppler):
+    def __init__(self, doppler, http):
         self.doppler, self.bot, self.guild, self.registry = doppler, doppler.bot, doppler.guild, doppler.registry
-        self.channel = self.guild.channel("roles")
+        self._http = http
+        self.channel = self.add_channel("roles")
         self.red, self.blue, self.green = (self.guild.role(name) for name in ("Red", "Blue", "Green"))
         self.verified = self.guild.role("Verified")
         self.guild.me.roles = [self.guild.role("Doppler", position=5)]
@@ -55,11 +129,56 @@ class Harness:
         self.robin = Member(self.guild, "Robin")
         self.guild.members = [self.guild.me, self.admin, self.robin]
         self.guild.fetch_member = self.fetch_member
+        self.guild.create_role = self.create_role
+        self.guild.emojis = []
 
     plugin = property(lambda self: self.registry.loaded["reactionroles"].instance)
     service = property(lambda self: self.plugin.service)
     store = property(lambda self: self.service.store)
     message = property(lambda self: self.channel.messages[-1])
+
+    def add_channel(self, name):
+        self.guild.channels.append(Channel(self.guild, name))
+        return self.guild.channels[-1]
+
+    async def create_role(self, *, name, reason):
+        role = self.guild.role(name)
+
+        async def delete(*, reason):
+            self.guild.roles.remove(role)
+
+        role.__dict__["delete"] = delete
+        return role
+
+    async def call(self, method, path, body=None, status=200):
+        async with self._http.request(method, f"/reactionroles{path}", json=body) as response:
+            answer = await response.json()
+            assert response.status == status, answer
+            return answer
+
+    async def react(self, emoji, member=None, message=None, kind="add"):
+        """A member's reaction, reported to the plugin the way Discord does."""
+        member, message = member or self.robin, message or self.message
+        if kind == "add":
+            await message.add_reaction(emoji, member.id)
+        payload = SimpleNamespace(
+            guild_id=self.guild.id, channel_id=message.channel.id, message_id=message.id, user_id=member.id,
+            emoji=discord.PartialEmoji.from_str(emoji),
+        )
+        await self.event(f"raw_reaction_{kind}", payload)
+
+    async def unreact(self, emoji, **options):
+        message = options.get("message") or self.message
+        found = message._find(emoji)
+        if found and self.robin.id in found.users:
+            found.users.remove(self.robin.id)
+        await self.react(emoji, kind="remove", **options)
+
+    async def save(self, *entries, status=200, id=None, channel=None, **values):
+        panel = {"title": "Gender", "description": "", "colour": "#5865f2", "style": "reactions", "limit": 0,
+                 "entries": [dict(zip(("emoji", "role", "label"), entry, strict=False)) for entry in entries], **values}
+        channel_id = str(channel.id) if channel else None
+        return await self.call("POST", "/panels/save", {"id": id, "panel": panel, "channel_id": channel_id}, status)
 
     async def fetch_member(self, user_id):
         await asyncio.sleep(0)
@@ -121,8 +240,8 @@ class Harness:
 
 
 @pytest.fixture
-async def roles(doppler):
-    harness = Harness(doppler)
+async def roles(doppler, http):
+    harness = Harness(doppler, http)
     doppler.install(ROOT / "reactionroles")
     assert await doppler.registry.load("reactionroles"), doppler.registry.errors
     return harness
@@ -479,7 +598,7 @@ async def test_the_number_of_panels_is_limited(roles):
 
 async def test_posting(roles):
     await roles.panel(roles.red)
-    other = roles.guild.channel("other")
+    other = roles.add_channel("other")
     other.deny(roles.guild.me, "embed_links")
     assert "missing: Embed Links" in await roles.command("post", panel="Colours", channel=other)
     other.denied.clear()
@@ -563,3 +682,215 @@ async def test_what_discord_is_told(roles):
         values=[str(roles.blue.id)],
     )
     assert roles.robin.roles == [roles.blue]
+
+
+# ---------------------------------------------------------- emoji reactions
+
+
+def answers(roles):
+    return ("👨", str(roles.red.id)), ("👩", str(roles.blue.id))
+
+
+async def test_reacting_gives_the_role_and_unreacting_takes_it(roles):
+    await roles.save(*answers(roles), channel=roles.channel)
+    message = roles.message
+    assert message.shown() == ["👨", "👩"] and message.buttons == []
+    assert message.embed.description == f"👨 <@&{roles.red.id}>\n👩 <@&{roles.blue.id}>"
+    await roles.react("👨")
+    await roles.react("👩")
+    assert roles.robin.roles == [roles.red, roles.blue]
+    await roles.unreact("👨")
+    assert roles.robin.roles == [roles.blue]
+    # Other emojis and other messages are nobody's business.
+    await roles.react("🔥")
+    assert message._find("🔥").count == 1 and message.calls == []
+    await roles.channel.send("hello")
+    await roles.react("👨")
+    assert roles.robin.roles == [roles.blue]
+
+
+async def test_only_one_reaction(roles):
+    await roles.save(*answers(roles), limit=1, channel=roles.channel)
+    await roles.react("👨")
+    await roles.react("👩")
+    message = roles.message
+    assert roles.robin.roles == [roles.blue]
+    assert message._find("👨").count == 1 and message._find("👩").count == 2
+    # Discord reports the reaction that the bot took away. Later ones are the member's own.
+    roles.robin.roles.append(roles.red)
+    await roles.react("👨", kind="remove")
+    assert roles.red in roles.robin.roles
+    await roles.react("👨", kind="remove")
+    assert roles.robin.roles == [roles.blue]
+
+
+async def test_quick_reactions_end_with_one_role(roles):
+    await roles.save(*answers(roles), limit=1, channel=roles.channel)
+    await asyncio.gather(roles.react("👨"), roles.react("👩"), roles.react("👨"))
+    assert len(roles.robin.roles) == 1
+
+
+async def test_a_poll_without_roles(roles):
+    poll = (("👍", "none", "Yes"), ("👎", "none", "No"), ("🤷", str(roles.red.id), "Maybe"))
+    await roles.save(*poll, limit=1, channel=roles.channel)
+    message = roles.message
+    for emoji in ("👍", "👎", "🤷", "👍"):
+        await roles.react(emoji)
+    assert [reaction.count for reaction in message.reactions] == [2, 1, 1] and roles.robin.roles == []
+    assert "Maybe" in message.embed.description
+    await roles.unreact("👍")
+    assert "👍 Yes" in message.embed.description
+
+
+async def test_a_refused_reaction_disappears(roles):
+    await roles.save(*answers(roles), channel=roles.channel)
+    roles.doppler.install(ROOT / "verifier")
+    await roles.react("👨")
+    await roles.set(who="role", required_role_id=roles.verified)
+    await roles.react("👨")
+    assert roles.robin.roles == [] and roles.message._find("👨").count == 1
+    # Its removal is reported too, and must not cost a role that staff gave.
+    roles.robin.roles = [roles.verified, roles.red]
+    await roles.react("👨", kind="remove")
+    assert roles.red in roles.robin.roles
+    roles.blue._permissions = discord.Permissions(ban_members=True).value
+    await roles.react("👩")
+    assert roles.blue not in roles.robin.roles and roles.message._find("👩").count == 1
+
+
+async def test_bots_are_ignored(roles):
+    await roles.save(*answers(roles), channel=roles.channel)
+    await roles.react("👨", member=roles.guild.me)
+    roles.robin.bot = True
+    await roles.react("👨")
+    await roles.react("👨", kind="remove")
+    assert roles.robin.roles == [] and roles.red not in roles.guild.me.roles
+
+
+async def test_one_emoji_written_differently(roles, monkeypatch):
+    monkeypatch.setattr(roles.bot, "get_emoji", lambda emoji_id: object())
+    await roles.save(("❤️", str(roles.red.id)), ("<:old:123456789012345678>", str(roles.blue.id)), channel=roles.channel)
+    await roles.react("❤")
+    await roles.react("<:new:123456789012345678>")
+    assert roles.robin.roles == [roles.red, roles.blue]
+
+
+async def test_reactions_follow_changes(roles):
+    panel_id = (await roles.save(*answers(roles), channel=roles.channel))["id"]
+    message = roles.message
+    await roles.save(("👨", str(roles.red.id)), ("🌈", str(roles.green.id)), id=panel_id)
+    assert message.shown() == ["👨", "🌈"]
+    roles.guild.roles.remove(roles.green)
+    await roles.event("guild_role_delete", roles.green)
+    assert message.shown() == ["👨"]
+    await roles.save(("👨", str(roles.red.id)), id=panel_id, style="buttons")
+    assert message.shown() == [] and message.buttons == ["Red"] and roles.channel.messages == [message]
+
+
+async def test_reactions_with_commands(roles):
+    await roles.command("create", title="Colours", style="reactions")
+    assert "needs an emoji" in await roles.command("add-role", panel="Colours", role=roles.red)
+    assert "✅" in await roles.command("add-role", panel="Colours", role=roles.red, emoji="🔴")
+    assert "different emoji" in await roles.command("add-role", panel="Colours", role=roles.blue, emoji="🔴")
+    assert "✅" in await roles.command("post", panel="Colours")
+    await roles.react("🔴")
+    assert roles.robin.roles == [roles.red]
+    assert "emoji reactions" in await roles.command("list")
+
+
+# ----------------------------------------------------------- dashboard page
+
+
+async def test_the_page_creates_roles(roles):
+    result = await roles.save(("👨", "new", "Male"), ("👩", "new", "Female"), channel=roles.channel, limit=1)
+    assert result["warning"] is None
+    male = next(role for role in roles.guild.roles if role.name == "Male")
+    await roles.react("👨")
+    assert roles.robin.roles == [male]
+    [panel] = (await roles.call("GET", "/panels"))["panels"]
+    assert panel["id"] == result["id"] and panel["channel_name"] == "roles" and panel["problems"] == []
+    assert panel["entries"][0] == {"role": str(male.id), "label": "", "emoji": "👨", "description": ""}
+
+
+async def test_a_failed_post_leaves_nothing_behind(roles):
+    before = list(roles.guild.roles)
+    roles.channel.reaction_error = fakes.http_error(discord.HTTPException, 400, 10014)
+    answer = await roles.save(("👨", "new", "Male"), channel=roles.channel, status=400)
+    assert "does not accept 👨" in answer["message"]
+    roles.channel.reaction_error = fakes.forbidden()
+    await roles.save(("👨", "new", "Male"), channel=roles.channel, status=400)
+    assert roles.guild.roles == before and roles.channel.messages == [] and await roles.store.all() == []
+
+
+async def test_saving_moving_and_deleting(roles):
+    panel_id = (await roles.save(*answers(roles)))["id"]
+    assert roles.channel.messages == []
+    await roles.save(*answers(roles), id=panel_id, channel=roles.channel)
+    first = roles.message
+    await roles.save(*answers(roles), id=panel_id, channel=roles.channel, title="Who are you?")
+    assert roles.channel.messages == [first] and first.embed.title == "Who are you?"
+
+    other = roles.add_channel("other")
+    await roles.save(*answers(roles), id=panel_id, channel=other)
+    assert roles.channel.messages == [] and other.messages[0].shown() == ["👨", "👩"]
+    # Deleted by hand: posting to the same channel starts again.
+    other.messages.clear()
+    await roles.save(*answers(roles), id=panel_id, channel=other)
+    assert len(other.messages) == 1 and len(await roles.store.all()) == 1
+
+    assert await roles.call("POST", "/panels/delete", {"id": panel_id}) == {"warning": None}
+    assert other.messages == [] and await roles.store.all() == []
+    await roles.save(*answers(roles), id=panel_id, status=404)
+
+
+async def test_the_page_explains_mistakes(roles):
+    red = str(roles.red.id)
+    staff = roles.guild.role("Mod", permissions=discord.Permissions(kick_members=True).value)
+    for entries, values, text in (
+        ([("👨", "")], {}, "Choose a role"), ([("👨", "new")], {}, "becomes the role's name"),
+        ([("", red)], {}, "needs an emoji"), ([("👨", red), ("👨", "none", "x")], {}, "different emoji"),
+        ([("👨", red), ("👩", red)], {}, "only once"), ([("👨", "none")], {}, "needs a text"),
+        ([("👨", red)], {"limit": 2}, "either one"), ([("👨", "none", "x")], {"style": "buttons"}, "only work with"),
+        ([("👨", str(staff.id))], {}, "staff permissions"), ([("👨", "5")], {}, "no longer exists"),
+        ([("👨", red)], {"title": " "}, "cannot be empty"), ([("👨", red)], {"limit": True}, "whole number"),
+        ([("👨", red)], {"style": "x"}, "Unknown style"), ([("👨", red)], {"colour": "red"}, "colour"),
+        ([("man", red)], {}, "single emoji"), ([("👨", red)], {"entries": 5}, "with entries"),
+        ([("👨", red)], {"title": "\ud800"}, "cannot be saved"), ([], {}, "no roles yet"),
+        ([("👨", "none", "x" * 80)] * 26, {}, "at most 25"),
+        ([(chr(0x1F600 + n), "none", str(n)) for n in range(21)], {}, "at most 20"),
+    ):
+        answer = await roles.save(*entries, channel=roles.channel, status=400, **values)
+        assert text in answer["message"], (entries, values)
+    roles.channel.deny(roles.guild.me, "manage_messages")
+    assert "Manage Messages" in (await roles.save(*answers(roles), channel=roles.channel, status=400))["message"]
+    for body in ({"id": "x", "panel": {}}, {"panel": None}, []):
+        await roles.call("POST", "/panels/save", body, 400)
+    assert await roles.store.all() == [] and roles.channel.messages == []
+
+
+async def test_what_the_page_can_offer(roles):
+    roles.channel.deny(roles.guild.me, "add_reactions")
+    options = await roles.call("GET", "/options")
+    assert options["channels"][0]["missing"] == {"reactions": ["Add Reactions"], "buttons": [], "dropdown": []}
+    offered = {role["name"]: role for role in options["roles"]}
+    assert "@everyone" not in offered and offered["Red"] == {
+        "id": str(roles.red.id), "name": "Red", "problem": None,
+    }
+    assert "above @Doppler" in offered["Doppler"]["problem"]
+
+
+async def test_settings_on_the_page(roles):
+    roles.doppler.install(ROOT / "verifier")
+    assert "Verifier" in (await roles.call("GET", "/panels"))["hold_up"]
+    values = {"who": "role", "required_role_id": str(roles.verified.id)}
+    assert (await roles.call("PUT", "/settings", {"values": values}))["hold_up"] is None
+    assert await roles.plugin.settings.get("required_role_id") == roles.verified.id
+    [plugin] = [p for p in await roles.registry.describe() if p["id"] == "reactionroles"]
+    assert plugin["settings_schema"] == []
+
+
+async def test_the_page_while_disconnected(roles):
+    roles.bot.online.clear()
+    for path in ("/panels", "/options"):
+        assert "connecting" in (await roles.call("GET", path, status=400))["message"]
+    assert (await roles.call("GET", "/settings"))["connected"] is False
