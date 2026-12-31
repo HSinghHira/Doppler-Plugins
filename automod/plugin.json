@@ -1,0 +1,13 @@
+{
+  "id": "automod",
+  "name": "AutoMod",
+  "version": "1.0.0",
+  "api_version": "2.1",
+  "description": "Removes spam, invite links to other servers and banned words, and times out members who keep going.",
+  "author": "Hira",
+  "icon": "🛡️",
+  "entrypoint": "plugin.py",
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins",
+  "requirements": [],
+  "default_enabled": true
+}
