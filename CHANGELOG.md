@@ -2,6 +2,15 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Auto Role
+
+### 1.0.0
+
+- Up to three roles for new members, given when they join or once they have another role, such as Verifier's verified role.
+- A separate role for new bots.
+- Never gives roles with staff permissions, waits until the server's rules are accepted, and gives nothing before verification unless told to.
+- `/autorole status` shows the setup and problems, and `/autorole give-all` covers members who are already here.
+
 ## Verifier
 
 ### 1.0.0

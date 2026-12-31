@@ -1,11 +1,12 @@
 # Hira's Doppler plugins
 
-A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-hosted Discord bot. Every plugin here can have its own page in Doppler's dashboard.
+A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-hosted Discord bot. Some have their own page in Doppler's dashboard; the others are set up with its settings form and slash commands.
 
 | Plugin | ID | What it does |
 |---|---|---|
 | 🎫 Tickets | `tickets` | Members open private support threads from a button panel. Staff claim and close them in Discord or from the dashboard. |
 | ✅ Verifier | `verifier` | New members pass a short check inside Discord to get a role. Suspicious accounts are held for staff to approve or reject. |
+| 🎭 Auto Role | `autorole` | Gives new members up to three roles when they join or once they are verified, and new bots a role of their own. No dashboard page. |
 
 The plugins are written and tested against Doppler commit [`bc21b85`](https://github.com/omka-1337/doppler/commit/bc21b85fc22d7a1433f602bc9e2f2a76a382e03a) (plugin API 2.2).
 
@@ -28,7 +29,7 @@ Marking a source as trusted also lets its plugins:
 - answer requests from those pages, behind your dashboard login
 - start extra containers they declare. No plugin in this repository does.
 
-Without trust, the plugins still work in Discord and keep their settings forms, but have no dashboard pages.
+Without trust, the plugins still work in Discord and keep their settings forms, but have no dashboard pages. Auto Role has none and works the same either way.
 
 ## Set up Tickets
 
@@ -76,6 +77,28 @@ Rejecting a member kicks them. It does not ban them, so they can come back, but 
 Doppler's official **Server Protect** also watches account ages and join bursts. If you use both, turn the overlapping checks off in one of them.
 
 Verifier stores each new member's ID, name, status, warnings and join time, and a history of what happened and who decided. Actions from the dashboard are recorded as "Dashboard".
+
+## Set up Auto Role
+
+1. In **Server Settings > Roles**, put the bot's own role above the roles it should give, and give the bot Manage Roles.
+2. In the plugin's settings, choose up to three **roles for new members** and, if you like, a **role for new bots**.
+3. Choose when members get them, and save.
+4. Run `/autorole status` in Discord. It shows what is set and anything that is in the way.
+
+**With Verifier:** set **Give roles** to "Once they have the role below" and choose Verifier's verified role as the **role to wait for**. Members then get their roles as soon as they pass or staff approve them. Do not choose the verified role as a role to give. While Verifier is installed, even if it is turned off, "When they join" gives members nothing, so that nobody gets in unverified by accident. If you do want roles before verification, choose "When they join, without waiting for verification". If another plugin verifies your members, wait for its role in the same way; Auto Role only recognises Verifier by itself.
+
+| Command | Who can use it |
+|---|---|
+| `/autorole status` | Manage Server. Shows the setup, problems and progress. |
+| `/autorole give-all` | Manage Server. Gives the roles to members who are already here. It first says how many; run it again with `confirm` to go ahead. |
+
+- Members who still have to accept the server's rules in Discord get their roles after that.
+- Roles with staff permissions, such as Kick Members or Manage Messages, are never given.
+- Members who joined while the bot was offline, or before the setup was complete, get their roles within about a minute once it works.
+- Auto Role never takes roles away. When staff remove one, it stays removed until the member rejoins, gets the role to wait for again, or somebody uses `/autorole give-all`.
+- Changing the roles later only affects new members. Use `/autorole give-all` for the others.
+
+Auto Role stores the ID and join time of members who joined since it was installed or got the role to wait for, and which roles it gave them. It forgets them when they leave.
 
 ## Development
 

@@ -40,6 +40,10 @@ These rules come from Doppler's source at the commit in `.doppler-commit` (plugi
 - Create tables in `setup()` and track changes with `PRAGMA user_version`. Never change a released migration; add one. Run each inside `BEGIN`/`COMMIT`, and roll back with `execute("ROLLBACK")`, because `executescript` commits first.
 - Files go in `ctx.data_dir`. Do not read other plugins' data or Doppler's own database.
 
+## Working next to other plugins
+
+- Anything that gives members access must not let them around Verifier. `"verifier" in bot.plugins.manifests` tells whether it is installed, also while it is reloading or turned off. Let operators choose the role to wait for instead of reading Verifier's settings.
+
 ## Endpoints
 
 - `ctx.add_endpoint("GET", "/items", handler)` answers at `/api/plugin/<id>/items`. Paths match exactly: pass IDs in the query or JSON body.
@@ -51,6 +55,8 @@ These rules come from Doppler's source at the commit in `.doppler-commit` (plugi
 - Endpoints are not told who is signed in. Record such actions as "Dashboard".
 
 ## Pages
+
+Every page adds a button to the dashboard's top bar, which has no menus. Leave the page out (`--no-page`) when settings and commands are enough, as `autorole/` does.
 
 A page is one HTML file in an iframe with `sandbox="allow-scripts allow-modals"`.
 
@@ -73,7 +79,7 @@ A page is one HTML file in an iframe with `sandbox="allow-scripts allow-modals"`
 - Persistent views need `timeout=None` and fixed `custom_id`s that start with the plugin ID.
 - Set `allowed_mentions` wherever user text is sent.
 - Handle `Forbidden`, `NotFound` and `HTTPException`, and name the missing permission.
-- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`.
+- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`.
 
 ## Security
 
