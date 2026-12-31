@@ -2,6 +2,15 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Reaction Roles
+
+### 1.0.0
+
+- Panels where members choose their own roles, with a button for each role or a private dropdown menu that shows what they already have.
+- `/role-panel` creates, changes, previews, posts, lists and deletes panels. Posted panels follow changes and renamed or deleted roles.
+- An optional limit on the roles a member can have from a panel. A limit of 1 swaps them.
+- Never gives roles with staff permissions, and lets nobody choose before verification unless told to.
+
 ## Welcome
 
 ### 1.0.0
