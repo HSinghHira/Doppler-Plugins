@@ -92,20 +92,26 @@ Tickets stores who opened, claimed, closed and deleted each ticket, its subject 
 
 ## Set up Verifier
 
-Follow this order, so that nobody is locked out:
+1. Give the bot Manage Roles, Manage Channels, Kick Members, View Channel, Send Messages, Embed Links and Read Message History. Move its role near the top in **Server Settings > Roles**.
+2. On the **Verifier** page, press **Show what would change**. Tick the channels that everyone may see, such as your rules, and read the list of changes.
+3. Press **Set up now**. Verifier creates the `Verified` role and `#verify`, posts the panel, gives the role to existing members and bots, and hides the other channels last. If a member cannot get the role, it stops before hiding anything.
+4. Open **Settings** and choose a private **review channel** and a **review staff role**. The bot needs View Channel, Send Messages and Embed Links in the review channel.
 
-1. Create a role such as `Verified`, without any staff permissions. In **Server Settings > Roles**, put the bot's own role above it. Give the bot Manage Roles and Kick Members.
-2. On the **Verifier** page, open **Settings**. Choose the **verified role**, a private **review channel** and a **review staff role**. The bot needs View Channel, Send Messages and Embed Links in the review channel.
-3. Create a channel such as `#verify` that @everyone can view, with its message history. On the **Verifier** page, edit the panel and publish it there.
-4. On the overview, press **Give them the role**, so that existing members keep their access. Wait until it is done.
-5. In every other channel, deny View Channel to @everyone and allow it for the verified role. The overview lists channels that unverified members can still see.
+To use a role or a panel you already have, choose the role in **Settings** or publish the panel before step 2. Setup then keeps them.
 
-A member presses the button and then three emojis in the order shown. They get the role right away unless one of these applies, in which case staff decide:
+**How it hides channels:** if @everyone has View Channel in the role settings, setup moves that permission to the verified role, so channels made later are hidden too. Otherwise it changes only the channels that are open to @everyone. Private channels stay private. Bots that join later do not get the role by themselves; Auto Role can give new bots one.
+
+**Undo setup** puts every View Channel permission back. It leaves alone what somebody changed since the setup and tells you where. Channels made after the setup become visible to everyone, and are listed first. The role and channel are only deleted if you tick that.
+
+**By hand instead:** create the role and channel, choose the role in **Settings**, publish the panel and press **Give them the role**. Wait until that is done, and only then deny View Channel to @everyone and allow it for the role in each channel.
+
+A member presses the button and then three emojis in the order shown. In **Settings**, you can change this to an image captcha, where they type five characters from a picture, or to a single press. They get the role right away unless one of these applies, in which case staff decide:
 
 - The account is newer than 7 days. You can change this or turn it off.
 - Discord marks the account as a likely spammer.
 - They joined during a join rush, by default 10 members within a minute.
 - They got the challenge wrong three times.
+- They asked staff for help because they cannot read the picture.
 - They were rejected before, left with an unanswered warning, or had the verified role taken away.
 - They have no profile picture, if you turn that on.
 
@@ -116,11 +122,11 @@ A member presses the button and then three emojis in the order shown. They get t
 
 Rejecting a member kicks them. It does not ban them, so they can come back, but staff then always decide. Kicking members who never verify is off until you set a number of hours.
 
-**What it cannot do:** the challenge stops simple scripts, not a person or a bot written for your server. Verifier also cannot recognise alternative accounts by device or network, because that needs a public website that collects this data from members.
+**What it cannot do:** both challenges stop simple scripts, not a person, an AI that reads pictures or a bot written for your server. Verifier also cannot recognise alternative accounts by device or network, because that needs a public website that collects this data from members.
 
 Doppler's official **Server Protect** also watches account ages and join bursts. If you use both, turn the overlapping checks off in one of them.
 
-Verifier stores each new member's ID, name, status, warnings and join time, and a history of what happened and who decided. Actions from the dashboard are recorded as "Dashboard".
+Verifier stores each new member's ID, name, status, warnings and join time, and a history of what happened and who decided. It also stores which permissions the setup changed, until you undo it. Actions from the dashboard are recorded as "Dashboard".
 
 ## Set up Auto Role
 

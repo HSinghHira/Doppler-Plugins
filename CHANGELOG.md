@@ -73,6 +73,12 @@ Versions belong to each plugin, not to the repository.
 
 ## Verifier
 
+### 1.2.0
+
+- Server setup from the dashboard: creates the role and the verification channel, gives existing members and bots the role, and only then hides the other channels. It shows every change first, lets you keep channels visible, and stops before hiding anything if a member could not get the role.
+- Undo puts the permissions back. Anything somebody changed since stays as it is and is listed. The role and channel can be deleted as well.
+- An image captcha as another kind of check, with a way to ask staff for members who cannot read pictures. The emoji challenge stays the default.
+
 ### 1.1.0
 
 - The settings are on the plugin's own page, in a new Settings tab. Saved settings are kept. Doppler's settings form no longer shows them, unless the source is not trusted and there is no page.

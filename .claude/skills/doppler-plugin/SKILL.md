@@ -42,6 +42,7 @@ These rules come from Doppler's source at the commit in `.doppler-commit` (plugi
 - Keep setting keys when moving or renaming a form field: values are stored under the plugin ID and the key.
 - `settings.get()` raises for an undeclared key. `settings.set()` and the dashboard form do not validate, so bring values back into range when reading them. The channel picker offers every kind of channel, so check the type.
 - `ctx.db` has `execute`, `executemany`, `executescript`, `fetchone` and `fetchall`. Rows are plain tuples. Always use parameters.
+- SQLite returns `1` for `True`. Turn it back with `bool()` before giving it to `discord.PermissionOverwrite`, which takes anything but a real `True` or `False` for "no rule".
 - Create tables in `setup()` and track changes with `PRAGMA user_version`. Never change a released migration; add one. Run each inside `BEGIN`/`COMMIT`, and roll back with `execute("ROLLBACK")`, because `executescript` commits first.
 - Files go in `ctx.data_dir`. Do not read other plugins' data or Doppler's own database.
 
