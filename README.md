@@ -33,15 +33,15 @@ Marking a source as trusted also lets its plugins:
 - answer requests from those pages, behind your dashboard login
 - start extra containers they declare. No plugin in this repository does.
 
-Without trust, the plugins still work in Discord and keep their settings forms, but have no dashboard pages. Plugins that have none work the same either way.
+Without trust, the plugins still work in Discord, but have no dashboard pages. Those that have one then show their settings under **Plugins** instead. Plugins without a page work the same either way. After changing the trust of a source, press **Reload** on its plugins.
 
 ## Set up Tickets
 
-1. In the plugin's settings, choose a **ticket channel** (a normal text channel), a **support role** and, if you like, a **log channel**.
+1. On the **Tickets** page, open **Settings**. Choose a **ticket channel** (a normal text channel), a **support role** and, if you like, a **log channel**.
 2. In the ticket channel, give the bot View Channel, Send Messages, Send Messages in Threads, Create Private Threads, Manage Threads, Embed Links and Read Message History. In the log channel it needs View Channel, Send Messages and Embed Links.
 3. Let members view the ticket channel and send messages in threads there. They do not need to send messages in the channel itself.
 4. Make the support role mentionable, or give the bot Mention Everyone, so that staff are notified.
-5. Open the **Tickets** page. The overview lists anything still missing. Edit the panel and press **Publish**.
+5. The overview on the **Tickets** page lists anything still missing. Edit the panel and press **Publish**.
 
 | Command | Who can use it |
 |---|---|
@@ -55,7 +55,7 @@ There is one panel at a time. Tickets stores who opened, claimed and closed each
 Follow this order, so that nobody is locked out:
 
 1. Create a role such as `Verified`, without any staff permissions. In **Server Settings > Roles**, put the bot's own role above it. Give the bot Manage Roles and Kick Members.
-2. In the plugin's settings, choose the **verified role**, a private **review channel** and a **review staff role**. The bot needs View Channel, Send Messages and Embed Links in the review channel.
+2. On the **Verifier** page, open **Settings**. Choose the **verified role**, a private **review channel** and a **review staff role**. The bot needs View Channel, Send Messages and Embed Links in the review channel.
 3. Create a channel such as `#verify` that @everyone can view, with its message history. On the **Verifier** page, edit the panel and publish it there.
 4. On the overview, press **Give them the role**, so that existing members keep their access. Wait until it is done.
 5. In every other channel, deny View Channel to @everyone and allow it for the verified role. The overview lists channels that unverified members can still see.

@@ -49,6 +49,11 @@ Versions belong to each plugin, not to the repository.
 
 ## Verifier
 
+### 1.1.0
+
+- The settings are on the plugin's own page, in a new Settings tab. Saved settings are kept. Doppler's settings form no longer shows them, unless the source is not trusted and there is no page.
+- Wrong values are refused with an explanation, and starting to kick unverified members sooner asks for confirmation.
+
 ### 1.0.0
 
 - Verification panel with an emoji challenge or a single button press, posted with `/verify-panel` or from the dashboard.
@@ -57,6 +62,11 @@ Versions belong to each plugin, not to the repository.
 - Dashboard page with setup checks, a searchable member list with history, and a panel editor with a live preview.
 
 ## Tickets
+
+### 1.1.0
+
+- The settings are on the plugin's own page, in a new Settings tab. Saved settings are kept. Doppler's settings form no longer shows them, unless the source is not trusted and there is no page.
+- Wrong values are refused with an explanation, and closing inactive tickets sooner asks for confirmation.
 
 ### 1.0.0
 

@@ -34,7 +34,11 @@ These rules come from Doppler's source at the commit in `.doppler-commit` (plugi
 
 ## Settings and data
 
-- Simple options go in `SETTINGS`; lists, editors, live state and actions go on the page. Use `hidden=True` for state that persists but is not shown.
+- Declare simple options in `SETTINGS`; lists, editors, live state and actions go on the page. Use `hidden=True` for state that persists but is not shown.
+- A plugin with a page shows its settings there, in a Settings tab or card, and nowhere else. `settings_form.py` describes them for `GET /settings`, and `PUT /settings` checks and saves only what changed. A new setting of a kind listed in its `EDITABLE` appears on the page by itself; other kinds, such as secrets, stay in Doppler's form.
+- Call `form.hide_generated_form()` only after every endpoint is registered. An untrusted source gets no page, so it needs Doppler's form. Never declare the settings `hidden=True` in `SETTINGS` for this.
+- `settings_form.py` is the same file in every plugin with a page. Change `template/settings_form.py.tmpl`, then copy it to each; a test compares them.
+- Keep setting keys when moving or renaming a form field: values are stored under the plugin ID and the key.
 - `settings.get()` raises for an undeclared key. `settings.set()` and the dashboard form do not validate, so bring values back into range when reading them. The channel picker offers every kind of channel, so check the type.
 - `ctx.db` has `execute`, `executemany`, `executescript`, `fetchone` and `fetchall`. Rows are plain tuples. Always use parameters.
 - Create tables in `setup()` and track changes with `PRAGMA user_version`. Never change a released migration; add one. Run each inside `BEGIN`/`COMMIT`, and roll back with `execute("ROLLBACK")`, because `executescript` commits first.
@@ -68,7 +72,7 @@ A page is one HTML file in an iframe with `sandbox="allow-scripts allow-modals"`
 - Do not call `focus()` before the user has clicked: the browser logs an error.
 - The page loads once, when its tab is first opened. Add a refresh button, and pause polling while `document.hidden`.
 - Offer channels or roles through an `/options` endpoint, and handle a bot that is not connected yet.
-- Needed on every page: loading, empty, error and success states; confirmation before anything destructive; buttons disabled during a request; labelled inputs; visible focus; readable contrast; a layout that works at 400 px.
+- Needed on every page: loading, empty, error and success states; confirmation before anything destructive, including settings that close or kick by themselves; a warning before unsaved changes are lost; buttons disabled during a request; labelled inputs; visible focus; readable contrast; a layout that works at 400 px.
 - Insert user text with `textContent`, never `innerHTML`.
 - Colours: background `#1e1f22`, panels `#2b2d31`, borders `#3f4147`, hover `#35373c`, primary `#4f46e5`. Compact cards with small uppercase labels.
 
