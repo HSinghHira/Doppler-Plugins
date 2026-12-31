@@ -1,0 +1,287 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "counts": {
+        "held": 1,
+        "waiting": 1,
+        "verified_this_week": 12,
+        "removed_this_week": 3
+      },
+      "rush": true,
+      "problems": [
+        {
+          "level": "error",
+          "text": "Move the bot's own role above @Verified in Server Settings > Roles."
+        },
+        {
+          "level": "warning",
+          "text": "Unverified members can see #general, #media. To hide a channel, deny View Channel to @everyone and allow it for @Verified."
+        }
+      ],
+      "existing": {
+        "role": "Verified",
+        "count": 42,
+        "progress": {
+          "running": false,
+          "total": 0,
+          "done": 0,
+          "failed": 0,
+          "error": null
+        }
+      }
+    },
+    "GET /options": {
+      "channels": [
+        {
+          "id": "1234567890123456701",
+          "name": "verify",
+          "category": "Welcome",
+          "usable": true
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "rules",
+          "category": "",
+          "usable": true
+        },
+        {
+          "id": "1234567890123456703",
+          "name": "staff",
+          "category": "Team",
+          "usable": false
+        }
+      ]
+    },
+    "POST /existing": {
+      "running": true,
+      "total": 42,
+      "done": 0,
+      "failed": 0,
+      "error": null
+    },
+    "GET /members": {
+      "members": [
+        {
+          "id": "184405311681986561",
+          "name": "Robin <img src=x onerror=alert(1)>",
+          "status": "held",
+          "reasons": [
+            "The Discord account is new",
+            "Got the challenge wrong 3 times"
+          ],
+          "attempts": 3,
+          "joined_at": 1798596000,
+          "changed_at": 1798596100
+        },
+        {
+          "id": "184405311681986562",
+          "name": "Kim",
+          "status": "waiting",
+          "reasons": [],
+          "attempts": 0,
+          "joined_at": 1798592000,
+          "changed_at": 1798592100
+        },
+        {
+          "id": "184405311681986563",
+          "name": "Alex",
+          "status": "verified",
+          "reasons": [],
+          "attempts": 0,
+          "joined_at": 1798588000,
+          "changed_at": 1798588100
+        },
+        {
+          "id": "184405311681986564",
+          "name": "AVeryLongMemberNameWithoutAnySpaces",
+          "status": "rejected",
+          "reasons": [
+            "Discord marks the account as a likely spammer"
+          ],
+          "attempts": 0,
+          "joined_at": 1798584000,
+          "changed_at": 1798584100
+        },
+        {
+          "id": "184405311681986565",
+          "name": "Sam",
+          "status": "left",
+          "reasons": [],
+          "attempts": 0,
+          "joined_at": 1798580000,
+          "changed_at": 1798580100
+        }
+      ],
+      "total": 25,
+      "page": 1,
+      "pages": 2
+    },
+    "GET /member": {
+      "member": {
+        "id": "184405311681986561",
+        "name": "Robin <img src=x onerror=alert(1)>",
+        "status": "held",
+        "reasons": [
+          "The Discord account is new",
+          "Got the challenge wrong 3 times"
+        ],
+        "attempts": 3,
+        "joined_at": 1798596000,
+        "changed_at": 1798596100
+      },
+      "events": [
+        {
+          "kind": "joined",
+          "actor_id": "184405311681986561",
+          "actor_name": "Robin",
+          "detail": "",
+          "at": 1798596000
+        },
+        {
+          "kind": "held",
+          "actor_id": null,
+          "actor_name": "Verifier",
+          "detail": "The Discord account is new. Got the challenge wrong 3 times",
+          "at": 1798596100
+        }
+      ]
+    },
+    "GET /member?id=184405311681986563": {
+      "member": {
+        "id": "184405311681986563",
+        "name": "Alex",
+        "status": "verified",
+        "reasons": [],
+        "attempts": 0,
+        "joined_at": 1798588000,
+        "changed_at": 1798588100
+      },
+      "events": [
+        {
+          "kind": "verified",
+          "actor_id": null,
+          "actor_name": "Verifier",
+          "detail": "",
+          "at": 1798596100
+        }
+      ]
+    },
+    "POST /member/approve": {
+      "id": "184405311681986561"
+    },
+    "POST /member/reject": {
+      "__status": 409,
+      "message": "Discord did not allow me to kick this member. I need the Kick Members permission, and my highest role must be above the member's roles and the verified role."
+    },
+    "GET /panel": {
+      "panel": {
+        "title": "Verify to join the server",
+        "description": "Press the button below and follow the short check to see the rest of the server.\n\nWe never ask you to open a link, scan a QR code or share your password.",
+        "colour": "#57F287",
+        "button": "Verify"
+      },
+      "published": true,
+      "changed": false,
+      "channel_id": "1234567890123456701",
+      "channel_name": "verify",
+      "limits": {
+        "title": 200,
+        "description": 2000,
+        "button": 80
+      }
+    },
+    "PUT /panel": {
+      "panel": {
+        "title": "Verify to join the server",
+        "description": "Press the button below and follow the short check to see the rest of the server.\n\nWe never ask you to open a link, scan a QR code or share your password.",
+        "colour": "#57F287",
+        "button": "Verify"
+      },
+      "published": true,
+      "changed": false,
+      "channel_id": "1234567890123456701",
+      "channel_name": "verify",
+      "limits": {
+        "title": 200,
+        "description": 2000,
+        "button": 80
+      }
+    },
+    "POST /panel/publish": {
+      "panel": {
+        "title": "Verify to join the server",
+        "description": "Press the button below and follow the short check to see the rest of the server.\n\nWe never ask you to open a link, scan a QR code or share your password.",
+        "colour": "#57F287",
+        "button": "Verify"
+      },
+      "published": true,
+      "changed": false,
+      "channel_id": "1234567890123456701",
+      "channel_name": "verify",
+      "limits": {
+        "title": 200,
+        "description": 2000,
+        "button": 80
+      },
+      "updated": true,
+      "message_id": "1234567890123456799",
+      "warning": null
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "counts": {
+        "held": 0,
+        "waiting": 0,
+        "verified_this_week": 0,
+        "removed_this_week": 0
+      },
+      "rush": false,
+      "problems": [],
+      "existing": {
+        "role": "Verified",
+        "count": 0,
+        "progress": {
+          "running": false,
+          "total": 0,
+          "done": 0,
+          "failed": 0,
+          "error": null
+        }
+      }
+    },
+    "GET /options": {
+      "channels": []
+    },
+    "GET /members": {
+      "members": [],
+      "total": 0,
+      "page": 1,
+      "pages": 1
+    },
+    "GET /panel": {
+      "panel": {
+        "title": "Verify to join the server",
+        "description": "Press the button below and follow the short check to see the rest of the server.\n\nWe never ask you to open a link, scan a QR code or share your password.",
+        "colour": "#57F287",
+        "button": "Verify"
+      },
+      "published": false,
+      "changed": false,
+      "channel_id": null,
+      "channel_name": null,
+      "limits": {
+        "title": 200,
+        "description": 2000,
+        "button": 80
+      }
+    }
+  }
+}
