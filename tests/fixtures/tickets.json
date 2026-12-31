@@ -1,0 +1,453 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "counts": {
+        "open": 1,
+        "claimed": 1,
+        "closed_this_week": 2
+      },
+      "problems": [
+        {
+          "level": "error",
+          "text": "In #support the bot is missing: Manage Threads."
+        },
+        {
+          "level": "warning",
+          "text": "No log channel is set, so summaries of closed tickets are not posted."
+        }
+      ]
+    },
+    "GET /options": {
+      "channels": [
+        {
+          "id": "1234567890123456701",
+          "name": "support",
+          "category": "Community",
+          "usable": true
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "welcome",
+          "category": "",
+          "usable": true
+        },
+        {
+          "id": "1234567890123456703",
+          "name": "staff",
+          "category": "Team",
+          "usable": false
+        }
+      ]
+    },
+    "GET /tickets": {
+      "tickets": [
+        {
+          "id": 4,
+          "status": "open",
+          "subject": "I can't link my account <img src=x onerror=alert(1)>",
+          "category": "General support",
+          "opener_id": "184405311681986560",
+          "opener_name": "Robin",
+          "claimed_by": null,
+          "claimed_by_name": null,
+          "thread_id": "1234567890123456704",
+          "thread_deleted": false,
+          "created_at": 1798585600,
+          "last_activity_at": 1798592800,
+          "closed_at": null,
+          "closed_by_name": null,
+          "close_reason": null
+        },
+        {
+          "id": 3,
+          "status": "claimed",
+          "subject": "Refund for a duplicate order",
+          "category": "Billing",
+          "opener_id": "184405311681986560",
+          "opener_name": "Sam",
+          "claimed_by": "184405311681986999",
+          "claimed_by_name": "Alex",
+          "thread_id": "1234567890123456703",
+          "thread_deleted": false,
+          "created_at": 1798589200,
+          "last_activity_at": 1798594600,
+          "closed_at": null,
+          "closed_by_name": null,
+          "close_reason": null
+        },
+        {
+          "id": 2,
+          "status": "closed",
+          "subject": "Report about spam in the lounge",
+          "category": "Reports",
+          "opener_id": "184405311681986560",
+          "opener_name": "Kim",
+          "claimed_by": null,
+          "claimed_by_name": null,
+          "thread_id": "1234567890123456702",
+          "thread_deleted": false,
+          "created_at": 1798592800,
+          "last_activity_at": 1798596400,
+          "closed_at": 1798600000,
+          "closed_by_name": "Dashboard",
+          "close_reason": "Solved"
+        },
+        {
+          "id": 1,
+          "status": "closed",
+          "subject": "Question",
+          "category": "General support",
+          "opener_id": "184405311681986560",
+          "opener_name": "Lee",
+          "claimed_by": null,
+          "claimed_by_name": null,
+          "thread_id": "1234567890123456701",
+          "thread_deleted": true,
+          "created_at": 1798596400,
+          "last_activity_at": 1798598200,
+          "closed_at": 1798600000,
+          "closed_by_name": "Automatic",
+          "close_reason": "The thread was deleted"
+        }
+      ],
+      "total": 4,
+      "page": 1,
+      "pages": 1,
+      "categories": [
+        {
+          "key": "billing",
+          "label": "Billing"
+        },
+        {
+          "key": "general",
+          "label": "General support"
+        },
+        {
+          "key": "reports",
+          "label": "Reports"
+        }
+      ]
+    },
+    "GET /ticket": {
+      "ticket": {
+        "id": 4,
+        "status": "open",
+        "subject": "I can't link my account <img src=x onerror=alert(1)>",
+        "category": "General support",
+        "opener_id": "184405311681986560",
+        "opener_name": "Robin",
+        "claimed_by": null,
+        "claimed_by_name": null,
+        "thread_id": "1234567890123456704",
+        "thread_deleted": false,
+        "created_at": 1798585600,
+        "last_activity_at": 1798592800,
+        "closed_at": null,
+        "closed_by_name": null,
+        "close_reason": null
+      },
+      "events": [
+        {
+          "kind": "opened",
+          "actor_id": "184405311681986560",
+          "actor_name": "Robin",
+          "detail": "",
+          "at": 1798585600
+        }
+      ]
+    },
+    "GET /ticket?id=3": {
+      "ticket": {
+        "id": 3,
+        "status": "claimed",
+        "subject": "Refund for a duplicate order",
+        "category": "Billing",
+        "opener_id": "184405311681986560",
+        "opener_name": "Sam",
+        "claimed_by": "184405311681986999",
+        "claimed_by_name": "Alex",
+        "thread_id": "1234567890123456703",
+        "thread_deleted": false,
+        "created_at": 1798589200,
+        "last_activity_at": 1798594600,
+        "closed_at": null,
+        "closed_by_name": null,
+        "close_reason": null
+      },
+      "events": [
+        {
+          "kind": "opened",
+          "actor_id": "184405311681986560",
+          "actor_name": "Sam",
+          "detail": "",
+          "at": 1798589200
+        },
+        {
+          "kind": "claimed",
+          "actor_id": "184405311681986999",
+          "actor_name": "Alex",
+          "detail": "",
+          "at": 1798600000
+        },
+        {
+          "kind": "member_added",
+          "actor_id": "184405311681986999",
+          "actor_name": "Alex",
+          "detail": "Kim (184405311681987000)",
+          "at": 1798600000
+        }
+      ]
+    },
+    "GET /ticket?id=2": {
+      "ticket": {
+        "id": 2,
+        "status": "closed",
+        "subject": "Report about spam in the lounge",
+        "category": "Reports",
+        "opener_id": "184405311681986560",
+        "opener_name": "Kim",
+        "claimed_by": null,
+        "claimed_by_name": null,
+        "thread_id": "1234567890123456702",
+        "thread_deleted": false,
+        "created_at": 1798592800,
+        "last_activity_at": 1798596400,
+        "closed_at": 1798600000,
+        "closed_by_name": "Dashboard",
+        "close_reason": "Solved"
+      },
+      "events": [
+        {
+          "kind": "opened",
+          "actor_id": "184405311681986560",
+          "actor_name": "Kim",
+          "detail": "",
+          "at": 1798592800
+        },
+        {
+          "kind": "closed",
+          "actor_id": null,
+          "actor_name": "Dashboard",
+          "detail": "Solved",
+          "at": 1798600000
+        }
+      ]
+    },
+    "GET /ticket?id=1": {
+      "ticket": {
+        "id": 1,
+        "status": "closed",
+        "subject": "Question",
+        "category": "General support",
+        "opener_id": "184405311681986560",
+        "opener_name": "Lee",
+        "claimed_by": null,
+        "claimed_by_name": null,
+        "thread_id": "1234567890123456701",
+        "thread_deleted": true,
+        "created_at": 1798596400,
+        "last_activity_at": 1798598200,
+        "closed_at": 1798600000,
+        "closed_by_name": "Automatic",
+        "close_reason": "The thread was deleted"
+      },
+      "events": [
+        {
+          "kind": "opened",
+          "actor_id": "184405311681986560",
+          "actor_name": "Lee",
+          "detail": "",
+          "at": 1798596400
+        },
+        {
+          "kind": "closed",
+          "actor_id": null,
+          "actor_name": "Automatic",
+          "detail": "The thread was deleted",
+          "at": 1798600000
+        }
+      ]
+    },
+    "POST /ticket/close": {
+      "id": 4,
+      "warning": null
+    },
+    "POST /ticket/reopen": {
+      "id": 2
+    },
+    "GET /panel": {
+      "panel": {
+        "title": "Need help?",
+        "description": "Pick a category below to open a private ticket with the support team.",
+        "colour": "#5865F2",
+        "categories": [
+          {
+            "key": "general",
+            "label": "General support",
+            "emoji": "💬",
+            "description": "Questions and problems."
+          },
+          {
+            "key": "billing",
+            "label": "Billing",
+            "emoji": "💳",
+            "description": "Payments and refunds."
+          },
+          {
+            "key": "reports",
+            "label": "Reports",
+            "emoji": "🚩",
+            "description": ""
+          }
+        ]
+      },
+      "published": true,
+      "changed": false,
+      "channel_id": "1234567890123456701",
+      "channel_name": "support",
+      "limits": {
+        "categories": 5,
+        "title": 200,
+        "description": 2000,
+        "label": 80,
+        "category_description": 200,
+        "emoji": 64
+      }
+    },
+    "PUT /panel": {
+      "panel": {
+        "title": "Need help?",
+        "description": "Pick a category below to open a private ticket with the support team.",
+        "colour": "#5865F2",
+        "categories": [
+          {
+            "key": "general",
+            "label": "General support",
+            "emoji": "💬",
+            "description": "Questions and problems."
+          },
+          {
+            "key": "billing",
+            "label": "Billing",
+            "emoji": "💳",
+            "description": "Payments and refunds."
+          },
+          {
+            "key": "reports",
+            "label": "Reports",
+            "emoji": "🚩",
+            "description": ""
+          }
+        ]
+      },
+      "published": true,
+      "changed": true,
+      "channel_id": "1234567890123456701",
+      "channel_name": "support",
+      "limits": {
+        "categories": 5,
+        "title": 200,
+        "description": 2000,
+        "label": 80,
+        "category_description": 200,
+        "emoji": 64
+      }
+    },
+    "POST /panel/publish": {
+      "panel": {
+        "title": "Need help?",
+        "description": "Pick a category below to open a private ticket with the support team.",
+        "colour": "#5865F2",
+        "categories": [
+          {
+            "key": "general",
+            "label": "General support",
+            "emoji": "💬",
+            "description": "Questions and problems."
+          },
+          {
+            "key": "billing",
+            "label": "Billing",
+            "emoji": "💳",
+            "description": "Payments and refunds."
+          },
+          {
+            "key": "reports",
+            "label": "Reports",
+            "emoji": "🚩",
+            "description": ""
+          }
+        ]
+      },
+      "published": true,
+      "changed": false,
+      "channel_id": "1234567890123456701",
+      "channel_name": "support",
+      "limits": {
+        "categories": 5,
+        "title": 200,
+        "description": 2000,
+        "label": 80,
+        "category_description": 200,
+        "emoji": 64
+      },
+      "updated": true,
+      "message_id": "1234567890123456799",
+      "warning": null
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "counts": {
+        "open": 0,
+        "claimed": 0,
+        "closed_this_week": 0
+      },
+      "problems": []
+    },
+    "GET /options": {
+      "channels": []
+    },
+    "GET /tickets": {
+      "tickets": [],
+      "total": 0,
+      "page": 1,
+      "pages": 1,
+      "categories": []
+    },
+    "GET /panel": {
+      "panel": {
+        "title": "Need help?",
+        "description": "",
+        "colour": "#5865F2",
+        "categories": [
+          {
+            "key": "general",
+            "label": "General support",
+            "emoji": "💬",
+            "description": ""
+          }
+        ]
+      },
+      "published": false,
+      "changed": false,
+      "channel_id": null,
+      "channel_name": null,
+      "limits": {
+        "categories": 5,
+        "title": 200,
+        "description": 2000,
+        "label": 80,
+        "category_description": 200,
+        "emoji": 64
+      }
+    }
+  }
+}

@@ -1,0 +1,68 @@
+"""Entrypoint: settings and registration."""
+
+import asyncio
+
+from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
+
+from .cog import TicketsCog
+from .endpoints import register_endpoints
+from .service import HIGHEST_LIMIT, TicketService
+from .views import PanelView, TicketView, stop_waiting
+
+
+class TicketsPlugin(Plugin):
+    SETTINGS = (
+        PluginSetting(
+            "ticket_channel_id", SettingType.CHANNEL, default=0, label="Ticket channel",
+            description="A text channel. Each ticket becomes a private thread in it, so members must be able "
+                        "to view it and send messages in threads.",
+        ),
+        PluginSetting(
+            "support_role_id", SettingType.ROLE, default=0, label="Support role",
+            description="Mentioned in every new ticket. Members with it can claim, close and manage tickets.",
+        ),
+        PluginSetting(
+            "log_channel_id", SettingType.CHANNEL, default=0, label="Log channel",
+            description="Where a summary is posted when a ticket closes. Leave empty for no summaries.",
+        ),
+        PluginSetting(
+            "max_open_per_member", SettingType.INT, default=1, min=1, max=HIGHEST_LIMIT,
+            label="Open tickets per member",
+            description="How many tickets one member can have open at the same time.",
+        ),
+        PluginSetting(
+            "auto_close_hours", SettingType.INT, default=0, min=0, max=8760,
+            label="Close after inactive hours",
+            description="0 turns this off. Tickets that are already inactive for this long close within "
+                        "a few minutes of saving.",
+        ),
+    )
+
+    _housekeeping: asyncio.Task | None = None
+
+    async def setup(self):
+        try:
+            self.service = TicketService(self)
+            self.service.make_panel_view = lambda panel: PanelView(self.service, panel)
+            self.service.make_ticket_view = lambda: TicketView(self.service)
+            await self.service.start()
+
+            await self.ctx.add_cog(TicketsCog(self.service))
+            self.ctx.add_view(PanelView(self.service))
+            self.ctx.add_view(TicketView(self.service))
+            register_endpoints(self, self.service)
+            self._housekeeping = asyncio.create_task(self.service.run(), name="tickets-housekeeping")
+        except Exception:
+            # Doppler leaves registrations in place when setup() fails, which
+            # would make the next attempt fail as well.
+            await self.ctx._unregister()
+            raise
+
+    async def teardown(self):
+        # Let running actions finish before the housekeeping task is cancelled
+        # and Doppler closes the database.
+        await self.service.stop()
+        stop_waiting()
+        if self._housekeeping is not None:
+            self._housekeeping.cancel()
+            await asyncio.gather(self._housekeeping, return_exceptions=True)

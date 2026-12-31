@@ -1,0 +1,619 @@
+<!-- Runs in a sandboxed frame. It reaches the plugin only through window.doppler. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tickets</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 12px; background: #1e1f22; color: #dbdee1; font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+p { margin: 0; }
+.bar, .head, .actions, .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar, .head { justify-content: space-between; }
+.bar { margin-bottom: 12px; }
+.tabs { display: flex; gap: 4px; padding: 4px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; }
+.card { background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+.head { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid #3f4147; }
+h2, h3, label, legend, dt { margin: 0; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.hint { color: #a3a8b0; font-size: 12px; }
+input, select, textarea { width: 100%; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+textarea { min-height: 90px; resize: vertical; }
+input[type=color] { width: 56px; height: 36px; padding: 3px; }
+button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #35373c; }
+button.primary, .tabs [aria-selected=true] { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+button.primary:hover:not(:disabled) { background: #4338ca; }
+button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+button.danger:hover:not(:disabled) { background: #991b1b; }
+.tabs button { border-color: transparent; background: transparent; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.counts .card { margin: 0 0 12px; }
+.counts strong { display: block; color: #fff; font-size: 24px; line-height: 1.3; }
+.notice { padding: 10px 12px; margin-top: 8px; border-left: 3px solid; background: #1e1f22; border-radius: 4px; overflow-wrap: anywhere; }
+.notice.error { border-color: #f87171; }
+.notice.warning { border-color: #fbbf24; }
+.notice.good { border-color: #4ade80; }
+.filters { align-items: flex-end; margin-bottom: 12px; }
+.filters > div { flex: 1 1 130px; min-width: 0; }
+.filters > .wide { flex-basis: 200px; flex-grow: 2; }
+.ticket { display: flex; justify-content: space-between; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; margin-bottom: 8px; text-align: left; font-weight: 400; }
+.ticket span { min-width: 0; overflow-wrap: anywhere; }
+.ticket b { color: #fff; }
+.ticket small { display: block; color: #a3a8b0; font-size: 12px; }
+.ticket[aria-expanded=true] { border-color: #818cf8; margin-bottom: 0; border-radius: 4px 4px 0 0; }
+.badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #3f4147; color: #dbdee1; }
+.badge.open { background: #14532d; color: #bbf7d0; }
+.badge.claimed { background: #3730a3; color: #e0e7ff; }
+.details { padding: 12px; margin-bottom: 8px; background: #1e1f22; border: 1px solid #818cf8; border-top: 0; border-radius: 0 0 4px 4px; }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 12px; }
+dd { margin: 0; overflow-wrap: anywhere; user-select: text; }
+ol { list-style: none; margin: 6px 0 12px; padding: 0; }
+ol li { padding: 4px 0; overflow-wrap: anywhere; }
+time { color: #a3a8b0; font-size: 12px; }
+.actions .grow { flex: 1 1 180px; min-width: 0; }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.field { margin-bottom: 12px; }
+fieldset { min-width: 0; margin: 0 0 12px; padding: 12px; border: 1px solid #3f4147; border-radius: 6px; }
+fieldset .field { margin-bottom: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) 90px; gap: 8px; }
+.message { display: flex; gap: 12px; padding: 12px; background: #313338; border-radius: 6px; }
+.avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #4f46e5; color: #fff; display: grid; place-items: center; font-weight: 700; object-fit: cover; }
+.message > div:last-child { min-width: 0; flex: 1; }
+.app { padding: 1px 5px; margin-left: 4px; border-radius: 3px; background: #4f46e5; color: #fff; font-size: 10px; font-weight: 700; }
+.embed { padding: 10px 14px; margin-top: 4px; background: #2b2d31; border-left: 4px solid; border-radius: 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.embed strong { display: block; color: #fff; }
+.embed > strong { font-size: 15px; }
+.embed div { margin-top: 8px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.buttons span { max-width: 100%; padding: 6px 14px; background: #4e5058; color: #fff; border-radius: 4px; font-weight: 600; overflow-wrap: anywhere; }
+.emoji { width: 1.3em; height: 1.3em; vertical-align: -.3em; object-fit: contain; }
+#message { position: sticky; bottom: 8px; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; font-weight: 600; text-align: center; }
+#message.error { border-color: #f87171; color: #fca5a5; }
+#message.success { border-color: #4ade80; color: #86efac; }
+#message.warning { border-color: #fbbf24; color: #fcd34d; }
+@media (max-width: 700px) {
+  .editor { grid-template-columns: minmax(0, 1fr); }
+  .counts { gap: 8px; }
+  .counts .card { padding: 10px; }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="tabs" role="tablist" aria-label="Tickets sections">
+    <button type="button" role="tab" id="tab-overview" aria-controls="view-overview" aria-selected="true">Overview</button>
+    <button type="button" role="tab" id="tab-tickets" aria-controls="view-tickets" aria-selected="false" tabindex="-1">Tickets</button>
+    <button type="button" role="tab" id="tab-panel" aria-controls="view-panel" aria-selected="false" tabindex="-1">Panel editor</button>
+  </div>
+  <button type="button" id="refresh">Refresh</button>
+</div>
+
+<div id="view-overview" role="tabpanel" aria-labelledby="tab-overview">
+  <div class="counts">
+    <div class="card"><h2>Open</h2><strong id="count-open">–</strong><span class="hint">Waiting for staff</span></div>
+    <div class="card"><h2>Claimed</h2><strong id="count-claimed">–</strong><span class="hint">Being handled</span></div>
+    <div class="card"><h2>Closed</h2><strong id="count-closed">–</strong><span class="hint">In the last 7 days</span></div>
+  </div>
+  <div class="card">
+    <h2>Setup</h2>
+    <div id="problems"><p class="hint">Loading…</p></div>
+  </div>
+</div>
+
+<div id="view-tickets" role="tabpanel" aria-labelledby="tab-tickets" hidden>
+  <div class="card">
+    <div class="filters">
+      <div class="wide"><label for="search">Search</label><input id="search" maxlength="100" placeholder="Subject, member or number" autocomplete="off"></div>
+      <div><label for="status">Status</label>
+        <select id="status"><option value="all">All</option><option value="open">Open</option><option value="claimed">Claimed</option><option value="closed">Closed</option></select></div>
+      <div><label for="category">Category</label><select id="category"><option value="">All</option></select></div>
+      <button type="button" id="search-button" class="primary">Search</button>
+    </div>
+    <p id="ticket-state" class="hint">Loading…</p>
+    <div id="ticket-list"></div>
+    <div class="bar" id="pager" hidden>
+      <button type="button" id="previous">Previous</button>
+      <span id="page-number" class="hint"></span>
+      <button type="button" id="next">Next</button>
+    </div>
+  </div>
+</div>
+
+<div id="view-panel" role="tabpanel" aria-labelledby="tab-panel" hidden>
+  <p id="panel-state" class="card">Loading…</p>
+  <div class="editor" id="editor" hidden>
+    <div class="card">
+      <div class="head"><h2>Panel</h2><span id="panel-status" class="hint"></span></div>
+      <div class="field"><label for="title">Title</label><input id="title" autocomplete="off"></div>
+      <div class="field"><label for="description">Description</label><textarea id="description"></textarea></div>
+      <div class="field"><label for="colour">Colour</label><br><input type="color" id="colour"></div>
+      <div id="categories"></div>
+      <button type="button" id="add-category">Add category</button>
+    </div>
+    <div>
+      <div class="card">
+        <div class="head"><h2>Preview</h2><span class="hint">Discord also applies formatting</span></div>
+        <div class="message">
+          <div id="avatar" class="avatar" aria-hidden="true">D</div>
+          <div>
+            <b id="bot-name">Doppler</b><span class="app">APP</span>
+            <div class="embed" id="preview"></div>
+            <div class="buttons" id="preview-buttons"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="field"><label for="channel">Channel</label><select id="channel"></select></div>
+        <div class="actions">
+          <button type="button" id="publish" class="primary">Publish</button>
+          <button type="button" id="save">Save draft</button>
+        </div>
+        <p id="publish-hint" class="hint"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p id="message" role="status" aria-live="polite" hidden></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const EVENTS = {
+  opened: 'opened the ticket', claimed: 'claimed the ticket', closed: 'closed the ticket',
+  reopened: 'reopened the ticket', member_added: 'added', member_removed: 'removed',
+};
+let busy = false;
+let view = 'overview';
+let page = 1;
+let expanded = null;      // id of the ticket whose details are shown
+let panel = null;         // the panel being edited
+let panelInfo = null;     // the server's last answer about it
+let savedPanel = '';      // JSON of the last saved version, to spot unsaved changes
+let bot = { name: 'Doppler', avatar: null };
+
+// ------------------------------------------------------------------ helpers
+
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name === 'text') node.textContent = value;
+    else if (name === 'on') for (const [event, handler] of Object.entries(value)) node.addEventListener(event, handler);
+    else if (name in node) node[name] = value;
+    else node.setAttribute(name, value);
+  }
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+
+function button(text, handler, className = '') {
+  return el('button', { type: 'button', text, className, on: { click: handler } });
+}
+
+let messageTimer;
+function say(text, kind = 'success') {
+  clearTimeout(messageTimer);
+  $('message').hidden = !text;
+  $('message').textContent = text;
+  $('message').className = kind;
+  if (kind === 'success') messageTimer = setTimeout(() => { $('message').hidden = true; }, 6000);
+}
+
+// Buttons whose state depends on something other than a running request.
+function updateControls() {
+  document.querySelectorAll('button, select').forEach((control) => {
+    control.disabled = busy || control.dataset.off === '1';
+  });
+}
+
+function setOff(control, off) {
+  control.dataset.off = off ? '1' : '';
+  updateControls();
+}
+
+// One request at a time, with the controls off until it finishes.
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  const focused = document.activeElement;
+  updateControls();
+  try {
+    await task();
+  } catch (error) {
+    say(error.message, 'error');
+  } finally {
+    busy = false;
+    updateControls();
+    // A disabled button loses focus, which would strand keyboard users.
+    if (focused !== document.body && focused?.isConnected && document.activeElement === document.body) focused.focus();
+  }
+}
+
+function when(seconds) {
+  return seconds ? new Date(seconds * 1000).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '–';
+}
+
+function emoji(value) {
+  const custom = /^<(a?):(\w+):(\d+)>$/.exec(value);
+  if (!custom) return value ? document.createTextNode(value) : null;
+  return el('img', {
+    className: 'emoji', alt: `:${custom[2]}:`,
+    src: `https://cdn.discordapp.com/emojis/${custom[3]}.${custom[1] ? 'gif' : 'png'}`,
+  });
+}
+
+// ----------------------------------------------------------------- overview
+
+async function loadOverview() {
+  let data;
+  try {
+    data = await doppler.call('GET', '/overview');
+  } catch (error) {
+    ['open', 'claimed', 'closed'].forEach((name) => { $(`count-${name}`).textContent = '–'; });
+    $('problems').replaceChildren(el('p', { className: 'notice error', text: 'The overview could not be loaded. Use Refresh to try again.' }));
+    throw error;
+  }
+  $('count-open').textContent = data.counts.open;
+  $('count-claimed').textContent = data.counts.claimed;
+  $('count-closed').textContent = data.counts.closed_this_week;
+  $('problems').replaceChildren(...(data.problems.length
+    ? data.problems.map((problem) => el('p', {
+      className: `notice ${problem.level}`,
+      text: `${problem.level === 'error' ? 'Needs fixing' : 'Worth checking'}: ${problem.text}`,
+    }))
+    : [el('p', { className: 'notice good', text: 'Everything is set up. Members can open tickets.' })]));
+}
+
+// ------------------------------------------------------------------ tickets
+
+function ticketsPath() {
+  const query = new URLSearchParams({
+    status: $('status').value, category: $('category').value, q: $('search').value.trim(), page,
+  });
+  // The dashboard refuses any path that contains "..", even in a search.
+  return `/tickets?${query}`.replaceAll('.', '%2E');
+}
+
+async function loadTickets() {
+  let data;
+  try {
+    data = await doppler.call('GET', ticketsPath());
+    if (page > data.pages) {
+      page = data.pages;
+      data = await doppler.call('GET', ticketsPath());
+    }
+  } catch (error) {
+    $('ticket-list').replaceChildren();
+    $('pager').hidden = true;
+    $('ticket-state').hidden = false;
+    $('ticket-state').textContent = 'The tickets could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+
+  const chosen = $('category').value;
+  const known = data.categories.some((category) => category.key === chosen);
+  $('category').replaceChildren(
+    el('option', { value: '', text: 'All' }),
+    ...data.categories.map((category) => el('option', { value: category.key, text: category.label })),
+  );
+  $('category').value = known ? chosen : '';
+
+  const filtered = $('search').value.trim() || chosen || $('status').value !== 'all';
+  $('ticket-state').hidden = data.total > 0;
+  $('ticket-state').textContent = filtered
+    ? 'No tickets match these filters.'
+    : 'There are no tickets yet. They appear here once members use the panel.';
+  $('pager').hidden = data.pages < 2;
+  $('page-number').textContent = `Page ${data.page} of ${data.pages}`;
+  setOff($('previous'), data.page <= 1);
+  setOff($('next'), data.page >= data.pages);
+
+  if (!data.tickets.some((ticket) => ticket.id === expanded)) expanded = null;
+  $('ticket-list').replaceChildren(...data.tickets.map(ticketRow));
+  if (expanded !== null) await showDetails(expanded);
+}
+
+function ticketRow(ticket) {
+  const status = ticket.status[0].toUpperCase() + ticket.status.slice(1);
+  const row = el('button', {
+    type: 'button', className: 'ticket', id: `ticket-${ticket.id}`, 'aria-expanded': 'false',
+    on: { click: () => toggleDetails(ticket.id) },
+  },
+  el('span', {},
+    el('b', { text: `#${ticket.id} ${ticket.subject}` }),
+    el('small', { text: `${ticket.category} · ${ticket.opener_name} · ${when(ticket.created_at)}` })),
+  el('span', { className: `badge ${ticket.status}`, text: status }));
+  return el('div', {}, row);
+}
+
+function hideDetails() {
+  document.querySelectorAll('.details').forEach((node) => node.remove());
+  document.querySelectorAll('.ticket').forEach((node) => node.setAttribute('aria-expanded', 'false'));
+}
+
+function toggleDetails(id) {
+  hideDetails();
+  if (expanded === id) {
+    expanded = null;
+    return;
+  }
+  expanded = id;
+  run(() => showDetails(id));
+}
+
+async function showDetails(id) {
+  const row = $(`ticket-${id}`);
+  if (!row) return;
+  hideDetails();
+  row.setAttribute('aria-expanded', 'true');
+  const box = el('div', { className: 'details' }, el('p', { className: 'hint', text: 'Loading…' }));
+  row.after(box);
+
+  let data;
+  try {
+    data = await doppler.call('GET', `/ticket?id=${id}`);
+  } catch (error) {
+    box.replaceChildren(el('p', { text: 'The details could not be loaded. Select the ticket again to retry.' }));
+    expanded = null;
+    throw error;
+  }
+  const { ticket, events } = data;
+  const facts = [
+    ['Opened by', `${ticket.opener_name} (${ticket.opener_id})`],
+    ['Claimed by', ticket.claimed_by ? `${ticket.claimed_by_name} (${ticket.claimed_by})` : 'Nobody'],
+    ['Last activity', when(ticket.last_activity_at)],
+    ['Thread', ticket.thread_deleted ? 'Deleted' : `ID ${ticket.thread_id}`],
+  ];
+  if (ticket.status === 'closed') {
+    facts.push(['Closed', `${when(ticket.closed_at)} by ${ticket.closed_by_name}`]);
+    if (ticket.close_reason) facts.push(['Reason', ticket.close_reason]);
+  }
+
+  let actions;
+  if (ticket.status !== 'closed') {
+    const reason = el('input', { id: 'reason', maxLength: 200, autocomplete: 'off' });
+    actions = el('div', {}, el('label', { htmlFor: 'reason', text: 'Reason (optional, shown to the member)' }),
+      el('div', { className: 'actions' }, el('div', { className: 'grow' }, reason),
+        button('Close ticket', () => closeTicket(ticket, reason.value.trim()), 'danger')));
+  } else if (ticket.thread_deleted) {
+    actions = el('p', { className: 'hint', text: 'The thread was deleted, so this ticket cannot be reopened.' });
+  } else {
+    actions = button('Reopen ticket', () => reopenTicket(ticket), 'primary');
+  }
+
+  box.replaceChildren(
+    el('dl', {}, ...facts.map(([name, value]) => el('div', {}, el('dt', { text: name }), el('dd', { text: value })))),
+    el('h3', { text: 'History' }),
+    el('ol', {}, ...events.map((event) => el('li', {},
+      el('b', { text: event.actor_name }),
+      ` ${EVENTS[event.kind] || event.kind}${event.detail ? `${event.kind.startsWith('member') ? '' : ':'} ${event.detail}` : ''} `,
+      el('time', { text: when(event.at) })))),
+    actions,
+  );
+}
+
+function closeTicket(ticket, reason) {
+  if (!confirm(`Close ticket #${ticket.id}? Its thread will be locked and archived.`)) return;
+  run(async () => {
+    const result = await doppler.call('POST', '/ticket/close', { id: ticket.id, reason });
+    await loadTickets();
+    say(result.warning || `Ticket #${ticket.id} is closed.`, result.warning ? 'warning' : 'success');
+  });
+}
+
+function reopenTicket(ticket) {
+  run(async () => {
+    try {
+      await doppler.call('POST', '/ticket/reopen', { id: ticket.id });
+    } catch (error) {
+      // The thread may turn out to be deleted, which changes what is offered.
+      await loadTickets().catch(() => {});
+      throw error;
+    }
+    await loadTickets();
+    say(`Ticket #${ticket.id} is open again.`);
+  });
+}
+
+function search() {
+  page = 1;
+  expanded = null;
+  run(loadTickets);
+}
+
+// ------------------------------------------------------------- panel editor
+
+const isDirty = () => panel !== null && JSON.stringify(panel) !== savedPanel;
+
+function usePanel(data) {
+  panelInfo = data;
+  panel = data.panel;
+  savedPanel = JSON.stringify(panel);
+  $('title').maxLength = data.limits.title;
+  $('title').value = panel.title;
+  $('description').maxLength = data.limits.description;
+  $('description').value = panel.description;
+  $('colour').value = panel.colour.toLowerCase();
+  drawCategories();
+  drawPreview();
+}
+
+function drawStatus() {
+  let status = 'Not published yet';
+  if (isDirty()) status = 'Unsaved changes';
+  else if (panelInfo.published) {
+    const place = panelInfo.channel_name ? ` in #${panelInfo.channel_name}` : '';
+    status = panelInfo.changed ? `Draft differs from the panel${place}` : `Published${place}`;
+  }
+  $('panel-status').textContent = status;
+
+  const channel = $('channel').value;
+  $('publish-hint').textContent = !channel ? 'Choose where the panel should appear.'
+    : !panelInfo.published ? 'Posts the panel in this channel.'
+      : channel === panelInfo.channel_id ? 'Updates the panel that is already in this channel.'
+        : 'Posts the panel here and removes the current one.';
+  setOff($('publish'), !channel);
+}
+
+function drawCategories(focusOn = null) {
+  const limits = panelInfo.limits;
+  $('categories').replaceChildren(...panel.categories.map((category, index) => {
+    const input = (key, label, maxLength) => {
+      const id = `category-${index}-${key}`;
+      return el('div', { className: 'field' }, el('label', { htmlFor: id, text: label }),
+        el('input', {
+          id, maxLength, value: category[key], autocomplete: 'off',
+          on: { input: (event) => { category[key] = event.target.value; drawPreview(); } },
+        }));
+    };
+    const remove = button('Remove', () => {
+      if (!confirm(`Remove the category "${category.label || index + 1}"? Existing tickets are kept.`)) return;
+      panel.categories.splice(index, 1);
+      drawCategories('add-category');
+      drawPreview();
+    });
+    remove.setAttribute('aria-label', `Remove category ${index + 1}`);
+    remove.dataset.off = panel.categories.length < 2 ? '1' : '';
+    return el('fieldset', {}, el('legend', { text: `Category ${index + 1}` }),
+      el('div', { className: 'pair' }, input('label', 'Label', limits.label), input('emoji', 'Emoji', limits.emoji)),
+      input('description', 'Description', limits.category_description), remove);
+  }));
+  setOff($('add-category'), panel.categories.length >= limits.categories);
+  if (focusOn) $(focusOn).focus();
+}
+
+function drawPreview() {
+  const preview = $('preview');
+  preview.style.borderColor = panel.colour;
+  preview.replaceChildren(
+    el('strong', { text: panel.title || 'Title' }),
+    ...(panel.description ? [el('span', { text: panel.description })] : []),
+    ...panel.categories.filter((category) => category.description.trim()).map((category) => el('div', {},
+      el('strong', {}, emoji(category.emoji), ` ${category.label}`), el('span', { text: category.description }))),
+  );
+  $('preview-buttons').replaceChildren(...panel.categories.map((category) =>
+    el('span', {}, emoji(category.emoji), ` ${category.label || 'Label'}`)));
+  $('bot-name').textContent = bot.name;
+  drawStatus();
+}
+
+function drawBot() {
+  const initial = el('div', { id: 'avatar', className: 'avatar', text: [...bot.name][0] || 'D', 'aria-hidden': 'true' });
+  if (!bot.avatar) {
+    $('avatar').replaceWith(initial);
+    return;
+  }
+  $('avatar').replaceWith(el('img', {
+    id: 'avatar', className: 'avatar', alt: '', src: bot.avatar, on: { error: () => $('avatar').replaceWith(initial) },
+  }));
+}
+
+async function loadPanel() {
+  const [stored, options, identity] = await Promise.allSettled([
+    doppler.call('GET', '/panel'), doppler.call('GET', '/options'), doppler.bot(),
+  ]);
+  if (stored.status === 'rejected') {
+    $('editor').hidden = true;
+    $('panel-state').hidden = false;
+    $('panel-state').textContent = 'The panel could not be loaded. Use Refresh to try again.';
+    throw stored.reason;
+  }
+  if (identity.status === 'fulfilled') {
+    bot = { name: identity.value.global_name || identity.value.username || 'Doppler', avatar: identity.value.avatar_url };
+  }
+  drawBot();
+
+  const selected = $('channel').value || stored.value.channel_id || '';
+  const channels = options.status === 'fulfilled' ? options.value.channels : [];
+  $('channel').replaceChildren(
+    el('option', { value: '', text: channels.length ? 'Choose a channel' : 'No text channels available' }),
+    ...channels.map((channel) => el('option', {
+      value: channel.id, disabled: !channel.usable,
+      text: `#${channel.name}${channel.category ? ` (${channel.category})` : ''}${channel.usable ? '' : ' – missing permissions'}`,
+    })),
+  );
+  $('channel').value = channels.some((channel) => channel.id === selected && channel.usable) ? selected : '';
+
+  $('panel-state').hidden = true;
+  $('editor').hidden = false;
+  usePanel(stored.value);
+  if (options.status === 'rejected') throw new Error(`Channels could not be loaded. ${options.reason.message}`);
+}
+
+$('title').addEventListener('input', (event) => { panel.title = event.target.value; drawPreview(); });
+$('description').addEventListener('input', (event) => { panel.description = event.target.value; drawPreview(); });
+$('colour').addEventListener('input', (event) => { panel.colour = event.target.value.toUpperCase(); drawPreview(); });
+$('channel').addEventListener('change', drawStatus);
+$('add-category').addEventListener('click', () => {
+  panel.categories.push({ label: '', emoji: '', description: '' });
+  drawCategories(`category-${panel.categories.length - 1}-label`);
+  drawPreview();
+});
+$('save').addEventListener('click', () => run(async () => {
+  usePanel(await doppler.call('PUT', '/panel', { panel }));
+  say('Draft saved. Publish it to update Discord.');
+}));
+$('publish').addEventListener('click', () => {
+  const channel = $('channel').value;
+  if (panelInfo.published && channel !== panelInfo.channel_id
+    && !confirm('Move the panel to this channel? The current one will be deleted.')) return;
+  run(async () => {
+    const result = await doppler.call('POST', '/panel/publish', { channel_id: channel, panel });
+    usePanel(result);
+    say(result.warning || (result.updated ? 'The panel is updated.' : 'The panel is posted.'), result.warning ? 'warning' : 'success');
+  });
+});
+
+// --------------------------------------------------------------------- page
+
+const LOADERS = { overview: loadOverview, tickets: loadTickets, panel: loadPanel };
+const loaded = new Set();
+
+function load(name) {
+  return run(async () => {
+    await LOADERS[name]();
+    loaded.add(name);
+  });
+}
+
+function show(name) {
+  if (busy) return;
+  view = name;
+  for (const other of Object.keys(LOADERS)) {
+    const selected = other === name;
+    $(`view-${other}`).hidden = !selected;
+    $(`tab-${other}`).setAttribute('aria-selected', String(selected));
+    $(`tab-${other}`).tabIndex = selected ? 0 : -1;
+  }
+  say('');
+  // The overview and list change by themselves; unsaved panel edits must stay.
+  if (name !== 'panel' || !loaded.has(name)) load(name);
+}
+
+for (const name of Object.keys(LOADERS)) $(`tab-${name}`).addEventListener('click', () => show(name));
+document.querySelector('.tabs').addEventListener('keydown', (event) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!step || busy) return;
+  const names = Object.keys(LOADERS);
+  const name = names[(names.indexOf(view) + step + names.length) % names.length];
+  $(`tab-${name}`).focus();
+  show(name);
+});
+$('refresh').addEventListener('click', () => {
+  if (view === 'panel' && isDirty() && !confirm('Discard your unsaved changes?')) return;
+  say('');
+  load(view);
+});
+$('search-button').addEventListener('click', search);
+$('search').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) search(); });
+$('status').addEventListener('change', search);
+$('category').addEventListener('change', search);
+$('previous').addEventListener('click', () => { page -= 1; run(loadTickets); });
+$('next').addEventListener('click', () => { page += 1; run(loadTickets); });
+load('overview');
+</script>
+</body>
+</html>
