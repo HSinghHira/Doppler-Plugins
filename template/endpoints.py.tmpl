@@ -1,0 +1,65 @@
+"""What the dashboard page may call, at /api/plugin/__PLUGIN_ID__/..."""
+
+import json
+
+from aiohttp import web
+
+from .store import MAX_TEXT
+
+MAX_BODY = 16 * 1024
+MAX_LISTED = 200
+
+
+def error(message: str, status: int = 400) -> web.Response:
+    return web.json_response({"message": message}, status=status)
+
+
+async def read_object(request) -> dict | None:
+    """The JSON object in the request, or None if there is not a usable one."""
+    if (request.content_length or 0) > MAX_BODY:
+        return None
+    try:
+        body = json.loads(await request.read())
+    except (ValueError, RecursionError):
+        return None
+    return body if isinstance(body, dict) else None
+
+
+class Endpoints:
+    def __init__(self, plugin):
+        self.store = plugin.store
+
+    async def list_notes(self, request):
+        return {"notes": await self.store.latest(MAX_LISTED), "max_length": MAX_TEXT}
+
+    async def add_note(self, request):
+        body = await read_object(request)
+        if body is None:
+            return error("The request must be a small JSON object.")
+        text = body.get("text")
+        if not isinstance(text, str) or not text.strip():
+            return error("Write something first.")
+        text = " ".join(text.split())
+        if len(text) > MAX_TEXT:
+            return error(f"A note can have at most {MAX_TEXT} characters.")
+        return {"id": await self.store.add(text)}
+
+    async def delete_note(self, request):
+        body = await read_object(request)
+        note_id = body.get("id") if body else None
+        # bool is a kind of int in Python, and SQLite integers stop at 64 bits.
+        if type(note_id) is not int or not 0 < note_id < 2**63:
+            return error("'id' must be a whole number.")
+        if not await self.store.delete(note_id):
+            return error("That note no longer exists.", 404)
+        return {"deleted": note_id}
+
+
+def register_endpoints(plugin):
+    endpoints = Endpoints(plugin)
+    try:
+        plugin.ctx.add_endpoint("GET", "/notes", endpoints.list_notes)
+        plugin.ctx.add_endpoint("POST", "/notes", endpoints.add_note)
+        plugin.ctx.add_endpoint("POST", "/notes/delete", endpoints.delete_note)
+    except PermissionError:
+        plugin.log.warning("The dashboard page is off because this plugin's source is not trusted.")

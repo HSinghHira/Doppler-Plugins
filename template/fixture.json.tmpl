@@ -1,0 +1,17 @@
+{
+  "bot": {"username": "doppler", "global_name": "Doppler", "avatar_url": null},
+  "endpoints": {
+    "GET /notes": {
+      "max_length": 150,
+      "notes": [
+        {"id": 2, "text": "Movie night is on Friday."},
+        {"id": 1, "text": "Read the rules before posting."}
+      ]
+    },
+    "POST /notes": {"id": 3},
+    "POST /notes/delete": {"deleted": 1}
+  },
+  "empty": {
+    "GET /notes": {"max_length": 150, "notes": []}
+  }
+}

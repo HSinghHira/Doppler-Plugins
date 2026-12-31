@@ -1,0 +1,44 @@
+"""This plugin's tables."""
+
+MAX_TEXT = 150
+
+# One script per schema version. Add to the end; never change a released one.
+MIGRATIONS = (
+    """
+    CREATE TABLE IF NOT EXISTS notes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        text TEXT NOT NULL,
+        created_at INTEGER NOT NULL DEFAULT (unixepoch())
+    );
+    """,
+)
+
+
+class Store:
+    def __init__(self, db):
+        self.db = db
+
+    async def migrate(self):
+        (version,) = await self.db.fetchone("PRAGMA user_version")
+        if version > len(MIGRATIONS):
+            raise RuntimeError("The database was written by a newer version of this plugin.")
+        for number, script in enumerate(MIGRATIONS[version:], start=version + 1):
+            try:
+                await self.db.executescript(f"BEGIN;\n{script}\nPRAGMA user_version = {number};\nCOMMIT;")
+            except Exception:
+                # Not executescript(), which would commit the half-finished upgrade first.
+                await self.db.execute("ROLLBACK")
+                raise
+
+    async def latest(self, limit: int) -> list[dict]:
+        rows = await self.db.fetchall("SELECT id, text FROM notes ORDER BY id DESC LIMIT ?", (limit,))
+        return [{"id": note_id, "text": text} for note_id, text in rows]
+
+    async def add(self, text: str) -> int:
+        return await self.db.execute("INSERT INTO notes (text) VALUES (?)", (text,))
+
+    async def delete(self, note_id: int) -> bool:
+        if await self.db.fetchone("SELECT 1 FROM notes WHERE id = ?", (note_id,)) is None:
+            return False
+        await self.db.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+        return True

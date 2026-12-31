@@ -1,0 +1,59 @@
+"""Entrypoint: settings, database and registration."""
+
+import discord
+from discord import app_commands
+from discord.ext import commands
+
+from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
+
+# <page>
+from .endpoints import register_endpoints
+# </page>
+from .store import Store
+
+MAX_SHOWN = 10
+
+
+class __PLUGIN_CLASS__Cog(commands.Cog):
+    def __init__(self, plugin: "__PLUGIN_CLASS__Plugin"):
+        self.plugin = plugin
+
+    @app_commands.command(name="__PLUGIN_ID__", description="Show the latest notes")
+    @app_commands.guild_only()
+    async def show(self, interaction: discord.Interaction):
+        heading = await self.plugin.settings.get("heading")
+        notes = await self.plugin.store.latest(MAX_SHOWN)
+        lines = [f"- {note['text']}" for note in notes] or ["There are no notes yet."]
+        await interaction.response.send_message(
+            "\n".join([f"**{heading[:100]}**", *lines])[:2000],
+            ephemeral=True,
+            allowed_mentions=discord.AllowedMentions.none(),
+        )
+
+
+class __PLUGIN_CLASS__Plugin(Plugin):
+    SETTINGS = (
+        PluginSetting(
+            "heading",
+            SettingType.STRING,
+            default="Notes",
+            label="Heading",
+            description="Shown above the list. Only the first 100 characters are used.",
+        ),
+    )
+
+    async def setup(self):
+        # Runs before login on a normal start and while connected after an
+        # install or reload, so nothing here may wait for the bot to be ready.
+        try:
+            self.store = Store(self.ctx.db)
+            await self.store.migrate()
+            await self.ctx.add_cog(__PLUGIN_CLASS__Cog(self))
+            # <page>
+            register_endpoints(self)
+            # </page>
+        except Exception:
+            # Doppler leaves registrations in place when setup() fails, which
+            # would make the next attempt fail as well.
+            await self.ctx._unregister()
+            raise
