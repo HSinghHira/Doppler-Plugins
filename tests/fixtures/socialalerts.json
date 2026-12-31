@@ -1,0 +1,785 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "platforms": [
+        {
+          "id": "youtube",
+          "name": "YouTube",
+          "live": false,
+          "usable": true,
+          "placeholder": "https://www.youtube.com/@channel",
+          "help": "Works without a key, but YouTube's public feeds fail for an hour or so on many days, which delays alerts. A free key avoids that: at console.cloud.google.com, create a project, enable YouTube Data API v3 and create an API key.",
+          "text": "**{name}** posted a new video: {title}\n{url}",
+          "style": "link",
+          "colour": "#ff0000",
+          "extras": "Announce Shorts too",
+          "extras_default": true,
+          "sample": {
+            "title": "We built a tiny house in 7 days",
+            "url": "https://www.youtube.com/watch?v=...",
+            "game": ""
+          }
+        },
+        {
+          "id": "twitch",
+          "name": "Twitch",
+          "live": true,
+          "usable": true,
+          "placeholder": "https://www.twitch.tv/channel",
+          "help": "",
+          "text": "**{name}** is live on Twitch!",
+          "style": "card",
+          "colour": "#9146ff",
+          "extras": null,
+          "extras_default": false,
+          "sample": {
+            "title": "First playthrough, no spoilers please",
+            "url": "https://www.twitch.tv/...",
+            "game": "Hollow Knight"
+          }
+        },
+        {
+          "id": "kick",
+          "name": "Kick",
+          "live": true,
+          "usable": false,
+          "placeholder": "https://kick.com/channel",
+          "help": "",
+          "text": "**{name}** is live on Kick!",
+          "style": "card",
+          "colour": "#53fc18",
+          "extras": null,
+          "extras_default": false,
+          "sample": {
+            "title": "Late night ranked",
+            "url": "https://kick.com/...",
+            "game": "Rocket League"
+          }
+        },
+        {
+          "id": "bluesky",
+          "name": "Bluesky",
+          "live": false,
+          "usable": true,
+          "placeholder": "https://bsky.app/profile/name.bsky.social",
+          "help": "",
+          "text": "**{name}** posted on Bluesky",
+          "style": "card",
+          "colour": "#1185fe",
+          "extras": "Announce reposts too",
+          "extras_default": false,
+          "sample": {
+            "title": "Our autumn update is out today!",
+            "url": "https://bsky.app/profile/...",
+            "game": ""
+          }
+        },
+        {
+          "id": "x",
+          "name": "X (Twitter)",
+          "live": false,
+          "usable": false,
+          "placeholder": "https://x.com/name",
+          "help": "",
+          "text": "**{name}** posted on X\n{url}",
+          "style": "link",
+          "colour": "#71767b",
+          "extras": null,
+          "extras_default": false,
+          "sample": {
+            "title": "Doors open at 7. See you there!",
+            "url": "https://x.com/.../status/...",
+            "game": ""
+          }
+        },
+        {
+          "id": "steam",
+          "name": "Game updates (Steam)",
+          "live": false,
+          "usable": true,
+          "placeholder": "https://store.steampowered.com/app/620",
+          "help": "",
+          "text": "News for **{name}**: {title}",
+          "style": "card",
+          "colour": "#66c0f4",
+          "extras": null,
+          "extras_default": false,
+          "sample": {
+            "title": "Patch notes for version 1.4",
+            "url": "https://store.steampowered.com/news/app/...",
+            "game": ""
+          }
+        },
+        {
+          "id": "podcast",
+          "name": "Podcast",
+          "live": false,
+          "usable": true,
+          "placeholder": "https://podcasts.apple.com/us/podcast/.../id...",
+          "help": "The podcast's page on Apple Podcasts, or its RSS feed. Shows that are only on Spotify have neither.",
+          "text": "🎙️ New episode of **{name}**: {title}",
+          "style": "card",
+          "colour": "#9933cc",
+          "extras": null,
+          "extras_default": false,
+          "sample": {
+            "title": "Episode 42: The answer",
+            "url": "https://example.com/episodes/42",
+            "game": ""
+          }
+        },
+        {
+          "id": "rss",
+          "name": "RSS feed",
+          "live": false,
+          "usable": true,
+          "placeholder": "https://example.com/feed.xml",
+          "help": "Any RSS or Atom feed. The address of a website often works too, if it says where its feed is.",
+          "text": "New from **{name}**: {title}",
+          "style": "card",
+          "colour": "#ee802f",
+          "extras": null,
+          "extras_default": false,
+          "sample": {
+            "title": "Ten things we learned this year",
+            "url": "https://example.com/ten-things",
+            "game": ""
+          }
+        }
+      ],
+      "alerts": [
+        {
+          "id": "1",
+          "platform": "twitch",
+          "name": "RobinPlays",
+          "url": "https://www.twitch.tv/robinplays",
+          "mention": "1234567890123456721",
+          "style": "card",
+          "text": "**{name}** is live on Twitch!",
+          "extras": false,
+          "enabled": true,
+          "ready": true,
+          "channel_id": "1234567890123456701",
+          "channel_name": "announcements",
+          "live": true,
+          "problem": null
+        },
+        {
+          "id": "2",
+          "platform": "youtube",
+          "name": "Tiny House Workshop",
+          "url": "https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxxx",
+          "mention": "everyone",
+          "style": "link",
+          "text": "**{name}** posted a new video: {title}\n{url}",
+          "extras": true,
+          "enabled": true,
+          "ready": true,
+          "channel_id": "1234567890123456701",
+          "channel_name": "announcements",
+          "live": false,
+          "problem": null
+        },
+        {
+          "id": "3",
+          "platform": "steam",
+          "name": "Portal 2",
+          "url": "https://store.steampowered.com/app/620",
+          "mention": "none",
+          "style": "card",
+          "text": "News for **{name}**: {title}",
+          "extras": false,
+          "enabled": true,
+          "ready": true,
+          "channel_id": "1234567890123456702",
+          "channel_name": "games",
+          "live": false,
+          "problem": null
+        },
+        {
+          "id": "4",
+          "platform": "bluesky",
+          "name": "Doppler <img src=x onerror=alert(1)>",
+          "url": "https://bsky.app/profile/example.com",
+          "mention": "none",
+          "style": "card",
+          "text": "**{name}** posted on Bluesky",
+          "extras": false,
+          "enabled": true,
+          "ready": true,
+          "channel_id": "1234567890123456703",
+          "channel_name": "news",
+          "live": false,
+          "problem": "The bot needs Embed Links in #news."
+        },
+        {
+          "id": "5",
+          "platform": "podcast",
+          "name": "The Night Shift",
+          "url": "https://example.com/night-shift",
+          "mention": "none",
+          "style": "card",
+          "text": "🎙️ New episode of **{name}**: {title}",
+          "extras": false,
+          "enabled": true,
+          "ready": false,
+          "channel_id": "1234567890123456701",
+          "channel_name": "announcements",
+          "live": false,
+          "problem": null
+        },
+        {
+          "id": "6",
+          "platform": "rss",
+          "name": "AVeryLongMemberNameWithoutAnySpaces",
+          "url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "mention": "none",
+          "style": "card",
+          "text": "New from **{name}**: {title}",
+          "extras": false,
+          "enabled": false,
+          "ready": true,
+          "channel_id": "1234567890123456799",
+          "channel_name": null,
+          "live": false,
+          "problem": null
+        }
+      ],
+      "limits": {
+        "alerts": 50,
+        "text": 1000,
+        "link": 1500
+      }
+    },
+    "GET /options": {
+      "channels": [
+        {
+          "id": "1234567890123456701",
+          "name": "announcements",
+          "category": "Info",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "games",
+          "category": "Community",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456703",
+          "name": "news",
+          "category": "Info",
+          "missing": [
+            "Embed Links"
+          ]
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456721",
+          "name": "Stream fans",
+          "mentionable": true
+        },
+        {
+          "id": "1234567890123456722",
+          "name": "Moderators",
+          "mentionable": false
+        }
+      ]
+    },
+    "POST /alerts/save": {
+      "name": "RobinPlays",
+      "platform": "Twitch"
+    },
+    "POST /alerts/delete": {
+      "name": "RobinPlays"
+    },
+    "POST /alerts/test": {
+      "message": "A sample is posted in #announcements. Nobody was notified."
+    },
+    "GET /connections": {
+      "platforms": [
+        {
+          "id": "youtube",
+          "name": "YouTube",
+          "needed": false,
+          "help": "Works without a key, but YouTube's public feeds fail for an hour or so on many days, which delays alerts. A free key avoids that: at console.cloud.google.com, create a project, enable YouTube Data API v3 and create an API key.",
+          "connected": false,
+          "keys": [
+            {
+              "id": "youtube_key",
+              "label": "API key"
+            }
+          ]
+        },
+        {
+          "id": "twitch",
+          "name": "Twitch",
+          "needed": true,
+          "help": "Free. At dev.twitch.tv/console, register an application of the type Confidential with the redirect address http://localhost. Copy its client ID and create a secret.",
+          "connected": true,
+          "keys": [
+            {
+              "id": "twitch_client_id",
+              "label": "Client ID"
+            },
+            {
+              "id": "twitch_client_secret",
+              "label": "Client secret"
+            }
+          ]
+        },
+        {
+          "id": "kick",
+          "name": "Kick",
+          "needed": true,
+          "help": "Free. In your Kick account, turn on two-factor sign-in, open Settings > Developer and create an app. Copy its client ID and secret.",
+          "connected": false,
+          "keys": [
+            {
+              "id": "kick_client_id",
+              "label": "Client ID"
+            },
+            {
+              "id": "kick_client_secret",
+              "label": "Client secret"
+            }
+          ]
+        },
+        {
+          "id": "x",
+          "name": "X (Twitter)",
+          "needed": true,
+          "help": "Costs money. X charges for every post that is read: 0.005 US dollars each in October 2026, and 0.01 for finding an account. In the Developer Console at developer.x.com, create an app, buy credits and set a spending limit, then copy the app's bearer token. Replies and reposts are neither read nor announced.",
+          "connected": false,
+          "keys": [
+            {
+              "id": "x_token",
+              "label": "Bearer token"
+            }
+          ]
+        }
+      ]
+    },
+    "PUT /connections": {
+      "platforms": [
+        {
+          "id": "youtube",
+          "name": "YouTube",
+          "needed": false,
+          "help": "Works without a key, but YouTube's public feeds fail for an hour or so on many days, which delays alerts. A free key avoids that: at console.cloud.google.com, create a project, enable YouTube Data API v3 and create an API key.",
+          "connected": true,
+          "keys": [
+            {
+              "id": "youtube_key",
+              "label": "API key"
+            }
+          ]
+        },
+        {
+          "id": "twitch",
+          "name": "Twitch",
+          "needed": true,
+          "help": "Free. At dev.twitch.tv/console, register an application of the type Confidential with the redirect address http://localhost. Copy its client ID and create a secret.",
+          "connected": true,
+          "keys": [
+            {
+              "id": "twitch_client_id",
+              "label": "Client ID"
+            },
+            {
+              "id": "twitch_client_secret",
+              "label": "Client secret"
+            }
+          ]
+        },
+        {
+          "id": "kick",
+          "name": "Kick",
+          "needed": true,
+          "help": "Free. In your Kick account, turn on two-factor sign-in, open Settings > Developer and create an app. Copy its client ID and secret.",
+          "connected": true,
+          "keys": [
+            {
+              "id": "kick_client_id",
+              "label": "Client ID"
+            },
+            {
+              "id": "kick_client_secret",
+              "label": "Client secret"
+            }
+          ]
+        },
+        {
+          "id": "x",
+          "name": "X (Twitter)",
+          "needed": true,
+          "help": "Costs money. X charges for every post that is read: 0.005 US dollars each in October 2026, and 0.01 for finding an account. In the Developer Console at developer.x.com, create an app, buy credits and set a spending limit, then copy the app's bearer token. Replies and reposts are neither read nor announced.",
+          "connected": true,
+          "keys": [
+            {
+              "id": "x_token",
+              "label": "Bearer token"
+            }
+          ]
+        }
+      ],
+      "warning": null
+    },
+    "POST /connections/delete": {
+      "platforms": [
+        {
+          "id": "youtube",
+          "name": "YouTube",
+          "needed": false,
+          "help": "Works without a key, but YouTube's public feeds fail for an hour or so on many days, which delays alerts. A free key avoids that: at console.cloud.google.com, create a project, enable YouTube Data API v3 and create an API key.",
+          "connected": false,
+          "keys": [
+            {
+              "id": "youtube_key",
+              "label": "API key"
+            }
+          ]
+        },
+        {
+          "id": "twitch",
+          "name": "Twitch",
+          "needed": true,
+          "help": "Free. At dev.twitch.tv/console, register an application of the type Confidential with the redirect address http://localhost. Copy its client ID and create a secret.",
+          "connected": false,
+          "keys": [
+            {
+              "id": "twitch_client_id",
+              "label": "Client ID"
+            },
+            {
+              "id": "twitch_client_secret",
+              "label": "Client secret"
+            }
+          ]
+        },
+        {
+          "id": "kick",
+          "name": "Kick",
+          "needed": true,
+          "help": "Free. In your Kick account, turn on two-factor sign-in, open Settings > Developer and create an app. Copy its client ID and secret.",
+          "connected": false,
+          "keys": [
+            {
+              "id": "kick_client_id",
+              "label": "Client ID"
+            },
+            {
+              "id": "kick_client_secret",
+              "label": "Client secret"
+            }
+          ]
+        },
+        {
+          "id": "x",
+          "name": "X (Twitter)",
+          "needed": true,
+          "help": "Costs money. X charges for every post that is read: 0.005 US dollars each in October 2026, and 0.01 for finding an account. In the Developer Console at developer.x.com, create an app, buy credits and set a spending limit, then copy the app's bearer token. Replies and reposts are neither read nor announced.",
+          "connected": false,
+          "keys": [
+            {
+              "id": "x_token",
+              "label": "Bearer token"
+            }
+          ]
+        }
+      ]
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "stream_minutes",
+          "type": "int",
+          "label": "Minutes between checks for streams",
+          "description": "How soon you hear that somebody is live on Twitch or Kick.",
+          "min": 1,
+          "max": 30,
+          "value": 2
+        },
+        {
+          "key": "post_minutes",
+          "type": "int",
+          "label": "Minutes between checks for posts",
+          "description": "For everything else. Websites may block bots that ask too often, so shorter is not always better.",
+          "min": 5,
+          "max": 120,
+          "value": 10
+        },
+        {
+          "key": "local_feeds",
+          "type": "bool",
+          "label": "Allow feeds from your own network",
+          "description": "Only needed if you run something like RSSHub or FreshRSS at a private address. Leave this off otherwise, so that nobody can make the bot read pages inside your network.",
+          "value": false
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "stream_minutes",
+          "type": "int",
+          "label": "Minutes between checks for streams",
+          "description": "How soon you hear that somebody is live on Twitch or Kick.",
+          "min": 1,
+          "max": 30,
+          "value": 2
+        },
+        {
+          "key": "post_minutes",
+          "type": "int",
+          "label": "Minutes between checks for posts",
+          "description": "For everything else. Websites may block bots that ask too often, so shorter is not always better.",
+          "min": 5,
+          "max": 120,
+          "value": 10
+        },
+        {
+          "key": "local_feeds",
+          "type": "bool",
+          "label": "Allow feeds from your own network",
+          "description": "Only needed if you run something like RSSHub or FreshRSS at a private address. Leave this off otherwise, so that nobody can make the bot read pages inside your network.",
+          "value": false
+        }
+      ]
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "platforms": [
+        {
+          "id": "youtube",
+          "name": "YouTube",
+          "live": false,
+          "usable": true,
+          "placeholder": "https://www.youtube.com/@channel",
+          "help": "Works without a key, but YouTube's public feeds fail for an hour or so on many days, which delays alerts. A free key avoids that: at console.cloud.google.com, create a project, enable YouTube Data API v3 and create an API key.",
+          "text": "**{name}** posted a new video: {title}\n{url}",
+          "style": "link",
+          "colour": "#ff0000",
+          "extras": "Announce Shorts too",
+          "extras_default": true,
+          "sample": {
+            "title": "We built a tiny house in 7 days",
+            "url": "https://www.youtube.com/watch?v=...",
+            "game": ""
+          }
+        },
+        {
+          "id": "twitch",
+          "name": "Twitch",
+          "live": true,
+          "usable": false,
+          "placeholder": "https://www.twitch.tv/channel",
+          "help": "",
+          "text": "**{name}** is live on Twitch!",
+          "style": "card",
+          "colour": "#9146ff",
+          "extras": null,
+          "extras_default": false,
+          "sample": {
+            "title": "First playthrough, no spoilers please",
+            "url": "https://www.twitch.tv/...",
+            "game": "Hollow Knight"
+          }
+        },
+        {
+          "id": "kick",
+          "name": "Kick",
+          "live": true,
+          "usable": false,
+          "placeholder": "https://kick.com/channel",
+          "help": "",
+          "text": "**{name}** is live on Kick!",
+          "style": "card",
+          "colour": "#53fc18",
+          "extras": null,
+          "extras_default": false,
+          "sample": {
+            "title": "Late night ranked",
+            "url": "https://kick.com/...",
+            "game": "Rocket League"
+          }
+        },
+        {
+          "id": "bluesky",
+          "name": "Bluesky",
+          "live": false,
+          "usable": true,
+          "placeholder": "https://bsky.app/profile/name.bsky.social",
+          "help": "",
+          "text": "**{name}** posted on Bluesky",
+          "style": "card",
+          "colour": "#1185fe",
+          "extras": "Announce reposts too",
+          "extras_default": false,
+          "sample": {
+            "title": "Our autumn update is out today!",
+            "url": "https://bsky.app/profile/...",
+            "game": ""
+          }
+        },
+        {
+          "id": "x",
+          "name": "X (Twitter)",
+          "live": false,
+          "usable": false,
+          "placeholder": "https://x.com/name",
+          "help": "",
+          "text": "**{name}** posted on X\n{url}",
+          "style": "link",
+          "colour": "#71767b",
+          "extras": null,
+          "extras_default": false,
+          "sample": {
+            "title": "Doors open at 7. See you there!",
+            "url": "https://x.com/.../status/...",
+            "game": ""
+          }
+        },
+        {
+          "id": "steam",
+          "name": "Game updates (Steam)",
+          "live": false,
+          "usable": true,
+          "placeholder": "https://store.steampowered.com/app/620",
+          "help": "",
+          "text": "News for **{name}**: {title}",
+          "style": "card",
+          "colour": "#66c0f4",
+          "extras": null,
+          "extras_default": false,
+          "sample": {
+            "title": "Patch notes for version 1.4",
+            "url": "https://store.steampowered.com/news/app/...",
+            "game": ""
+          }
+        },
+        {
+          "id": "podcast",
+          "name": "Podcast",
+          "live": false,
+          "usable": true,
+          "placeholder": "https://podcasts.apple.com/us/podcast/.../id...",
+          "help": "The podcast's page on Apple Podcasts, or its RSS feed. Shows that are only on Spotify have neither.",
+          "text": "🎙️ New episode of **{name}**: {title}",
+          "style": "card",
+          "colour": "#9933cc",
+          "extras": null,
+          "extras_default": false,
+          "sample": {
+            "title": "Episode 42: The answer",
+            "url": "https://example.com/episodes/42",
+            "game": ""
+          }
+        },
+        {
+          "id": "rss",
+          "name": "RSS feed",
+          "live": false,
+          "usable": true,
+          "placeholder": "https://example.com/feed.xml",
+          "help": "Any RSS or Atom feed. The address of a website often works too, if it says where its feed is.",
+          "text": "New from **{name}**: {title}",
+          "style": "card",
+          "colour": "#ee802f",
+          "extras": null,
+          "extras_default": false,
+          "sample": {
+            "title": "Ten things we learned this year",
+            "url": "https://example.com/ten-things",
+            "game": ""
+          }
+        }
+      ],
+      "alerts": [],
+      "limits": {
+        "alerts": 50,
+        "text": 1000,
+        "link": 1500
+      }
+    },
+    "GET /options": {
+      "channels": [],
+      "roles": []
+    },
+    "GET /connections": {
+      "platforms": [
+        {
+          "id": "youtube",
+          "name": "YouTube",
+          "needed": false,
+          "help": "Works without a key, but YouTube's public feeds fail for an hour or so on many days, which delays alerts. A free key avoids that: at console.cloud.google.com, create a project, enable YouTube Data API v3 and create an API key.",
+          "connected": false,
+          "keys": [
+            {
+              "id": "youtube_key",
+              "label": "API key"
+            }
+          ]
+        },
+        {
+          "id": "twitch",
+          "name": "Twitch",
+          "needed": true,
+          "help": "Free. At dev.twitch.tv/console, register an application of the type Confidential with the redirect address http://localhost. Copy its client ID and create a secret.",
+          "connected": false,
+          "keys": [
+            {
+              "id": "twitch_client_id",
+              "label": "Client ID"
+            },
+            {
+              "id": "twitch_client_secret",
+              "label": "Client secret"
+            }
+          ]
+        },
+        {
+          "id": "kick",
+          "name": "Kick",
+          "needed": true,
+          "help": "Free. In your Kick account, turn on two-factor sign-in, open Settings > Developer and create an app. Copy its client ID and secret.",
+          "connected": false,
+          "keys": [
+            {
+              "id": "kick_client_id",
+              "label": "Client ID"
+            },
+            {
+              "id": "kick_client_secret",
+              "label": "Client secret"
+            }
+          ]
+        },
+        {
+          "id": "x",
+          "name": "X (Twitter)",
+          "needed": true,
+          "help": "Costs money. X charges for every post that is read: 0.005 US dollars each in October 2026, and 0.01 for finding an account. In the Developer Console at developer.x.com, create an app, buy credits and set a spending limit, then copy the app's bearer token. Replies and reposts are neither read nor announced.",
+          "connected": false,
+          "keys": [
+            {
+              "id": "x_token",
+              "label": "Bearer token"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
