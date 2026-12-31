@@ -4,6 +4,11 @@ Versions belong to each plugin, not to the repository.
 
 ## Levels
 
+### 1.1.0
+
+- Rank and level-up cards are much smaller: 450 by 120 pixels instead of 1000 by 300. All layouts are redrawn for that size, and the page shows the card as big as Discord does.
+- Saved designs and uploaded backgrounds are made smaller by themselves. Check yours under **Cards**, as small texts may need adjusting.
+
 ### 1.0.0
 
 - Members earn 15 to 25 XP for a message, once per minute at most, with a rate from x0.25 to x3. Channels, categories and roles can be left out.
