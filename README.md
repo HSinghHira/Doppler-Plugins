@@ -7,6 +7,7 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 | 🎫 Tickets | `tickets` | Members open private support threads from a button panel. Staff claim and close them in Discord or from the dashboard. |
 | ✅ Verifier | `verifier` | New members pass a short check inside Discord to get a role. Suspicious accounts are held for staff to approve or reject. |
 | 🎭 Auto Role | `autorole` | Gives new members up to three roles when they join or once they are verified, and new bots a role of their own. No dashboard page. |
+| 🛡️ AutoMod | `automod` | Removes spam, invite links to other servers and banned words, and times out members who keep going. No dashboard page. |
 
 The plugins are written and tested against Doppler commit [`bc21b85`](https://github.com/omka-1337/doppler/commit/bc21b85fc22d7a1433f602bc9e2f2a76a382e03a) (plugin API 2.2).
 
@@ -29,7 +30,7 @@ Marking a source as trusted also lets its plugins:
 - answer requests from those pages, behind your dashboard login
 - start extra containers they declare. No plugin in this repository does.
 
-Without trust, the plugins still work in Discord and keep their settings forms, but have no dashboard pages. Auto Role has none and works the same either way.
+Without trust, the plugins still work in Discord and keep their settings forms, but have no dashboard pages. Auto Role and AutoMod have none and work the same either way.
 
 ## Set up Tickets
 
@@ -99,6 +100,38 @@ Verifier stores each new member's ID, name, status, warnings and join time, and 
 - Changing the roles later only affects new members. Use `/autorole give-all` for the others.
 
 Auto Role stores the ID and join time of members who joined since it was installed or got the role to wait for, and which roles it gave them. It forgets them when they leave.
+
+## Set up AutoMod
+
+1. Give the bot Manage Messages and Timeout Members, and put its role above your members' roles.
+2. In the plugin's settings, enter the **banned words** and, if you like, choose a private **log channel**. The bot needs View Channel, Send Messages and Embed Links there.
+3. Run `/automod status` in Discord. It shows the filters and anything that keeps them from working.
+
+Spam, repeated messages, mass mentions and invites to other servers are removed as soon as the plugin runs. Each limit can be changed or turned off in the settings:
+
+| Filter | Removes |
+|---|---|
+| Banned words | Whole words and phrases, in any capitalisation. `spam*` also finds "spammer", `*spam*` finds it anywhere in a word. |
+| Invite links | Invites to other servers, and invites that no longer work. Invites to this server and the ones you allow stay. |
+| Spam | 6 messages within 5 seconds, also across channels |
+| Repeated message | The same text or file 4 times within 30 seconds, also across channels |
+| Mentions | More than 8 members and roles in one message |
+
+A member gets a short notice that disappears after 10 seconds. After 3 violations within an hour they are timed out for 10 minutes. A burst of spam counts as one violation, or more if it goes on for over 10 seconds. AutoMod never kicks or bans.
+
+| Command | Who can use it |
+|---|---|
+| `/automod status` | Manage Server. Shows the filters and problems. |
+| `/automod test` | Manage Server. Tells whether a text would be removed, without posting it. |
+| `/automod ignore` | Manage Server. Leaves a channel or a whole category alone, or checks it again with `ignored` set to False. |
+
+- Bots, administrators, members with Manage Messages and the role you choose are never checked.
+- Edited messages, forwarded messages and polls are checked for words and invites too.
+- Languages that are written without spaces, such as Chinese or Japanese, need `*` on both sides of a word.
+
+**What it cannot do:** it does not recognise deliberate misspellings, text in pictures, other link shorteners, thread titles or member names. Add misspellings and shorteners such as `dsc.gg` to the banned words.
+
+AutoMod stores nothing about members. Violations are counted in memory and start at zero when the bot restarts or the plugin reloads. Removed messages are only kept in your log channel, up to 1,000 characters each.
 
 ## Development
 
