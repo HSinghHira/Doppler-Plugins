@@ -1,5 +1,6 @@
-"""Who was welcomed. Only IDs and times are kept, and only while the member stays."""
+"""Who was welcomed, and the card designs. Of members, only IDs and times are kept, and only while they stay."""
 
+import json
 import time
 
 # One script per schema version. Add to the end; never change a released one.
@@ -15,6 +16,17 @@ MIGRATIONS = (
         id INTEGER PRIMARY KEY CHECK (id = 1),
         installed_at INTEGER NOT NULL,
         last_seen INTEGER NOT NULL
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS designs (
+        kind TEXT PRIMARY KEY,
+        design TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS backgrounds (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        added_at INTEGER NOT NULL
     );
     """,
 )
@@ -79,3 +91,23 @@ class Store:
 
     async def waiting(self) -> int:
         return (await self.db.fetchone("SELECT COUNT(*) FROM newcomers WHERE done = 0"))[0]
+
+    async def designs(self) -> dict[str, dict]:
+        return {kind: json.loads(text) for kind, text in await self.db.fetchall("SELECT kind, design FROM designs")}
+
+    async def save_design(self, kind: str, design: dict):
+        await self.db.execute(
+            "INSERT OR REPLACE INTO designs (kind, design) VALUES (?, ?)", (kind, json.dumps(design))
+        )
+
+    async def backgrounds(self) -> list[dict]:
+        rows = await self.db.fetchall("SELECT id, name FROM backgrounds ORDER BY added_at, id")
+        return [{"id": row[0], "name": row[1]} for row in rows]
+
+    async def add_background(self, background_id: str, name: str):
+        await self.db.execute(
+            "INSERT INTO backgrounds (id, name, added_at) VALUES (?, ?, ?)", (background_id, name, int(time.time()))
+        )
+
+    async def remove_background(self, background_id: str):
+        await self.db.execute("DELETE FROM backgrounds WHERE id = ?", (background_id,))

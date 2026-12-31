@@ -4,7 +4,8 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from .service import WelcomeError, WelcomeService
+from .errors import WelcomeError
+from .service import WelcomeService
 
 
 async def reply(interaction: discord.Interaction, content: str | None = None, **options):
