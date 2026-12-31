@@ -76,22 +76,23 @@ class Member:
 
 
 class Message:
-    def __init__(self, channel, content=None, embed=None, view=None, allowed_mentions=None):
+    def __init__(self, channel, content=None, embed=None, view=None, allowed_mentions=None, file=None):
         self.id = next_id()
         self.channel = channel
         self.content = content
         self.embed = embed
+        self.file = file
         self.buttons = [item.label for item in view.children] if view else []
         self.allowed_mentions = allowed_mentions
 
 
 class _Sends:
-    async def send(self, content=None, *, embed=None, view=None, allowed_mentions=None):
+    async def send(self, content=None, *, embed=None, view=None, allowed_mentions=None, file=None):
         # Give simultaneous actions a chance to interleave, as real requests do.
         await asyncio.sleep(0)
         if self.send_error:
             raise self.send_error
-        message = Message(self, content, embed, view, allowed_mentions)
+        message = Message(self, content, embed, view, allowed_mentions, file)
         if view:
             self.guild.bot._connection.store_view(view, message.id)
         self.messages.append(message)

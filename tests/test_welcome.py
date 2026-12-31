@@ -2,7 +2,6 @@ import asyncio
 import copy
 import time
 from datetime import timedelta
-from types import SimpleNamespace
 
 import discord
 import fakes
@@ -12,11 +11,31 @@ from conftest import ROOT
 HOUR = 3600
 
 
+class Avatar:
+    """A profile picture on Discord's servers."""
+
+    data = (ROOT / "welcome" / "assets" / "avatars" / "otis.png").read_bytes()
+
+    def __init__(self, url):
+        self.url = url
+        self.reads = 0
+
+    def replace(self, *, size, format):
+        assert (size, format) == (256, "png")
+        return self
+
+    async def read(self):
+        self.reads += 1
+        if isinstance(self.data, Exception):
+            raise self.data
+        return self.data
+
+
 class Member(fakes.Member):
     def __init__(self, guild, name, **options):
         super().__init__(guild, name, **options)
         self.name = name.lower()
-        self.display_avatar = SimpleNamespace(url=f"https://cdn.example/{self.id}.png")
+        self.display_avatar = Avatar(f"https://cdn.example/{self.id}.png")
         self.inbox, self.closed = [], False
 
     async def send(self, content, *, allowed_mentions):
@@ -99,7 +118,8 @@ async def welcome(doppler):
     harness = Harness(doppler)
     doppler.install(ROOT / "welcome")
     assert await doppler.registry.load("welcome"), doppler.registry.errors
-    await harness.set(welcome_channel_id=harness.hello, goodbye_channel_id=harness.bye)
+    # The style that version 1.0.0 had. Image cards are tested in test_welcome_cards.py.
+    await harness.set(welcome_channel_id=harness.hello, goodbye_channel_id=harness.bye, style="card")
     return harness
 
 
@@ -353,7 +373,7 @@ async def test_simultaneous_events_welcome_once(welcome):
 
 @pytest.mark.parametrize("problem, text", [
     ("gone", "no longer exists"), ("kind", "normal text channel"), ("permission", "missing: Embed Links"),
-    ("empty", "message is empty"), ("long", "longer than 2000"), ("color", "card colour"), ("image", "https://"),
+    ("empty", "message is empty"), ("long", "longer than 2000"), ("color", "card's colour"), ("image", "https://"),
 ])
 async def test_status_names_problems(welcome, problem, text):
     if problem == "gone":
