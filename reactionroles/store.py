@@ -1,6 +1,7 @@
 """The panels and where they are posted. Nothing about members is kept."""
 
 import json
+from dataclasses import replace
 
 from .panel import Entry, Panel
 
@@ -59,8 +60,8 @@ class Store:
         row = await self.db.fetchone(f"SELECT {COLUMNS} FROM panels WHERE message_id = ?", (message_id,))  # noqa: S608
         return _panel(row) if row else None
 
-    async def save(self, panel: Panel):
-        """Add the panel when its ID is 0, or replace the stored one."""
+    async def save(self, panel: Panel) -> Panel:
+        """Add the panel when its ID is 0, or replace the stored one. Returns it with its ID."""
         roles = json.dumps([entry.__dict__ for entry in panel.entries], ensure_ascii=False)
         values = (panel.title, panel.description, panel.colour, panel.style, panel.limit, roles,
                   panel.channel_id, panel.message_id)
@@ -69,11 +70,12 @@ class Store:
                 "UPDATE panels SET title = ?, description = ?, colour = ?, style = ?, max_roles = ?, roles = ?, "
                 "channel_id = ?, message_id = ? WHERE id = ?", (*values, panel.id)
             )
-        else:
-            await self.db.execute(
-                "INSERT INTO panels (title, description, colour, style, max_roles, roles, channel_id, message_id) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", values
-            )
+            return panel
+        panel_id = await self.db.execute(
+            "INSERT INTO panels (title, description, colour, style, max_roles, roles, channel_id, message_id) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", values
+        )
+        return replace(panel, id=panel_id)
 
     async def delete(self, panel_id: int):
         await self.db.execute("DELETE FROM panels WHERE id = ?", (panel_id,))
