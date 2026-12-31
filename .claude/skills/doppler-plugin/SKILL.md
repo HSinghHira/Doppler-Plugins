@@ -78,9 +78,10 @@ A page is one HTML file in an iframe with `sandbox="allow-scripts allow-modals"`
 - Give admin commands both `@app_commands.default_permissions(...)` and a runtime check.
 - `defer()` before work that may take more than 3 seconds.
 - Persistent views need `timeout=None` and fixed `custom_id`s that start with the plugin ID.
+- When buttons differ per message, a cog's `on_interaction` listener can answer them by `custom_id` instead of a registered view, as `reactionroles/` does. Call `view.stop()` before sending, so that discord.py does not listen as well.
 - Set `allowed_mentions` wherever user text is sent.
 - Handle `Forbidden`, `NotFound` and `HTTPException`, and name the missing permission.
-- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`, `automod`, `welcome`, `serverlog`.
+- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`, `automod`, `welcome`, `role-panel`, `serverlog`.
 
 ## Security
 
