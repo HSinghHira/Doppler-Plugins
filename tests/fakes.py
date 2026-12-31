@@ -2,6 +2,7 @@
 
 import asyncio
 import itertools
+from datetime import timedelta
 from types import SimpleNamespace
 
 import discord
@@ -27,23 +28,51 @@ def not_found():
 
 
 class Role(discord.Role):
-    def __init__(self, guild, name, role_id=None, mentionable=True):
+    def __init__(self, guild, name, role_id=None, mentionable=True, position=1, permissions=0):
         self.guild = guild
         self.id = role_id or next_id()
         self.name = name
         self.mentionable = mentionable
+        self.position = position
+        self._permissions = permissions
+        self.managed = False
 
 
 class Member:
     bot = False
+    pending = False
+    avatar = "a picture"
 
-    def __init__(self, guild, name, roles=(), admin=False, manage_guild=False):
+    def __init__(self, guild, name, roles=(), admin=False, manage_guild=False, age_days=400, joined_days=0):
         self.id = next_id()
+        self.created_at = discord.utils.utcnow() - timedelta(days=age_days)
+        self.joined_at = discord.utils.utcnow() - timedelta(days=joined_days)
+        self.public_flags = discord.PublicUserFlags()
+        self.role_error = None
+        self.kicked = None
         self.guild = guild
         self.display_name = name
         self.roles = list(roles)
         self.guild_permissions = discord.Permissions(administrator=admin, manage_guild=manage_guild or admin)
         self.mention = f"<@{self.id}>"
+
+    @property
+    def top_role(self):
+        return max(self.roles, default=self.guild.everyone)
+
+    async def add_roles(self, role, *, reason):
+        await asyncio.sleep(0)
+        if self.role_error:
+            raise self.role_error
+        if role not in self.roles:
+            self.roles.append(role)
+
+    async def kick(self, *, reason):
+        await asyncio.sleep(0)
+        if self.role_error:
+            raise self.role_error
+        self.kicked = reason
+        self.guild.members.remove(self)
 
 
 class Message:
@@ -111,9 +140,10 @@ class TextChannel(_Sends, discord.TextChannel):
 
             async def edit(self, *, embed, view):
                 message = self._find()
-                channel.guild.bot._connection.store_view(view, message.id)
+                if view:
+                    channel.guild.bot._connection.store_view(view, message.id)
                 message.embed = embed
-                message.buttons = [item.label for item in view.children]
+                message.buttons = [item.label for item in view.children] if view else []
 
             async def delete(self):
                 channel.messages.remove(self._find())
@@ -160,7 +190,10 @@ class Guild:
     def __init__(self):
         self.id = next_id()
         self.bot = None
-        self.everyone = Role(self, "@everyone", self.id)
+        self.chunked = True
+        self.owner_id = None
+        self.members = []
+        self.everyone = self.default_role = Role(self, "@everyone", self.id, position=0)
         self.roles = [self.everyone]
         self.channels = []
         self.all_threads = {}
@@ -179,6 +212,12 @@ class Guild:
 
     def get_role(self, role_id):
         return next((role for role in self.roles if role.id == role_id), None)
+
+    def get_member(self, user_id):
+        return next((member for member in self.members if member.id == user_id), None)
+
+    async def fetch_member(self, user_id):
+        raise not_found()
 
     def get_thread(self, thread_id):
         thread = self.all_threads.get(thread_id)
@@ -235,6 +274,7 @@ class Interaction:
             is_done=lambda: self._done, defer=self._defer, send_message=self._send, send_modal=self._modal,
             edit_message=self._send,
         )
+        self.edit_original_response = self._send
         self.followup = SimpleNamespace(send=self._send)
         self._done = False
 
@@ -351,6 +391,101 @@ class TicketsHarness:
     async def command(self, name, user, channel, **arguments):
         cog = self.bot.get_cog("TicketsCog")
         command = {c.qualified_name: c for c in cog.walk_app_commands()}[name]
+        interaction = Interaction(user, channel)
+        try:
+            for check in command.checks:
+                await discord.utils.maybe_coroutine(check, interaction)
+            await command.callback(cog, interaction, **arguments)
+        except Exception as error:
+            await cog.cog_app_command_error(interaction, error)
+        return interaction
+
+
+class VerifierHarness:
+    """Drives Verifier through the same events, buttons and endpoints people use."""
+
+    press = TicketsHarness.press
+    _run = staticmethod(TicketsHarness._run)
+
+    def __init__(self, doppler, http):
+        self.doppler = doppler
+        self.bot, self.guild, self.registry = doppler.bot, doppler.guild, doppler.registry
+        self._http = http
+        self.verify = self.guild.channel("verify")
+        self.reviews = self.guild.channel("reviews")
+        self.general = self.guild.channel("general")
+        for channel in (self.reviews, self.general):
+            channel.deny(self.guild.everyone, "view_channel")
+        self.role = self.guild.role("Verified")
+        self.staff_role = self.guild.role("Staff")
+        self.guild.me.roles = [self.guild.role("Doppler", position=5)]
+        self.guild.me.guild_permissions = discord.Permissions(manage_roles=True, kick_members=True)
+        self.staff = Member(self.guild, "Alex", roles=[self.staff_role], joined_days=30)
+        self.old = Member(self.guild, "Olli", joined_days=30)
+        self.guild.members = [self.guild.me, self.staff, self.old]
+        self.guild.me.bot = True
+
+    plugin = property(lambda self: self.registry.loaded["verifier"].instance)
+    service = property(lambda self: self.plugin.service)
+    store = property(lambda self: self.service.store)
+
+    async def set(self, **values):
+        for key, value in values.items():
+            await self.plugin.settings.set(key, value)
+
+    async def prepare(self):
+        await self.set(
+            verified_role_id=self.role.id, review_channel_id=self.reviews.id, reviewer_role_id=self.staff_role.id
+        )
+        await self.service.publish(self.verify)
+        return self
+
+    async def call(self, method, path, body=None, **options):
+        if body is not None:
+            options["json"] = body
+        async with self._http.request(method, f"/verifier{path}", **options) as response:
+            return response.status, await response.json()
+
+    async def event(self, name, *arguments):
+        for listener in self.bot.extra_events[f"on_{name}"]:
+            await listener(*arguments)
+
+    async def join(self, name="Robin", member=None, **options):
+        member = member or Member(self.guild, name, **options)
+        self.guild.members.append(member)
+        await self.event("member_join", member)
+        return member
+
+    async def leave(self, member):
+        self.guild.members.remove(member)
+        await self.event("member_remove", member)
+
+    async def start(self, member):
+        return await self.press("verifier:start", member, self.verify)
+
+    async def solve(self, member, right=True):
+        """Go through the challenge. Returns the interaction of the last press."""
+        started = await self.start(member)
+        assert started.view, started.last
+        answer = list(started.view.challenge.answer)
+        for emoji in answer if right else reversed(answer):
+            item = next(item for item in started.view.children if item.choice == emoji)
+            interaction = Interaction(member, self.verify)
+            await self._run(started.view, item, interaction)
+        return interaction
+
+    async def status(self, member):
+        return (await self.store.get(member.id))["status"]
+
+    async def reasons(self, member):
+        return (await self.store.get(member.id))["reasons"]
+
+    async def review(self, action, user, message=None):
+        return await self.press(f"verifier:{action}", user, self.reviews, message or self.reviews.messages[-1])
+
+    async def command(self, name, user, channel, **arguments):
+        cog = self.bot.get_cog("VerifierCog")
+        command = {command.name: command for command in cog.walk_app_commands()}[name]
         interaction = Interaction(user, channel)
         try:
             for check in command.checks:
