@@ -1,7 +1,19 @@
 {
   "name": "Hira's Doppler plugins",
-  "description": "Plugins for Doppler, each with its own dashboard page.",
+  "description": "Plugins for Doppler: tickets, verification and automatic roles.",
   "plugins": [
+    {
+      "id": "autorole",
+      "name": "Auto Role",
+      "version": "1.0.0",
+      "api_version": "2.1",
+      "description": "Gives new members and bots their roles automatically, right after joining or once they are verified.",
+      "author": "Hira",
+      "icon": "🎭",
+      "requirements": [],
+      "path": "autorole",
+      "services": []
+    },
     {
       "id": "tickets",
       "name": "Tickets",

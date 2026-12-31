@@ -18,7 +18,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CATALOGUE_NAME = "Hira's Doppler plugins"
-CATALOGUE_DESCRIPTION = "Plugins for Doppler, each with its own dashboard page."
+CATALOGUE_DESCRIPTION = "Plugins for Doppler: tickets, verification and automatic roles."
 MANIFEST = "plugin.json"
 
 # Folders that never hold an installable plugin.
