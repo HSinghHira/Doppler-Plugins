@@ -37,6 +37,18 @@
       "requirements": [],
       "path": "verifier",
       "services": []
+    },
+    {
+      "id": "welcome",
+      "name": "Welcome",
+      "version": "1.0.0",
+      "api_version": "2.1",
+      "description": "Welcomes new members when they join or once they are verified, and says goodbye when they leave.",
+      "author": "Hira",
+      "icon": "👋",
+      "requirements": [],
+      "path": "welcome",
+      "services": []
     }
   ]
 }
