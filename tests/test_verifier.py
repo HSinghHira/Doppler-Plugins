@@ -39,7 +39,7 @@ async def test_reloading_leaves_nothing_behind(verifier):
         assert sorted(command.name for command in bot.tree.get_commands()) == ["verify-member", "verify-panel"]
         assert len(bot.extra_events["on_member_join"]) == 1
         assert len(view_store(bot).persistent_views) == 2
-        assert len(endpoints.declared()) == 12
+        assert len(endpoints.declared()) == 15
     assert set(view_store(bot)._views) == {None}
 
     # Buttons on messages from before the reload still work.
@@ -103,10 +103,10 @@ async def test_failed_upgrade_changes_nothing(verifier, monkeypatch):
     monkeypatch.setattr(module, "MIGRATIONS", (*first, "ALTER TABLE members ADD COLUMN extra TEXT; SELECT nope;"))
     with pytest.raises(sqlite3.OperationalError):
         await verifier.store.migrate()
-    assert await db.fetchone("PRAGMA user_version") == (1,)
+    assert await db.fetchone("PRAGMA user_version") == (len(first),)
     monkeypatch.setattr(module, "MIGRATIONS", (*first, "ALTER TABLE members ADD COLUMN extra TEXT;"))
     await verifier.store.migrate()
-    assert await db.fetchone("PRAGMA user_version") == (2,)
+    assert await db.fetchone("PRAGMA user_version") == (len(first) + 1,)
     assert await verifier.status(member) == "waiting"
 
 
