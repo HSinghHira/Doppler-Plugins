@@ -77,6 +77,17 @@ Versions belong to each plugin, not to the repository.
 
 ## Tickets
 
+### 1.2.0
+
+- Up to ten panels, each with its own channel, and up to ten ticket types per panel, as buttons or in a dropdown menu.
+- Tickets can be private channels instead of threads, sorted into Discord categories for new, claimed and closed tickets. Members can read a closed channel but not write in it.
+- Every ticket type can have an opening message and staff roles of its own.
+- Closed tickets have Reopen and Delete buttons for staff. Everything also works with `/ticket claim`, `close`, `reopen` and `delete`.
+- Deleting a ticket can post its conversation as a file in a staff channel. This is off until you choose the channel.
+- The ticket's name and first message show who claimed it, and the first message is pinned.
+- Members who open three or more tickets in a row have to wait before the next one. An optional setting allows only one open ticket per type.
+- Existing tickets, the published panel and the settings are kept. Its buttons keep working without publishing it again.
+
 ### 1.1.0
 
 - The settings are on the plugin's own page, in a new Settings tab. Saved settings are kept. Doppler's settings form no longer shows them, unless the source is not trusted and there is no page.

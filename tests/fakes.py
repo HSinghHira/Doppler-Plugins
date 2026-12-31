@@ -82,8 +82,32 @@ class Message:
         self.content = content
         self.embed = embed
         self.file = file
-        self.buttons = [item.label for item in view.children] if view else []
+        self.buttons = _labels(view)
         self.allowed_mentions = allowed_mentions
+        self.author = channel.guild.me
+        self.created_at = discord.utils.utcnow()
+        self.attachments, self.stickers = [], []
+        self.pinned = False
+
+    @property
+    def embeds(self):
+        return [self.embed] if self.embed else []
+
+    @property
+    def clean_content(self):
+        return self.content or ""
+
+    async def edit(self, *, embed):
+        self.embed = embed
+
+    async def pin(self):
+        self.pinned = True
+
+
+def _labels(view):
+    """Labels of the buttons, or of the entries of a menu."""
+    items = view.children if view else []
+    return [option.label if option else item.label for item in items for option in getattr(item, "options", [None])]
 
 
 class _Sends:
@@ -98,9 +122,43 @@ class _Sends:
         self.messages.append(message)
         return message
 
+    async def fetch_message(self, message_id):
+        for message in self.messages:
+            if message.id == message_id:
+                return message
+        raise not_found()
+
+    async def history(self, *, limit):
+        for message in self.messages[::-1][:limit]:
+            yield message
+
+
+class CategoryChannel(discord.CategoryChannel):
+    channels = property(lambda self: [c for c in self.guild.channels if getattr(c, "category", None) is self])
+
+    def __init__(self, guild, name):
+        self.guild = guild
+        self.id = next_id()
+        self.name = name
+        self.denied = {}
+
+    def deny(self, who, permission):
+        TextChannel.deny(self, who, permission)
+
+    def permissions_for(self, who):
+        return TextChannel.permissions_for(self, who)
+
+    async def create_text_channel(self, name, *, overwrites, reason):
+        await asyncio.sleep(0)
+        channel = self.guild.channel(name)
+        channel.category, channel.category_id, channel.permissions = self, self.id, dict(overwrites)
+        return channel
+
 
 class TextChannel(_Sends, discord.TextChannel):
     category = None
+    overwrites = property(lambda self: {who: discord.PermissionOverwrite.from_pair(*overwrite.pair())
+                                        for who, overwrite in self.permissions.items()})
 
     def __init__(self, guild, name):
         self.guild = guild
@@ -109,6 +167,25 @@ class TextChannel(_Sends, discord.TextChannel):
         self.messages = []
         self.send_error = None
         self.denied = {}
+        self.permissions = {}
+        self.category_id = None
+        self.last_message_id = None
+
+    async def edit(self, *, name=None, category=None, overwrites=None):
+        await asyncio.sleep(0)
+        self.name = name or self.name
+        if category:
+            self.category, self.category_id = category, category.id
+        if overwrites:
+            self.permissions = overwrites
+
+    async def set_permissions(self, who, *, overwrite):
+        self.permissions.pop(who, None)
+        if overwrite:
+            self.permissions[who] = overwrite
+
+    async def delete(self, *, reason=None):
+        self.guild.channels.remove(self)
 
     def deny(self, who, *permissions):
         self.denied[who.id] = permissions
@@ -139,12 +216,12 @@ class TextChannel(_Sends, discord.TextChannel):
                         return message
                 raise not_found()
 
-            async def edit(self, *, embed, view):
+            async def edit(self, *, view, embed=None):
                 message = self._find()
                 if view:
                     channel.guild.bot._connection.store_view(view, message.id)
-                message.embed = embed
-                message.buttons = [item.label for item in view.children] if view else []
+                message.embed = embed or message.embed
+                message.buttons = _labels(view)
 
             async def delete(self):
                 channel.messages.remove(self._find())
@@ -178,16 +255,20 @@ class Thread(_Sends, discord.Thread):
     async def remove_user(self, member):
         self.people.remove(member)
 
-    async def edit(self, *, archived=None, locked=None):
+    async def edit(self, *, archived=None, locked=None, name=None):
         await asyncio.sleep(0)
+        self.name = name or self.name
         self.archived = self.archived if archived is None else archived
         self.locked = self.locked if locked is None else locked
 
-    async def delete(self):
+    async def delete(self, *, reason=None):
         self.guild.all_threads.pop(self.id)
 
 
 class Guild:
+    filesize_limit = 10_000_000
+    categories = property(lambda self: [c for c in self.channels if isinstance(c, CategoryChannel)])
+
     def __init__(self):
         self.id = next_id()
         self.bot = None
@@ -202,6 +283,10 @@ class Guild:
 
     def channel(self, name):
         self.channels.append(TextChannel(self, name))
+        return self.channels[-1]
+
+    def category(self, name):
+        self.channels.append(CategoryChannel(self, name))
         return self.channels[-1]
 
     def role(self, name, **options):
@@ -253,6 +338,8 @@ class Bot(commands.Bot):
         await self.online.wait()
 
     async def fetch_channel(self, channel_id):
+        if channel := self.guild.get_channel(channel_id):
+            return channel
         if channel_id not in self.guild.all_threads:
             raise not_found()
         return self.guild.all_threads[channel_id]
@@ -333,7 +420,8 @@ class TicketsHarness:
 
     @property
     def panel_message(self):
-        return next(message for channel in self.guild.channels for message in channel.messages if message.buttons)
+        channels = [channel for channel in self.guild.channels if isinstance(channel, TextChannel)]
+        return next(message for channel in channels for message in channel.messages if message.buttons)
 
     async def call(self, method, path, body=None, **options):
         if body is not None:
@@ -345,7 +433,8 @@ class TicketsHarness:
         """Press a button the way discord.py routes it, by custom id."""
         interaction = Interaction(user, channel, message or SimpleNamespace(id=0))
         views = self.bot._connection._view_store._views
-        key = (discord.ComponentType.button.value, custom_id)
+        kind = discord.ComponentType.select if custom_id == "tickets:menu" else discord.ComponentType.button
+        key = (kind.value, custom_id)
         item = views.get(interaction.message.id, {}).get(key) or views.get(None, {}).get(key)
         assert item is not None, f"nothing answers {custom_id}"
         await self._run(item.view, item, interaction)
@@ -378,8 +467,8 @@ class TicketsHarness:
         assert pressed.modal, pressed.last
         answer = await self.submit(pressed.modal, user, **form)
         assert "is ready" in answer.last, answer.last
-        thread = list(self.guild.all_threads.values())[-1]
-        return await self.store.by_thread(thread.id), thread
+        room_id = int(answer.last.split("<#")[1].rstrip(">"))
+        return await self.store.by_thread(room_id), self.guild.get_thread(room_id) or self.guild.get_channel(room_id)
 
     async def confirm_close(self, user, thread):
         pressed = await self.press("tickets:close", user, thread)

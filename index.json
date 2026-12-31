@@ -53,9 +53,9 @@
     {
       "id": "tickets",
       "name": "Tickets",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "api_version": "2.1",
-      "description": "Private support threads opened from a button panel, with claiming, closing, an activity log and a dashboard page.",
+      "description": "Private support threads or channels opened from panels with buttons or a dropdown, with staff roles per type, claiming, reopening, transcripts and a dashboard page.",
       "author": "Hira",
       "icon": "🎫",
       "requirements": [],

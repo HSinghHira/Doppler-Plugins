@@ -12,7 +12,7 @@ from .service import DASHBOARD, MAX_REASON, TicketService
 from .settings_form import SettingsError, SettingsForm
 from .store import STATUS_FILTERS
 
-MAX_BODY = 32 * 1024
+MAX_BODY = 64 * 1024
 MAX_SEARCH = 100
 PAGE_SIZE = 20
 MAX_PAGE = 100_000
@@ -59,6 +59,7 @@ def _public(ticket: dict) -> dict:
         "opener_name": ticket["opener_name"],
         "claimed_by": _id(ticket["claimed_by"]),
         "claimed_by_name": ticket["claimed_by_name"],
+        "kind": ticket["kind"],
         "thread_id": _id(ticket["thread_id"]),
         "thread_deleted": bool(ticket["thread_deleted"]),
         "created_at": ticket["created_at"],
@@ -82,9 +83,12 @@ class Endpoints:
             ("GET", "/ticket", self.ticket),
             ("POST", "/ticket/close", self.close),
             ("POST", "/ticket/reopen", self.reopen),
-            ("GET", "/panel", self.panel),
-            ("PUT", "/panel", self.save_panel),
-            ("POST", "/panel/publish", self.publish),
+            ("POST", "/ticket/delete", self.delete),
+            ("GET", "/panels", self.panels),
+            ("POST", "/panels", self.create_panel),
+            ("PUT", "/panels", self.save_panel),
+            ("POST", "/panels/publish", self.publish),
+            ("POST", "/panels/delete", self.delete_panel),
             ("GET", "/settings", self.settings),
             ("PUT", "/settings", self.save_settings),
         )
@@ -110,7 +114,7 @@ class Endpoints:
         return await self.service.overview()
 
     async def options(self, request):
-        return {"channels": await self.service.options()}
+        return await self.service.options()
 
     async def tickets(self, request):
         status = request.query.get("status", "all")
@@ -153,36 +157,65 @@ class Endpoints:
     async def reopen(self, request):
         ticket_id = _whole_number((await _read_object(request)).get("id"), "id")
         await self.service.reopen(ticket_id, DASHBOARD)
+        await self.service.show_state(ticket_id)
         return {"id": ticket_id}
 
-    def _panel_response(self, stored: dict) -> dict:
+    async def delete(self, request):
+        ticket_id = _whole_number((await _read_object(request)).get("id"), "id")
+        return {"id": ticket_id, "transcript": await self.service.delete(ticket_id, DASHBOARD)}
+
+    def _panel(self, stored: dict) -> dict:
         guild = self.service.guild
         channel = guild.get_channel(stored["channel_id"]) if guild and stored["channel_id"] else None
         return {
+            "id": stored["id"],
             "panel": stored["draft"],
             "published": stored["message_id"] is not None,
             "changed": stored["message_id"] is not None and stored["draft"] != stored["published"],
             "channel_id": _id(stored["channel_id"]),
             "channel_name": channel.name if channel else None,
+        }
+
+    async def _all_panels(self, **extra) -> dict:
+        return {
+            "panels": [self._panel(stored) for stored in await self.service.panels()],
+            "new_panel": panel_rules.DEFAULT_PANEL,
             "limits": {
+                "panels": panel_rules.MAX_PANELS,
+                "name": panel_rules.MAX_NAME,
                 "categories": panel_rules.MAX_CATEGORIES,
                 "title": panel_rules.MAX_TITLE,
                 "description": panel_rules.MAX_DESCRIPTION,
                 "label": panel_rules.MAX_LABEL,
                 "category_description": panel_rules.MAX_CATEGORY_DESCRIPTION,
                 "emoji": panel_rules.MAX_EMOJI,
+                "greeting": panel_rules.MAX_GREETING,
+                "roles": panel_rules.MAX_ROLES,
+                "placeholder": panel_rules.MAX_PLACEHOLDER,
             },
+            **extra,
         }
 
-    async def panel(self, request):
-        return self._panel_response(await self.service.panel())
+    async def panels(self, request):
+        return await self._all_panels()
+
+    async def create_panel(self, request):
+        panel_id = await self.service.create_panel((await _read_object(request)).get("panel"))
+        return await self._all_panels(id=panel_id)
 
     async def save_panel(self, request):
-        await self.service.save_panel((await _read_object(request)).get("panel"))
-        return self._panel_response(await self.service.panel())
+        body = await _read_object(request)
+        panel_id = _whole_number(body.get("id"), "id")
+        await self.service.save_panel(panel_id, body.get("panel"))
+        return await self._all_panels(id=panel_id)
+
+    async def delete_panel(self, request):
+        panel_id = _whole_number((await _read_object(request)).get("id"), "id")
+        return await self._all_panels(warning=await self.service.delete_panel(panel_id))
 
     async def publish(self, request):
         body = await _read_object(request)
+        panel_id = _whole_number(body.get("id"), "id")
         channel_id = _whole_number(body.get("channel_id"), "channel_id")
         # validate_panel(None) explains a missing panel; publish(raw=None) would use the draft.
         panel = panel_rules.validate_panel(body.get("panel"))
@@ -192,13 +225,10 @@ class Endpoints:
         channel = guild.get_channel(channel_id)
         if not isinstance(channel, discord.TextChannel):
             raise TicketError("That text channel does not exist.", 404)
-        result = await self.service.publish(channel, panel)
-        return {
-            **self._panel_response(await self.service.panel()),
-            "updated": result["updated"],
-            "message_id": _id(result["message_id"]),
-            "warning": result["warning"],
-        }
+        result = await self.service.publish(channel, panel_id, panel)
+        return await self._all_panels(
+            id=panel_id, updated=result["updated"], message_id=_id(result["message_id"]), warning=result["warning"]
+        )
 
     async def settings(self, request):
         return await self.form.describe()

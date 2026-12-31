@@ -19,7 +19,7 @@ def view_store(bot):
 
 
 async def edited_panel(tickets, **changes):
-    return {**(await tickets.service.panel())["draft"], **changes}
+    return {**(await tickets.service.panels())[0]["draft"], **changes}
 
 
 # ------------------------------------------------------------------ lifecycle
@@ -34,8 +34,8 @@ async def test_reloading_leaves_nothing_behind(tickets):
         assert sorted(command.name for command in bot.tree.get_commands()) == COMMANDS
         assert list(bot.cogs) == ["TicketsCog"]
         assert len(bot.extra_events["on_message"]) == 1
-        assert len(view_store(bot).persistent_views) == 2
-        assert len(endpoints.declared()) == 11
+        assert len(view_store(bot).persistent_views) == 3
+        assert len(endpoints.declared()) == 14
         running = [task for task in asyncio.all_tasks() if task.get_name() == "tickets-housekeeping"]
         assert len(running) == 1
 
@@ -110,7 +110,7 @@ async def test_actions_after_unload_are_refused(tickets):
 async def test_database_is_created(tickets):
     (version,) = await tickets.plugin.ctx.db.fetchone("PRAGMA user_version")
     tables = {row[0] for row in await tickets.plugin.ctx.db.fetchall("SELECT name FROM sqlite_master")}
-    assert version == 1 and {"tickets", "events", "panel"} <= tables
+    assert version == 2 and {"tickets", "events", "panels"} <= tables
 
 
 async def test_upgrade_keeps_data_and_a_failed_one_changes_nothing(tickets, monkeypatch):
@@ -122,12 +122,12 @@ async def test_upgrade_keeps_data_and_a_failed_one_changes_nothing(tickets, monk
     monkeypatch.setattr(module, "MIGRATIONS", (*first, "ALTER TABLE tickets ADD COLUMN extra TEXT; SELECT nope;"))
     with pytest.raises(sqlite3.OperationalError):
         await tickets.store.migrate()
-    assert await db.fetchone("PRAGMA user_version") == (1,)
+    assert await db.fetchone("PRAGMA user_version") == (2,)
     assert "extra" not in [row[1] for row in await db.fetchall("PRAGMA table_info(tickets)")]
 
     monkeypatch.setattr(module, "MIGRATIONS", (*first, "ALTER TABLE tickets ADD COLUMN extra TEXT DEFAULT 'x';"))
     await tickets.store.migrate()
-    assert await db.fetchone("PRAGMA user_version") == (2,)
+    assert await db.fetchone("PRAGMA user_version") == (3,)
     assert await db.fetchone("SELECT subject, extra FROM tickets") == (ticket["subject"], "x")
 
     monkeypatch.setattr(module, "MIGRATIONS", first)
@@ -400,15 +400,21 @@ async def test_ids_are_strings_everywhere(tickets):
         await tickets.call("GET", "/options"),
         await tickets.call("GET", "/tickets"),
         await tickets.call("GET", f"/ticket?id={ticket['id']}"),
-        await tickets.call("GET", "/panel"),
-        await tickets.call("PUT", "/panel", {"panel": await edited_panel(tickets)}),
-        await tickets.call("POST", "/panel/publish", {"channel_id": channel, "panel": await edited_panel(tickets)}),
+        await tickets.call("GET", "/panels"),
+        await tickets.call("PUT", "/panels", {"id": 1, "panel": await edited_panel(tickets)}),
+        await tickets.call(
+            "POST", "/panels/publish", {"id": 1, "channel_id": channel, "panel": await edited_panel(tickets)}
+        ),
+        await tickets.call("POST", "/panels", {"panel": await edited_panel(tickets, name="Second")}),
+        await tickets.call("POST", "/panels/delete", {"id": 2}),
         await tickets.call("POST", "/ticket/close", {"id": ticket["id"]}),
         await tickets.call("POST", "/ticket/reopen", {"id": ticket["id"]}),
+        await tickets.call("POST", "/ticket/close", {"id": ticket["id"]}),
+        await tickets.call("POST", "/ticket/delete", {"id": ticket["id"]}),
         await tickets.call("GET", "/settings"),
         await tickets.call("PUT", "/settings", {"values": {"ticket_channel_id": channel}}),
     ]
-    assert len(answers) == len(endpoints.declared())
+    assert len(answers) == len(endpoints.declared()) + 1  # Closing is used twice.
     for status, body in answers:
         assert status == 200, body
         # No bare number is long enough to be a Discord id.
@@ -417,7 +423,7 @@ async def test_ids_are_strings_everywhere(tickets):
     assert answers[3][1]["events"][1]["actor_id"] == str(tickets.staff.id)
 
 
-@pytest.mark.parametrize("path", ["/ticket/close", "/ticket/reopen"])
+@pytest.mark.parametrize("path", ["/ticket/close", "/ticket/reopen", "/ticket/delete", "/panels/delete"])
 @pytest.mark.parametrize("bad", [None, True, 0, -1, 1.5, "x", "1; DROP", [], {}, 2**63, "9" * 40])
 async def test_bad_ticket_ids(tickets, path, bad):
     assert (await tickets.call("POST", path, {"id": bad}))[0] == 400
@@ -429,14 +435,19 @@ async def test_unknown_ids(tickets):
     assert (await tickets.call("POST", "/ticket/close", {"id": 99}))[0] == 404
     assert (await tickets.call("POST", "/ticket/reopen", {"id": 99}))[0] == 404
     panel = await edited_panel(tickets)
-    assert (await tickets.call("POST", "/panel/publish", {"channel_id": "123", "panel": panel}))[0] == 404
+    assert (await tickets.call("POST", "/panels/publish", {"id": 1, "channel_id": "123", "panel": panel}))[0] == 404
+    body = {"id": 9, "channel_id": str(tickets.support.id), "panel": panel}
+    assert (await tickets.call("POST", "/panels/publish", body))[0] == 404
+    assert (await tickets.call("PUT", "/panels", body))[0] == 404
+    assert (await tickets.call("POST", "/panels/delete", {"id": 9}))[0] == 404
+    assert (await tickets.call("POST", "/ticket/delete", {"id": 99}))[0] == 404
 
 
 async def test_bad_bodies(tickets):
     for data in (b"", b"{", b"[]", b"null", b"\xff", b"[" * 5000):
         status, body = await tickets.call("POST", "/ticket/close", data=data)
         assert status == 400 and body["message"]
-    assert (await tickets.call("PUT", "/panel", data=b" " * 40_000))[0] == 413
+    assert (await tickets.call("PUT", "/panels", data=b" " * 70_000))[0] == 413
     ticket, _ = await tickets.open()
     for reason in (5, "x" * 201):
         assert (await tickets.call("POST", "/ticket/close", {"id": ticket["id"], "reason": reason}))[0] == 400
@@ -451,47 +462,53 @@ async def test_bad_searches(tickets, query):
     {"title": ""}, {"title": 5}, {"title": "x" * 201}, {"description": None}, {"description": "x" * 2001},
     {"colour": "red"}, {"colour": 5}, {"categories": []}, {"categories": "x"}, {"categories": [5]},
     {"categories": [{"label": ""}]}, {"categories": [{"label": "x" * 81}]},
-    {"categories": [{"label": "a"}, {"label": "A"}]}, {"categories": [{"label": str(n)} for n in range(6)]},
+    {"categories": [{"label": "a"}, {"label": "A"}]}, {"categories": [{"label": str(n)} for n in range(11)]},
     {"categories": [{"label": "a", "emoji": "hello"}]}, {"categories": [{"label": "a", "emoji": 5}]},
     {"categories": [{"label": "a", "key": "../x"}]}, {"categories": [{"label": "a", "key": ["x"]}]},
     {"categories": [{"label": "a", "key": "k"}, {"label": "b", "key": "k"}]},
+    {"categories": [{"label": "a", "greeting": 5}]}, {"categories": [{"label": "a", "greeting": "x" * 1001}]},
+    {"categories": [{"label": "a", "roles": "1"}]}, {"categories": [{"label": "a", "roles": [1]}]},
+    {"categories": [{"label": "a", "roles": ["1", "1"]}]}, {"categories": [{"label": "a", "roles": ["", "2"]}]},
+    {"categories": [{"label": "a", "roles": [str(n) for n in range(6)]}]}, {"name": ""}, {"name": "x" * 51},
+    {"style": "links"}, {"place": "forum"}, {"place": ["threads"]}, {"place": "channels"}, {"open_parent": 5},
+    {"open_parent": "9" * 20}, {"placeholder": "x" * 101},
 ])
 async def test_bad_panels(tickets, change):
     panel = await edited_panel(tickets, **change)
-    assert (await tickets.call("PUT", "/panel", {"panel": panel}))[0] == 400
-    body = {"channel_id": str(tickets.support.id), "panel": panel}
-    assert (await tickets.call("POST", "/panel/publish", body))[0] == 400
+    assert (await tickets.call("PUT", "/panels", {"id": 1, "panel": panel}))[0] == 400
+    body = {"id": 1, "channel_id": str(tickets.support.id), "panel": panel}
+    assert (await tickets.call("POST", "/panels/publish", body))[0] == 400
 
 
 @pytest.mark.parametrize("emoji", ["", "🎫", "1️⃣", "🇩🇪", "👩‍💻", "❤️", "👍🏽", "<:shop:123456789012345678>"])
 async def test_good_emoji(tickets, emoji):
     panel = await edited_panel(tickets, categories=[{"label": "a", "emoji": emoji}])
-    status, body = await tickets.call("PUT", "/panel", {"panel": panel})
-    assert status == 200 and body["panel"]["categories"][0]["emoji"] == emoji
-    assert body["panel"]["categories"][0]["key"]
+    status, body = await tickets.call("PUT", "/panels", {"id": 1, "panel": panel})
+    assert status == 200 and body["panels"][0]["panel"]["categories"][0]["emoji"] == emoji
+    assert body["panels"][0]["panel"]["categories"][0]["key"]
 
 
 async def test_publishing(tickets):
     first = tickets.panel_message
     panel = await edited_panel(tickets, categories=[{"label": "Billing"}, {"label": "Reports"}])
-    body = {"channel_id": str(tickets.support.id), "panel": panel}
-    status, answer = await tickets.call("POST", "/panel/publish", body)
-    assert status == 200 and answer["updated"] and not answer["changed"]
+    body = {"id": 1, "channel_id": str(tickets.support.id), "panel": panel}
+    status, answer = await tickets.call("POST", "/panels/publish", body)
+    assert status == 200 and answer["updated"] and not answer["panels"][0]["changed"]
     assert tickets.panel_message is first and first.buttons == ["Billing", "Reports"]
 
     tickets.support.messages.clear()  # Deleted by hand: publishing posts it again.
-    status, answer = await tickets.call("POST", "/panel/publish", body)
+    status, answer = await tickets.call("POST", "/panels/publish", body)
     assert status == 200 and not answer["updated"] and tickets.panel_message is not first
 
     tickets.logs.deny(tickets.guild.me, "embed_links")
-    status, answer = await tickets.call("POST", "/panel/publish", {**body, "channel_id": str(tickets.logs.id)})
+    status, answer = await tickets.call("POST", "/panels/publish", {**body, "channel_id": str(tickets.logs.id)})
     assert status == 409 and "Embed Links" in answer["message"]
 
 
 async def test_a_draft_does_not_change_the_published_buttons(tickets):
     draft = await edited_panel(tickets, categories=[{"label": "Other"}])
-    status, body = await tickets.call("PUT", "/panel", {"panel": draft})
-    assert status == 200 and body["changed"]
+    status, body = await tickets.call("PUT", "/panels", {"id": 1, "panel": draft})
+    assert status == 200 and body["panels"][0]["changed"]
     ticket, _ = await tickets.open()
     assert ticket["category_label"] == "General support"
 

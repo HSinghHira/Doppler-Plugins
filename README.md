@@ -6,7 +6,7 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <tr><th width="460">Preview</th><th>Plugin</th></tr>
 <tr>
 <td width="460"><a href="docs/screenshots/tickets.png"><img src="docs/screenshots/tickets.png" width="460" alt="Tickets preview"></a></td>
-<td><b>🎫 Tickets</b><br>Members open private support threads from a button panel. Staff claim and close them in Discord or from the dashboard.</td>
+<td><b>🎫 Tickets</b><br>Members open private threads or channels from panels with buttons or a dropdown. Staff claim, close, reopen and delete them in Discord or from the dashboard, with transcripts if you want them.</td>
 </tr>
 <tr>
 <td width="460"><a href="docs/screenshots/verifier.png"><img src="docs/screenshots/verifier.png" width="460" alt="Verifier preview"></a></td>
@@ -61,18 +61,30 @@ Without trust, the plugins still work in Discord, but have no dashboard pages. T
 
 ## Set up Tickets
 
-1. On the **Tickets** page, open **Settings**. Choose a **ticket channel** (a normal text channel), a **support role** and, if you like, a **log channel**.
-2. In the ticket channel, give the bot View Channel, Send Messages, Send Messages in Threads, Create Private Threads, Manage Threads, Embed Links and Read Message History. In the log channel it needs View Channel, Send Messages and Embed Links.
-3. Let members view the ticket channel and send messages in threads there. They do not need to send messages in the channel itself.
-4. Make the support role mentionable, or give the bot Mention Everyone, so that staff are notified.
-5. The overview on the **Tickets** page lists anything still missing. Edit the panel and press **Publish**.
+1. On the **Tickets** page, open **Settings** and choose a **support role**. Make the role mentionable, or give the bot Mention Everyone, so that staff are notified.
+2. Decide where tickets open. You can choose this for each panel:
+   - **Private threads** open in the **ticket channel** from the settings, a normal text channel. Give the bot View Channel, Send Messages, Send Messages in Threads, Create Private Threads, Manage Threads, Embed Links and Read Message History there. Let members view the channel and send messages in threads; they do not need to send messages in the channel itself.
+   - **Private channels** open in a Discord category you choose. Claimed and closed tickets can move to categories of their own. Give the bot View Channel, Send Messages, Embed Links, Read Message History, Manage Channels and Manage Roles in them.
+3. Give the bot Pin Messages if the first message of each ticket should be pinned.
+4. Open **Panels**, edit the panel, choose a channel and press **Publish**. The overview lists anything still missing.
+
+There can be ten panels with ten ticket types each, as buttons or in a dropdown menu. Under **Opening message and staff**, a type can have its own text and up to five staff roles, which then replace the support role for its tickets. Changing them affects new tickets only.
 
 | Command | Who can use it |
 |---|---|
-| `/ticket-panel` | Manage Server. Posts the panel in the current channel and removes the previous one. |
-| `/ticket add`, `/ticket remove` | Support role and administrators, inside a ticket |
+| `/ticket-panel` | Manage Server. Posts a panel in the current channel and removes its previous message. |
+| `/ticket close` | The ticket's owner, its staff and administrators |
+| `/ticket claim`, `/ticket add`, `/ticket remove` | The ticket's staff and administrators, inside the ticket |
+| `/ticket reopen`, `/ticket delete` | The ticket's staff and administrators. With `number` they work outside the ticket too. |
 
-There is one panel at a time. Tickets stores who opened, claimed and closed each ticket, its subject and its category. It does not store the form's description or any messages. Actions from the dashboard are recorded as "Dashboard", because Doppler does not tell plugins who is signed in.
+- Closing locks and archives a thread. In a channel, members can still read but no longer write. Only closed tickets can be deleted.
+- A member who opens 3, 4 or 5 tickets from one panel within 10 minutes waits 1, 3 or 5 minutes before the next one.
+- Discord limits how often a thread or channel can be renamed, so the claimer's name can be missing from it. The first message always shows it.
+- A Discord category holds at most 50 channels. Delete closed tickets now and then, or use threads.
+
+**Transcripts** are off until you choose a **transcript channel** in the settings. After that, deleting a ticket first posts its conversation there as an HTML file, with who opened, claimed and closed it. Choose a channel that only staff can see, and give the bot View Channel, Send Messages, Embed Links and Attach Files there. If the transcript cannot be posted, the ticket is not deleted. It holds the newest 5,000 messages, and only the names of attachments, not the files. Threads or channels deleted by hand in Discord leave no transcript.
+
+Tickets stores who opened, claimed, closed and deleted each ticket, its subject and its type. It does not store the form's description or any messages; transcripts exist only in your channel. Actions from the dashboard are recorded as "Dashboard", because Doppler does not tell plugins who is signed in.
 
 ## Set up Verifier
 
@@ -291,7 +303,7 @@ ruff check .
 pytest
 ```
 
-**Release**: raise `version` in the plugin's `plugin.json`, describe the change in `CHANGELOG.md`, run `python scripts/build_index.py --bot .bot`, and merge to `main`. Doppler installs from that branch.
+**Release**: raise `version` in the plugin's `plugin.json`, describe the change in `CHANGELOG.md`, run `python scripts/build_index.py --bot .bot`, and push to `main`. Doppler installs from that branch.
 
 To move to a newer Doppler, change `.doppler-commit`, update `.bot` to match and run the tests.
 

@@ -43,6 +43,38 @@
           "category": "Team",
           "usable": false
         }
+      ],
+      "categories": [
+        {
+          "id": "1234567890123456901",
+          "name": "New tickets"
+        },
+        {
+          "id": "1234567890123456902",
+          "name": "Claimed tickets"
+        },
+        {
+          "id": "1234567890123456903",
+          "name": "Closed tickets"
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456801",
+          "name": "Admin"
+        },
+        {
+          "id": "1234567890123456802",
+          "name": "Support"
+        },
+        {
+          "id": "1234567890123456804",
+          "name": "Billing team"
+        },
+        {
+          "id": "1234567890123456803",
+          "name": "Verified"
+        }
       ]
     },
     "GET /tickets": {
@@ -62,7 +94,8 @@
           "last_activity_at": 1798592800,
           "closed_at": null,
           "closed_by_name": null,
-          "close_reason": null
+          "close_reason": null,
+          "kind": "thread"
         },
         {
           "id": 3,
@@ -79,7 +112,8 @@
           "last_activity_at": 1798594600,
           "closed_at": null,
           "closed_by_name": null,
-          "close_reason": null
+          "close_reason": null,
+          "kind": "channel"
         },
         {
           "id": 2,
@@ -96,7 +130,8 @@
           "last_activity_at": 1798596400,
           "closed_at": 1798600000,
           "closed_by_name": "Dashboard",
-          "close_reason": "Solved"
+          "close_reason": "Solved",
+          "kind": "thread"
         },
         {
           "id": 1,
@@ -112,8 +147,9 @@
           "created_at": 1798596400,
           "last_activity_at": 1798598200,
           "closed_at": 1798600000,
-          "closed_by_name": "Automatic",
-          "close_reason": "The thread was deleted"
+          "closed_by_name": "Alex",
+          "close_reason": "",
+          "kind": "thread"
         }
       ],
       "total": 4,
@@ -150,7 +186,8 @@
         "last_activity_at": 1798592800,
         "closed_at": null,
         "closed_by_name": null,
-        "close_reason": null
+        "close_reason": null,
+        "kind": "thread"
       },
       "events": [
         {
@@ -178,7 +215,8 @@
         "last_activity_at": 1798594600,
         "closed_at": null,
         "closed_by_name": null,
-        "close_reason": null
+        "close_reason": null,
+        "kind": "channel"
       },
       "events": [
         {
@@ -220,7 +258,8 @@
         "last_activity_at": 1798596400,
         "closed_at": 1798600000,
         "closed_by_name": "Dashboard",
-        "close_reason": "Solved"
+        "close_reason": "Solved",
+        "kind": "thread"
       },
       "events": [
         {
@@ -254,8 +293,9 @@
         "created_at": 1798596400,
         "last_activity_at": 1798598200,
         "closed_at": 1798600000,
-        "closed_by_name": "Automatic",
-        "close_reason": "The thread was deleted"
+        "closed_by_name": "Alex",
+        "close_reason": "",
+        "kind": "thread"
       },
       "events": [
         {
@@ -267,10 +307,17 @@
         },
         {
           "kind": "closed",
-          "actor_id": null,
-          "actor_name": "Automatic",
-          "detail": "The thread was deleted",
+          "actor_id": "184405311681986999",
+          "actor_name": "Alex",
+          "detail": "",
           "at": 1798600000
+        },
+        {
+          "kind": "deleted",
+          "actor_id": "184405311681986999",
+          "actor_name": "Alex",
+          "detail": "",
+          "at": 1798600300
         }
       ]
     },
@@ -281,126 +328,6 @@
     "POST /ticket/reopen": {
       "id": 2
     },
-    "GET /panel": {
-      "panel": {
-        "title": "Need help?",
-        "description": "Pick a category below to open a private ticket with the support team.",
-        "colour": "#5865F2",
-        "categories": [
-          {
-            "key": "general",
-            "label": "General support",
-            "emoji": "💬",
-            "description": "Questions and problems."
-          },
-          {
-            "key": "billing",
-            "label": "Billing",
-            "emoji": "💳",
-            "description": "Payments and refunds."
-          },
-          {
-            "key": "reports",
-            "label": "Reports",
-            "emoji": "🚩",
-            "description": ""
-          }
-        ]
-      },
-      "published": true,
-      "changed": false,
-      "channel_id": "1234567890123456701",
-      "channel_name": "support",
-      "limits": {
-        "categories": 5,
-        "title": 200,
-        "description": 2000,
-        "label": 80,
-        "category_description": 200,
-        "emoji": 64
-      }
-    },
-    "PUT /panel": {
-      "panel": {
-        "title": "Need help?",
-        "description": "Pick a category below to open a private ticket with the support team.",
-        "colour": "#5865F2",
-        "categories": [
-          {
-            "key": "general",
-            "label": "General support",
-            "emoji": "💬",
-            "description": "Questions and problems."
-          },
-          {
-            "key": "billing",
-            "label": "Billing",
-            "emoji": "💳",
-            "description": "Payments and refunds."
-          },
-          {
-            "key": "reports",
-            "label": "Reports",
-            "emoji": "🚩",
-            "description": ""
-          }
-        ]
-      },
-      "published": true,
-      "changed": true,
-      "channel_id": "1234567890123456701",
-      "channel_name": "support",
-      "limits": {
-        "categories": 5,
-        "title": 200,
-        "description": 2000,
-        "label": 80,
-        "category_description": 200,
-        "emoji": 64
-      }
-    },
-    "POST /panel/publish": {
-      "panel": {
-        "title": "Need help?",
-        "description": "Pick a category below to open a private ticket with the support team.",
-        "colour": "#5865F2",
-        "categories": [
-          {
-            "key": "general",
-            "label": "General support",
-            "emoji": "💬",
-            "description": "Questions and problems."
-          },
-          {
-            "key": "billing",
-            "label": "Billing",
-            "emoji": "💳",
-            "description": "Payments and refunds."
-          },
-          {
-            "key": "reports",
-            "label": "Reports",
-            "emoji": "🚩",
-            "description": ""
-          }
-        ]
-      },
-      "published": true,
-      "changed": false,
-      "channel_id": "1234567890123456701",
-      "channel_name": "support",
-      "limits": {
-        "categories": 5,
-        "title": 200,
-        "description": 2000,
-        "label": 80,
-        "category_description": 200,
-        "emoji": 64
-      },
-      "updated": true,
-      "message_id": "1234567890123456799",
-      "warning": null
-    },
     "GET /settings": {
       "connected": true,
       "fields": [
@@ -408,7 +335,7 @@
           "key": "ticket_channel_id",
           "type": "channel",
           "label": "Ticket channel",
-          "description": "A text channel. Each ticket becomes a private thread in it, so members must be able to view it and send messages in threads.",
+          "description": "A text channel for panels that open tickets as threads. Each ticket becomes a private thread in it, so members must be able to view it and send messages in threads.",
           "choices": [
             {
               "value": "0",
@@ -436,7 +363,7 @@
           "key": "support_role_id",
           "type": "role",
           "label": "Support role",
-          "description": "Mentioned in every new ticket. Members with it can claim, close and manage tickets.",
+          "description": "Mentioned in new tickets. Members with it can claim, close, reopen and delete them. Ticket types can have staff roles of their own instead.",
           "choices": [
             {
               "value": "0",
@@ -493,6 +420,34 @@
           "value": "1234567890123456799"
         },
         {
+          "key": "transcript_channel_id",
+          "type": "channel",
+          "label": "Transcript channel",
+          "description": "When staff delete a ticket, its whole conversation is posted here as a file first. Choose a channel only staff can see. Leave empty to save no conversations.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#support",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#welcome",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#staff",
+              "group": "Team"
+            }
+          ],
+          "value": "0"
+        },
+        {
           "key": "max_open_per_member",
           "type": "int",
           "label": "Open tickets per member",
@@ -500,6 +455,13 @@
           "min": 1,
           "max": 25,
           "value": 2
+        },
+        {
+          "key": "one_per_type",
+          "type": "bool",
+          "label": "One open ticket per type",
+          "description": "Members can then only have one open ticket of each type in a panel. The limit above still counts all their tickets.",
+          "value": false
         },
         {
           "key": "auto_close_hours",
@@ -519,7 +481,7 @@
           "key": "ticket_channel_id",
           "type": "channel",
           "label": "Ticket channel",
-          "description": "A text channel. Each ticket becomes a private thread in it, so members must be able to view it and send messages in threads.",
+          "description": "A text channel for panels that open tickets as threads. Each ticket becomes a private thread in it, so members must be able to view it and send messages in threads.",
           "choices": [
             {
               "value": "0",
@@ -547,7 +509,7 @@
           "key": "support_role_id",
           "type": "role",
           "label": "Support role",
-          "description": "Mentioned in every new ticket. Members with it can claim, close and manage tickets.",
+          "description": "Mentioned in new tickets. Members with it can claim, close, reopen and delete them. Ticket types can have staff roles of their own instead.",
           "choices": [
             {
               "value": "0",
@@ -604,6 +566,34 @@
           "value": "1234567890123456799"
         },
         {
+          "key": "transcript_channel_id",
+          "type": "channel",
+          "label": "Transcript channel",
+          "description": "When staff delete a ticket, its whole conversation is posted here as a file first. Choose a channel only staff can see. Leave empty to save no conversations.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#support",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#welcome",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#staff",
+              "group": "Team"
+            }
+          ],
+          "value": "0"
+        },
+        {
           "key": "max_open_per_member",
           "type": "int",
           "label": "Open tickets per member",
@@ -611,6 +601,13 @@
           "min": 1,
           "max": 25,
           "value": 2
+        },
+        {
+          "key": "one_per_type",
+          "type": "bool",
+          "label": "One open ticket per type",
+          "description": "Members can then only have one open ticket of each type in a panel. The limit above still counts all their tickets.",
+          "value": false
         },
         {
           "key": "auto_close_hours",
@@ -623,6 +620,614 @@
         }
       ],
       "problems": 1
+    },
+    "POST /ticket/delete": {
+      "id": 2,
+      "transcript": true
+    },
+    "GET /panels": {
+      "panels": [
+        {
+          "id": 1,
+          "panel": {
+            "name": "Support",
+            "style": "buttons",
+            "placeholder": "",
+            "place": "channels",
+            "open_parent": "1234567890123456901",
+            "claimed_parent": "1234567890123456902",
+            "closed_parent": "1234567890123456903",
+            "title": "Need help?",
+            "description": "Pick a category below to open a private ticket with the support team.",
+            "colour": "#5865F2",
+            "categories": [
+              {
+                "greeting": "",
+                "roles": [],
+                "key": "general",
+                "label": "General support",
+                "emoji": "💬",
+                "description": "Questions and problems."
+              },
+              {
+                "greeting": "Hello {member}, please send your order number.",
+                "roles": [
+                  "1234567890123456804"
+                ],
+                "key": "billing",
+                "label": "Billing",
+                "emoji": "💳",
+                "description": "Payments and refunds."
+              },
+              {
+                "greeting": "",
+                "roles": [],
+                "key": "reports",
+                "label": "Reports",
+                "emoji": "🚩",
+                "description": ""
+              }
+            ]
+          },
+          "published": true,
+          "changed": false,
+          "channel_id": "1234567890123456701",
+          "channel_name": "support"
+        },
+        {
+          "id": 2,
+          "panel": {
+            "name": "Staff applications",
+            "style": "dropdown",
+            "placeholder": "What would you like to do?",
+            "place": "threads",
+            "open_parent": "",
+            "claimed_parent": "",
+            "closed_parent": "",
+            "title": "Join the team",
+            "description": "",
+            "colour": "#22C55E",
+            "categories": [
+              {
+                "greeting": "",
+                "roles": [],
+                "key": "mod",
+                "label": "Become a moderator",
+                "emoji": "🛡️",
+                "description": ""
+              },
+              {
+                "greeting": "",
+                "roles": [],
+                "key": "event",
+                "label": "Host an event",
+                "emoji": "🎉",
+                "description": ""
+              }
+            ]
+          },
+          "published": false,
+          "changed": false,
+          "channel_id": null,
+          "channel_name": null
+        }
+      ],
+      "new_panel": {
+        "name": "Tickets",
+        "style": "buttons",
+        "placeholder": "",
+        "place": "threads",
+        "open_parent": "",
+        "claimed_parent": "",
+        "closed_parent": "",
+        "title": "Need help?",
+        "description": "Pick a category below to open a private ticket with the support team.",
+        "colour": "#5865F2",
+        "categories": [
+          {
+            "greeting": "",
+            "roles": [],
+            "key": "general",
+            "label": "General support",
+            "emoji": "💬",
+            "description": "Questions and problems."
+          }
+        ]
+      },
+      "limits": {
+        "panels": 10,
+        "name": 50,
+        "categories": 10,
+        "title": 200,
+        "description": 2000,
+        "label": 80,
+        "category_description": 200,
+        "emoji": 64,
+        "greeting": 1000,
+        "roles": 5,
+        "placeholder": 100
+      }
+    },
+    "POST /panels": {
+      "panels": [
+        {
+          "id": 1,
+          "panel": {
+            "name": "Support",
+            "style": "buttons",
+            "placeholder": "",
+            "place": "channels",
+            "open_parent": "1234567890123456901",
+            "claimed_parent": "1234567890123456902",
+            "closed_parent": "1234567890123456903",
+            "title": "Need help?",
+            "description": "Pick a category below to open a private ticket with the support team.",
+            "colour": "#5865F2",
+            "categories": [
+              {
+                "greeting": "",
+                "roles": [],
+                "key": "general",
+                "label": "General support",
+                "emoji": "💬",
+                "description": "Questions and problems."
+              },
+              {
+                "greeting": "Hello {member}, please send your order number.",
+                "roles": [
+                  "1234567890123456804"
+                ],
+                "key": "billing",
+                "label": "Billing",
+                "emoji": "💳",
+                "description": "Payments and refunds."
+              },
+              {
+                "greeting": "",
+                "roles": [],
+                "key": "reports",
+                "label": "Reports",
+                "emoji": "🚩",
+                "description": ""
+              }
+            ]
+          },
+          "published": true,
+          "changed": false,
+          "channel_id": "1234567890123456701",
+          "channel_name": "support"
+        },
+        {
+          "id": 2,
+          "panel": {
+            "name": "Staff applications",
+            "style": "dropdown",
+            "placeholder": "What would you like to do?",
+            "place": "threads",
+            "open_parent": "",
+            "claimed_parent": "",
+            "closed_parent": "",
+            "title": "Join the team",
+            "description": "",
+            "colour": "#22C55E",
+            "categories": [
+              {
+                "greeting": "",
+                "roles": [],
+                "key": "mod",
+                "label": "Become a moderator",
+                "emoji": "🛡️",
+                "description": ""
+              },
+              {
+                "greeting": "",
+                "roles": [],
+                "key": "event",
+                "label": "Host an event",
+                "emoji": "🎉",
+                "description": ""
+              }
+            ]
+          },
+          "published": false,
+          "changed": false,
+          "channel_id": null,
+          "channel_name": null
+        },
+        {
+          "id": 3,
+          "panel": {
+            "name": "Panel 1",
+            "style": "buttons",
+            "placeholder": "",
+            "place": "threads",
+            "open_parent": "",
+            "claimed_parent": "",
+            "closed_parent": "",
+            "title": "Need help?",
+            "description": "Pick a category below to open a private ticket with the support team.",
+            "colour": "#5865F2",
+            "categories": [
+              {
+                "greeting": "",
+                "roles": [],
+                "key": "general",
+                "label": "General support",
+                "emoji": "💬",
+                "description": "Questions and problems."
+              }
+            ]
+          },
+          "published": false,
+          "changed": false,
+          "channel_id": null,
+          "channel_name": null
+        }
+      ],
+      "new_panel": {
+        "name": "Tickets",
+        "style": "buttons",
+        "placeholder": "",
+        "place": "threads",
+        "open_parent": "",
+        "claimed_parent": "",
+        "closed_parent": "",
+        "title": "Need help?",
+        "description": "Pick a category below to open a private ticket with the support team.",
+        "colour": "#5865F2",
+        "categories": [
+          {
+            "greeting": "",
+            "roles": [],
+            "key": "general",
+            "label": "General support",
+            "emoji": "💬",
+            "description": "Questions and problems."
+          }
+        ]
+      },
+      "limits": {
+        "panels": 10,
+        "name": 50,
+        "categories": 10,
+        "title": 200,
+        "description": 2000,
+        "label": 80,
+        "category_description": 200,
+        "emoji": 64,
+        "greeting": 1000,
+        "roles": 5,
+        "placeholder": 100
+      },
+      "id": 3
+    },
+    "PUT /panels": {
+      "panels": [
+        {
+          "id": 1,
+          "panel": {
+            "name": "Support",
+            "style": "buttons",
+            "placeholder": "",
+            "place": "channels",
+            "open_parent": "1234567890123456901",
+            "claimed_parent": "1234567890123456902",
+            "closed_parent": "1234567890123456903",
+            "title": "Need help?",
+            "description": "Pick a category below to open a private ticket with the support team.",
+            "colour": "#5865F2",
+            "categories": [
+              {
+                "greeting": "",
+                "roles": [],
+                "key": "general",
+                "label": "General support",
+                "emoji": "💬",
+                "description": "Questions and problems."
+              },
+              {
+                "greeting": "Hello {member}, please send your order number.",
+                "roles": [
+                  "1234567890123456804"
+                ],
+                "key": "billing",
+                "label": "Billing",
+                "emoji": "💳",
+                "description": "Payments and refunds."
+              },
+              {
+                "greeting": "",
+                "roles": [],
+                "key": "reports",
+                "label": "Reports",
+                "emoji": "🚩",
+                "description": ""
+              }
+            ]
+          },
+          "published": true,
+          "changed": true,
+          "channel_id": "1234567890123456701",
+          "channel_name": "support"
+        },
+        {
+          "id": 2,
+          "panel": {
+            "name": "Staff applications",
+            "style": "dropdown",
+            "placeholder": "What would you like to do?",
+            "place": "threads",
+            "open_parent": "",
+            "claimed_parent": "",
+            "closed_parent": "",
+            "title": "Join the team",
+            "description": "",
+            "colour": "#22C55E",
+            "categories": [
+              {
+                "greeting": "",
+                "roles": [],
+                "key": "mod",
+                "label": "Become a moderator",
+                "emoji": "🛡️",
+                "description": ""
+              },
+              {
+                "greeting": "",
+                "roles": [],
+                "key": "event",
+                "label": "Host an event",
+                "emoji": "🎉",
+                "description": ""
+              }
+            ]
+          },
+          "published": false,
+          "changed": false,
+          "channel_id": null,
+          "channel_name": null
+        }
+      ],
+      "new_panel": {
+        "name": "Tickets",
+        "style": "buttons",
+        "placeholder": "",
+        "place": "threads",
+        "open_parent": "",
+        "claimed_parent": "",
+        "closed_parent": "",
+        "title": "Need help?",
+        "description": "Pick a category below to open a private ticket with the support team.",
+        "colour": "#5865F2",
+        "categories": [
+          {
+            "greeting": "",
+            "roles": [],
+            "key": "general",
+            "label": "General support",
+            "emoji": "💬",
+            "description": "Questions and problems."
+          }
+        ]
+      },
+      "limits": {
+        "panels": 10,
+        "name": 50,
+        "categories": 10,
+        "title": 200,
+        "description": 2000,
+        "label": 80,
+        "category_description": 200,
+        "emoji": 64,
+        "greeting": 1000,
+        "roles": 5,
+        "placeholder": 100
+      },
+      "id": 1
+    },
+    "POST /panels/publish": {
+      "panels": [
+        {
+          "id": 1,
+          "panel": {
+            "name": "Support",
+            "style": "buttons",
+            "placeholder": "",
+            "place": "channels",
+            "open_parent": "1234567890123456901",
+            "claimed_parent": "1234567890123456902",
+            "closed_parent": "1234567890123456903",
+            "title": "Need help?",
+            "description": "Pick a category below to open a private ticket with the support team.",
+            "colour": "#5865F2",
+            "categories": [
+              {
+                "greeting": "",
+                "roles": [],
+                "key": "general",
+                "label": "General support",
+                "emoji": "💬",
+                "description": "Questions and problems."
+              },
+              {
+                "greeting": "Hello {member}, please send your order number.",
+                "roles": [
+                  "1234567890123456804"
+                ],
+                "key": "billing",
+                "label": "Billing",
+                "emoji": "💳",
+                "description": "Payments and refunds."
+              },
+              {
+                "greeting": "",
+                "roles": [],
+                "key": "reports",
+                "label": "Reports",
+                "emoji": "🚩",
+                "description": ""
+              }
+            ]
+          },
+          "published": true,
+          "changed": false,
+          "channel_id": "1234567890123456701",
+          "channel_name": "support"
+        },
+        {
+          "id": 2,
+          "panel": {
+            "name": "Staff applications",
+            "style": "dropdown",
+            "placeholder": "What would you like to do?",
+            "place": "threads",
+            "open_parent": "",
+            "claimed_parent": "",
+            "closed_parent": "",
+            "title": "Join the team",
+            "description": "",
+            "colour": "#22C55E",
+            "categories": [
+              {
+                "greeting": "",
+                "roles": [],
+                "key": "mod",
+                "label": "Become a moderator",
+                "emoji": "🛡️",
+                "description": ""
+              },
+              {
+                "greeting": "",
+                "roles": [],
+                "key": "event",
+                "label": "Host an event",
+                "emoji": "🎉",
+                "description": ""
+              }
+            ]
+          },
+          "published": false,
+          "changed": false,
+          "channel_id": null,
+          "channel_name": null
+        }
+      ],
+      "new_panel": {
+        "name": "Tickets",
+        "style": "buttons",
+        "placeholder": "",
+        "place": "threads",
+        "open_parent": "",
+        "claimed_parent": "",
+        "closed_parent": "",
+        "title": "Need help?",
+        "description": "Pick a category below to open a private ticket with the support team.",
+        "colour": "#5865F2",
+        "categories": [
+          {
+            "greeting": "",
+            "roles": [],
+            "key": "general",
+            "label": "General support",
+            "emoji": "💬",
+            "description": "Questions and problems."
+          }
+        ]
+      },
+      "limits": {
+        "panels": 10,
+        "name": 50,
+        "categories": 10,
+        "title": 200,
+        "description": 2000,
+        "label": 80,
+        "category_description": 200,
+        "emoji": 64,
+        "greeting": 1000,
+        "roles": 5,
+        "placeholder": 100
+      },
+      "id": 1,
+      "updated": true,
+      "message_id": "1234567890123456799",
+      "warning": null
+    },
+    "POST /panels/delete": {
+      "panels": [
+        {
+          "id": 2,
+          "panel": {
+            "name": "Staff applications",
+            "style": "dropdown",
+            "placeholder": "What would you like to do?",
+            "place": "threads",
+            "open_parent": "",
+            "claimed_parent": "",
+            "closed_parent": "",
+            "title": "Join the team",
+            "description": "",
+            "colour": "#22C55E",
+            "categories": [
+              {
+                "greeting": "",
+                "roles": [],
+                "key": "mod",
+                "label": "Become a moderator",
+                "emoji": "🛡️",
+                "description": ""
+              },
+              {
+                "greeting": "",
+                "roles": [],
+                "key": "event",
+                "label": "Host an event",
+                "emoji": "🎉",
+                "description": ""
+              }
+            ]
+          },
+          "published": false,
+          "changed": false,
+          "channel_id": null,
+          "channel_name": null
+        }
+      ],
+      "new_panel": {
+        "name": "Tickets",
+        "style": "buttons",
+        "placeholder": "",
+        "place": "threads",
+        "open_parent": "",
+        "claimed_parent": "",
+        "closed_parent": "",
+        "title": "Need help?",
+        "description": "Pick a category below to open a private ticket with the support team.",
+        "colour": "#5865F2",
+        "categories": [
+          {
+            "greeting": "",
+            "roles": [],
+            "key": "general",
+            "label": "General support",
+            "emoji": "💬",
+            "description": "Questions and problems."
+          }
+        ]
+      },
+      "limits": {
+        "panels": 10,
+        "name": 50,
+        "categories": 10,
+        "title": 200,
+        "description": 2000,
+        "label": 80,
+        "category_description": 200,
+        "emoji": 64,
+        "greeting": 1000,
+        "roles": 5,
+        "placeholder": 100
+      },
+      "warning": null
     }
   },
   "empty": {
@@ -636,7 +1241,9 @@
       "problems": []
     },
     "GET /options": {
-      "channels": []
+      "channels": [],
+      "categories": [],
+      "roles": []
     },
     "GET /tickets": {
       "tickets": [],
@@ -645,33 +1252,6 @@
       "pages": 1,
       "categories": []
     },
-    "GET /panel": {
-      "panel": {
-        "title": "Need help?",
-        "description": "",
-        "colour": "#5865F2",
-        "categories": [
-          {
-            "key": "general",
-            "label": "General support",
-            "emoji": "💬",
-            "description": ""
-          }
-        ]
-      },
-      "published": false,
-      "changed": false,
-      "channel_id": null,
-      "channel_name": null,
-      "limits": {
-        "categories": 5,
-        "title": 200,
-        "description": 2000,
-        "label": 80,
-        "category_description": 200,
-        "emoji": 64
-      }
-    },
     "GET /settings": {
       "connected": false,
       "fields": [
@@ -679,7 +1259,7 @@
           "key": "ticket_channel_id",
           "type": "channel",
           "label": "Ticket channel",
-          "description": "A text channel. Each ticket becomes a private thread in it, so members must be able to view it and send messages in threads.",
+          "description": "A text channel for panels that open tickets as threads. Each ticket becomes a private thread in it, so members must be able to view it and send messages in threads.",
           "choices": [
             {
               "value": "0",
@@ -696,7 +1276,7 @@
           "key": "support_role_id",
           "type": "role",
           "label": "Support role",
-          "description": "Mentioned in every new ticket. Members with it can claim, close and manage tickets.",
+          "description": "Mentioned in new tickets. Members with it can claim, close, reopen and delete them. Ticket types can have staff roles of their own instead.",
           "choices": [
             {
               "value": "0",
@@ -727,6 +1307,19 @@
           "value": "1234567890123456799"
         },
         {
+          "key": "transcript_channel_id",
+          "type": "channel",
+          "label": "Transcript channel",
+          "description": "When staff delete a ticket, its whole conversation is posted here as a file first. Choose a channel only staff can see. Leave empty to save no conversations.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            }
+          ],
+          "value": "0"
+        },
+        {
           "key": "max_open_per_member",
           "type": "int",
           "label": "Open tickets per member",
@@ -734,6 +1327,13 @@
           "min": 1,
           "max": 25,
           "value": 2
+        },
+        {
+          "key": "one_per_type",
+          "type": "bool",
+          "label": "One open ticket per type",
+          "description": "Members can then only have one open ticket of each type in a panel. The limit above still counts all their tickets.",
+          "value": false
         },
         {
           "key": "auto_close_hours",
@@ -745,6 +1345,44 @@
           "value": 0
         }
       ]
+    },
+    "GET /panels": {
+      "panels": [],
+      "new_panel": {
+        "name": "Tickets",
+        "style": "buttons",
+        "placeholder": "",
+        "place": "threads",
+        "open_parent": "",
+        "claimed_parent": "",
+        "closed_parent": "",
+        "title": "Need help?",
+        "description": "Pick a category below to open a private ticket with the support team.",
+        "colour": "#5865F2",
+        "categories": [
+          {
+            "greeting": "",
+            "roles": [],
+            "key": "general",
+            "label": "General support",
+            "emoji": "💬",
+            "description": "Questions and problems."
+          }
+        ]
+      },
+      "limits": {
+        "panels": 10,
+        "name": 50,
+        "categories": 10,
+        "title": 200,
+        "description": 2000,
+        "label": 80,
+        "category_description": 200,
+        "emoji": 64,
+        "greeting": 1000,
+        "roles": 5,
+        "placeholder": 100
+      }
     }
   }
 }

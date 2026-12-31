@@ -68,6 +68,16 @@ fieldset .field { margin-bottom: 8px; }
 .embed strong { display: block; color: #fff; }
 .embed > strong { font-size: 15px; }
 .embed div { margin-top: 8px; }
+.menu { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; margin-top: 8px; background: #1e1f22; color: #a3a8b0; border: 1px solid #3f4147; border-radius: 4px; }
+.menu + ul { list-style: none; margin: 4px 0 0; padding: 4px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 4px; }
+.menu + ul li { padding: 6px 8px; overflow-wrap: anywhere; }
+.picker { align-items: flex-end; }
+.picker > div:first-child { flex: 1 1 220px; min-width: 0; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.roles { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.roles:empty { display: none; }
+.roles button { padding: 2px 8px; font-size: 12px; overflow-wrap: anywhere; }
+details > summary { cursor: pointer; margin-bottom: 8px; font-weight: 600; }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .buttons span { max-width: 100%; padding: 6px 14px; background: #4e5058; color: #fff; border-radius: 4px; font-weight: 600; overflow-wrap: anywhere; }
 .emoji { width: 1.3em; height: 1.3em; vertical-align: -.3em; object-fit: contain; }
@@ -95,7 +105,7 @@ input[type=number] { max-width: 160px; }
   <div class="tabs" role="tablist" aria-label="Tickets sections">
     <button type="button" role="tab" id="tab-overview" aria-controls="view-overview" aria-selected="true">Overview</button>
     <button type="button" role="tab" id="tab-tickets" aria-controls="view-tickets" aria-selected="false" tabindex="-1">Tickets</button>
-    <button type="button" role="tab" id="tab-panel" aria-controls="view-panel" aria-selected="false" tabindex="-1">Panel editor</button>
+    <button type="button" role="tab" id="tab-panel" aria-controls="view-panel" aria-selected="false" tabindex="-1">Panels</button>
     <button type="button" role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1">Settings</button>
   </div>
   <button type="button" id="refresh">Refresh</button>
@@ -134,12 +144,28 @@ input[type=number] { max-width: 160px; }
 
 <div id="view-panel" role="tabpanel" aria-labelledby="tab-panel" hidden>
   <p id="panel-state" class="card">Loading…</p>
+  <div class="card actions picker" id="picker" hidden>
+    <div><label for="panel-choice">Panel</label><select id="panel-choice"></select></div>
+    <button type="button" id="new-panel">New panel</button>
+    <button type="button" id="delete-panel" class="danger">Delete panel</button>
+  </div>
   <div class="editor" id="editor" hidden>
     <div class="card">
-      <div class="head"><h2>Panel</h2><span id="panel-status" class="hint"></span></div>
+      <div class="head"><h2>Message</h2><span id="panel-status" class="hint"></span></div>
+      <div class="field"><label for="name">Name</label><input id="name" autocomplete="off" aria-describedby="name-hint"><p id="name-hint" class="hint">Only staff see it, here and in /ticket-panel.</p></div>
       <div class="field"><label for="title">Title</label><input id="title" autocomplete="off"></div>
       <div class="field"><label for="description">Description</label><textarea id="description"></textarea></div>
       <div class="field"><label for="colour">Colour</label><br><input type="color" id="colour"></div>
+      <div class="field"><label for="style">Members choose with</label>
+        <select id="style"><option value="buttons">Buttons</option><option value="dropdown">A dropdown menu</option></select></div>
+      <div class="field" id="placeholder-field"><label for="placeholder">Text in the empty menu</label><input id="placeholder" autocomplete="off" placeholder="Choose a category"></div>
+      <fieldset>
+        <legend>Where tickets open</legend>
+        <div class="field"><label for="place">Every ticket becomes</label>
+          <select id="place"><option value="threads">A private thread</option><option value="channels">A private channel</option></select></div>
+        <p id="place-hint" class="hint field"></p>
+        <div class="columns" id="parents"></div>
+      </fieldset>
       <div id="categories"></div>
       <button type="button" id="add-category">Add category</button>
     </div>
@@ -151,7 +177,7 @@ input[type=number] { max-width: 160px; }
           <div>
             <b id="bot-name">Doppler</b><span class="app">APP</span>
             <div class="embed" id="preview"></div>
-            <div class="buttons" id="preview-buttons"></div>
+            <div id="preview-choices"></div>
           </div>
         </div>
       </div>
@@ -186,13 +212,16 @@ const $ = (id) => document.getElementById(id);
 const EVENTS = {
   opened: 'opened the ticket', claimed: 'claimed the ticket', closed: 'closed the ticket',
   reopened: 'reopened the ticket', member_added: 'added', member_removed: 'removed',
+  deleted: 'deleted the ticket',
 };
 let busy = false;
 let view = 'overview';
 let page = 1;
 let expanded = null;      // id of the ticket whose details are shown
-let panel = null;         // the panel being edited
-let panelInfo = null;     // the server's last answer about it
+let panelData = null;     // the server's last answer about all panels
+let panel = null;         // the contents of the panel being edited
+let panelInfo = null;     // what the server knows about it; its id is null until it is saved
+let choices = { channels: [], categories: [], roles: [] };  // what the server has to choose from
 let savedPanel = '';      // JSON of the last saved version, to spot unsaved changes
 let bot = { name: 'Doppler', avatar: null };
 let settings = [];        // the settings as the server last described them
@@ -384,11 +413,12 @@ async function showDetails(id) {
     throw error;
   }
   const { ticket, events } = data;
+  const place = ticket.kind === 'channel' ? 'channel' : 'thread';
   const facts = [
     ['Opened by', `${ticket.opener_name} (${ticket.opener_id})`],
     ['Claimed by', ticket.claimed_by ? `${ticket.claimed_by_name} (${ticket.claimed_by})` : 'Nobody'],
     ['Last activity', when(ticket.last_activity_at)],
-    ['Thread', ticket.thread_deleted ? 'Deleted' : `ID ${ticket.thread_id}`],
+    [place === 'channel' ? 'Channel' : 'Thread', ticket.thread_deleted ? 'Deleted' : `ID ${ticket.thread_id}`],
   ];
   if (ticket.status === 'closed') {
     facts.push(['Closed', `${when(ticket.closed_at)} by ${ticket.closed_by_name}`]);
@@ -402,9 +432,11 @@ async function showDetails(id) {
       el('div', { className: 'actions' }, el('div', { className: 'grow' }, reason),
         button('Close ticket', () => closeTicket(ticket, reason.value.trim()), 'danger')));
   } else if (ticket.thread_deleted) {
-    actions = el('p', { className: 'hint', text: 'The thread was deleted, so this ticket cannot be reopened.' });
+    actions = el('p', { className: 'hint', text: `The ${place} was deleted, so this ticket cannot be reopened.` });
   } else {
-    actions = button('Reopen ticket', () => reopenTicket(ticket), 'primary');
+    actions = el('div', { className: 'actions' },
+      button('Reopen ticket', () => reopenTicket(ticket), 'primary'),
+      button(`Delete ${place}`, () => deleteTicket(ticket, place), 'danger'));
   }
 
   box.replaceChildren(
@@ -419,7 +451,9 @@ async function showDetails(id) {
 }
 
 function closeTicket(ticket, reason) {
-  if (!confirm(`Close ticket #${ticket.id}? Its thread will be locked and archived.`)) return;
+  const effect = ticket.kind === 'channel'
+    ? 'Its members can still read the channel, but not write in it.' : 'Its thread will be locked and archived.';
+  if (!confirm(`Close ticket #${ticket.id}? ${effect}`)) return;
   run(async () => {
     const result = await doppler.call('POST', '/ticket/close', { id: ticket.id, reason });
     await loadTickets();
@@ -441,6 +475,22 @@ function reopenTicket(ticket) {
   });
 }
 
+function deleteTicket(ticket, place) {
+  if (!confirm(`Delete the ${place} of ticket #${ticket.id} with all its messages? This cannot be undone. `
+    + 'If a transcript channel is set, the conversation is posted there first.')) return;
+  run(async () => {
+    let result;
+    try {
+      result = await doppler.call('POST', '/ticket/delete', { id: ticket.id });
+    } catch (error) {
+      await loadTickets().catch(() => {});
+      throw error;
+    }
+    await loadTickets();
+    say(`Ticket #${ticket.id} is deleted. ${result.transcript ? 'Its transcript is posted.' : 'No transcript was made.'}`);
+  });
+}
+
 function search() {
   page = 1;
   expanded = null;
@@ -449,19 +499,53 @@ function search() {
 
 // ------------------------------------------------------------- panel editor
 
+const TEXTS = ['name', 'title', 'description', 'placeholder'];
+const PARENTS = [
+  ['open_parent', 'New tickets', 'Choose a category'],
+  ['claimed_parent', 'Claimed tickets', 'Leave where they are'],
+  ['closed_parent', 'Closed tickets', 'Leave where they are'],
+];
+
 const isDirty = () => panel !== null && JSON.stringify(panel) !== savedPanel;
 
-function usePanel(data) {
-  panelInfo = data;
-  panel = data.panel;
+// Shows one of the panels in the editor, or a new one when there is no such panel.
+function editPanel(id) {
+  const { panels, limits, new_panel: fresh } = panelData;
+  panelInfo = panels.find((entry) => entry.id === id) || { id: null, panel: fresh, published: false, channel_id: null };
+  panel = structuredClone(panelInfo.panel);
+  if (panelInfo.id === null && panels.length) {
+    const names = new Set(panels.map((entry) => entry.panel.name.toLowerCase()));
+    let number = 1;
+    while (names.has(`panel ${number}`)) number += 1;
+    panel.name = `Panel ${number}`;
+  }
   savedPanel = JSON.stringify(panel);
-  $('title').maxLength = data.limits.title;
-  $('title').value = panel.title;
-  $('description').maxLength = data.limits.description;
-  $('description').value = panel.description;
+
+  $('panel-choice').replaceChildren(
+    ...panels.map((entry) => el('option', { value: entry.id, text: entry.panel.name })),
+    ...(panelInfo.id === null ? [el('option', { value: '', text: 'New panel (not saved)' })] : []),
+  );
+  $('panel-choice').value = panelInfo.id ?? '';
+  setOff($('new-panel'), panelInfo.id === null || panels.length >= limits.panels);
+  setOff($('delete-panel'), panelInfo.id === null);
+
+  for (const key of TEXTS) {
+    $(key).maxLength = limits[key];
+    $(key).value = panel[key];
+  }
   $('colour').value = panel.colour.toLowerCase();
+  $('style').value = panel.style;
+  $('place').value = panel.place;
+  $('channel').value = choices.channels.some((channel) => channel.id === panelInfo.channel_id && channel.usable)
+    ? panelInfo.channel_id : '';
+  drawPlace();
   drawCategories();
   drawPreview();
+}
+
+function usePanels(data) {
+  panelData = data;
+  editPanel(data.id ?? panelInfo?.id);
 }
 
 function drawStatus() {
@@ -481,13 +565,72 @@ function drawStatus() {
   setOff($('publish'), !channel);
 }
 
+function drawPlace() {
+  const channels = panel.place === 'channels';
+  $('placeholder-field').hidden = panel.style !== 'dropdown';
+  $('parents').hidden = !channels;
+  $('place-hint').textContent = channels
+    ? 'Each ticket gets its own channel in one of these Discord categories. The bot needs Manage Channels and Manage Roles there.'
+    : 'Threads open in the ticket channel from the settings.';
+  $('parents').replaceChildren(...PARENTS.map(([key, label, none]) => {
+    const select = el('select', { id: key, on: { change: (event) => { panel[key] = event.target.value; drawStatus(); } } },
+      el('option', { value: '', text: none }),
+      ...choices.categories.map((category) => el('option', { value: category.id, text: category.name })));
+    if (panel[key] && !choices.categories.some((category) => category.id === panel[key])) {
+      select.append(el('option', { value: panel[key], text: `ID ${panel[key]} (not found)` }));
+    }
+    select.value = panel[key];
+    return el('div', { className: 'field' }, el('label', { htmlFor: key, text: label }), select);
+  }));
+  updateControls();
+}
+
+function roleName(id) {
+  const role = choices.roles.find((entry) => entry.id === id);
+  return role ? `@${role.name}` : `ID ${id} (not found)`;
+}
+
+// The chosen staff roles as buttons that remove them, and a menu that adds one.
+function rolePicker(category, index, limit) {
+  const id = `category-${index}-roles`;
+  const box = el('div', { className: 'field' });
+  const draw = (focus = false) => {
+    const add = el('select', { id, on: { change: (event) => {
+      category.roles.push(event.target.value);
+      draw(true);
+      drawStatus();
+    } } },
+    el('option', { value: '', text: category.roles.length ? 'Add a role' : 'Support role from the settings' }),
+    ...choices.roles.filter((role) => !category.roles.includes(role.id))
+      .map((role) => el('option', { value: role.id, text: `@${role.name}` })));
+    add.dataset.off = category.roles.length >= limit ? '1' : '';
+    box.replaceChildren(
+      el('label', { htmlFor: id, text: 'Staff roles' }),
+      el('div', { className: 'roles' }, ...category.roles.map((role) => {
+        const remove = button(`${roleName(role)} ✕`, () => {
+          category.roles.splice(category.roles.indexOf(role), 1);
+          draw(true);
+          drawStatus();
+        });
+        remove.setAttribute('aria-label', `Remove ${roleName(role)}`);
+        return remove;
+      })),
+      add,
+    );
+    updateControls();
+    if (focus) add.focus();
+  };
+  draw();
+  return box;
+}
+
 function drawCategories(focusOn = null) {
-  const limits = panelInfo.limits;
+  const { limits } = panelData;
   $('categories').replaceChildren(...panel.categories.map((category, index) => {
-    const input = (key, label, maxLength) => {
+    const input = (key, label, maxLength, tag = 'input') => {
       const id = `category-${index}-${key}`;
       return el('div', { className: 'field' }, el('label', { htmlFor: id, text: label }),
-        el('input', {
+        el(tag, {
           id, maxLength, value: category[key], autocomplete: 'off',
           on: { input: (event) => { category[key] = event.target.value; drawPreview(); } },
         }));
@@ -502,7 +645,13 @@ function drawCategories(focusOn = null) {
     remove.dataset.off = panel.categories.length < 2 ? '1' : '';
     return el('fieldset', {}, el('legend', { text: `Category ${index + 1}` }),
       el('div', { className: 'pair' }, input('label', 'Label', limits.label), input('emoji', 'Emoji', limits.emoji)),
-      input('description', 'Description', limits.category_description), remove);
+      input('description', 'Description', limits.category_description),
+      el('details', { open: Boolean(category.greeting || category.roles.length) },
+        el('summary', { text: 'Opening message and staff' }),
+        input('greeting', 'Opening message', limits.greeting, 'textarea'),
+        el('p', { className: 'hint field', text: 'Posted in every new ticket of this category. {member}, {type} and {number} are filled in.' }),
+        rolePicker(category, index, limits.roles)),
+      remove);
   }));
   setOff($('add-category'), panel.categories.length >= limits.categories);
   if (focusOn) $(focusOn).focus();
@@ -517,8 +666,11 @@ function drawPreview() {
     ...panel.categories.filter((category) => category.description.trim()).map((category) => el('div', {},
       el('strong', {}, emoji(category.emoji), ` ${category.label}`), el('span', { text: category.description }))),
   );
-  $('preview-buttons').replaceChildren(...panel.categories.map((category) =>
-    el('span', {}, emoji(category.emoji), ` ${category.label || 'Label'}`)));
+  $('preview-choices').replaceChildren(...(panel.style === 'dropdown'
+    ? [el('div', { className: 'menu' }, el('span', { text: panel.placeholder || 'Choose a category' }), '▾'),
+      el('ul', {}, ...panel.categories.map((category) => el('li', {}, emoji(category.emoji), ` ${category.label || 'Label'}`)))]
+    : [el('div', { className: 'buttons' }, ...panel.categories.map((category) =>
+      el('span', {}, emoji(category.emoji), ` ${category.label || 'Label'}`)))]));
   $('bot-name').textContent = bot.name;
   drawStatus();
 }
@@ -536,12 +688,13 @@ function drawBot() {
 
 async function loadPanel() {
   const [stored, options, identity] = await Promise.allSettled([
-    doppler.call('GET', '/panel'), doppler.call('GET', '/options'), doppler.bot(),
+    doppler.call('GET', '/panels'), doppler.call('GET', '/options'), doppler.bot(),
   ]);
   if (stored.status === 'rejected') {
     $('editor').hidden = true;
+    $('picker').hidden = true;
     $('panel-state').hidden = false;
-    $('panel-state').textContent = 'The panel could not be loaded. Use Refresh to try again.';
+    $('panel-state').textContent = 'The panels could not be loaded. Use Refresh to try again.';
     throw stored.reason;
   }
   if (identity.status === 'fulfilled') {
@@ -549,8 +702,8 @@ async function loadPanel() {
   }
   drawBot();
 
-  const selected = $('channel').value || stored.value.channel_id || '';
-  const channels = options.status === 'fulfilled' ? options.value.channels : [];
+  choices = options.status === 'fulfilled' ? options.value : { channels: [], categories: [], roles: [] };
+  const { channels } = choices;
   $('channel').replaceChildren(
     el('option', { value: '', text: channels.length ? 'Choose a channel' : 'No text channels available' }),
     ...channels.map((channel) => el('option', {
@@ -558,25 +711,52 @@ async function loadPanel() {
       text: `#${channel.name}${channel.category ? ` (${channel.category})` : ''}${channel.usable ? '' : ' – missing permissions'}`,
     })),
   );
-  $('channel').value = channels.some((channel) => channel.id === selected && channel.usable) ? selected : '';
 
   $('panel-state').hidden = true;
   $('editor').hidden = false;
-  usePanel(stored.value);
-  if (options.status === 'rejected') throw new Error(`Channels could not be loaded. ${options.reason.message}`);
+  $('picker').hidden = false;
+  panelData = stored.value;
+  editPanel(panelInfo?.id ?? panelData.panels[0]?.id);
+  if (options.status === 'rejected') throw new Error(`Channels and roles could not be loaded. ${options.reason.message}`);
 }
 
-$('title').addEventListener('input', (event) => { panel.title = event.target.value; drawPreview(); });
-$('description').addEventListener('input', (event) => { panel.description = event.target.value; drawPreview(); });
+for (const key of TEXTS) $(key).addEventListener('input', (event) => { panel[key] = event.target.value; drawPreview(); });
+for (const key of ['style', 'place']) {
+  $(key).addEventListener('change', (event) => { panel[key] = event.target.value; drawPlace(); drawPreview(); });
+}
 $('colour').addEventListener('input', (event) => { panel.colour = event.target.value.toUpperCase(); drawPreview(); });
 $('channel').addEventListener('change', drawStatus);
 $('add-category').addEventListener('click', () => {
-  panel.categories.push({ label: '', emoji: '', description: '' });
+  panel.categories.push({ label: '', emoji: '', description: '', greeting: '', roles: [] });
   drawCategories(`category-${panel.categories.length - 1}-label`);
   drawPreview();
 });
+
+const mayDiscard = () => !isDirty() || confirm('Discard your unsaved changes to this panel?');
+$('panel-choice').addEventListener('change', (event) => {
+  if (mayDiscard()) editPanel(Number(event.target.value) || null);
+  else event.target.value = panelInfo.id ?? '';
+});
+$('new-panel').addEventListener('click', () => {
+  if (!mayDiscard()) return;
+  editPanel(null);
+  $('name').focus();
+  $('name').select();
+});
+$('delete-panel').addEventListener('click', () => {
+  if (!confirm(`Delete the panel "${panelInfo.panel.name}"${panelInfo.published ? ' and its message in Discord' : ''}? `
+    + 'Its tickets are kept.')) return;
+  run(async () => {
+    const result = await doppler.call('POST', '/panels/delete', { id: panelInfo.id });
+    panelData = result;
+    editPanel(result.panels[0]?.id);
+    say(result.warning || 'The panel is deleted.', result.warning ? 'warning' : 'success');
+  });
+});
 $('save').addEventListener('click', () => run(async () => {
-  usePanel(await doppler.call('PUT', '/panel', { panel }));
+  usePanels(panelInfo.id === null
+    ? await doppler.call('POST', '/panels', { panel })
+    : await doppler.call('PUT', '/panels', { id: panelInfo.id, panel }));
   say('Draft saved. Publish it to update Discord.');
 }));
 $('publish').addEventListener('click', () => {
@@ -584,8 +764,13 @@ $('publish').addEventListener('click', () => {
   if (panelInfo.published && channel !== panelInfo.channel_id
     && !confirm('Move the panel to this channel? The current one will be deleted.')) return;
   run(async () => {
-    const result = await doppler.call('POST', '/panel/publish', { channel_id: channel, panel });
-    usePanel(result);
+    if (panelInfo.id === null) {
+      usePanels(await doppler.call('POST', '/panels', { panel }));
+      $('channel').value = channel;  // Kept in case publishing fails.
+      drawStatus();
+    }
+    const result = await doppler.call('POST', '/panels/publish', { id: panelInfo.id, channel_id: channel, panel });
+    usePanels(result);
     say(result.warning || (result.updated ? 'The panel is updated.' : 'The panel is posted.'), result.warning ? 'warning' : 'success');
   });
 });

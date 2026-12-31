@@ -3,6 +3,8 @@
 import json
 import time
 
+from .panel import complete
+
 # One script per schema version. Add to the end; never change a released one.
 MIGRATIONS = (
     """
@@ -45,12 +47,31 @@ MIGRATIONS = (
     );
     INSERT OR IGNORE INTO panel (id) VALUES (1);
     """,
+    # 1.2.0: several panels, tickets in channels, staff roles per type.
+    """
+    CREATE TABLE panels (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        draft TEXT NOT NULL,
+        published TEXT,
+        channel_id INTEGER,
+        message_id INTEGER
+    );
+    INSERT INTO panels (id, draft, published, channel_id, message_id)
+        SELECT 1, COALESCE(draft, published), published, channel_id, message_id FROM panel
+        WHERE COALESCE(draft, published) IS NOT NULL;
+    DROP TABLE panel;
+    ALTER TABLE tickets ADD COLUMN panel_id INTEGER;
+    ALTER TABLE tickets ADD COLUMN kind TEXT NOT NULL DEFAULT 'thread';
+    ALTER TABLE tickets ADD COLUMN message_id INTEGER;
+    ALTER TABLE tickets ADD COLUMN roles TEXT NOT NULL DEFAULT '[]';
+    UPDATE tickets SET panel_id = 1;
+    """,
 )
 
 _COLUMNS = (
     "id", "status", "opener_id", "opener_name", "category_key", "category_label", "subject", "thread_id",
     "thread_deleted", "claimed_by", "claimed_by_name", "created_at", "last_activity_at", "closed_at",
-    "closed_by_name", "close_reason",
+    "closed_by_name", "close_reason", "panel_id", "kind", "message_id", "roles",
 )
 _SELECT = f"SELECT {', '.join(_COLUMNS)} FROM tickets"  # noqa: S608 - fixed column names
 
@@ -68,7 +89,12 @@ def now() -> int:
 
 
 def _ticket(row: tuple | None) -> dict | None:
-    return dict(zip(_COLUMNS, row, strict=True)) if row else None
+    """A row by name. `thread_id` is the thread or channel, whichever `kind` says."""
+    if row is None:
+        return None
+    ticket = dict(zip(_COLUMNS, row, strict=True))
+    ticket["roles"] = [int(role) for role in json.loads(ticket["roles"])]
+    return ticket
 
 
 class TicketStore:
@@ -97,18 +123,22 @@ class TicketStore:
     async def by_thread(self, thread_id: int) -> dict | None:
         return _ticket(await self.db.fetchone(f"{_SELECT} WHERE thread_id = ?", (thread_id,)))
 
-    async def reserve(self, opener_id: int, opener_name: str, category: dict, subject: str) -> int:
-        """A numbered row for a ticket whose thread does not exist yet."""
+    async def reserve(self, opener_id: int, opener_name: str, panel_id: int, panel: dict, category: dict,
+                      subject: str) -> dict:
+        """A numbered row for a ticket whose thread or channel does not exist yet."""
         at = now()
-        return await self.db.execute(
+        ticket_id = await self.db.execute(
             "INSERT INTO tickets (status, opener_id, opener_name, category_key, category_label, subject, "
-            "created_at, last_activity_at) VALUES ('opening', ?, ?, ?, ?, ?, ?, ?)",
-            (opener_id, opener_name, category["key"], category["label"], subject, at, at),
+            "created_at, last_activity_at, panel_id, kind, roles) VALUES ('opening', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (opener_id, opener_name, category["key"], category["label"], subject, at, at, panel_id,
+             "channel" if panel["place"] == "channels" else "thread", json.dumps(category["roles"])),
         )
+        return _ticket(await self.db.fetchone(f"{_SELECT} WHERE id = ?", (ticket_id,)))
 
-    async def activate(self, ticket_id: int, thread_id: int):
+    async def activate(self, ticket_id: int, thread_id: int, message_id: int):
         await self.db.execute(
-            "UPDATE tickets SET status = 'open', thread_id = ? WHERE id = ?", (thread_id, ticket_id)
+            "UPDATE tickets SET status = 'open', thread_id = ?, message_id = ? WHERE id = ?",
+            (thread_id, message_id, ticket_id),
         )
 
     async def discard(self, ticket_id: int):
@@ -155,6 +185,20 @@ class TicketStore:
             "SELECT COUNT(*) FROM tickets WHERE opener_id = ? AND status = 'open'", (opener_id,)
         )
         return row[0]
+
+    async def has_open(self, opener_id: int, panel_id: int, category_key: str) -> bool:
+        return await self.db.fetchone(
+            "SELECT 1 FROM tickets WHERE opener_id = ? AND status = 'open' AND panel_id = ? AND category_key = ?",
+            (opener_id, panel_id, category_key),
+        ) is not None
+
+    async def opened_since(self, opener_id: int, panel_id: int, since: int) -> tuple[int, int]:
+        """How many tickets a member opened from a panel lately, and when the last one was."""
+        return await self.db.fetchone(
+            "SELECT COUNT(*), COALESCE(MAX(created_at), 0) FROM tickets "
+            "WHERE opener_id = ? AND panel_id = ? AND created_at >= ? AND status != 'opening'",
+            (opener_id, panel_id, since),
+        )
 
     async def counts(self, closed_since: int) -> dict:
         row = await self.db.fetchone(
@@ -219,24 +263,32 @@ class TicketStore:
         names = ("kind", "actor_id", "actor_name", "detail", "at")
         return [dict(zip(names, row, strict=True)) for row in rows]
 
-    # ----------------------------------------------------------------- panel
+    # ---------------------------------------------------------------- panels
 
-    async def panel(self) -> dict:
-        draft, published, channel_id, message_id = await self.db.fetchone(
-            "SELECT draft, published, channel_id, message_id FROM panel WHERE id = 1"
-        )
-        return {
-            "draft": json.loads(draft) if draft else None,
-            "published": json.loads(published) if published else None,
-            "channel_id": channel_id,
-            "message_id": message_id,
-        }
+    async def panels(self) -> list[dict]:
+        rows = await self.db.fetchall("SELECT id, draft, published, channel_id, message_id FROM panels ORDER BY id")
+        return [
+            {
+                "id": panel_id,
+                "draft": complete(json.loads(draft)),
+                "published": complete(json.loads(published)) if published else None,
+                "channel_id": channel_id,
+                "message_id": message_id,
+            }
+            for panel_id, draft, published, channel_id, message_id in rows
+        ]
 
-    async def save_draft(self, panel: dict):
-        await self.db.execute("UPDATE panel SET draft = ? WHERE id = 1", (json.dumps(panel),))
+    async def add_panel(self, panel: dict) -> int:
+        return await self.db.execute("INSERT INTO panels (draft) VALUES (?)", (json.dumps(panel),))
 
-    async def save_published(self, panel: dict, channel_id: int, message_id: int):
+    async def delete_panel(self, panel_id: int):
+        await self.db.execute("DELETE FROM panels WHERE id = ?", (panel_id,))
+
+    async def save_draft(self, panel_id: int, panel: dict):
+        await self.db.execute("UPDATE panels SET draft = ? WHERE id = ?", (json.dumps(panel), panel_id))
+
+    async def save_published(self, panel_id: int, panel: dict, channel_id: int, message_id: int):
         await self.db.execute(
-            "UPDATE panel SET published = ?, channel_id = ?, message_id = ? WHERE id = 1",
-            (json.dumps(panel), channel_id, message_id),
+            "UPDATE panels SET published = ?, channel_id = ?, message_id = ? WHERE id = ?",
+            (json.dumps(panel), channel_id, message_id, panel_id),
         )
