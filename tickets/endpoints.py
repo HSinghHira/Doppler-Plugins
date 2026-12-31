@@ -9,6 +9,7 @@ from aiohttp import web
 from . import panel as panel_rules
 from .errors import TicketError
 from .service import DASHBOARD, MAX_REASON, TicketService
+from .settings_form import SettingsError, SettingsForm
 from .store import STATUS_FILTERS
 
 MAX_BODY = 32 * 1024
@@ -69,8 +70,9 @@ def _public(ticket: dict) -> dict:
 
 
 class Endpoints:
-    def __init__(self, service: TicketService):
+    def __init__(self, service: TicketService, form: SettingsForm):
         self.service = service
+        self.form = form
 
     def routes(self):
         return (
@@ -83,6 +85,8 @@ class Endpoints:
             ("GET", "/panel", self.panel),
             ("PUT", "/panel", self.save_panel),
             ("POST", "/panel/publish", self.publish),
+            ("GET", "/settings", self.settings),
+            ("PUT", "/settings", self.save_settings),
         )
 
     def guarded(self, handler):
@@ -92,7 +96,7 @@ class Endpoints:
         async def wrapper(request):
             try:
                 return await handler(request)
-            except TicketError as error:
+            except (TicketError, SettingsError) as error:
                 return web.json_response({"message": error.message}, status=error.status)
             except Exception:
                 self.service.log.exception("A ticket request from the dashboard failed.")
@@ -196,9 +200,18 @@ class Endpoints:
             "warning": result["warning"],
         }
 
+    async def settings(self, request):
+        return await self.form.describe()
+
+    async def save_settings(self, request):
+        await self.form.save((await _read_object(request)).get("values"))
+        errors = [problem for problem in await self.service.problems() if problem["level"] == "error"]
+        return {**await self.form.describe(), "problems": len(errors)}
+
 
 def register_endpoints(plugin, service: TicketService):
-    endpoints = Endpoints(service)
+    form = SettingsForm(plugin, voice=("log_channel_id",))
+    endpoints = Endpoints(service, form)
     try:
         for method, path, handler in endpoints.routes():
             plugin.ctx.add_endpoint(method, path, endpoints.guarded(handler))
@@ -206,3 +219,5 @@ def register_endpoints(plugin, service: TicketService):
         plugin.log.warning(
             "The Tickets page is off because this plugin's source is not trusted. Tickets still work in Discord."
         )
+    else:
+        form.hide_generated_form()

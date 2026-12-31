@@ -35,7 +35,7 @@ async def test_reloading_leaves_nothing_behind(tickets):
         assert list(bot.cogs) == ["TicketsCog"]
         assert len(bot.extra_events["on_message"]) == 1
         assert len(view_store(bot).persistent_views) == 2
-        assert len(endpoints.declared()) == 9
+        assert len(endpoints.declared()) == 11
         running = [task for task in asyncio.all_tasks() if task.get_name() == "tickets-housekeeping"]
         assert len(running) == 1
 
@@ -405,6 +405,8 @@ async def test_ids_are_strings_everywhere(tickets):
         await tickets.call("POST", "/panel/publish", {"channel_id": channel, "panel": await edited_panel(tickets)}),
         await tickets.call("POST", "/ticket/close", {"id": ticket["id"]}),
         await tickets.call("POST", "/ticket/reopen", {"id": ticket["id"]}),
+        await tickets.call("GET", "/settings"),
+        await tickets.call("PUT", "/settings", {"values": {"ticket_channel_id": channel}}),
     ]
     assert len(answers) == len(endpoints.declared())
     for status, body in answers:
