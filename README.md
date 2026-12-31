@@ -315,4 +315,6 @@ To move to a newer Doppler, change `.doppler-commit`, update `.bot` to match and
 
 **An update does not appear.** GitHub can serve the old `index.json` for about five minutes. If it still does not appear, check that `version` was raised and `index.json` was rebuilt on `main`. Press **Reinstall** in **Browse** to update; the plugin's settings and data are kept.
 
+**A page looks old or says "No GET /... declared" after an update.** Reload the dashboard in the browser with F5. It keeps a plugin's page from before the update until then, and the page's own Refresh button does not replace it.
+
 **Members cannot open tickets or verify.** Look at the notices on that plugin's overview.
