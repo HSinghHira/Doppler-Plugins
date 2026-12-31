@@ -8,6 +8,7 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 | ✅ Verifier | `verifier` | New members pass a short check inside Discord to get a role. Suspicious accounts are held for staff to approve or reject. |
 | 🎭 Auto Role | `autorole` | Gives new members up to three roles when they join or once they are verified, and new bots a role of their own. No dashboard page. |
 | 👋 Welcome | `welcome` | Welcomes new members when they join or once they are verified, and says goodbye when they leave. No dashboard page. |
+| 📜 Server Log | `serverlog` | Tells staff who joins and leaves, and which roles, names and channels change, with who did it. No dashboard page. |
 
 The plugins are written and tested against Doppler commit [`bc21b85`](https://github.com/omka-1337/doppler/commit/bc21b85fc22d7a1433f602bc9e2f2a76a382e03a) (plugin API 2.2).
 
@@ -30,7 +31,7 @@ Marking a source as trusted also lets its plugins:
 - answer requests from those pages, behind your dashboard login
 - start extra containers they declare. No plugin in this repository does.
 
-Without trust, the plugins still work in Discord and keep their settings forms, but have no dashboard pages. Auto Role and Welcome have none and work the same either way.
+Without trust, the plugins still work in Discord and keep their settings forms, but have no dashboard pages. Plugins listed above without a page work the same either way.
 
 ## Set up Tickets
 
@@ -123,6 +124,35 @@ Auto Role stores the ID and join time of members who joined since it was install
 - Discord does not tell a kick or ban from leaving, so those get a goodbye too.
 
 Welcome stores the ID and join time of members who joined since it was installed, and whether they were welcomed. It forgets them when they leave.
+
+## Set up Server Log
+
+1. Create a text channel that only staff can see. Give the bot View Channel, Send Messages and Embed Links in it.
+2. In **Server Settings > Roles**, give the bot View Audit Log. Without it, the log cannot say who made a change, and kicks and bans look like members leaving.
+3. In the plugin's settings, choose the **log channel**, turn off what you do not need, and save.
+4. Run `/serverlog status`, which shows anything that is in the way, and `/serverlog test`.
+
+| Logged | Details |
+|---|---|
+| Members joining and leaving | Account age, or how long they were here and their roles. Says when they were kicked or banned. |
+| Members' roles | Roles given and taken |
+| Members' names | Nicknames, display names and usernames |
+| Server roles | Created, deleted, and changes to the name, colour, icon, permissions and display options |
+| Channels and categories | Created, deleted, and changes to the name, type, category, topic, limits and permissions |
+
+| Command | Who can use it |
+|---|---|
+| `/serverlog status` | Manage Server. Shows what is logged and any problems. |
+| `/serverlog test` | Manage Server. Sends a test entry to the log channel. |
+
+- Entries arrive a few seconds late, because the plugin waits for Discord's audit log. Their time is when the change happened.
+- If temporary voice channels fill the log, choose their category as the **category to leave out**.
+- When a category's permissions change, the channels that follow it are not listed one by one.
+- Edited and deleted messages are not logged. Doppler's official **Moderation Essentials** can do that.
+- Threads, and roles or channels that only move to another position, are not logged. Members removed with Discord's Prune button show up as leaving.
+- Changes made while the bot is offline or the plugin is turned off are not logged.
+
+Server Log stores nothing itself. Everything it notes is in the log channel, where you can delete it.
 
 ## Development
 
