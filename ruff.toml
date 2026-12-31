@@ -1,0 +1,13 @@
+target-version = "py311"
+line-length = 120
+extend-exclude = [".bot", ".reference", "template"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "S"]
+
+[lint.per-file-ignores]
+"tests/*" = ["S"]
+"scripts/*" = ["S603", "S607"]
+
+[lint.isort]
+known-first-party = ["dopplerbot"]

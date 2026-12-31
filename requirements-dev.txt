@@ -1,0 +1,5 @@
+# Doppler's own requirements come from the pinned checkout:
+#   pip install -r .bot/requirements.txt -r requirements-dev.txt
+pytest>=8.3
+pytest-asyncio>=0.24
+ruff>=0.9
