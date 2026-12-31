@@ -51,6 +51,18 @@
       "services": []
     },
     {
+      "id": "socialalerts",
+      "name": "Social Alerts",
+      "version": "1.0.0",
+      "api_version": "2.1",
+      "description": "Announces new videos, streams, posts, episodes and game updates from YouTube, Twitch, Kick, Bluesky, X, Steam, podcasts and RSS feeds.",
+      "author": "Hira",
+      "icon": "📣",
+      "requirements": [],
+      "path": "socialalerts",
+      "services": []
+    },
+    {
       "id": "tickets",
       "name": "Tickets",
       "version": "1.2.0",

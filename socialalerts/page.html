@@ -1,0 +1,719 @@
+<!-- Runs in a sandboxed frame. It reaches the plugin only through window.doppler. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Alerts</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 12px; background: #1e1f22; color: #dbdee1; font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+p { margin: 0; }
+.bar, .head, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar, .head { justify-content: space-between; }
+.bar { margin-bottom: 12px; }
+.tabs { display: flex; gap: 4px; padding: 4px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; }
+.card { background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+.head { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid #3f4147; }
+h2, label { margin: 0; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.hint { color: #a3a8b0; font-size: 12px; }
+input, select, textarea { width: 100%; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+textarea { min-height: 90px; resize: vertical; }
+input[type=color] { width: 56px; height: 36px; padding: 3px; }
+button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #35373c; }
+button.primary, .tabs [aria-selected=true] { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+button.primary:hover:not(:disabled) { background: #4338ca; }
+button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+button.danger:hover:not(:disabled) { background: #991b1b; }
+.tabs button { border-color: transparent; background: transparent; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.notice { padding: 10px 12px; margin-top: 8px; border-left: 3px solid; background: #1e1f22; border-radius: 4px; overflow-wrap: anywhere; }
+.notice.error { border-color: #f87171; }
+.notice.warning { border-color: #fbbf24; }
+.notice.good { border-color: #4ade80; }
+.actions .grow { flex: 1 1 180px; min-width: 0; }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.field { margin-bottom: 12px; }
+.message { display: flex; gap: 12px; padding: 12px; background: #313338; border-radius: 6px; }
+.avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #4f46e5; color: #fff; display: grid; place-items: center; font-weight: 700; object-fit: cover; }
+.message > div:last-child { min-width: 0; flex: 1; }
+.app { padding: 1px 5px; margin-left: 4px; border-radius: 3px; background: #4f46e5; color: #fff; font-size: 10px; font-weight: 700; }
+.embed { padding: 10px 14px; margin-top: 4px; background: #2b2d31; border-left: 4px solid; border-radius: 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.embed strong { display: block; color: #fff; }
+.embed > strong { font-size: 15px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.buttons span { max-width: 100%; padding: 6px 14px; background: #248046; color: #fff; border-radius: 4px; font-weight: 600; overflow-wrap: anywhere; }
+.setting + .setting { margin-top: 16px; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; cursor: pointer; }
+input[type=number] { max-width: 160px; }
+.setting label { display: block; margin-bottom: 4px; }
+.setting label.check { display: flex; }
+#settings-actions { margin-top: 16px; }
+#settings-offline { margin-bottom: 16px; }
+#message { position: sticky; bottom: 8px; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; font-weight: 600; text-align: center; }
+#message.error { border-color: #f87171; color: #fca5a5; }
+#message.success { border-color: #4ade80; color: #86efac; }
+#message.warning { border-color: #fbbf24; color: #fcd34d; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.tiles button { display: flex; align-items: center; gap: 8px; padding: 10px 12px; text-align: left; }
+.tiles small { display: block; color: #a3a8b0; font-size: 11px; font-weight: 400; }
+.dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.row { display: flex; justify-content: space-between; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; margin-bottom: 8px; text-align: left; font-weight: 400; }
+.row .what { display: flex; gap: 10px; align-items: center; min-width: 0; overflow-wrap: anywhere; }
+.row b { color: #fff; }
+.row small { display: block; color: #a3a8b0; font-size: 12px; }
+.badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #3f4147; color: #dbdee1; }
+.badge.good { background: #14532d; color: #bbf7d0; }
+.badge.bad { background: #713f12; color: #fef08a; }
+.badge.live { background: #991b1b; color: #fecaca; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.sticky { position: sticky; top: 12px; }
+.content { white-space: pre-wrap; overflow-wrap: anywhere; }
+.mention { padding: 0 2px; border-radius: 3px; background: #3c4270; color: #c9cdfb; }
+.link { color: #7cc0ff; }
+.embed .author { color: #dbdee1; font-size: 12px; font-weight: 600; }
+.embed .link { display: block; font-size: 15px; font-weight: 700; }
+.embed .picture { display: grid; place-items: center; height: 110px; margin-top: 8px; background: #1e1f22; border-radius: 4px; color: #a3a8b0; font-size: 12px; }
+.embed .foot { margin-top: 6px; color: #a3a8b0; font-size: 11px; }
+.url { user-select: all; overflow-wrap: anywhere; }
+.key + .key { margin-top: 12px; }
+.connection p { margin-bottom: 12px; }
+@media (max-width: 700px) {
+  .editor { grid-template-columns: minmax(0, 1fr); }
+  .sticky { position: static; }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="tabs" role="tablist" aria-label="Social Alerts sections">
+    <button type="button" role="tab" id="tab-alerts" aria-controls="view-alerts" aria-selected="true">Alerts</button>
+    <button type="button" role="tab" id="tab-connections" aria-controls="view-connections" aria-selected="false" tabindex="-1">Connections</button>
+    <button type="button" role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1">Settings</button>
+  </div>
+  <button type="button" id="refresh">Refresh</button>
+</div>
+
+<div id="view-alerts" role="tabpanel" aria-labelledby="tab-alerts">
+  <p id="alerts-state" class="card">Loading…</p>
+  <p id="offline" class="notice warning" style="margin: 0 0 12px" hidden>The bot is not connected to Discord yet, so nothing can be added or changed. Use Refresh in a moment.</p>
+  <div id="overview" hidden>
+    <div class="card">
+      <div class="head"><h2>Follow something new</h2></div>
+      <div class="tiles" id="tiles"></div>
+      <p id="full" class="hint" style="margin-top: 12px" hidden></p>
+    </div>
+    <div class="card">
+      <div class="head"><h2>You follow</h2><span id="count" class="hint"></span></div>
+      <div id="list"></div>
+    </div>
+  </div>
+
+  <div id="editor" hidden>
+    <div class="bar"><button type="button" id="back">← All alerts</button><span id="status" class="hint" role="status"></span></div>
+    <p id="problem" class="notice error" style="margin: 0 0 12px" hidden></p>
+    <div class="editor">
+      <div>
+        <div class="card">
+          <div class="head"><h2 id="editor-title"></h2></div>
+          <div id="link-field" class="field"><label for="link">Address</label>
+            <input id="link" autocomplete="off" aria-describedby="link-hint"><p id="link-hint" class="hint"></p></div>
+          <p id="followed" class="field"><span class="hint">Follows </span><span id="followed-url" class="url"></span></p>
+          <div class="pair field">
+            <div><label for="channel">Announce in</label><select id="channel"></select></div>
+            <div><label for="mention">Notify</label><select id="mention"></select></div>
+          </div>
+          <p id="mention-hint" class="notice warning" style="margin: 0 0 12px" hidden></p>
+          <div class="field" id="extras-field"><label class="check"><input type="checkbox" id="extras"><span id="extras-label"></span></label></div>
+          <div id="enabled-field"><label class="check"><input type="checkbox" id="enabled">On</label>
+            <p class="hint">While this is off, new posts are skipped. They are not announced later.</p></div>
+        </div>
+        <div class="card">
+          <div class="head"><h2>Message</h2><button type="button" id="reset">Use the standard text</button></div>
+          <div class="field"><label for="text">Text</label><textarea id="text" aria-describedby="text-hint"></textarea>
+            <p id="text-hint" class="hint"></p></div>
+          <label for="style">Below the text</label>
+          <select id="style">
+            <option value="card">A card with title, text and picture</option>
+            <option value="link">Discord's own preview of the link</option>
+          </select>
+        </div>
+      </div>
+      <div class="sticky">
+        <div class="card">
+          <div class="head"><h2>Preview</h2><span class="hint">With sample text</span></div>
+          <div class="message">
+            <div id="avatar" class="avatar" aria-hidden="true">D</div>
+            <div>
+              <b id="bot-name">Doppler</b><span class="app">APP</span>
+              <div class="content" id="preview"></div>
+              <div class="embed" id="embed"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="actions">
+            <button type="button" id="save" class="primary">Save</button>
+            <button type="button" id="test">Post the newest now</button>
+            <button type="button" id="delete" class="danger">Delete</button>
+          </div>
+          <p id="save-hint" class="hint" style="margin-top: 8px"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="view-connections" role="tabpanel" aria-labelledby="tab-connections" hidden>
+  <p id="connections-state" class="card">Loading…</p>
+  <div id="connections"></div>
+</div>
+
+<div id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+  <p id="settings-state" class="card">Loading…</p>
+  <div class="card" id="settings-form" hidden>
+    <p id="settings-offline" class="hint" hidden>The bot is not connected to Discord, so channels and roles cannot be changed right now.</p>
+    <div id="settings-fields"></div>
+    <div class="actions" id="settings-actions">
+      <button type="button" id="settings-save" class="primary" data-off="1">Save settings</button>
+      <span id="settings-status" class="hint" role="status"></span>
+    </div>
+  </div>
+</div>
+
+<p id="message" role="status" aria-live="polite" hidden></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let busy = false;
+let view = 'alerts';
+let bot = { name: 'Doppler', avatar: null };
+let data = null;          // the server's last answer: platforms, alerts and limits
+let options = { channels: [], roles: [] };
+let draft = null;         // the alert being edited, or null while the list is shown
+let savedDraft = '';      // JSON of its last saved version, to spot unsaved changes
+let connections = [];     // the platforms with keys, as the server last described them
+let settings = [];        // the settings as the server last described them
+let savedSettings = {};   // their saved values, to spot unsaved changes
+
+// ------------------------------------------------------------------ helpers
+
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name === 'text') node.textContent = value;
+    else if (name === 'on') for (const [event, handler] of Object.entries(value)) node.addEventListener(event, handler);
+    else if (name in node) node[name] = value;
+    else node.setAttribute(name, value);
+  }
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+
+function button(text, handler, className = '') {
+  return el('button', { type: 'button', text, className, on: { click: handler } });
+}
+
+let messageTimer;
+function say(text, kind = 'success') {
+  clearTimeout(messageTimer);
+  $('message').hidden = !text;
+  $('message').textContent = text;
+  $('message').className = kind;
+  if (kind === 'success') messageTimer = setTimeout(() => { $('message').hidden = true; }, 6000);
+}
+
+// Buttons whose state depends on something other than a running request.
+function updateControls() {
+  document.querySelectorAll('button, select, .setting input, .setting textarea, #link, #enabled, #extras, .key input').forEach((control) => {
+    control.disabled = busy || control.dataset.off === '1';
+  });
+}
+
+function setOff(control, off) {
+  control.dataset.off = off ? '1' : '';
+  updateControls();
+}
+
+// One request at a time, with the controls off until it finishes.
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  const focused = document.activeElement;
+  updateControls();
+  try {
+    await task();
+  } catch (error) {
+    say(error.message, 'error');
+  } finally {
+    busy = false;
+    updateControls();
+    // A disabled button loses focus, which would strand keyboard users.
+    if (focused !== document.body && focused?.isConnected && document.activeElement === document.body) focused.focus();
+  }
+}
+
+// ------------------------------------------------------------------- alerts
+
+const isDirty = () => draft !== null && JSON.stringify(draft) !== savedDraft;
+const stored = () => data?.alerts.find((alert) => alert.id === draft?.id);
+const platformOf = (alert) => data.platforms.find((platform) => platform.id === alert.platform);
+const dot = (platform) => el('span', { className: 'dot', style: `background: ${platform.colour}`, 'aria-hidden': 'true' });
+
+async function loadAlerts() {
+  const [overview, choices, identity] = await Promise.allSettled([
+    doppler.call('GET', '/overview'), doppler.call('GET', '/options'), doppler.bot(),
+  ]);
+  if (identity.status === 'fulfilled') {
+    bot = { name: identity.value.global_name || identity.value.username || 'Doppler', avatar: identity.value.avatar_url };
+  }
+  drawBot();
+  // Without a connection to Discord there are no channels, but the list still shows.
+  const failed = [overview, choices].find((result) => result.status === 'rejected');
+  if (overview.status === 'rejected' || (failed && overview.value.connected)) {
+    data = null;
+    $('overview').hidden = $('editor').hidden = $('offline').hidden = true;
+    $('alerts-state').hidden = false;
+    $('alerts-state').textContent = 'The alerts could not be loaded. Use Refresh to try again.';
+    throw failed.reason;
+  }
+  data = overview.value;
+  options = choices.status === 'fulfilled' ? choices.value : { channels: [], roles: [] };
+  $('alerts-state').hidden = true;
+  $('offline').hidden = data.connected;
+  if (draft?.id && stored() && data.connected) edit(stored());
+  else showList();
+}
+
+function showList() {
+  draft = null;
+  $('editor').hidden = true;
+  $('overview').hidden = false;
+  const full = data.alerts.length >= data.limits.alerts;
+  $('full').hidden = !full;
+  $('full').textContent = `You follow ${data.limits.alerts} accounts, which is the most there can be. Delete one to add another.`;
+  $('tiles').replaceChildren(...data.platforms.map((platform) => {
+    const node = button('', () => start(platform));
+    node.append(dot(platform), el('span', {}, platform.name, platform.usable ? null : el('small', { text: 'Needs a key' })));
+    node.dataset.off = full || !data.connected ? '1' : '';
+    return node;
+  }));
+  $('count').textContent = data.alerts.length ? `${data.alerts.length} of ${data.limits.alerts}` : '';
+  $('list').replaceChildren(...(data.alerts.length ? data.alerts.map(listRow)
+    : [el('p', { className: 'hint', text: 'Nothing yet. Choose a platform above to follow the first account.' })]));
+  updateControls();
+}
+
+function listRow(alert) {
+  const platform = platformOf(alert);
+  const [text, kind] = !alert.enabled ? ['Off', ''] : alert.problem ? ['Needs attention', 'bad']
+    : alert.live ? ['Live now', 'live'] : alert.ready ? ['On', 'good'] : ['First check soon', ''];
+  const place = alert.channel_name ? `#${alert.channel_name}` : 'unknown channel';
+  const node = el('button', { type: 'button', className: 'row', on: { click: () => { say(''); edit(alert); } } },
+    el('span', { className: 'what' }, dot(platform),
+      el('span', {}, el('b', { text: alert.name }), el('small', { text: `${platform.name} · ${place}` }),
+        alert.problem ? el('small', { text: alert.problem }) : null)),
+    el('span', { className: `badge ${kind}`, text }));
+  node.dataset.off = data.connected ? '' : '1';
+  return node;
+}
+
+async function start(platform) {
+  say('');
+  if (!platform.usable) {
+    await show('connections');
+    say(`${platform.name} needs a key first.`, 'warning');
+    return;
+  }
+  draft = {
+    id: null, platform: platform.id, link: '', channel_id: '', mention: 'none', style: platform.style,
+    text: platform.text, extras: platform.extras_default, enabled: true,
+  };
+  savedDraft = JSON.stringify(draft);
+  drawEditor();
+}
+
+function edit(alert) {
+  const { id, platform, channel_id, mention, style, text, extras, enabled } = alert;
+  draft = { id, platform, link: '', channel_id, mention, style, text, extras, enabled };
+  savedDraft = JSON.stringify(draft);
+  drawEditor();
+}
+
+function drawEditor() {
+  const platform = platformOf(draft);
+  const current = stored();
+  $('overview').hidden = true;
+  $('editor').hidden = false;
+  $('editor-title').textContent = current ? current.name : `Follow: ${platform.name}`;
+  $('problem').hidden = !current?.problem;
+  $('problem').textContent = current?.problem ? `Needs attention: ${current.problem}` : '';
+  $('link-field').hidden = Boolean(current);
+  $('followed').hidden = !current;
+  $('followed-url').textContent = current?.url || '';
+  $('link').value = draft.link;
+  $('link').maxLength = data.limits.link;
+  $('link').placeholder = platform.placeholder;
+  $('link-hint').textContent = platform.help;
+  $('text').value = draft.text;
+  $('text').maxLength = data.limits.text;
+  $('text-hint').textContent = `Filled in for you: {name}, {title}, {url}${platform.live ? ', {game}' : ''}.`;
+  $('style').value = draft.style;
+  $('extras-field').hidden = !platform.extras;
+  $('extras-label').textContent = platform.extras || '';
+  $('extras').checked = draft.extras;
+  $('enabled-field').hidden = !current;
+  $('enabled').checked = draft.enabled;
+  $('test').hidden = $('delete').hidden = !current;
+  $('test').textContent = platform.live ? 'Post a sample now' : 'Post the newest now';
+  $('save').textContent = current ? 'Save' : 'Follow';
+  drawChoices();
+  drawPreview();
+}
+
+function drawChoices() {
+  const group = (channel) => (channel.category ? ` (${channel.category})` : '');
+  const channels = options.channels.map((channel) => el('option', {
+    value: channel.id, disabled: channel.missing.length > 0,
+    text: `#${channel.name}${group(channel)}${channel.missing.length ? ` – the bot needs ${channel.missing.join(', ')}` : ''}`,
+  }));
+  if (draft.channel_id && !options.channels.some((channel) => channel.id === draft.channel_id)) {
+    channels.unshift(el('option', { value: draft.channel_id, text: 'A deleted or hidden channel' }));
+  }
+  $('channel').replaceChildren(
+    el('option', { value: '', text: options.channels.length ? 'Choose a channel' : 'No text channels available' }), ...channels);
+  $('channel').value = draft.channel_id;
+
+  const roles = options.roles.map((role) => el('option', { value: role.id, text: `@${role.name}` }));
+  if (/^\d+$/.test(draft.mention) && !options.roles.some((role) => role.id === draft.mention)) {
+    roles.unshift(el('option', { value: draft.mention, text: 'A deleted role' }));
+  }
+  $('mention').replaceChildren(
+    el('option', { value: 'none', text: 'Nobody' }), el('option', { value: 'everyone', text: '@everyone' }),
+    el('option', { value: 'here', text: '@here (only who is online)' }), ...roles);
+  $('mention').value = draft.mention;
+}
+
+// The text with its placeholders filled in. **Bold** is shown, other formatting stays as typed.
+function filled(platform) {
+  const { sample } = platform;
+  const values = { name: stored()?.name || 'Robin', title: sample.title, url: sample.url, game: sample.game || 'something' };
+  let text = draft.text.trim();
+  if (draft.style === 'link' && !text.includes('{url}')) text += '\n{url}';
+  return text.split(/(\*\*.+?\*\*)/s).map((part) => {
+    const bold = /^\*\*(.+)\*\*$/s.exec(part);
+    const node = el(bold ? 'b' : 'span');
+    for (const piece of (bold ? bold[1] : part).split(/(\{(?:name|title|url|game)\})/)) {
+      const key = /^\{(\w+)\}$/.exec(piece)?.[1];
+      node.append(key === 'url' ? el('span', { className: 'link', text: values.url }) : key in values ? values[key] : piece);
+    }
+    return node;
+  });
+}
+
+function drawPreview() {
+  const platform = platformOf(draft);
+  const { sample } = platform;
+  const role = options.roles.find((item) => item.id === draft.mention);
+  const who = { none: '', everyone: '@everyone', here: '@here' }[draft.mention] ?? `@${role?.name || 'deleted role'}`;
+  $('preview').replaceChildren(...(who ? [el('span', { className: 'mention', text: who }), ' '] : []), ...filled(platform));
+  $('embed').style.borderColor = platform.colour;
+  $('embed').replaceChildren(...(draft.style === 'card' ? [
+    el('div', { className: 'author', text: stored()?.name || 'Robin' }), el('span', { className: 'link', text: sample.title }),
+    ...(sample.game ? [el('div', {}, el('strong', { text: 'Playing' }), sample.game)] : []),
+    el('div', { className: 'picture', text: 'Picture, if there is one' }), el('div', { className: 'foot', text: platform.name }),
+  ] : [el('div', { className: 'picture', style: 'margin: 0', text: 'Preview of the link, made by Discord' })]));
+  $('bot-name').textContent = bot.name;
+  $('mention-hint').hidden = !role || role.mentionable;
+  $('mention-hint').textContent = role && !role.mentionable
+    ? `Nobody would be notified. Make @${role.name} mentionable, or give the bot Mention Everyone.` : '';
+  drawStatus();
+}
+
+function drawStatus() {
+  const dirty = isDirty();
+  $('status').textContent = !draft.id ? 'Not saved yet' : dirty ? 'Unsaved changes' : 'Saved';
+  const missing = !draft.id && !draft.link.trim() ? 'Enter the address.' : !draft.channel_id ? 'Choose a channel.' : '';
+  $('save-hint').textContent = missing || (draft.id
+    ? 'Posting now uses the saved version and notifies nobody.' : 'Only posts from now on are announced.');
+  setOff($('save'), Boolean(missing) || (draft.id !== null && !dirty));
+  setOff($('test'), dirty);
+}
+
+function drawBot() {
+  const initial = el('div', { id: 'avatar', className: 'avatar', text: [...bot.name][0] || 'D', 'aria-hidden': 'true' });
+  if (!bot.avatar) {
+    $('avatar').replaceWith(initial);
+    return;
+  }
+  $('avatar').replaceWith(el('img', {
+    id: 'avatar', className: 'avatar', alt: '', src: bot.avatar, on: { error: () => $('avatar').replaceWith(initial) },
+  }));
+}
+
+function save() {
+  if ($('save').disabled) return;
+  run(async () => {
+    const { id, platform, link, ...alert } = draft;
+    const added = id === null;
+    const result = await doppler.call('POST', '/alerts/save', added ? { id, platform, link, alert } : { id, alert });
+    if (added) draft = null;
+    else savedDraft = JSON.stringify(draft);
+    await loadAlerts();
+    say(added ? `You now follow ${result.name}. What it posts from now on is announced.` : 'Saved.');
+  });
+}
+
+for (const key of ['link', 'text']) {
+  $(key).addEventListener('input', (event) => { draft[key] = event.target.value; drawPreview(); });
+}
+for (const key of ['channel', 'mention', 'style']) {
+  $(key).addEventListener('change', (event) => {
+    draft[key === 'channel' ? 'channel_id' : key] = event.target.value;
+    drawPreview();
+  });
+}
+for (const key of ['extras', 'enabled']) {
+  $(key).addEventListener('change', (event) => { draft[key] = event.target.checked; drawStatus(); });
+}
+$('link').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) save(); });
+$('reset').addEventListener('click', () => {
+  draft.text = $('text').value = platformOf(draft).text;
+  drawPreview();
+});
+$('back').addEventListener('click', () => {
+  if (isDirty() && !confirm('Discard your unsaved changes?')) return;
+  say('');
+  showList();
+});
+$('save').addEventListener('click', save);
+$('test').addEventListener('click', () => {
+  if (!confirm('Post this in the channel now? Members can see it, but nobody is notified.')) return;
+  run(async () => { say((await doppler.call('POST', '/alerts/test', { id: draft.id })).message); });
+});
+$('delete').addEventListener('click', () => {
+  if (!confirm(`Stop following ${stored()?.name}? Messages that are already posted stay.`)) return;
+  run(async () => {
+    await doppler.call('POST', '/alerts/delete', { id: draft.id });
+    draft = null;
+    await loadAlerts();
+    say('Deleted.');
+  });
+});
+
+// -------------------------------------------------------------- connections
+
+const keyInputs = () => [...document.querySelectorAll('.key input')];
+const keysDirty = () => keyInputs().some((input) => input.value !== '');
+
+function connectionCard(platform) {
+  const inputs = platform.keys.map((key) => el('input', {
+    id: `key-${key.id}`, type: 'password', autocomplete: 'off', maxLength: 500,
+    placeholder: platform.connected ? 'Saved. Enter a new one to replace it' : '',
+    on: { keydown: (event) => { if (event.key === 'Enter' && !event.isComposing) connect(platform, inputs); } },
+  }));
+  const state = platform.connected ? ['Connected', 'good'] : platform.needed ? ['Not connected', ''] : ['Optional', ''];
+  const remove = button('Remove', () => disconnect(platform));
+  remove.hidden = !platform.connected;
+  remove.setAttribute('aria-label', `Remove the key for ${platform.name}`);
+  const store = button('Check and save', () => connect(platform, inputs), 'primary');
+  store.setAttribute('aria-label', `Check and save the key for ${platform.name}`);
+  return el('div', { className: 'card connection' },
+    el('div', { className: 'head' }, el('h2', { text: platform.name }), el('span', { className: `badge ${state[1]}`, text: state[0] })),
+    el('p', { text: platform.help }),
+    ...platform.keys.map((key, index) => el('div', { className: 'key' }, el('label', { htmlFor: `key-${key.id}`, text: key.label }), inputs[index])),
+    el('div', { className: 'actions', style: 'margin-top: 12px' }, store, remove));
+}
+
+function drawConnections() {
+  // Keep what is being typed for another platform.
+  const typed = Object.fromEntries(keyInputs().map((input) => [input.id, input.value]));
+  $('connections').replaceChildren(
+    el('p', { className: 'hint', style: 'margin-bottom: 12px', text: 'Bluesky, Steam, podcasts and RSS feeds need nothing. Keys are stored with the bot and are never shown here again.' }),
+    ...connections.map(connectionCard));
+  for (const input of keyInputs()) input.value = typed[input.id] || '';
+  updateControls();
+}
+
+async function loadConnections() {
+  try {
+    connections = (await doppler.call('GET', '/connections')).platforms;
+  } catch (error) {
+    $('connections').replaceChildren();
+    $('connections-state').hidden = false;
+    $('connections-state').textContent = 'The connections could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  $('connections-state').hidden = true;
+  $('connections').replaceChildren();
+  drawConnections();
+}
+
+function connect(platform, inputs) {
+  const empty = inputs.find((input) => !input.value.trim());
+  if (empty) {
+    say('Fill in every field first.', 'error');
+    empty.focus();
+    return;
+  }
+  run(async () => {
+    const keys = Object.fromEntries(platform.keys.map((key, index) => [key.id, inputs[index].value]));
+    const result = await doppler.call('PUT', '/connections', { platform: platform.id, keys });
+    for (const input of inputs) input.value = '';
+    connections = result.platforms;
+    drawConnections();
+    say(result.warning || `${platform.name} is connected.`, result.warning ? 'warning' : 'success');
+  });
+}
+
+function disconnect(platform) {
+  const effect = platform.needed ? 'Its alerts stop until you add one again.' : 'Alerts then depend on the public feeds.';
+  if (!confirm(`Remove the key for ${platform.name}? ${effect}`)) return;
+  run(async () => {
+    connections = (await doppler.call('POST', '/connections/delete', { platform: platform.id })).platforms;
+    drawConnections();
+    say('Removed.');
+  });
+}
+
+// ----------------------------------------------------------------- settings
+
+function settingValue(field) {
+  const control = $(`setting-${field.key}`);
+  if (field.type === 'bool') return control.checked;
+  if (field.type === 'int') return control.value === '' ? null : Number(control.value);
+  return control.value;
+}
+
+// Only what was changed is sent, so a deleted channel does not get in the way of the rest.
+function changedSettings() {
+  return Object.fromEntries(settings.map((field) => [field.key, settingValue(field)])
+    .filter(([key, value]) => value !== savedSettings[key]));
+}
+
+const settingsDirty = () => Object.keys(changedSettings()).length > 0;
+
+function settingChoices(field) {
+  const options = field.choices.map((choice) => [choice.group || '', el('option', { value: choice.value, text: choice.label })]);
+  const nodes = [];
+  for (const [group, option] of options) {
+    const last = nodes.at(-1);
+    if (!group) nodes.push(option);
+    else if (last?.label === group && last.tagName === 'OPTGROUP') last.append(option);
+    else nodes.push(el('optgroup', { label: group }, option));
+  }
+  return nodes;
+}
+
+function drawSetting(field, connected) {
+  const id = `setting-${field.key}`;
+  const hint = el('p', { className: 'hint', id: `${id}-hint`, text: field.description });
+  const options = { id, 'aria-describedby': hint.id };
+  if (field.type === 'bool') {
+    const box = el('input', { ...options, type: 'checkbox', checked: field.value });
+    return el('div', { className: 'setting' }, el('label', { className: 'check' }, box, field.label), hint);
+  }
+  let control;
+  if (field.choices) {
+    control = el('select', options, ...settingChoices(field));
+    control.dataset.off = !connected && field.type !== 'select' ? '1' : '';
+  } else if (field.type === 'text') {
+    control = el('textarea', options);
+  } else {
+    control = el('input', { ...options, autocomplete: 'off', type: field.type === 'int' ? 'number' : 'text' });
+    if (field.type === 'int') for (const limit of ['min', 'max']) if (field[limit] !== null) control[limit] = field[limit];
+  }
+  control.value = field.value;
+  return el('div', { className: 'setting' }, el('label', { htmlFor: id, text: field.label }), control, hint);
+}
+
+function drawSettingsStatus() {
+  const dirty = settingsDirty();
+  $('settings-status').textContent = dirty ? 'Unsaved changes' : '';
+  setOff($('settings-save'), !dirty);
+}
+
+function useSettings(data) {
+  settings = data.fields;
+  $('settings-fields').replaceChildren(...settings.map((field) => drawSetting(field, data.connected)));
+  savedSettings = Object.fromEntries(settings.map((field) => [field.key, settingValue(field)]));
+  $('settings-offline').hidden = data.connected;
+  drawSettingsStatus();
+}
+
+async function loadSettings() {
+  let data;
+  try {
+    data = await doppler.call('GET', '/settings');
+  } catch (error) {
+    settings = [];
+    $('settings-form').hidden = true;
+    $('settings-state').hidden = false;
+    $('settings-state').textContent = 'The settings could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  $('settings-state').hidden = true;
+  $('settings-form').hidden = false;
+  useSettings(data);
+}
+
+function saveSettings() {
+  const values = changedSettings();
+  if (busy || !Object.keys(values).length) return;
+  run(async () => {
+    const data = await doppler.call('PUT', '/settings', { values });
+    useSettings(data);
+    say('Settings saved.');
+  });
+}
+
+$('settings-fields').addEventListener('input', drawSettingsStatus);
+$('settings-fields').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing && event.target.tagName === 'INPUT') saveSettings();
+});
+$('settings-save').addEventListener('click', saveSettings);
+
+// --------------------------------------------------------------------- page
+
+const LOADERS = { alerts: loadAlerts, connections: loadConnections, settings: loadSettings };
+const DIRTY = { alerts: isDirty, connections: keysDirty, settings: settingsDirty };
+
+const load = (name) => run(LOADERS[name]);
+
+function show(name) {
+  if (busy) return undefined;
+  view = name;
+  for (const other of Object.keys(LOADERS)) {
+    const selected = other === name;
+    $(`view-${other}`).hidden = !selected;
+    $(`tab-${other}`).setAttribute('aria-selected', String(selected));
+    $(`tab-${other}`).tabIndex = selected ? 0 : -1;
+  }
+  say('');
+  // Unsaved edits must stay.
+  return DIRTY[name]() ? undefined : load(name);
+}
+
+for (const name of Object.keys(LOADERS)) $(`tab-${name}`).addEventListener('click', () => show(name));
+document.querySelector('.tabs').addEventListener('keydown', (event) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!step || busy) return;
+  const names = Object.keys(LOADERS);
+  const name = names[(names.indexOf(view) + step + names.length) % names.length];
+  $(`tab-${name}`).focus();
+  show(name);
+});
+$('refresh').addEventListener('click', () => {
+  if (DIRTY[view]() && !confirm('Discard your unsaved changes?')) return;
+  if (view === 'alerts' && !draft?.id) draft = null;
+  say('');
+  load(view);
+});
+load('alerts');
+</script>
+</body>
+</html>
