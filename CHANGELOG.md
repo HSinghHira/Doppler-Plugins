@@ -11,6 +11,14 @@ Versions belong to each plugin, not to the repository.
 - An optional limit on the roles a member can have from a panel. A limit of 1 swaps them.
 - Never gives roles with staff permissions, and lets nobody choose before verification unless told to.
 
+## AutoMod
+
+### 1.0.0
+
+- Removes banned words, invites to other servers, spam, repeated messages and mass mentions, also in edited and forwarded messages.
+- Short notices to members, timeouts after repeated violations, and reports in a log channel.
+- `/automod status` shows the setup and problems, `/automod test` tries a text, and `/automod ignore` leaves out channels and categories.
+
 ## Welcome
 
 ### 1.0.0
