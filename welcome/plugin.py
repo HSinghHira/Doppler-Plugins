@@ -5,6 +5,7 @@ import asyncio
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
 from .cog import WelcomeCog
+from .endpoints import register
 from .service import WelcomeService
 
 PLACEHOLDERS = "You can use {mention}, {name}, {username}, {server} and {count}, and Discord's formatting."
@@ -52,17 +53,30 @@ class WelcomePlugin(Plugin):
                         "who left.",
         ),
         PluginSetting(
-            "style", SettingType.SELECT, default="card", label="Style",
-            choices=(("card", "Card with the member's picture"), ("text", "Plain text")),
-            description="For the welcome and goodbye channels. Private messages are always plain text.",
+            "style", SettingType.SELECT, default="image", label="Style",
+            choices=(
+                ("image", "Image card, as designed on the Welcome page"),
+                ("card", "Simple card with the member's picture"),
+                ("text", "Plain text"),
+            ),
+            description="An image card is posted below the message. Private messages are always plain text.",
         ),
         PluginSetting(
-            "card_color", SettingType.STRING, default="#4f46e5", label="Card colour",
+            "goodbye_style", SettingType.SELECT, default="same", label="Goodbye style",
+            choices=(
+                ("same", "Same as the welcome message"),
+                ("image", "Image card, as designed on the Welcome page"),
+                ("card", "Simple card with the member's picture"),
+                ("text", "Plain text"),
+            ),
+        ),
+        PluginSetting(
+            "card_color", SettingType.STRING, default="#4f46e5", label="Simple card: colour",
             description="A colour code such as #4f46e5.",
         ),
         PluginSetting(
-            "image_url", SettingType.STRING, default="", label="Welcome image",
-            description="Optional. An https:// address of an image, shown at the bottom of the welcome card.",
+            "image_url", SettingType.STRING, default="", label="Simple card: welcome image",
+            description="Optional. An https:// address of an image, shown at the bottom of the simple card.",
         ),
     )
 
@@ -73,6 +87,7 @@ class WelcomePlugin(Plugin):
             self.service = WelcomeService(self)
             await self.service.start()
             await self.ctx.add_cog(WelcomeCog(self.service))
+            register(self, self.service)
             self._background = asyncio.create_task(self.service.run(), name="welcome-background")
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which

@@ -19,6 +19,11 @@ def plain(name: str) -> str:
     return text.replace("/", "/\u200b")
 
 
+def fill_in(template: str, values: dict) -> str:
+    # In one go, so that a name such as "{server}" stays what it is.
+    return re.sub(r"\{(mention|name|username|server|count)\}", lambda found: values[found[1]], template)
+
+
 def fill(template: str, member) -> str:
     values = {
         "mention": member.mention,
@@ -27,9 +32,7 @@ def fill(template: str, member) -> str:
         "server": member.guild.name,
         "count": str(member.guild.member_count),
     }
-    # In one go, so that a name such as "{server}" stays what it is.
-    text = re.sub(r"\{(mention|name|username|server|count)\}", lambda found: values[found[1]], template)
-    return text.strip()[:MAX_LENGTH]
+    return fill_in(template, values).strip()[:MAX_LENGTH]
 
 
 def parse_color(text: str) -> int | None:

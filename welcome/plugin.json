@@ -1,13 +1,18 @@
 {
   "id": "welcome",
   "name": "Welcome",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "api_version": "2.1",
-  "description": "Welcomes new members when they join or once they are verified, and says goodbye when they leave.",
+  "description": "Welcomes new members with image cards you design on the dashboard, and says goodbye when they leave.",
   "author": "Hira",
   "icon": "👋",
   "entrypoint": "plugin.py",
   "homepage": "https://github.com/HSinghHira/Doppler-Plugins",
   "requirements": [],
-  "default_enabled": true
+  "default_enabled": true,
+  "page": {
+    "title": "Welcome",
+    "entry": "page.html",
+    "icon": "👋"
+  }
 }

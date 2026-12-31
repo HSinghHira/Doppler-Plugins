@@ -2,13 +2,16 @@
 
 import asyncio
 import functools
+import io
 import time
 from collections import deque
 from weakref import WeakValueDictionary
 
 import discord
 
-from .messages import MAX_LENGTH, compose, parse_color, usable_image
+from .cards import Cards
+from .errors import WelcomeError
+from .messages import MAX_LENGTH, compose, fill_in, parse_color, usable_image
 from .store import Store
 
 VERIFIER_ID = "verifier"
@@ -18,14 +21,6 @@ TOO_LATE = 24 * 60 * 60
 # Per minute, for each kind. During a raid the channel stays readable, and
 # whoever is removed before their turn is never announced.
 MAX_PER_MINUTE = 10
-
-
-class WelcomeError(Exception):
-    """An expected failure. The message is shown to whoever asked."""
-
-    def __init__(self, message: str):
-        super().__init__(message)
-        self.message = message
 
 
 class Limit:
@@ -60,7 +55,7 @@ def operation(method):
     @functools.wraps(method)
     async def wrapper(self, *args, **kwargs):
         if self.stopping:
-            raise WelcomeError("Welcome is restarting. Try again in a moment.")
+            raise WelcomeError("Welcome is restarting. Try again in a moment.", 503)
         self._running += 1
         self._idle.clear()
         try:
@@ -79,6 +74,7 @@ class WelcomeService:
         self.log = plugin.log
         self.settings = plugin.settings
         self.store = Store(plugin.ctx.db)
+        self.cards = Cards(self.store, plugin.ctx.data_dir, plugin.log)
         self.stopping = False
         self.failure: str | None = None  # Discord's last refusal, for the status.
         self._logged: str | None = None
@@ -117,7 +113,14 @@ class WelcomeService:
         return guild if guild is not None and guild.chunked else None
 
     @staticmethod
-    def _channel(guild, config: dict, kind: str) -> discord.TextChannel:
+    def _style(config: dict, kind: str) -> str:
+        """"image", "card" or "text"."""
+        if kind == "goodbye" and config["goodbye_style"] != "same":
+            return config["goodbye_style"]
+        return config["style"]
+
+    @classmethod
+    def _channel(cls, guild, config: dict, kind: str) -> discord.TextChannel:
         """Where to post, or a WelcomeError that says what is wrong."""
         channel = guild.get_channel(config[f"{kind}_channel_id"])
         if channel is None:
@@ -126,7 +129,10 @@ class WelcomeService:
             raise WelcomeError(f"The {kind} channel must be a normal text channel.")
         permissions = channel.permissions_for(guild.me)
         needed = [("view_channel", "View Channel"), ("send_messages", "Send Messages")]
-        if config["style"] != "text":
+        style = cls._style(config, kind)
+        if style == "image":
+            needed.append(("attach_files", "Attach Files"))
+        elif style == "card":
             needed.append(("embed_links", "Embed Links"))
         missing = [name for attribute, name in needed if not getattr(permissions, attribute)]
         if missing:
@@ -169,9 +175,9 @@ class WelcomeService:
         ):
             if len(config[key]) > MAX_LENGTH:
                 found.append(f"The {name} message is longer than {MAX_LENGTH} characters. The rest is cut off.")
-        if config["style"] != "text":
+        if "card" in (self._style(config, "welcome"), self._style(config, "goodbye")):
             if parse_color(config["card_color"]) is None:
-                found.append("The card colour is not a code such as #4f46e5, so the default colour is used.")
+                found.append("The simple card's colour is not a code such as #4f46e5, so the default colour is used.")
             if config["image_url"].strip() and not usable_image(config["image_url"].strip()):
                 found.append("The welcome image is not an https:// address, so it is left out.")
         if self._welcomes(config):
@@ -186,18 +192,28 @@ class WelcomeService:
 
     # ---------------------------------------------------------------- sending
 
-    @staticmethod
-    def _compose(config: dict, kind: str, member) -> dict:
-        welcome = kind == "welcome"
-        return compose(
-            config[f"{kind}_message"], member, card=config["style"] != "text", color=config["card_color"],
+    async def _compose(self, config: dict, kind: str, member) -> dict:
+        welcome, style = kind == "welcome", self._style(config, kind)
+        message = compose(
+            config[f"{kind}_message"], member, card=style == "card", color=config["card_color"],
             image=config["image_url"].strip() if welcome else "", ping=welcome and config["ping"],
         )
+        if style == "image":
+            try:
+                picture = await self.cards.for_member(kind, member)
+            except Exception:
+                # The words matter more than the picture.
+                self.log.exception("The %s card could not be drawn. Only its text is posted.", kind)
+            else:
+                message["file"] = discord.File(
+                    io.BytesIO(picture), f"{kind}.png", description=f"{kind.capitalize()} card for {member.name}"
+                )
+        return message
 
     async def _post(self, config: dict, kind: str, member):
         channel = self._channel(member.guild, config, kind)
         try:
-            await channel.send(**self._compose(config, kind, member))
+            await channel.send(**await self._compose(config, kind, member))
         except discord.Forbidden as error:
             self.failure = (
                 f"Discord did not allow the {kind} message in {channel.mention}. Check the bot's permissions there."
@@ -366,7 +382,7 @@ class WelcomeService:
         if self._welcomes(config):
             lines.append(f"**Newcomers not welcomed yet:** {await self.store.waiting()}")
         elif not self._posts(config, "goodbye"):
-            lines.append("⚠️ Nothing is posted yet. Choose a channel in Welcome's settings on the dashboard.")
+            lines.append("⚠️ Nothing is posted yet. Choose a channel for Welcome on the dashboard.")
         problems = self._problems(guild, config)
         if self.failure:
             problems.append(f"The last message failed: {self.failure}")
@@ -380,10 +396,63 @@ class WelcomeService:
         if key is None:
             raise WelcomeError("Choose one of the messages from the list.")
         if not config[key].strip():
-            raise WelcomeError("That message is empty. You can write it in Welcome's settings on the dashboard.")
+            raise WelcomeError("That message is empty. You can write it on the dashboard.")
         if kind == "private":
             message = compose(config[key], member, card=False, color="")
         else:
-            message = self._compose(config, kind, member)
+            message = await self._compose(config, kind, member)
         del message["allowed_mentions"]  # A preview notifies nobody.
         return message
+
+    # -------------------------------------------------------------- dashboard
+
+    @operation
+    async def overview(self) -> dict:
+        config = await self.settings.all()
+        guild = self.guild
+        return {
+            "connected": guild is not None,
+            "styles": {kind: self._style(config, kind) for kind in ("welcome", "goodbye")},
+            "on": {kind: self._posts(config, kind) for kind in ("welcome", "goodbye")},
+            "waiting": await self.store.waiting(),
+            "problems": self._problems(guild, config) if guild else [],
+            "failure": self.failure,
+        }
+
+    @operation
+    async def save_design(self, kind: str, raw) -> dict:
+        return await self.cards.save(kind, raw)
+
+    @operation
+    async def preview_design(
+        self, kind: str, raw, member_id: str, sample: str, name: str
+    ) -> tuple[bytes, str, str]:
+        """The picture, the characters it leaves out, and the text that is posted above it."""
+        member = None
+        if member_id:
+            known = self.guild.get_member(int(member_id)) if self.guild and member_id.isdecimal() else None
+            if known is None:
+                raise WelcomeError("That member is no longer here. Choose somebody else.", 404)
+            member = known
+        picture, left_out, values = await self.cards.preview(raw, self.guild, member, sample, name.strip())
+        template = (await self.settings.all())[f"{kind}_message"]
+        text = fill_in(template, {**values, "mention": f"@{values['name']}"})
+        return picture, left_out, text.strip()[:MAX_LENGTH]
+
+    def find_members(self, search: str) -> list[discord.Member]:
+        if self.guild is None:
+            raise WelcomeError("The bot is still connecting to Discord. Try again in a moment.", 503)
+        wanted = search.casefold()
+        found = [
+            member for member in self.guild.members
+            if not member.bot and (wanted in member.display_name.casefold() or wanted in member.name.casefold())
+        ]
+        return sorted(found, key=lambda member: member.display_name.casefold())
+
+    @operation
+    async def add_background(self, name: str, data: bytes) -> str:
+        return await self.cards.add_background(name, data)
+
+    @operation
+    async def remove_background(self, background: str):
+        await self.cards.remove_background(background)
