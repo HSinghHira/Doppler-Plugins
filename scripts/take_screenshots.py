@@ -29,6 +29,7 @@ PAGES = {
     "verifier": ("#tab-members", "text=Robin"),
     "welcome": (),
     "reactionroles": ("text=What is your gender?",),
+    "socialalerts": (),
 }
 WITHOUT_PAGE = ("autorole", "automod", "serverlog")
 

@@ -29,6 +29,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/reactionroles.png"><img src="docs/screenshots/reactionroles.png" width="440" alt="Reaction Roles preview"></a></td>
 </tr>
 <tr>
+<td><h3>📣 Social Alerts</h3><hr>Announces new videos, streams, posts, podcast episodes and game updates from YouTube, Twitch, Kick, Bluesky, X, Steam and any RSS feed.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-social-alerts"><b>Set up Social Alerts →</b></a></td>
+<td><a href="docs/screenshots/socialalerts.png"><img src="docs/screenshots/socialalerts.png" width="440" alt="Social Alerts preview"></a></td>
+</tr>
+<tr>
 <td><h3>📜 Server Log</h3><hr>Tells staff who joins and leaves, and which roles, names and channels change, with who did it.<br><br><sub>⚙️ Settings form and commands</sub><br><br><a href="#set-up-server-log"><b>Set up Server Log →</b></a></td>
 <td><a href="docs/screenshots/serverlog.png"><img src="docs/screenshots/serverlog.png" width="440" alt="Server Log preview"></a></td>
 </tr>
@@ -200,6 +204,48 @@ The same messages, called panels, can be made with commands, also when the sourc
 - Taking a role off a panel, deleting the panel or losing the verified role does not take roles away from members.
 
 Reaction Roles stores the messages and where they are posted. It stores nothing about members.
+
+## Set up Social Alerts
+
+1. Give the bot View Channel, Send Messages and Embed Links in the channels for the announcements. To notify @everyone, @here or a role that is not mentionable, it also needs Mention Everyone.
+2. On the **Social Alerts** page, open **Connections** and add keys for the platforms that need one. Each card there says where to get it.
+3. Open **Alerts**, choose a platform, paste the address of the account and choose a channel. The preview shows the message, which you can change.
+
+| Platform | Announces | Needs |
+|---|---|---|
+| YouTube | Videos, and Shorts if you like | Nothing, but a free API key makes it more reliable |
+| Twitch, Kick | Streams going live, with title and game | A free client ID and secret |
+| Bluesky | Posts, and reposts if you like. No replies. | Nothing |
+| X (Twitter) | Posts. No replies or reposts. | A bearer token and prepaid credits. X charged 0.005 US dollars per post read in October 2026. |
+| Game updates | News that a studio publishes on Steam | Nothing |
+| Podcasts | Episodes, from an Apple Podcasts page or an RSS feed | Nothing |
+| RSS and Atom | Anything with a feed, such as blogs and Mastodon (`https://server/@name.rss`) | Nothing |
+
+**What is missing:** these have no official way to follow somebody else's account with a small bot of your own, and plugins that read their websites instead break often:
+
+- **Reddit** ended its RSS feeds on 13 November 2026, accepts no new API users and closes the public API in March 2027.
+- **TikTok** only lets apps read the videos of people who sign in to them.
+- **Instagram** only offers this to a Facebook app linked to a professional Instagram account, and only for other professional accounts.
+
+If you run a service such as [RSSHub](https://github.com/DIYgod/RSSHub) that turns such pages into feeds, you can follow those as RSS. For a private address, turn on **Allow feeds from your own network** first.
+
+| Command | Who can use it |
+|---|---|
+| `/alerts list` | Manage Server. Shows what is followed, with its number, and any problems. |
+| `/alerts add` | Manage Server. Follows a link. The platform is recognised from the address, and anything unknown is read as a feed. |
+| `/alerts remove` | Manage Server. Stops following. |
+| `/alerts test` | Manage Server. Posts the newest item, or a sample for a channel that is not live, without notifying anybody. |
+
+- Only posts from after you added an account are announced. There can be 50 alerts.
+- Streams are checked every 2 minutes and everything else every 10. You can change both in the settings.
+- YouTube's public feeds often fail for an hour or so. Alerts then come late rather than never. Premieres and planned streams are announced when YouTube lists them, which can be before they start.
+- A stream that returns within 10 minutes is not announced again.
+- After the bot was offline, posts from the last 3 days are made up for, at most 5 per account.
+- Titles and names from other websites cannot notify anybody, add links or format the message.
+
+Without a trusted source there is no page. The commands still work, and the keys are in Doppler's own form.
+
+Social Alerts stores what you follow and the IDs of posts it has dealt with, which it forgets a month after they disappear from the platform. Keys are kept in Doppler's settings database; the page never shows them.
 
 ## Set up AutoMod
 

@@ -88,7 +88,13 @@ A page is one HTML file in an iframe with `sandbox="allow-scripts allow-modals"`
 - When buttons differ per message, a cog's `on_interaction` listener can answer them by `custom_id` instead of a registered view, as `reactionroles/` does. Call `view.stop()` before sending, so that discord.py does not listen as well.
 - Set `allowed_mentions` wherever user text is sent.
 - Handle `Forbidden`, `NotFound` and `HTTPException`, and name the missing permission.
-- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`, `automod`, `welcome`, `role-panel`, `serverlog`.
+- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`, `automod`, `welcome`, `role-panel`, `serverlog`, `alerts`.
+
+## Other websites
+
+- `socialalerts/web.py` is the example. Addresses that people enter must not reach private networks: check them while resolving names, follow redirects yourself, and limit the size. Doppler's own services are reachable from the bot.
+- Send keys in headers, not in addresses, and never log a request or an exception that holds one.
+- Keys are `SECRET` settings. A page may save them, but only ever learns whether they are set.
 
 ## Security
 

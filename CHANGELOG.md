@@ -2,6 +2,16 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Social Alerts
+
+### 1.0.0
+
+- Announces new videos from YouTube, streams on Twitch and Kick, posts on Bluesky and X, game news on Steam, podcast episodes and anything with an RSS or Atom feed.
+- Dashboard page to follow accounts, with a channel, a role to notify, a message of your own and a preview for each.
+- Keys for platforms that need one are checked when they are saved, and never shown again.
+- Posts are announced once, also after a restart, and tried again when a platform or Discord does not answer. Problems are shown next to the alert.
+- `/alerts list`, `add`, `remove` and `test`.
+
 ## Reaction Roles
 
 ### 1.1.0
