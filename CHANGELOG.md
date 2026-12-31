@@ -14,6 +14,14 @@ Versions belong to each plugin, not to the repository.
 
 ## Reaction Roles
 
+### 1.2.0
+
+- Emoji reactions, buttons and the dropdown menu are three visual options at the top of the editor, and one message can combine them.
+- A large image, a small picture in the corner and a footer, uploaded or from an address, all shown in the preview.
+- Each answer can give a role or take one away, also with `/role-panel add-role`.
+- New examples: continents, pronouns and platforms.
+- Messages from earlier versions keep working as they are.
+
 ### 1.1.0
 
 - Emoji reactions: members react to a message to get a role, and take the reaction back to lose it. With "Only one", a new reaction replaces the old one.

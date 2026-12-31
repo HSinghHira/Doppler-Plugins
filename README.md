@@ -184,10 +184,14 @@ Welcome stores the ID and join time of members who joined since it was installed
 1. In **Server Settings > Roles**, put the bot's own role above the roles members may choose, and give the bot Manage Roles.
 2. In the channel for the message, the bot needs View Channel, Send Messages and Embed Links. For emoji reactions it also needs Add Reactions, Read Message History and Manage Messages.
 3. Open the **Reaction Roles** page and pick an example, such as Gender, Notifications or Poll, or start empty.
-4. Give every answer an emoji, a text and a role. "New role with this name" creates the role for you. The preview shows what members will see.
-5. Choose a channel and press **Post**.
+4. Under **How members answer**, pick emoji reactions, buttons, a dropdown menu, or several of them for the same message.
+5. Give every answer an emoji, a text and a role. "New role with this name" creates the role for you. The preview shows what members will see.
+6. If you like, add a large image, a small picture in the corner and a footer. Uploaded pictures are stored with your bot, which then also needs Attach Files in the channel.
+7. Choose a channel and press **Post**.
 
-Members react with 👨 and get the Male role; taking the reaction back takes the role away. You can let them choose only one answer, in which case a new reaction replaces the old one. "No role, only count votes" makes an ordinary poll answer. Instead of reactions, a message can have a button for each role or a private dropdown menu.
+Members react with 👨 and get the Male role; taking the reaction back takes the role away. You can let them choose only one answer, in which case a new reaction replaces the old one. "No role, only count votes" makes an ordinary poll answer. An answer can also take a role away, such as 🔕 to lose Announcements; its reaction disappears again so that it can be used any time.
+
+If a message combines several ways to answer, they stay in step: whoever changes their role with a button loses the reaction that no longer fits. Answers without a role only work as reactions.
 
 **With Verifier:** on the page, open **Settings**, set **Who can choose roles** to "Only members with the role below" and choose Verifier's verified role as the **role they need**. While Verifier is installed, even if it is turned off, "Everyone on the server" lets nobody choose, so that nobody gets in unverified by accident. If you do want members to choose before verification, pick "Everyone on the server, also before verification" and still set the role they need: panels never hand that role out. If another plugin verifies your members, choose its role in the same way; Reaction Roles only recognises Verifier by itself.
 
@@ -203,13 +207,13 @@ The same messages, called panels, can be made with commands, also when the sourc
 | `/role-panel delete` | Deletes a panel and its message. Run it again with `confirm` to go ahead. |
 
 - All commands need Manage Roles, and staff can only add roles below their own highest role.
-- There can be 25 messages with up to 25 roles each, or 20 with emoji reactions. A posted message is updated when you save it.
+- There can be 25 messages with up to 25 roles each, or 20 with emoji reactions. Buttons together with a dropdown menu leave room for 24. A posted message is updated when you save it.
 - A reaction from somebody who may not choose roles yet disappears again. Reactions made while the bot is offline do nothing; members can take them back and react again.
-- Roles with staff permissions, such as Kick Members or Manage Messages, are never given. Permissions that a role has only in certain channels are not checked.
+- Roles with staff permissions, such as Kick Members or Manage Messages, are never given or taken away. Permissions that a role has only in certain channels are not checked.
 - Members who still have to accept the server's rules in Discord do that first.
 - Taking a role off a panel, deleting the panel or losing the verified role does not take roles away from members.
 
-Reaction Roles stores the messages and where they are posted. It stores nothing about members.
+Pictures, footers and combined ways to answer can only be set on the page. Reaction Roles stores the messages, their uploaded pictures and where they are posted. It stores nothing about members.
 
 ## Set up Social Alerts
 
