@@ -92,7 +92,7 @@ async def test_page_shows_and_saves_every_setting(tickets, verifier):
     status, body = await save(verifier, check="button", hold_without_avatar=True, verified_role_id=role)
     assert status == 200 and body["problems"] == 0
     config = await verifier.service.config()
-    assert not config["challenge"] and config["hold_without_avatar"]
+    assert config["check"] == "button" and config["hold_without_avatar"]
     assert config["verified_role_id"] == verifier.role.id
 
 
