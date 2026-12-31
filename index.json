@@ -27,6 +27,18 @@
       "services": []
     },
     {
+      "id": "reactionroles",
+      "name": "Reaction Roles",
+      "version": "1.0.0",
+      "api_version": "2.1",
+      "description": "Members pick their own roles from buttons or a dropdown menu.",
+      "author": "Hira",
+      "icon": "🎨",
+      "requirements": [],
+      "path": "reactionroles",
+      "services": []
+    },
+    {
       "id": "tickets",
       "name": "Tickets",
       "version": "1.0.0",
