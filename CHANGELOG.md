@@ -10,6 +10,15 @@ Versions belong to each plugin, not to the repository.
 - Short notices to members, timeouts after repeated violations, and reports in a log channel.
 - `/automod status` shows the setup and problems, `/automod test` tries a text, and `/automod ignore` leaves out channels and categories.
 
+## Welcome
+
+### 1.0.0
+
+- Welcome and goodbye messages in channels of your choice, as a card or plain text, and an optional private message.
+- Welcomes members when they join or once they have another role, such as Verifier's verified role. Whoever never gets in is not announced.
+- A limit per minute, so that a raid does not flood the channel, and names that cannot post links or notify anybody.
+- `/welcome status` shows the setup and problems, and `/welcome preview` shows a message without posting it.
+
 ## Auto Role
 
 ### 1.0.0
