@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Messages of plugins without a page</title>
+<!-- Drawn by take_screenshots.py. The wording is what the plugins write; keep it in step with their service.py. -->
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #1e1f22; color: #dbdee1; font: 17px/1.4 Inter, system-ui, sans-serif; }
+section { width: 960px; height: 600px; padding: 18px 28px; overflow: hidden; background: #313338;
+  display: flex; flex-direction: column; gap: 16px; }
+h2 { margin: 0 -28px; padding: 0 28px 12px; font-size: 18px; color: #f2f3f5; border-bottom: 1px solid #232428; }
+h2:not(:first-child) { padding-top: 14px; border-top: 1px solid #232428; }
+h2::before { content: "# "; color: #80848e; }
+.message { display: grid; grid-template-columns: 44px 1fr; column-gap: 14px; }
+.message > * { grid-column: 2; }
+.message > .avatar { grid-column: 1; grid-row: 1 / span 9; width: 44px; height: 44px; border-radius: 50%;
+  background: #4f46e5; color: #fff; display: grid; place-items: center; font-weight: 600; }
+.used { font-size: 14px; color: #b5bac1; margin-bottom: 2px; }
+.name { font-weight: 600; color: #f2f3f5; }
+.app { font-size: 11px; background: #5865f2; color: #fff; border-radius: 4px; padding: 1px 5px; vertical-align: 2px; }
+.private { font-size: 13px; color: #949ba4; margin-top: 4px; }
+.mention { background: #3c4270; color: #c9cdfb; border-radius: 3px; padding: 0 3px; }
+.embed { width: 640px; margin-top: 6px; padding: 10px 16px; background: #2b2d31; border-left: 4px solid; border-radius: 4px;
+  font-size: 15px; }
+.embed h3 { margin: 0 0 4px; font-size: 16px; color: #f2f3f5; }
+.embed small { display: block; margin-top: 4px; color: #b5bac1; font-size: 12px; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.fields b { display: block; font-size: 14px; color: #f2f3f5; }
+code { background: #1e1f22; border-radius: 3px; padding: 1px 4px; font-size: 13px; }
+pre { margin: 6px 0; padding: 8px; background: #1e1f22; border: 1px solid #232428; border-radius: 4px; font-size: 14px; }
+.time { background: #3f4147; border-radius: 3px; padding: 0 2px; }
+</style></head><body>
+
+<section id="automod">
+  <h2>general</h2>
+  <div class="message"><div class="avatar">D</div>
+    <div><span class="name">Doppler</span> <span class="app">APP</span></div>
+    <div><span class="mention">@Robin</span> Your message was removed: invite links are not allowed here.</div>
+  </div>
+  <h2>automod-log</h2>
+  <div class="message"><div class="avatar">D</div>
+    <div><span class="name">Doppler</span> <span class="app">APP</span></div>
+    <div class="embed" style="border-color:#e67e22"><h3>🛡️ Invite link</h3>
+      <pre>Free skins for everyone, join https://discord.gg/example</pre>
+      <div class="fields">
+        <div><b>Member</b><span class="mention">@Robin</span> (<code>1234567890123456706</code>)</div>
+        <div><b>Channel</b><span class="mention"># general</span></div>
+        <div><b>Why</b>discord.gg/example</div><div></div>
+        <div><b>Result</b>Deleted 1 message</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="autorole">
+  <h2>staff</h2>
+  <div class="message"><div class="avatar">D</div>
+    <div class="used"><span class="mention">@Sam</span> used <span class="mention">/autorole status</span></div>
+    <div><span class="name">Doppler</span> <span class="app">APP</span></div>
+    <div><b>Members get:</b> <span class="mention">@Member</span>, <span class="mention">@News</span></div>
+    <div><b>When:</b> once they have <span class="mention">@Verified</span></div>
+    <div><b>Bots get:</b> <span class="mention">@Bots</span></div>
+    <div><b>Newcomers still waiting for roles:</b> 0</div>
+    <div class="private">Only you can see this</div>
+  </div>
+  <div class="message"><div class="avatar">D</div>
+    <div class="used"><span class="mention">@Sam</span> used <span class="mention">/autorole give-all</span></div>
+    <div><span class="name">Doppler</span> <span class="app">APP</span></div>
+    <div>This gives roles to 12 members. Auto Role cannot take them back. To go ahead, run the command again with
+      <code>confirm</code> set to True.</div>
+    <div class="private">Only you can see this</div>
+  </div>
+</section>
+
+<section id="serverlog">
+  <h2>server-log</h2>
+  <div class="message"><div class="avatar">D</div>
+    <div><span class="name">Doppler</span> <span class="app">APP</span></div>
+    <div class="embed" style="border-color:#57f287"><h3>Member joined</h3>
+      <div><span class="mention">@Robin</span> (robin)</div>
+      <div><b>Account created:</b> <span class="time">3 years ago</span></div>
+      <small>ID: 1234567890123456706</small></div>
+    <div class="embed" style="border-color:#5865f2"><h3>Member roles changed</h3>
+      <div><span class="mention">@Olli</span> (olli)</div>
+      <div><b>Added:</b> <span class="mention">@News</span></div>
+      <div><b>By:</b> <span class="mention">@Sam</span> (sam)</div>
+      <div><b>Reason:</b> Writes our weekly update</div>
+      <small>ID: 1234567890123456707</small></div>
+    <div class="embed" style="border-color:#fee75c"><h3>Text channel changed</h3>
+      <div>#lobby</div>
+      <div><b>Name:</b> general → lobby</div>
+      <div><b>Topic:</b> none → Say hello and have a chat</div>
+      <div><b>By:</b> <span class="mention">@Sam</span> (sam)</div>
+      <small>ID: 1234567890123456703</small></div>
+  </div>
+</section>
+</body></html>
