@@ -27,6 +27,18 @@
       "services": []
     },
     {
+      "id": "levels",
+      "name": "Levels",
+      "version": "1.0.0",
+      "api_version": "2.1",
+      "description": "Members earn XP by chatting, level up and get role rewards, with a leaderboard and rank cards you design on the dashboard.",
+      "author": "Hira",
+      "icon": "🏆",
+      "requirements": [],
+      "path": "levels",
+      "services": []
+    },
+    {
       "id": "reactionroles",
       "name": "Reaction Roles",
       "version": "1.2.0",

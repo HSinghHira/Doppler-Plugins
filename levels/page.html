@@ -1,0 +1,1214 @@
+<!-- Runs in a sandboxed frame. It reaches the plugin only through window.doppler. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Levels</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 12px; background: #1e1f22; color: #dbdee1; font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+p { margin: 0; }
+.bar, .head, .actions, .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar, .head { justify-content: space-between; }
+.bar { margin-bottom: 12px; }
+.tabs { display: flex; gap: 4px; padding: 4px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; }
+.card { background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+.head { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid #3f4147; }
+h2, h3, label, legend, dt { margin: 0; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.hint { color: #a3a8b0; font-size: 12px; }
+input, select, textarea { width: 100%; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+textarea { min-height: 90px; resize: vertical; }
+input[type=color] { width: 56px; height: 36px; padding: 3px; }
+button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #35373c; }
+button.primary, .tabs [aria-selected=true] { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+button.primary:hover:not(:disabled) { background: #4338ca; }
+button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+button.danger:hover:not(:disabled) { background: #991b1b; }
+.tabs button { border-color: transparent; background: transparent; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.notice { padding: 10px 12px; margin-top: 8px; border-left: 3px solid; background: #1e1f22; border-radius: 4px; overflow-wrap: anywhere; }
+.notice.error { border-color: #f87171; }
+.notice.warning { border-color: #fbbf24; }
+.notice.good { border-color: #4ade80; }
+.actions .grow { flex: 1 1 180px; min-width: 0; }
+.field { margin-bottom: 12px; }
+fieldset { min-width: 0; margin: 0 0 12px; padding: 12px; border: 1px solid #3f4147; border-radius: 6px; }
+fieldset .field { margin-bottom: 8px; }
+.message { display: flex; gap: 12px; padding: 12px; background: #313338; border-radius: 6px; }
+.avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #4f46e5; color: #fff; display: grid; place-items: center; font-weight: 700; object-fit: cover; }
+.message > div:last-child { min-width: 0; flex: 1; }
+.app { padding: 1px 5px; margin-left: 4px; border-radius: 3px; background: #4f46e5; color: #fff; font-size: 10px; font-weight: 700; }
+.setting + .setting { margin-top: 16px; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; cursor: pointer; }
+input[type=number] { max-width: 160px; }
+.setting label { display: block; margin-bottom: 4px; }
+.setting label.check { display: flex; }
+#settings-actions { margin-top: 16px; }
+#settings-offline { margin-bottom: 16px; }
+.tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tools > div { min-width: 0; }
+.stage { margin-bottom: 12px; }
+.stage > * { max-width: 760px; margin: 0 auto; }
+.message > div:last-child { max-width: 640px; }
+#preview-text { margin: 2px 0 6px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.canvas { position: relative; aspect-ratio: 1000 / 300; background: #1e1f22; border-radius: 8px; overflow: hidden; }
+.canvas img { display: block; width: 100%; height: 100%; user-select: none; }
+.canvas.stale img { opacity: .75; }
+.handle { position: absolute; padding: 0; border: 1px dashed transparent; border-radius: 4px; background: transparent; cursor: move; touch-action: none; }
+.handle:hover:not(:disabled), .handle:focus-visible, .handle.active { background: rgb(255 255 255 / 8%); border-color: #fff; outline: 1px dashed #000; }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 4px; }
+.tile { width: 100%; padding: 4px; font-size: 12px; font-weight: 400; overflow-wrap: anywhere; }
+.tile img { display: block; width: 100%; aspect-ratio: 1000 / 300; border-radius: 3px; margin-bottom: 3px; }
+.tile[aria-pressed=true] { border-color: #a5b4fc; box-shadow: 0 0 0 1px #a5b4fc; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 8px; align-items: end; }
+.fields + .fields, .field + .fields, .fields + .field { margin-top: 8px; }
+.fields input[type=number] { max-width: none; }
+.fields input[type=color] { width: 100%; }
+input[type=range] { padding: 0; accent-color: #818cf8; }
+label.check { min-height: 36px; }
+fieldset.active { border-color: #818cf8; }
+fieldset .actions { justify-content: space-between; margin-top: 8px; }
+.small { padding: 3px 8px; font-size: 12px; }
+.savebar { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; }
+#message { position: sticky; bottom: 60px; z-index: 3; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; font-weight: 600; text-align: center; }
+#message.error { border-color: #f87171; color: #fca5a5; }
+#message.success { border-color: #4ade80; color: #86efac; }
+#message.warning { border-color: #fbbf24; color: #fcd34d; }
+.table { display: grid; gap: 6px; }
+.person { display: grid; grid-template-columns: 48px minmax(0, 1.4fr) minmax(0, 2fr) 112px 72px; gap: 12px; align-items: center; padding: 8px 10px; background: #1e1f22; border-radius: 6px; }
+.person strong { display: block; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.person .place { font-weight: 700; text-align: center; }
+.meter { height: 8px; margin-bottom: 3px; background: #3f4147; border-radius: 4px; overflow: hidden; }
+.meter > div { height: 100%; background: #818cf8; border-radius: 4px; }
+.edit { grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid #3f4147; }
+.edit select, .edit input { width: auto; max-width: 140px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 8px 10px; background: #1e1f22; border-radius: 6px; }
+.row .grow { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
+.badge { flex: none; min-width: 76px; padding: 2px 8px; background: #3f4147; color: #fff; border-radius: 10px; font-size: 12px; font-weight: 700; text-align: center; }
+.dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: #99aab5; }
+.add { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 8px; align-items: end; margin-top: 12px; }
+.add.two { grid-template-columns: minmax(0, 1fr) auto; }
+.add input { max-width: none; }
+.columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.pager { justify-content: center; margin-top: 12px; }
+@media (max-width: 700px) {
+  .person { grid-template-columns: 36px minmax(0, 1fr) auto; }
+  .person .xp { grid-column: 1 / -1; grid-row: 2; }
+  .person .count { display: none; }
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  .tabs { flex-wrap: wrap; }
+  .editor, .tools { grid-template-columns: minmax(0, 1fr); }
+  .message { padding: 8px; }
+  #bot-face { display: none; }
+}
+@media (min-width: 701px) and (min-height: 720px) {
+  .stage { position: sticky; top: 0; z-index: 2; padding: 8px 0; background: #1e1f22; }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="tabs" role="tablist" aria-label="Levels sections">
+    <button type="button" role="tab" id="tab-board" aria-controls="view-board" aria-selected="true">Leaderboard</button>
+    <button type="button" role="tab" id="tab-rewards" aria-controls="view-rewards" aria-selected="false" tabindex="-1">Rewards</button>
+    <button type="button" role="tab" id="tab-designer" aria-controls="view-designer" aria-selected="false" tabindex="-1">Cards</button>
+    <button type="button" role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1">Settings</button>
+  </div>
+  <button type="button" id="refresh">Refresh</button>
+</div>
+
+<div id="view-board" role="tabpanel" aria-labelledby="tab-board">
+  <div id="board-notes"></div>
+  <div class="card">
+    <div class="head"><h2>Leaderboard</h2><span class="hint" id="board-count"></span></div>
+    <div class="actions" style="margin-bottom: 12px">
+      <div class="grow"><input id="board-search" maxlength="100" autocomplete="off" aria-label="Find a member" placeholder="Find a member"></div>
+      <button type="button" id="board-find">Find</button>
+      <button type="button" id="board-clear" hidden>Show everyone</button>
+    </div>
+    <div id="board" class="table"><p class="hint">Loading…</p></div>
+    <div class="actions pager" id="pager" hidden>
+      <button type="button" id="page-back">Previous</button>
+      <span id="page-now" class="hint"></span>
+      <button type="button" id="page-on">Next</button>
+    </div>
+  </div>
+  <div class="card" id="cleanup" hidden>
+    <div class="head"><h2>Clean up</h2></div>
+    <div class="actions">
+      <button type="button" id="forget">Forget members who left</button>
+      <button type="button" id="reset-all" class="danger">Reset everyone's XP</button>
+    </div>
+    <p class="hint" id="forget-hint" style="margin-top: 8px"></p>
+  </div>
+</div>
+
+<div id="view-rewards" role="tabpanel" aria-labelledby="tab-rewards" hidden>
+  <div class="card">
+    <div class="head"><h2>Role rewards</h2></div>
+    <div id="rewards" class="table"><p class="hint">Loading…</p></div>
+    <div id="reward-tools" hidden>
+      <div class="add">
+        <div><label for="reward-level">Level</label><input type="number" id="reward-level" min="1" step="1" value="5"></div>
+        <div><label for="reward-role">Role</label><select id="reward-role"></select></div>
+        <button type="button" id="reward-add" class="primary">Add</button>
+      </div>
+      <p class="hint" style="margin-top: 8px">Members get new rewards the next time they earn XP. Roles with staff permissions, such as Manage Messages, are not offered. Removing a reward does not take the role from anybody.</p>
+      <div class="actions" style="margin-top: 12px">
+        <button type="button" id="apply">Update everyone now</button>
+        <span id="apply-status" class="hint" role="status"></span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="head"><h2>No XP</h2></div>
+    <div class="columns" id="excluded-tools">
+      <div>
+        <h3>Channels</h3>
+        <div id="excluded-channel" class="table" style="margin-top: 8px"><p class="hint">Loading…</p></div>
+        <div class="add two">
+          <div><label for="exclude-channel">Channel or category</label><select id="exclude-channel"></select></div>
+          <button type="button" id="exclude-channel-add">Add</button>
+        </div>
+      </div>
+      <div>
+        <h3>Roles</h3>
+        <div id="excluded-role" class="table" style="margin-top: 8px"><p class="hint">Loading…</p></div>
+        <div class="add two">
+          <div><label for="exclude-role">Role</label><select id="exclude-role"></select></div>
+          <button type="button" id="exclude-role-add">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="view-designer" role="tabpanel" aria-labelledby="tab-designer" hidden>
+  <p id="designer-state" class="card">Loading…</p>
+  <div id="designer" hidden>
+    <div class="card">
+      <div class="tools">
+        <div><label for="kind">Card</label>
+          <select id="kind"><option value="rank">Rank card, for /rank</option><option value="levelup">Level-up card</option></select></div>
+        <div><label for="person">Preview with</label><select id="person"></select></div>
+        <div><label for="shown-name">Try another name</label><input id="shown-name" maxlength="32" autocomplete="off" placeholder="For example a long one"></div>
+      </div>
+      <div class="actions" style="margin-top: 8px">
+        <div class="grow"><input id="member-search" maxlength="100" autocomplete="off" aria-label="Find a member to preview with" placeholder="Find a member of your server"></div>
+        <button type="button" id="member-button">Find</button>
+      </div>
+      <div id="style-notice"></div>
+    </div>
+
+    <div class="stage">
+      <div class="message">
+        <div id="bot-face"></div>
+        <div>
+          <strong id="bot-name" style="color: #fff"></strong><span class="app">APP</span>
+          <div id="preview-text"></div>
+          <div class="canvas" id="canvas"><img id="picture" alt="Preview of the card" draggable="false" hidden></div>
+        </div>
+      </div>
+      <p class="hint" id="preview-hint" role="status">Drag the picture, the bar and the texts to move them, or select one and use the arrow keys.</p>
+    </div>
+
+    <div class="editor">
+      <div>
+        <div class="card">
+          <div class="head"><h2>Start from a layout</h2></div>
+          <div class="actions" id="layouts"></div>
+        </div>
+        <div class="card">
+          <div class="head"><h2>Background</h2></div>
+          <div class="field"><label for="back-kind">Type</label>
+            <select id="back-kind">
+              <option value="sample">Sample picture</option><option value="upload">Your own picture</option>
+              <option value="gradient">Two colours</option><option value="color">One colour</option>
+            </select></div>
+          <div id="back-samples" class="field grid"></div>
+          <div id="back-uploads" class="field">
+            <div class="grid" id="upload-list"></div>
+            <p class="hint" id="upload-hint"></p>
+            <div class="actions" style="margin-top: 8px">
+              <button type="button" id="upload-button" class="primary">Upload a picture</button>
+              <button type="button" id="upload-delete" class="danger">Delete the chosen one</button>
+              <input type="file" id="upload-file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" aria-label="Picture file" hidden>
+            </div>
+          </div>
+          <div class="fields" id="back-colors"></div>
+          <div class="fields" id="back-more"></div>
+        </div>
+        <div class="card">
+          <div class="head"><h2>Profile picture</h2></div>
+          <div id="avatar-fields"></div>
+        </div>
+        <div class="card">
+          <div class="head"><h2>Progress bar</h2></div>
+          <div id="bar-fields"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>Texts</h2><button type="button" id="add-text" class="small">Add a text</button></div>
+        <div id="texts"></div>
+        <p class="hint">{xp} is what the member collected in this level, {needed} what the level takes, {left} what is missing and {total} all their XP. Long names are made smaller to fit the width you set.</p>
+      </div>
+    </div>
+    <div class="savebar">
+      <button type="button" id="save" class="primary">Save card</button>
+      <button type="button" id="discard">Discard changes</button>
+      <span id="save-status" class="hint" role="status"></span>
+    </div>
+  </div>
+</div>
+
+<div id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+  <div class="card">
+    <h2>Setup</h2>
+    <div id="problems"><p class="hint">Loading…</p></div>
+  </div>
+  <p id="settings-state" class="card">Loading…</p>
+  <div class="card" id="settings-form" hidden>
+    <p id="settings-offline" class="hint" hidden>The bot is not connected to Discord, so channels and roles cannot be changed right now.</p>
+    <div id="settings-fields"></div>
+    <div class="actions" id="settings-actions">
+      <button type="button" id="settings-save" class="primary" data-off="1">Save settings</button>
+      <span id="settings-status" class="hint" role="status"></span>
+    </div>
+  </div>
+</div>
+
+<p id="message" role="status" aria-live="polite" hidden></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const COPY = (value) => JSON.parse(JSON.stringify(value));
+let busy = false;
+let view = 'board';
+let info = null;          // what the server offers: samples, fonts, layouts, limits
+let saved = {};           // the saved design of each card, as JSON
+let drafts = {};          // the designs being edited
+let kind = 'rank';
+const NAMES = { rank: 'rank card', levelup: 'level-up card' };
+let active = null;        // 'avatar', 'bar' or the number of the text being worked on
+let overview = null;
+let settings = [];        // the settings as the server last described them
+let savedSettings = {};   // their saved values, to spot unsaved changes
+
+// ------------------------------------------------------------------ helpers
+
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name === 'text') node.textContent = value;
+    else if (name === 'on') for (const [event, handler] of Object.entries(value)) node.addEventListener(event, handler);
+    else if (name in node) node[name] = value;
+    else node.setAttribute(name, value);
+  }
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+
+function button(text, handler, className = '') {
+  return el('button', { type: 'button', text, className, on: { click: handler } });
+}
+
+let messageTimer;
+function say(text, kind = 'success') {
+  clearTimeout(messageTimer);
+  $('message').hidden = !text;
+  $('message').textContent = text;
+  $('message').className = kind;
+  if (kind === 'success') messageTimer = setTimeout(() => { $('message').hidden = true; }, 6000);
+}
+
+// Buttons whose state depends on something other than a running request.
+function updateControls() {
+  document.querySelectorAll('button, select, .setting input, .setting textarea, #designer input, .edit input, .add input').forEach((control) => {
+    control.disabled = busy || control.dataset.off === '1';
+  });
+}
+
+function setOff(control, off) {
+  control.dataset.off = off ? '1' : '';
+  updateControls();
+}
+
+// One request at a time, with the controls off until it finishes.
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  const focused = document.activeElement;
+  updateControls();
+  try {
+    await task();
+  } catch (error) {
+    say(error.message, 'error');
+  } finally {
+    busy = false;
+    updateControls();
+    // A disabled button loses focus, which would strand keyboard users.
+    if (focused !== document.body && focused?.isConnected && document.activeElement === document.body) focused.focus();
+  }
+}
+
+
+// ------------------------------------------------------------------ preview
+
+let drawing = false;
+let again = false;
+let waiting;
+
+// The server draws the preview, with the same code as the real card. Only the
+// newest state matters, so whatever changes meanwhile is one more request.
+async function drawNow() {
+  if (drawing) { again = true; return; }
+  drawing = true;
+  $('canvas').classList.add('stale');
+  const [type, id] = $('person').value.split(':');
+  try {
+    const data = await doppler.call('POST', '/preview', {
+      kind, design: drafts[kind], name: $('shown-name').value,
+      ...(type === 'member' ? { member: id } : { sample: id }),
+    });
+    $('picture').src = data.image;
+    $('picture').hidden = false;
+    drawMessage(data.message);
+    $('preview-hint').textContent = data.left_out
+      ? `These characters cannot be drawn and are left out: ${data.left_out}`
+      : 'Drag the picture, the bar and the texts to move them, or select one and use the arrow keys.';
+    $('canvas').classList.remove('stale');
+  } catch (error) {
+    $('preview-hint').textContent = `The preview could not be drawn: ${error.message}`;
+  } finally {
+    drawing = false;
+    if (again) { again = false; drawNow(); }
+  }
+}
+
+function redraw(delay = 120) {
+  clearTimeout(waiting);
+  waiting = setTimeout(drawNow, delay);
+}
+
+function drawMessage(text) {
+  // Bold is the only formatting shown here.
+  $('preview-text').replaceChildren(...text.split('**').map((part, index, all) => (
+    index % 2 && index < all.length - 1 ? el('strong', { text: part }) : document.createTextNode((index % 2 ? '**' : '') + part))));
+}
+
+// Where a text can be, as the server fits it.
+function textBox(line) {
+  const edge = 24;
+  const room = { left: info.width - edge - line.x, right: line.x - edge, center: 2 * Math.min(line.x, info.width - line.x) - 2 * edge }[line.align];
+  const width = Math.max(40, Math.min(room, line.width));
+  return { left: line.x - width * { left: 0, center: 0.5, right: 1 }[line.align], top: line.y - line.size * 0.6, width, height: line.size * 1.2 };
+}
+
+const itemOf = (target) => (typeof target === 'string' ? drafts[kind][target] : drafts[kind].texts[target]);
+
+function boxOf(target) {
+  if (target === 'bar') {
+    const { x, y, width, height } = drafts[kind].bar;
+    return { left: x, top: y - height / 2, width: Math.min(width, info.width - x), height };
+  }
+  if (target !== 'avatar') return textBox(drafts[kind].texts[target]);
+  const { x, y, size } = drafts[kind].avatar;
+  return { left: x - size / 2, top: y - size / 2, width: size, height: size };
+}
+
+function placeHandles() {
+  document.querySelectorAll('.handle').forEach((handle) => {
+    const target = ['avatar', 'bar'].includes(handle.dataset.target) ? handle.dataset.target : Number(handle.dataset.target);
+    const box = boxOf(target);
+    handle.style.left = `${box.left / info.width * 100}%`;
+    handle.style.top = `${box.top / info.height * 100}%`;
+    handle.style.width = `${box.width / info.width * 100}%`;
+    handle.style.height = `${box.height / info.height * 100}%`;
+    handle.classList.toggle('active', target === active);
+  });
+  document.querySelectorAll('#texts fieldset').forEach((set, index) => set.classList.toggle('active', index === active));
+}
+
+function moveTo(target, x, y) {
+  const item = itemOf(target);
+  item.x = Math.round(Math.max(0, Math.min(info.width, x)));
+  item.y = Math.round(Math.max(0, Math.min(info.height, y)));
+  for (const axis of ['x', 'y']) {
+    const input = $(typeof target === 'string' ? `${target}-${axis}` : `text-${target}-${axis}`);
+    if (input) input.value = item[axis];
+  }
+  placeHandles();
+  drawSaveState();
+  redraw(0);
+}
+
+function makeHandle(target, label) {
+  const handle = el('button', { type: 'button', className: 'handle', 'aria-label': `Move ${label}` });
+  handle.dataset.target = target;
+  const item = () => itemOf(target);
+  let start = null;
+  handle.addEventListener('pointerdown', (event) => {
+    if (busy) return;
+    start = { px: event.clientX, py: event.clientY, x: item().x, y: item().y };
+    handle.setPointerCapture(event.pointerId);
+    active = target;
+    placeHandles();
+  });
+  handle.addEventListener('pointermove', (event) => {
+    if (!start) return;
+    const scale = info.width / $('canvas').clientWidth;
+    moveTo(target, start.x + (event.clientX - start.px) * scale, start.y + (event.clientY - start.py) * scale);
+  });
+  for (const name of ['pointerup', 'pointercancel']) handle.addEventListener(name, () => { start = null; });
+  handle.addEventListener('focus', () => { active = target; placeHandles(); });
+  handle.addEventListener('keydown', (event) => {
+    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const far = event.shiftKey ? 20 : 4;
+    moveTo(target, item().x + step[0] * far, item().y + step[1] * far);
+  });
+  return handle;
+}
+
+function drawHandles() {
+  document.querySelectorAll('.handle').forEach((handle) => handle.remove());
+  const design = drafts[kind];
+  design.texts.forEach((line, index) => $('canvas').append(makeHandle(index, `text ${index + 1}`)));
+  if (design.bar.show) $('canvas').append(makeHandle('bar', 'the progress bar'));
+  if (design.avatar.show) $('canvas').append(makeHandle('avatar', 'the profile picture'));
+  placeHandles();
+}
+
+// ----------------------------------------------------------------- designer
+
+const isDirty = (which) => JSON.stringify(drafts[which]) !== saved[which];
+const anyDirty = () => Object.keys(drafts).some(isDirty);
+
+function drawSaveState() {
+  const dirty = isDirty(kind);
+  const other = kind === 'rank' ? 'levelup' : 'rank';
+  $('save-status').textContent = [
+    dirty ? 'Unsaved changes' : 'Saved', isDirty(other) ? `the ${NAMES[other]} has unsaved changes too` : '',
+  ].filter(Boolean).join('; ');
+  setOff($('save'), !dirty);
+  setOff($('discard'), !dirty);
+}
+
+function changed({ handles = false } = {}) {
+  if (handles) drawHandles();
+  else placeHandles();
+  drawSaveState();
+  redraw();
+}
+
+// One labelled control that writes straight into the design.
+function control(id, label, item, key, options, after = {}) {
+  let input;
+  if (options.choices) {
+    input = el('select', { id }, ...options.choices.map(([value, text]) => el('option', { value, text })));
+    input.value = item[key];
+  } else if (options.type === 'checkbox') {
+    input = el('input', { id, type: 'checkbox', checked: item[key] });
+  } else {
+    const { type, ...limits } = options;
+    input = el('input', { id, type, autocomplete: 'off', ...limits });
+    input.value = item[key];
+  }
+  input.addEventListener(options.choices || options.type === 'checkbox' ? 'change' : 'input', () => {
+    if (options.type === 'checkbox') item[key] = input.checked;
+    else if (options.type === 'range' || options.type === 'number') {
+      if (input.value === '' || !input.validity.valid) return;  // Still typing.
+      item[key] = Math.round(Number(input.value));
+    } else item[key] = input.value;
+    changed(after);
+    after.then?.();
+  });
+  if (options.type === 'number') input.addEventListener('blur', () => { input.value = item[key]; });
+  if (options.type === 'checkbox') return el('div', {}, el('label', { className: 'check' }, input, label));
+  return el('div', {}, el('label', { htmlFor: id, text: label }), input);
+}
+
+const colour = { type: 'color' };
+const number = (min, max) => ({ type: 'number', min, max, step: 1 });
+const slider = (min, max) => ({ type: 'range', min, max, step: 1 });
+
+function tile(item, pressed, choose) {
+  const node = el('button', { type: 'button', className: 'tile', 'aria-pressed': String(pressed), on: { click: choose } },
+    el('img', { src: item.thumbnail, alt: '' }), item.name);
+  return node;
+}
+
+function drawBackground() {
+  const design = drafts[kind];
+  const back = design.background;
+  $('back-kind').value = back.kind;
+  $('back-samples').hidden = back.kind !== 'sample';
+  $('back-uploads').hidden = back.kind !== 'upload';
+  $('back-samples').replaceChildren(...info.samples.map((item) => tile(item, item.id === back.sample, () => {
+    back.sample = item.id;
+    drawBackground();
+    changed();
+  })));
+  $('upload-list').replaceChildren(...info.uploads.map((item) => tile(item, item.id === back.upload, () => {
+    back.upload = item.id;
+    drawBackground();
+    changed();
+  })));
+  $('upload-hint').textContent = `${info.uploads.length} of ${info.limits.uploads} pictures. The middle is cut to ${info.width} × ${info.height} pixels. Pictures are stored with your bot.`;
+  setOff($('upload-button'), info.uploads.length >= info.limits.uploads);
+  setOff($('upload-delete'), !back.upload);
+  $('back-colors').hidden = !['gradient', 'color'].includes(back.kind);
+  $('back-colors').replaceChildren(
+    control('back-color', back.kind === 'gradient' ? 'First colour' : 'Colour', back, 'color', colour),
+    ...(back.kind === 'gradient' ? [
+      control('back-color2', 'Second colour', back, 'color2', colour),
+      control('back-direction', 'Direction', back, 'direction', { choices: [['right', 'Left to right'], ['down', 'Top to bottom'], ['diagonal', 'Diagonal']] }),
+    ] : []));
+  $('back-more').replaceChildren(
+    control('dim', 'Darken', design, 'dim', slider(0, 90)), control('panel', 'Dark panel', design, 'panel', slider(0, 90)));
+}
+
+function drawAvatar() {
+  const face = drafts[kind].avatar;
+  const more = face.show ? [
+    el('div', { className: 'fields' },
+      control('avatar-shape', 'Shape', face, 'shape', { choices: [['circle', 'Circle'], ['rounded', 'Rounded'], ['square', 'Square']] }),
+      control('avatar-size', 'Size', face, 'size', slider(48, 320))),
+    el('div', { className: 'fields' },
+      control('avatar-ring', 'Ring', face, 'ring', slider(0, 24)),
+      control('avatar-ring-color', 'Ring colour', face, 'ring_color', colour)),
+    el('div', { className: 'fields' },
+      control('avatar-x', 'From left', face, 'x', number(0, info.width)), control('avatar-y', 'From top', face, 'y', number(0, info.height))),
+  ] : [];
+  $('avatar-fields').replaceChildren(
+    control('avatar-show', 'Show the profile picture', face, 'show', { type: 'checkbox' }, { handles: true, then: drawAvatar }), ...more);
+}
+
+function drawBar() {
+  const bar = drafts[kind].bar;
+  const more = bar.show ? [
+    el('div', { className: 'fields' },
+      control('bar-color', 'Colour', bar, 'color', colour), control('bar-back', 'Behind it', bar, 'back', colour),
+      control('bar-opacity', 'Strength behind', bar, 'opacity', slider(0, 100))),
+    el('div', { className: 'fields' },
+      control('bar-width', 'Length', bar, 'width', number(60, info.width)), control('bar-height', 'Height', bar, 'height', number(6, 80)),
+      control('bar-x', 'From left', bar, 'x', number(0, info.width)), control('bar-y', 'From top', bar, 'y', number(0, info.height))),
+    el('div', { className: 'fields' }, control('bar-round', 'Round ends', bar, 'round', { type: 'checkbox' })),
+  ] : [];
+  $('bar-fields').replaceChildren(
+    control('bar-show', 'Show the progress to the next level', bar, 'show', { type: 'checkbox' }, { handles: true, then: drawBar }), ...more);
+}
+
+function drawTexts() {
+  const lines = drafts[kind].texts;
+  $('texts').replaceChildren(...lines.map((line, index) => {
+    const id = (name) => `text-${index}-${name}`;
+    const text = control(id('text'), 'Text', line, 'text', { type: 'text', maxLength: info.limits.text });
+    const insert = info.placeholders.map((word) => button(word, () => {
+      const input = $(id('text'));
+      if (line.text.length + word.length > info.limits.text) return;
+      const [from, to] = [input.selectionStart ?? line.text.length, input.selectionEnd ?? line.text.length];
+      line.text = input.value.slice(0, from) + word + input.value.slice(to);
+      input.value = line.text;
+      input.focus();
+      input.setSelectionRange(from + word.length, from + word.length);
+      changed();
+    }, 'small'));
+    const set = el('fieldset', {},
+      el('legend', { text: `Text ${index + 1}` }), text,
+      el('div', { className: 'actions', style: 'justify-content: flex-start; gap: 4px; margin: 6px 0 8px' }, ...insert),
+      el('div', { className: 'fields' },
+        control(id('font'), 'Font', line, 'font', { choices: info.fonts.map((font) => [font.id, font.name]) }),
+        control(id('align'), 'Align', line, 'align', { choices: [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']] }),
+        control(id('color'), 'Colour', line, 'color', colour)),
+      el('div', { className: 'fields' },
+        control(id('size'), 'Size', line, 'size', number(12, 140)), control(id('width'), 'Widest', line, 'width', number(80, info.width)),
+        control(id('x'), 'From left', line, 'x', number(0, info.width)), control(id('y'), 'From top', line, 'y', number(0, info.height))),
+      el('div', { className: 'actions' },
+        control(id('shadow'), 'Shadow', line, 'shadow', { type: 'checkbox' }),
+        button('Remove', () => {
+          lines.splice(index, 1);
+          active = null;
+          drawTexts();
+          changed({ handles: true });
+        }, 'small')));
+    set.addEventListener('focusin', () => { active = index; placeHandles(); });
+    return set;
+  }));
+  if (!lines.length) $('texts').append(el('p', { className: 'hint', text: 'No texts on this card.' }));
+  setOff($('add-text'), lines.length >= info.limits.texts);
+}
+
+function drawNotice() {
+  const notes = [];
+  if (overview && kind === 'levelup') {
+    if (overview.announce === 'off') notes.push(el('p', { className: 'notice warning', text: 'Level-ups are not announced. Choose where under Settings.' }));
+    if (overview.announce_style !== 'image') {
+      notes.push(el('div', { className: 'notice warning' },
+        el('p', { text: 'Level-ups are announced without this card.' }),
+        el('p', { style: 'margin-top: 6px' }, button('Use the card', useImages))));
+    }
+  }
+  $('style-notice').replaceChildren(...notes);
+}
+
+function drawDesigner() {
+  active = null;
+  $('kind').value = kind;
+  $('layouts').replaceChildren(...info.layouts[kind].map((layout) => button(layout.name, () => {
+    if (isDirty(kind) && !confirm('Replace your unsaved changes with this layout?')) return;
+    drafts[kind] = COPY(layout.design);
+    drawDesigner();
+  })));
+  drawBackground();
+  drawAvatar();
+  drawBar();
+  drawTexts();
+  drawHandles();
+  drawNotice();
+  drawSaveState();
+  updateControls();
+  redraw(0);
+}
+
+async function loadDesigner() {
+  try {
+    [info, overview] = await Promise.all([doppler.call('GET', '/designer'), doppler.call('GET', '/overview')]);
+  } catch (error) {
+    $('designer').hidden = true;
+    $('designer-state').hidden = false;
+    $('designer-state').textContent = 'The cards could not be loaded. Use Refresh to try again.';
+    loaded.delete('designer');
+    throw error;
+  }
+  drafts = info.designs;
+  saved = Object.fromEntries(Object.entries(drafts).map(([name, design]) => [name, JSON.stringify(design)]));
+  const chosen = $('person').value;
+  if (!$('person').options.length) drawPeople([]);
+  if (chosen) $('person').value = chosen;
+  $('designer-state').hidden = true;
+  $('designer').hidden = false;
+  drawDesigner();
+}
+
+function drawPeople(members) {
+  $('person').replaceChildren(
+    ...(members.length ? [el('optgroup', { label: 'Your server' }, ...members.map((member) => el('option', {
+      value: `member:${member.id}`, text: member.name === member.username ? member.name : `${member.name} (${member.username})`,
+    })))] : []),
+    el('optgroup', { label: 'Sample people' }, ...info.people.map((person) => el('option', { value: `sample:${person.id}`, text: person.name }))));
+}
+
+function findMembers() {
+  run(async () => {
+    const query = encodeURIComponent($('member-search').value.trim()).replaceAll('.', '%2E');
+    const { members, more } = await doppler.call('GET', `/members?q=${query}`);
+    drawPeople(members);
+    redraw(0);
+    if (!members.length) say('No member has that name.', 'warning');
+    else say(more ? 'The first 25 matches are in the list. Type more of the name to narrow it down.' : 'Choose them under "Preview with".');
+  });
+}
+
+function useImages() {
+  run(async () => {
+    await doppler.call('PUT', '/settings', { values: { announce_style: 'image' } });
+    overview = await doppler.call('GET', '/overview');
+    loaded.delete('settings');
+    drawNotice();
+    say('Level-ups are now announced with the card.');
+  });
+}
+
+function save() {
+  run(async () => {
+    const which = kind;
+    const data = await doppler.call('PUT', '/design', { kind: which, design: drafts[which] });
+    saved[which] = JSON.stringify(drafts[which]);
+    // The server may have tidied it up, such as an upload that is not used.
+    if (JSON.stringify(data.design) !== saved[which]) {
+      drafts[which] = data.design;
+      saved[which] = JSON.stringify(data.design);
+      drawDesigner();
+    }
+    drawSaveState();
+    say(`The ${NAMES[which]} is saved and used from now on.`);
+  });
+}
+
+// Doppler cannot read JPEG and the like, so the browser turns every picture
+// into a PNG of the right size first.
+async function prepare(file) {
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error('Your browser cannot open that file as a picture.');
+  }
+  const canvas = el('canvas', { width: info.width, height: info.height });
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#313338';
+  context.fillRect(0, 0, info.width, info.height);
+  context.imageSmoothingQuality = 'high';
+  const scale = Math.max(info.width / bitmap.width, info.height / bitmap.height);
+  const [width, height] = [bitmap.width * scale, bitmap.height * scale];
+  context.drawImage(bitmap, (info.width - width) / 2, (info.height - height) / 2, width, height);
+  bitmap.close();
+  return canvas.toDataURL('image/png').split(',')[1];
+}
+
+$('upload-button').addEventListener('click', () => $('upload-file').click());
+$('upload-file').addEventListener('change', () => {
+  const [file] = $('upload-file').files;
+  $('upload-file').value = '';
+  if (!file) return;
+  run(async () => {
+    say('Uploading…', 'warning');
+    const data = await doppler.call('POST', '/backgrounds', { name: file.name.replace(/\.\w+$/, '').slice(0, 60), data: await prepare(file) });
+    info.uploads = data.uploads;
+    Object.assign(drafts[kind].background, { kind: 'upload', upload: data.id });
+    drawBackground();
+    changed();
+    say('The picture is uploaded. Save the card to use it.');
+  });
+});
+$('upload-delete').addEventListener('click', () => {
+  const { upload } = drafts[kind].background;
+  const item = info.uploads.find((other) => other.id === upload);
+  if (!item || !confirm(`Delete "${item.name}" for good?`)) return;
+  run(async () => {
+    info.uploads = (await doppler.call('POST', '/backgrounds/delete', { id: upload })).uploads;
+    for (const design of Object.values(drafts)) {
+      if (design.background.upload === upload) Object.assign(design.background, { kind: 'sample', upload: '' });
+    }
+    drawBackground();
+    changed();
+    say('The picture is deleted.');
+  });
+});
+$('back-kind').addEventListener('change', () => {
+  const back = drafts[kind].background;
+  if ($('back-kind').value === 'upload' && !back.upload) {
+    if (!info.uploads.length) {
+      // Nothing to show yet: offer the upload, and keep the old background until then.
+      $('back-samples').hidden = true;
+      $('back-colors').hidden = true;
+      $('back-uploads').hidden = false;
+      return;
+    }
+    back.upload = info.uploads[0].id;
+  }
+  back.kind = $('back-kind').value;
+  drawBackground();
+  changed();
+});
+$('add-text').addEventListener('click', () => {
+  drafts[kind].texts.push({ text: 'New text', x: 500, y: 150, size: 36, width: 900, color: '#ffffff', align: 'center', font: 'sans', shadow: true });
+  drawTexts();
+  changed({ handles: true });
+  $(`text-${drafts[kind].texts.length - 1}-text`).select();
+});
+$('kind').addEventListener('change', () => { kind = $('kind').value; drawDesigner(); });
+$('person').addEventListener('change', () => redraw(0));
+$('shown-name').addEventListener('input', () => redraw());
+$('member-button').addEventListener('click', findMembers);
+$('member-search').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) findMembers(); });
+$('save').addEventListener('click', save);
+$('discard').addEventListener('click', () => {
+  if (!confirm('Discard your unsaved changes to this card?')) return;
+  drafts[kind] = JSON.parse(saved[kind]);
+  drawDesigner();
+});
+
+async function loadBot() {
+  let bot = { name: 'Doppler', avatar: null };
+  try {
+    const data = await doppler.bot();
+    bot = { name: data.global_name || data.username || bot.name, avatar: data.avatar_url };
+  } catch { /* The placeholder will do. */ }
+  $('bot-name').textContent = bot.name;
+  $('bot-face').replaceChildren(bot.avatar
+    ? el('img', { className: 'avatar', src: bot.avatar, alt: '' }) : el('div', { className: 'avatar', text: bot.name[0] }));
+}
+
+// ----------------------------------------------------------------- settings
+
+function settingValue(field) {
+  const control = $(`setting-${field.key}`);
+  if (field.type === 'bool') return control.checked;
+  if (field.type === 'int') return control.value === '' ? null : Number(control.value);
+  return control.value;
+}
+
+// Only what was changed is sent, so a deleted channel does not get in the way of the rest.
+function changedSettings() {
+  return Object.fromEntries(settings.map((field) => [field.key, settingValue(field)])
+    .filter(([key, value]) => value !== savedSettings[key]));
+}
+
+const settingsDirty = () => Object.keys(changedSettings()).length > 0;
+
+function settingChoices(field) {
+  const options = field.choices.map((choice) => [choice.group || '', el('option', { value: choice.value, text: choice.label })]);
+  const nodes = [];
+  for (const [group, option] of options) {
+    const last = nodes.at(-1);
+    if (!group) nodes.push(option);
+    else if (last?.label === group && last.tagName === 'OPTGROUP') last.append(option);
+    else nodes.push(el('optgroup', { label: group }, option));
+  }
+  return nodes;
+}
+
+function drawSetting(field, connected) {
+  const id = `setting-${field.key}`;
+  const hint = el('p', { className: 'hint', id: `${id}-hint`, text: field.description });
+  const options = { id, 'aria-describedby': hint.id };
+  if (field.type === 'bool') {
+    const box = el('input', { ...options, type: 'checkbox', checked: field.value });
+    return el('div', { className: 'setting' }, el('label', { className: 'check' }, box, field.label), hint);
+  }
+  let control;
+  if (field.choices) {
+    control = el('select', options, ...settingChoices(field));
+    control.dataset.off = !connected && field.type !== 'select' ? '1' : '';
+  } else if (field.type === 'text') {
+    control = el('textarea', options);
+  } else {
+    control = el('input', { ...options, autocomplete: 'off', type: field.type === 'int' ? 'number' : 'text' });
+    if (field.type === 'int') for (const limit of ['min', 'max']) if (field[limit] !== null) control[limit] = field[limit];
+  }
+  control.value = field.value;
+  return el('div', { className: 'setting' }, el('label', { htmlFor: id, text: field.label }), control, hint);
+}
+
+function drawSettingsStatus() {
+  const dirty = settingsDirty();
+  $('settings-status').textContent = dirty ? 'Unsaved changes' : '';
+  setOff($('settings-save'), !dirty);
+}
+
+function useSettings(data) {
+  settings = data.fields;
+  $('settings-fields').replaceChildren(...settings.map((field) => drawSetting(field, data.connected)));
+  savedSettings = Object.fromEntries(settings.map((field) => [field.key, settingValue(field)]));
+  $('settings-offline').hidden = data.connected;
+  drawSettingsStatus();
+}
+
+function drawProblems() {
+  const notes = [...overview.problems, ...(overview.failure ? [`The last problem: ${overview.failure}`] : [])];
+  if (!overview.connected) notes.push('The bot is not connected to Discord yet.');
+  $('problems').replaceChildren(...(notes.length
+    ? notes.map((text) => el('p', { className: 'notice warning', text }))
+    : [el('p', { className: 'notice good', text: 'Everything is set up.' })]));
+}
+
+async function loadSettings() {
+  let data;
+  try {
+    [data, overview] = await Promise.all([doppler.call('GET', '/settings'), doppler.call('GET', '/overview')]);
+  } catch (error) {
+    settings = [];
+    $('problems').replaceChildren(el('p', { className: 'notice error', text: 'The setup could not be checked.' }));
+    $('settings-form').hidden = true;
+    $('settings-state').hidden = false;
+    $('settings-state').textContent = 'The settings could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  $('settings-state').hidden = true;
+  $('settings-form').hidden = false;
+  useSettings(data);
+  drawProblems();
+}
+
+function saveSettings() {
+  const values = changedSettings();
+  if (busy || !Object.keys(values).length) return;
+  run(async () => {
+    const data = await doppler.call('PUT', '/settings', { values });
+    useSettings(data);
+    overview = await doppler.call('GET', '/overview');
+    drawProblems();
+    if (info) drawNotice();
+    loaded.delete('board');
+    if (data.problems) say('Saved. The setup above shows what still needs attention.', 'warning');
+    else say('Settings saved.');
+  });
+}
+
+$('settings-fields').addEventListener('input', drawSettingsStatus);
+$('settings-fields').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing && event.target.tagName === 'INPUT') saveSettings();
+});
+$('settings-save').addEventListener('click', saveSettings);
+
+// -------------------------------------------------------------- leaderboard
+
+const count = (value) => value.toLocaleString('en');
+let board = { page: 1, search: '', editing: null, data: null };
+
+function drawPerson(entry) {
+  const share = Math.min(100, entry.into / entry.needed * 100);
+  const node = el('div', { className: 'person' },
+    el('div', { className: 'place', text: entry.rank === null ? '–' : { 1: '🥇', 2: '🥈', 3: '🥉' }[entry.rank] || `#${entry.rank}` }),
+    el('div', {}, el('strong', { text: entry.name, title: entry.name }), el('span', { className: 'hint', text: `Level ${entry.level}` })),
+    el('div', { className: 'xp' },
+      el('div', { className: 'meter' }, el('div', { style: `width: ${share}%` })),
+      el('span', { className: 'hint', text: `${count(entry.into)} of ${count(entry.needed)} XP, ${count(entry.xp)} in total` })),
+    el('div', { className: 'count hint', text: `${count(entry.messages)} ${entry.messages === 1 ? 'message' : 'messages'}` }));
+  const open = board.editing === entry.id;
+  const toggle = button(open ? 'Close' : 'Edit XP', () => { board.editing = open ? null : entry.id; drawBoard(); }, 'small');
+  toggle.id = `edit-${entry.id}`;
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.setAttribute('aria-label', `${open ? 'Close editing' : 'Edit the XP of'} ${entry.name}`);
+  node.append(toggle);
+  if (open) {
+    const action = el('select', { 'aria-label': 'What to do' },
+      el('option', { value: 'give', text: 'Give XP' }), el('option', { value: 'remove', text: 'Remove XP' }), el('option', { value: 'set', text: 'Set XP to' }));
+    const amount = el('input', { type: 'number', min: 0, max: board.data.max_xp, step: 1, value: 100, 'aria-label': 'Amount of XP' });
+    const go = () => changeXp(entry, action.value, amount);
+    amount.addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) go(); });
+    node.append(el('div', { className: 'edit actions' }, action, amount, button('Apply', go, 'primary'),
+      el('span', { className: 'hint', text: 'Role rewards follow. Nothing is announced.' })));
+  }
+  return node;
+}
+
+function drawBoard() {
+  const { data } = board;
+  const pages = Math.max(1, Math.ceil(data.total / data.per_page));
+  $('board-count').textContent = `${count(data.total)} ${data.total === 1 ? 'member' : 'members'}`;
+  $('board').replaceChildren(...(data.members.length ? data.members.map(drawPerson)
+    : [el('p', { className: 'hint', text: board.search ? 'No member has that name.' : 'Nobody has earned XP yet. It starts with the next message in your server.' })]));
+  $('board-clear').hidden = !board.search;
+  $('pager').hidden = pages === 1;
+  $('page-now').textContent = `Page ${board.page} of ${pages}`;
+  $('page-back').dataset.off = board.page <= 1 ? '1' : '';
+  $('page-on').dataset.off = board.page >= pages ? '1' : '';
+  $('cleanup').hidden = !data.total && !data.gone;
+  $('forget').dataset.off = data.gone ? '' : '1';
+  $('forget-hint').textContent = data.gone
+    ? `${count(data.gone)} ${data.gone === 1 ? 'member who left is' : 'members who left are'} remembered, so that they can continue where they were if they come back.`
+    : 'Nobody who left is remembered.';
+  updateControls();
+}
+
+async function loadBoard() {
+  const query = encodeURIComponent(board.search).replaceAll('.', '%2E');
+  try {
+    [board.data, overview] = await Promise.all([
+      doppler.call('GET', `/leaderboard?page=${board.page}&q=${query}`), doppler.call('GET', '/overview')]);
+    if (!board.data.members.length && board.page > 1) {
+      board.page = 1;
+      board.data = await doppler.call('GET', `/leaderboard?page=1&q=${query}`);
+    }
+  } catch (error) {
+    $('board').replaceChildren(el('p', { className: 'notice error', text: 'The leaderboard could not be loaded. Use Refresh to try again.' }));
+    $('board-count').textContent = '';
+    $('board-notes').replaceChildren();
+    $('pager').hidden = $('cleanup').hidden = true;
+    loaded.delete('board');
+    throw error;
+  }
+  const problems = overview.problems.length;
+  $('board-notes').replaceChildren(...(problems ? [el('p', { className: 'notice warning', style: 'margin: 0 0 12px',
+    text: `${problems === 1 ? 'Something needs' : `${problems} things need`} attention. See Settings.` })] : []));
+  drawBoard();
+}
+
+function changeXp(entry, action, input) {
+  if (input.value === '' || !input.validity.valid) { say(`Enter a whole number up to ${count(board.data.max_xp)}.`, 'error'); return; }
+  const amount = Number(input.value);
+  if (action === 'set' && amount === 0 && !confirm(`Reset ${entry.name} to level 0?`)) return;
+  run(async () => {
+    const { member } = await doppler.call('POST', '/xp', { id: entry.id, action, amount });
+    board.editing = null;
+    await loadBoard();
+    say(`${member.name} now has ${count(member.xp)} XP and is level ${member.level}.`);
+  }).then(() => $(`edit-${entry.id}`)?.focus());
+}
+
+function search(text) {
+  Object.assign(board, { search: text, page: 1, editing: null });
+  $('board-search').value = text;
+  run(loadBoard);
+}
+
+$('board-find').addEventListener('click', () => search($('board-search').value.trim()));
+$('board-search').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing && !busy) search($('board-search').value.trim()); });
+$('board-clear').addEventListener('click', () => search(''));
+for (const [id, by] of [['page-back', -1], ['page-on', 1]]) {
+  $(id).addEventListener('click', () => { board.page += by; board.editing = null; run(loadBoard); });
+}
+$('forget').addEventListener('click', () => {
+  if (!confirm('Delete the XP of everybody who left? If they come back, they start at level 0.')) return;
+  run(async () => {
+    const { forgotten } = await doppler.call('POST', '/forget', {});
+    await loadBoard();
+    say(`Forgot ${count(forgotten)} ${forgotten === 1 ? 'member' : 'members'}.`);
+  });
+});
+$('reset-all').addEventListener('click', () => {
+  if (!confirm("Reset everyone's XP, level and message count to 0? This cannot be undone.")) return;
+  run(async () => {
+    await doppler.call('POST', '/reset-all', { confirm: true });
+    board.page = 1;
+    await loadBoard();
+    say('Everyone starts again at level 0. To take reward roles back now, press "Update everyone now" under Rewards.');
+  });
+});
+
+// ------------------------------------------------------------------ rewards
+
+let progressTimer;
+
+function drawRewards(data) {
+  $('rewards').replaceChildren(...(data.rewards.length ? data.rewards.map((reward) => el('div', { className: 'row' },
+    el('span', { className: 'badge', text: `Level ${reward.level}` }),
+    el('div', { className: 'grow' },
+      el('span', { className: 'dot', style: reward.color ? `background: ${reward.color}` : '' }), reward.name,
+      reward.problem ? el('p', { className: 'notice warning', text: reward.problem }) : null),
+    button('Remove', () => run(async () => {
+      drawRewards(await doppler.call('POST', '/rewards/delete', { id: reward.id }));
+      say(`${reward.name} is no longer a reward. Members who have it keep it.`);
+    }), 'small'))) : [el('p', { className: 'hint', text: 'No role rewards yet. Add a role that members get when they reach a level.' })]));
+  $('reward-tools').hidden = false;
+  $('reward-level').max = data.max_level;
+  $('reward-role').replaceChildren(...(data.roles.length ? data.roles.map((role) => el('option', { value: role.id, text: `@${role.name}` }))
+    : [el('option', { value: '', text: data.connected ? 'No role can be added' : 'The bot is not connected' })]));
+  $('reward-role').dataset.off = $('reward-add').dataset.off = data.roles.length ? '' : '1';
+  drawProgress(data.progress, data.rewards.length && data.connected);
+}
+
+function drawProgress(progress, usable = true) {
+  clearTimeout(progressTimer);
+  $('apply').dataset.off = progress.running || !usable ? '1' : '';
+  let text = '';
+  if (progress.error) text = `Stopped: ${progress.error}`;
+  else if (progress.running) text = `Updating ${count(progress.done)} of ${count(progress.total)} members…`;
+  else if (progress.total) text = `Done. ${count(progress.done)} members checked.`;
+  $('apply-status').textContent = text;
+  updateControls();
+  if (progress.running) progressTimer = setTimeout(watch, 2000, usable);
+}
+
+async function watch(usable) {
+  if (document.hidden || view !== 'rewards') { progressTimer = setTimeout(watch, 2000, usable); return; }
+  try {
+    drawProgress((await doppler.call('GET', '/overview')).progress, usable);
+  } catch {
+    $('apply-status').textContent = 'The progress could not be read. Use Refresh to try again.';
+  }
+}
+
+function drawExcluded(data) {
+  for (const which of ['channel', 'role']) {
+    const label = (item) => (which === 'role' ? `@${item.name}` : item.category ? `${item.name} (whole category)` : `#${item.name}`);
+    const rows = data.excluded.filter((item) => item.kind === which);
+    $(`excluded-${which}`).replaceChildren(...(rows.length ? rows.map((item) => el('div', { className: 'row' },
+      el('div', { className: 'grow', text: label(item) + (item.missing ? ' (deleted)' : '') }),
+      button('Remove', () => run(async () => {
+        drawExcluded(await doppler.call('POST', '/excluded/delete', { id: item.id }));
+        say(which === 'role' ? 'Members with that role earn XP again.' : 'Members earn XP there again.');
+      }), 'small'))) : [el('p', { className: 'hint', text: which === 'role' ? 'Every role earns XP.' : 'Members earn XP in every channel.' })]));
+    const options = data[`${which}s`];
+    $(`exclude-${which}`).replaceChildren(...(options.length ? options.map((item) => el('option', { value: item.id, text: label(item) }))
+      : [el('option', { value: '', text: data.connected ? 'Nothing to add' : 'The bot is not connected' })]));
+    $(`exclude-${which}`).dataset.off = $(`exclude-${which}-add`).dataset.off = options.length ? '' : '1';
+  }
+  updateControls();
+}
+
+async function loadRewards() {
+  try {
+    const [rewards, excluded] = await Promise.all([doppler.call('GET', '/rewards'), doppler.call('GET', '/excluded')]);
+    drawRewards(rewards);
+    drawExcluded(excluded);
+  } catch (error) {
+    $('rewards').replaceChildren(el('p', { className: 'notice error', text: 'The rewards could not be loaded. Use Refresh to try again.' }));
+    $('reward-tools').hidden = true;
+    for (const which of ['channel', 'role']) {
+      $(`excluded-${which}`).replaceChildren(el('p', { className: 'hint', text: 'Could not be loaded.' }));
+      $(`exclude-${which}-add`).dataset.off = $(`exclude-${which}`).dataset.off = '1';
+    }
+    loaded.delete('rewards');
+    throw error;
+  }
+}
+
+function addReward() {
+  const input = $('reward-level');
+  if (input.value === '' || !input.validity.valid) { say(`The level must be a whole number from 1 to ${input.max}.`, 'error'); return; }
+  run(async () => {
+    const name = $('reward-role').selectedOptions[0].text;
+    drawRewards(await doppler.call('POST', '/rewards', { id: $('reward-role').value, level: Number(input.value) }));
+    say(`Members get ${name} at level ${input.value}.`);
+  });
+}
+
+$('reward-add').addEventListener('click', addReward);
+$('reward-level').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing && !$('reward-add').disabled) addReward(); });
+$('apply').addEventListener('click', () => {
+  if (!confirm('Give everyone the roles they have earned, and take back those that Levels gave and that no longer fit?')) return;
+  run(async () => { drawProgress((await doppler.call('POST', '/apply', {})).progress); });
+});
+for (const which of ['channel', 'role']) {
+  $(`exclude-${which}-add`).addEventListener('click', () => run(async () => {
+    drawExcluded(await doppler.call('POST', '/excluded', { kind: which, id: $(`exclude-${which}`).value }));
+    say(which === 'role' ? 'Members with that role no longer earn XP.' : 'Members no longer earn XP there.');
+  }));
+}
+
+// --------------------------------------------------------------------- page
+
+const LOADERS = { board: loadBoard, rewards: loadRewards, designer: loadDesigner, settings: loadSettings };
+const loaded = new Set();
+
+function load(name) {
+  return run(async () => {
+    await LOADERS[name]();
+    loaded.add(name);
+  });
+}
+
+function show(name) {
+  if (busy) return;
+  view = name;
+  for (const other of Object.keys(LOADERS)) {
+    const selected = other === name;
+    $(`view-${other}`).hidden = !selected;
+    $(`tab-${other}`).setAttribute('aria-selected', String(selected));
+    $(`tab-${other}`).tabIndex = selected ? 0 : -1;
+  }
+  say('');
+  // Unsaved edits must stay. The message text may have changed under Settings.
+  if (name === 'designer' && loaded.has(name)) { drawNotice(); redraw(0); }
+  else if (name !== 'settings' || !settingsDirty()) load(name);
+}
+
+for (const name of Object.keys(LOADERS)) $(`tab-${name}`).addEventListener('click', () => show(name));
+document.querySelector('.tabs').addEventListener('keydown', (event) => {
+  if (!['ArrowRight', 'ArrowLeft'].includes(event.key) || busy) return;
+  const names = Object.keys(LOADERS);
+  const name = names[(names.indexOf(view) + (event.key === 'ArrowRight' ? 1 : names.length - 1)) % names.length];
+  $(`tab-${name}`).focus();
+  show(name);
+});
+$('refresh').addEventListener('click', () => {
+  if ({ designer: anyDirty, settings: settingsDirty }[view]?.() && !confirm('Discard your unsaved changes?')) return;
+  say('');
+  load(view);
+});
+loadBot();
+load('board');
+</script>
+</body>
+</html>
