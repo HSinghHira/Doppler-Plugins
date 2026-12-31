@@ -45,6 +45,6 @@ python scripts/preview_page.py <id>                 # http://127.0.0.1:8765
 ## Boundaries
 
 - This is a standalone project. Do not use IceStore or ZimaOS skills, files, conventions or branding, and do not add Docker images, compose files or store metadata.
-- Push only to working branches, never to `main`. Do not create releases or change GitHub settings unless asked.
+- Do not create pull requests. Push straight to `main`, once everything under "Definition of done" passes: Doppler installs from that branch. Do not force-push it, create releases or change GitHub settings unless asked.
 - Never use a real bot token or connect to Discord. Never say something was tested unless it was run.
 - The official plugins have no licence: learn from them, but do not copy their code.
