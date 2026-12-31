@@ -10,7 +10,6 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 | 🛡️ AutoMod | `automod` | Removes spam, invite links to other servers and banned words, and times out members who keep going. No dashboard page. |
 | 👋 Welcome | `welcome` | Welcomes new members when they join or once they are verified, and says goodbye when they leave. No dashboard page. |
 | 🎨 Reaction Roles | `reactionroles` | Members pick their own roles from buttons or a dropdown menu. No dashboard page. |
-
 | 📜 Server Log | `serverlog` | Tells staff who joins and leaves, and which roles, names and channels change, with who did it. No dashboard page. |
 
 The plugins are written and tested against Doppler commit [`bc21b85`](https://github.com/omka-1337/doppler/commit/bc21b85fc22d7a1433f602bc9e2f2a76a382e03a) (plugin API 2.2).
