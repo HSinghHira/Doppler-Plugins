@@ -53,8 +53,10 @@ These rules come from Doppler's source at the commit in `.doppler-commit` (plugi
 
 - `ctx.add_endpoint("GET", "/items", handler)` answers at `/api/plugin/<id>/items`. Paths match exactly: pass IDs in the query or JSON body.
 - It raises `PermissionError` for an untrusted source. Catch it, log one warning and keep the Discord features working.
+- `request.read()` stops at 1 MB. For uploads, read `request.content` in pieces with a limit of your own, as `welcome/endpoints.py` does.
 - Return a dict, or `aiohttp.web.json_response({"message": "..."}, status=400)` for an expected error. The text of an unhandled exception is shown to the user, so wrap handlers.
 - Check types, lengths and allowed values on the server. `True` is an `int` in Python, and SQLite integers stop at 64 bits.
+- There is no Pillow. `welcome/png.py`, `font.py` and `card.py` read and write PNG and draw text with the standard library. Let the browser turn other formats into PNG, and draw with `asyncio.to_thread`.
 - Send Discord IDs as strings.
 - The dashboard gives up after 60 seconds. Run longer work in the background and let the page ask for its status.
 - Endpoints are not told who is signed in. Record such actions as "Dashboard".
