@@ -39,7 +39,7 @@ async def test_reloading_leaves_nothing_behind(verifier):
         assert sorted(command.name for command in bot.tree.get_commands()) == ["verify-member", "verify-panel"]
         assert len(bot.extra_events["on_member_join"]) == 1
         assert len(view_store(bot).persistent_views) == 2
-        assert len(endpoints.declared()) == 10
+        assert len(endpoints.declared()) == 12
     assert set(view_store(bot)._views) == {None}
 
     # Buttons on messages from before the reload still work.
