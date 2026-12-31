@@ -21,6 +21,13 @@ Versions belong to each plugin, not to the repository.
 
 ## Welcome
 
+### 1.1.0
+
+- Image cards with the member's profile picture and name, drawn by the plugin itself.
+- Dashboard page with a card designer: layouts, sample and uploaded backgrounds, colours, picture shapes, up to six texts, six fonts, dragging, and a preview with sample people or real members.
+- Separate designs for the welcome and the goodbye card, and a separate style for goodbye messages.
+- The settings are on the page instead of in Doppler's form, unless the source is not trusted. Existing settings are kept, and messages look the same until you switch to image cards.
+
 ### 1.0.0
 
 - Welcome and goodbye messages in channels of your choice, as a card or plain text, and an optional private message.

@@ -8,7 +8,7 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 | ✅ Verifier | `verifier` | New members pass a short check inside Discord to get a role. Suspicious accounts are held for staff to approve or reject. |
 | 🎭 Auto Role | `autorole` | Gives new members up to three roles when they join or once they are verified, and new bots a role of their own. No dashboard page. |
 | 🛡️ AutoMod | `automod` | Removes spam, invite links to other servers and banned words, and times out members who keep going. No dashboard page. |
-| 👋 Welcome | `welcome` | Welcomes new members when they join or once they are verified, and says goodbye when they leave. No dashboard page. |
+| 👋 Welcome | `welcome` | Welcomes new members when they join or once they are verified, with image cards you design on its dashboard page, and says goodbye when they leave. |
 | 🎨 Reaction Roles | `reactionroles` | Members pick their own roles from buttons or a dropdown menu. No dashboard page. |
 | 📜 Server Log | `serverlog` | Tells staff who joins and leaves, and which roles, names and channels change, with who did it. No dashboard page. |
 
@@ -106,17 +106,23 @@ Auto Role stores the ID and join time of members who joined since it was install
 
 ## Set up Welcome
 
-1. In the plugin's settings, choose a **welcome channel**, a **goodbye channel** or both. They must be normal text channels, and can be the same one. The bot needs View Channel, Send Messages and, for cards, Embed Links there.
-2. Write the messages. These are filled in for you: `{mention}`, `{name}`, `{username}`, `{server}` and `{count}` (the number of members). To link a channel, write `<#ID>` with the channel's ID.
-3. Choose cards or plain text, and save. A **private welcome message** is sent as a direct message as well, if you write one.
-4. Run `/welcome preview` and `/welcome status` in Discord.
+1. On the **Welcome** page, open **Settings** and choose a **welcome channel**, a **goodbye channel** or both. They must be normal text channels, and can be the same one. The bot needs View Channel, Send Messages and, for image cards, Attach Files there. Simple cards need Embed Links instead.
+2. Write the messages. These are filled in for you: `{mention}`, `{name}`, `{username}`, `{server}` and `{count}` (the number of members). To link a channel, write `<#ID>` with the channel's ID. A **private welcome message** is sent as a direct message as well, if you write one.
+3. Open **Card designer**. Start from a layout, choose a background, and drag the profile picture and texts where you want them. The preview is the picture that the bot will post. You can preview with sample people, any member of your server or a name you type.
+4. Press **Save card**. The goodbye card has a design of its own.
+
+If you update from version 1.0.0, your messages keep looking as they do. Press **Use image cards** in the designer to switch.
+
+- Your own backgrounds can be PNG, JPEG, WebP, GIF or AVIF files. They are cut to 1000 by 360 pixels and stored with the bot, up to 12.
+- Cards can show Latin, Greek and Cyrillic letters. Emoji are left out, and for a name in another script the card shows the username. The message above the card shows every name.
+- Without a trusted source there is no page. The settings are then in Doppler's own form, and cards use the standard design.
 
 **With Verifier:** set **Welcome members** to "Once they have the role below" and choose Verifier's verified role as the **role to wait for**. Members are then welcomed when they pass or staff approve them, in a channel they can see by then. Whoever leaves or is rejected before that is never mentioned, neither on arrival nor on leaving.
 
 | Command | Who can use it |
 |---|---|
 | `/welcome status` | Manage Server. Shows the setup and problems. |
-| `/welcome preview` | Manage Server. Shows the welcome, goodbye or private message as it would look for you. Nobody else sees it. |
+| `/welcome preview` | Manage Server. Shows the welcome, goodbye or private message, with its card, as it would look for you. Nobody else sees it. |
 
 - Bots are not announced. Members who still have to accept the server's rules in Discord are welcomed after that.
 - Members who were here before the plugin are never welcomed, also not when they all get the role to wait for.
@@ -125,7 +131,7 @@ Auto Role stores the ID and join time of members who joined since it was install
 - Only the new member is ever notified, and links and formatting in member names do not work.
 - Discord does not tell a kick or ban from leaving, so those get a goodbye too.
 
-Welcome stores the ID and join time of members who joined since it was installed, and whether they were welcomed. It forgets them when they leave.
+Welcome stores the ID and join time of members who joined since it was installed, and whether they were welcomed. It forgets them when they leave. It also stores the card designs and the backgrounds you upload.
 
 ## Set up Reaction Roles
 
