@@ -35,6 +35,8 @@ MIGRATIONS = (
         added_at INTEGER NOT NULL
     );
     """,
+    # How wide the card was that a design was made for. Until 1.0.0, all were 1000 by 300 pixels.
+    "ALTER TABLE designs ADD COLUMN width INTEGER NOT NULL DEFAULT 1000;",
 )
 
 
@@ -134,12 +136,14 @@ class Store:
 
     # ------------------------------------------------------------------ cards
 
-    async def designs(self) -> dict[str, dict]:
-        return {kind: json.loads(text) for kind, text in await self.db.fetchall("SELECT kind, design FROM designs")}
+    async def designs(self) -> dict[str, tuple[int, dict]]:
+        """The width of the card each design was made for, and the design."""
+        rows = await self.db.fetchall("SELECT kind, width, design FROM designs")
+        return {kind: (width, json.loads(text)) for kind, width, text in rows}
 
-    async def save_design(self, kind: str, design: dict):
+    async def save_design(self, kind: str, design: dict, width: int):
         await self.db.execute(
-            "INSERT OR REPLACE INTO designs (kind, design) VALUES (?, ?)", (kind, json.dumps(design))
+            "INSERT OR REPLACE INTO designs (kind, design, width) VALUES (?, ?, ?)", (kind, json.dumps(design), width)
         )
 
     async def backgrounds(self) -> list[dict]:

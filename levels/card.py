@@ -20,15 +20,31 @@ STANDINGS = {
     "juno": {"xp": 187_000, "rank": 1, "messages": 9_350},
     "otis": {"xp": 130, "rank": 248, "messages": 7},
 }
-# The backgrounds are as high as Welcome's cards. The middle is used.
-SAMPLE_HEIGHT = 360
 
 
 @functools.lru_cache(maxsize=4)
 def sample_background(name: str) -> bytes:
-    pixels = png.decode((ASSETS / "backgrounds" / f"{name}.png").read_bytes())[2]
-    above = (SAMPLE_HEIGHT - HEIGHT) // 2 * STRIDE
-    return pixels[above:above + HEIGHT * STRIDE]
+    return png.decode((ASSETS / "backgrounds" / f"{name}.png").read_bytes())[2]
+
+
+def cover(picture: tuple[int, int, bytes]) -> bytes:
+    """The middle of a larger picture, made as small as a card."""
+    width, height, data = picture
+    ratio = min(width / WIDTH, height / HEIGHT)
+    left, top = (width - WIDTH * ratio) / 2, (height - HEIGHT * ratio) / 2
+    columns = [range(int(left + x * ratio), max(int(left + (x + 1) * ratio), int(left + x * ratio) + 1))
+               for x in range(WIDTH)]
+    out = bytearray()
+    for y in range(HEIGHT):
+        first = int(top + y * ratio)
+        rows = range(first, max(int(top + (y + 1) * ratio), first + 1))
+        starts = [row * width * 3 for row in rows]
+        for places in columns:
+            amount = len(places) * len(starts)
+            for channel in range(3):
+                total = sum(data[start + x * 3 + channel] for start in starts for x in places)
+                out.append((total + amount // 2) // amount)
+    return bytes(out)
 
 
 def share(xp: int) -> float:
@@ -190,7 +206,7 @@ def _text(canvas: bytearray, line: dict, values: dict):
         "left": WIDTH - MARGIN - line["x"], "right": line["x"] - MARGIN,
         "center": 2 * min(line["x"], WIDTH - line["x"]) - 2 * MARGIN,
     }[line["align"]]
-    text, size = font.fit(text, line["font"], line["size"], max(min(room, line["width"]), 40))
+    text, size = font.fit(text, line["font"], line["size"], max(min(room, line["width"]), 20))
     mask = font.draw(text, line["font"], size)
     width = font.measure(text, line["font"], size)
     x = round(line["x"] - width * {"left": 0, "center": 0.5, "right": 1}[line["align"]])
@@ -218,7 +234,7 @@ def render(
     canvas = bytearray(background(design, upload))
     if design["panel"]:
         box = (WIDTH / 2, HEIGHT / 2, WIDTH - 2 * MARGIN, HEIGHT - 2 * MARGIN)
-        _shape(canvas, box, 24, (0, 0, 0), design["panel"] / 100)
+        _shape(canvas, box, 12, (0, 0, 0), design["panel"] / 100)
     if design["avatar"]["show"]:
         _avatar(canvas, design["avatar"], picture)
     if design["bar"]["show"]:
@@ -236,7 +252,7 @@ def undrawable(design: dict, values: dict) -> str:
     return "".join(sorted(found))
 
 
-def thumbnail(pixels: bytes, step: int = 5) -> bytes:
+def thumbnail(pixels: bytes, step: int = 3) -> bytes:
     """A small version of a background."""
     out = bytearray()
     for row in range(step // 2, HEIGHT, step):

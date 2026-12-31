@@ -46,7 +46,10 @@ class Cards:
     # ---------------------------------------------------------------- designs
 
     async def designs(self) -> dict[str, dict]:
-        saved = await self.store.designs()
+        saved = {
+            kind: chosen if width == design.WIDTH else design.shrink(chosen)
+            for kind, (width, chosen) in (await self.store.designs()).items()
+        }
         return {kind: saved.get(kind) or design.default(kind) for kind in design.KINDS}
 
     async def check(self, raw) -> dict:
@@ -59,7 +62,7 @@ class Cards:
     async def save(self, kind: str, raw) -> dict:
         async with self._library:  # So that the background is not deleted meanwhile.
             checked = await self.check(raw)
-            await self.store.save_design(kind, checked)
+            await self.store.save_design(kind, checked, design.WIDTH)
         return checked
 
     # ------------------------------------------------------------ backgrounds
@@ -72,11 +75,13 @@ class Cards:
             return self._uploads[upload]
         try:
             data = await asyncio.to_thread(self._path(upload).read_bytes)
-            width, height, pixels = await asyncio.to_thread(png.decode, data)
+            picture = await asyncio.to_thread(png.decode, data)
+            if picture[:2] != (design.WIDTH, design.HEIGHT):  # Uploaded when cards were larger.
+                picture = (design.WIDTH, design.HEIGHT, await asyncio.to_thread(card.cover, picture))
         except (OSError, png.ImageError):
             self.log.warning("A background picture of a card is missing. A plain colour is used instead.")
             return None
-        return self._uploads.put(upload, pixels) if (width, height) == (design.WIDTH, design.HEIGHT) else None
+        return self._uploads.put(upload, picture[2])
 
     async def backgrounds(self) -> list[dict]:
         """The operator's own pictures, with small versions."""
@@ -129,7 +134,7 @@ class Cards:
         async with self._library:
             if upload not in {row["id"] for row in await self.store.backgrounds()}:
                 raise LevelsError("That picture no longer exists.")
-            for kind, saved in (await self.store.designs()).items():
+            for kind, (_, saved) in (await self.store.designs()).items():
                 if saved["background"]["kind"] == "upload" and saved["background"]["upload"] == upload:
                     raise LevelsError(
                         f"The saved {design.KINDS[kind]} uses this picture. Choose another background first."

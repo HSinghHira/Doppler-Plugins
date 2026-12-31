@@ -53,10 +53,10 @@ input[type=number] { max-width: 160px; }
 .tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .tools > div { min-width: 0; }
 .stage { margin-bottom: 12px; }
-.stage > * { max-width: 760px; margin: 0 auto; }
-.message > div:last-child { max-width: 640px; }
+.stage > * { max-width: 530px; margin: 0 auto; }
+.message > div:last-child { max-width: 450px; }
 #preview-text { margin: 2px 0 6px; overflow-wrap: anywhere; white-space: pre-wrap; }
-.canvas { position: relative; aspect-ratio: 1000 / 300; background: #1e1f22; border-radius: 8px; overflow: hidden; }
+.canvas { position: relative; aspect-ratio: 450 / 120; background: #1e1f22; border-radius: 8px; overflow: hidden; }
 .canvas img { display: block; width: 100%; height: 100%; user-select: none; }
 .canvas.stale img { opacity: .75; }
 .handle { position: absolute; padding: 0; border: 1px dashed transparent; border-radius: 4px; background: transparent; cursor: move; touch-action: none; }
@@ -64,7 +64,7 @@ input[type=number] { max-width: 160px; }
 .editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 4px; }
 .tile { width: 100%; padding: 4px; font-size: 12px; font-weight: 400; overflow-wrap: anywhere; }
-.tile img { display: block; width: 100%; aspect-ratio: 1000 / 300; border-radius: 3px; margin-bottom: 3px; }
+.tile img { display: block; width: 100%; aspect-ratio: 450 / 120; border-radius: 3px; margin-bottom: 3px; }
 .tile[aria-pressed=true] { border-color: #a5b4fc; box-shadow: 0 0 0 1px #a5b4fc; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 8px; align-items: end; }
 .fields + .fields, .field + .fields, .fields + .field { margin-top: 8px; }
@@ -404,9 +404,9 @@ function drawMessage(text) {
 
 // Where a text can be, as the server fits it.
 function textBox(line) {
-  const edge = 24;
+  const edge = 8;
   const room = { left: info.width - edge - line.x, right: line.x - edge, center: 2 * Math.min(line.x, info.width - line.x) - 2 * edge }[line.align];
-  const width = Math.max(40, Math.min(room, line.width));
+  const width = Math.max(20, Math.min(room, line.width));
   return { left: line.x - width * { left: 0, center: 0.5, right: 1 }[line.align], top: line.y - line.size * 0.6, width, height: line.size * 1.2 };
 }
 
@@ -471,7 +471,7 @@ function makeHandle(target, label) {
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
     if (!step) return;
     event.preventDefault();
-    const far = event.shiftKey ? 20 : 4;
+    const far = event.shiftKey ? 10 : 1;
     moveTo(target, item().x + step[0] * far, item().y + step[1] * far);
   });
   return handle;
@@ -580,9 +580,9 @@ function drawAvatar() {
   const more = face.show ? [
     el('div', { className: 'fields' },
       control('avatar-shape', 'Shape', face, 'shape', { choices: [['circle', 'Circle'], ['rounded', 'Rounded'], ['square', 'Square']] }),
-      control('avatar-size', 'Size', face, 'size', slider(48, 320))),
+      control('avatar-size', 'Size', face, 'size', slider(24, 140))),
     el('div', { className: 'fields' },
-      control('avatar-ring', 'Ring', face, 'ring', slider(0, 24)),
+      control('avatar-ring', 'Ring', face, 'ring', slider(0, 12)),
       control('avatar-ring-color', 'Ring colour', face, 'ring_color', colour)),
     el('div', { className: 'fields' },
       control('avatar-x', 'From left', face, 'x', number(0, info.width)), control('avatar-y', 'From top', face, 'y', number(0, info.height))),
@@ -598,7 +598,7 @@ function drawBar() {
       control('bar-color', 'Colour', bar, 'color', colour), control('bar-back', 'Behind it', bar, 'back', colour),
       control('bar-opacity', 'Strength behind', bar, 'opacity', slider(0, 100))),
     el('div', { className: 'fields' },
-      control('bar-width', 'Length', bar, 'width', number(60, info.width)), control('bar-height', 'Height', bar, 'height', number(6, 80)),
+      control('bar-width', 'Length', bar, 'width', number(30, info.width)), control('bar-height', 'Height', bar, 'height', number(3, 40)),
       control('bar-x', 'From left', bar, 'x', number(0, info.width)), control('bar-y', 'From top', bar, 'y', number(0, info.height))),
     el('div', { className: 'fields' }, control('bar-round', 'Round ends', bar, 'round', { type: 'checkbox' })),
   ] : [];
@@ -629,7 +629,7 @@ function drawTexts() {
         control(id('align'), 'Align', line, 'align', { choices: [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']] }),
         control(id('color'), 'Colour', line, 'color', colour)),
       el('div', { className: 'fields' },
-        control(id('size'), 'Size', line, 'size', number(12, 140)), control(id('width'), 'Widest', line, 'width', number(80, info.width)),
+        control(id('size'), 'Size', line, 'size', number(8, 72)), control(id('width'), 'Widest', line, 'width', number(40, info.width)),
         control(id('x'), 'From left', line, 'x', number(0, info.width)), control(id('y'), 'From top', line, 'y', number(0, info.height))),
       el('div', { className: 'actions' },
         control(id('shadow'), 'Shadow', line, 'shadow', { type: 'checkbox' }),
@@ -810,7 +810,7 @@ $('back-kind').addEventListener('change', () => {
   changed();
 });
 $('add-text').addEventListener('click', () => {
-  drafts[kind].texts.push({ text: 'New text', x: 500, y: 150, size: 36, width: 900, color: '#ffffff', align: 'center', font: 'sans', shadow: true });
+  drafts[kind].texts.push({ text: 'New text', x: 225, y: 60, size: 18, width: 430, color: '#ffffff', align: 'center', font: 'sans', shadow: true });
   drawTexts();
   changed({ handles: true });
   $(`text-${drafts[kind].texts.length - 1}-text`).select();
