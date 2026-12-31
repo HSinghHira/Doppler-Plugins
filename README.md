@@ -5,6 +5,7 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 | Plugin | ID | What it does |
 |---|---|---|
 | 🎫 Tickets | `tickets` | Members open private support threads from a button panel. Staff claim and close them in Discord or from the dashboard. |
+| ✅ Verifier | `verifier` | New members pass a short check inside Discord to get a role. Suspicious accounts are held for staff to approve or reject. |
 
 The plugins are written and tested against Doppler commit [`bc21b85`](https://github.com/omka-1337/doppler/commit/bc21b85fc22d7a1433f602bc9e2f2a76a382e03a) (plugin API 2.2).
 
@@ -27,7 +28,7 @@ Marking a source as trusted also lets its plugins:
 - answer requests from those pages, behind your dashboard login
 - start extra containers they declare. No plugin in this repository does.
 
-Without trust, Tickets still works in Discord and keeps its settings form, but has no dashboard page.
+Without trust, the plugins still work in Discord and keep their settings forms, but have no dashboard pages.
 
 ## Set up Tickets
 
@@ -43,6 +44,38 @@ Without trust, Tickets still works in Discord and keeps its settings form, but h
 | `/ticket add`, `/ticket remove` | Support role and administrators, inside a ticket |
 
 There is one panel at a time. Tickets stores who opened, claimed and closed each ticket, its subject and its category. It does not store the form's description or any messages. Actions from the dashboard are recorded as "Dashboard", because Doppler does not tell plugins who is signed in.
+
+## Set up Verifier
+
+Follow this order, so that nobody is locked out:
+
+1. Create a role such as `Verified`, without any staff permissions. In **Server Settings > Roles**, put the bot's own role above it. Give the bot Manage Roles and Kick Members.
+2. In the plugin's settings, choose the **verified role**, a private **review channel** and a **review staff role**. The bot needs View Channel, Send Messages and Embed Links in the review channel.
+3. Create a channel such as `#verify` that @everyone can view, with its message history. On the **Verifier** page, edit the panel and publish it there.
+4. On the overview, press **Give them the role**, so that existing members keep their access. Wait until it is done.
+5. In every other channel, deny View Channel to @everyone and allow it for the verified role. The overview lists channels that unverified members can still see.
+
+A member presses the button and then three emojis in the order shown. They get the role right away unless one of these applies, in which case staff decide:
+
+- The account is newer than 7 days. You can change this or turn it off.
+- Discord marks the account as a likely spammer.
+- They joined during a join rush, by default 10 members within a minute.
+- They got the challenge wrong three times.
+- They were rejected before, left with an unanswered warning, or had the verified role taken away.
+- They have no profile picture, if you turn that on.
+
+| Command | Who can use it |
+|---|---|
+| `/verify-panel` | Manage Server. Posts the panel in the current channel and removes the previous one. |
+| `/verify-member` | Review staff and administrators. Verifies a member without the check. Discord shows it only to people with Manage Roles; change that under **Server Settings > Integrations**. |
+
+Rejecting a member kicks them. It does not ban them, so they can come back, but staff then always decide. Kicking members who never verify is off until you set a number of hours.
+
+**What it cannot do:** the challenge stops simple scripts, not a person or a bot written for your server. Verifier also cannot recognise alternative accounts by device or network, because that needs a public website that collects this data from members.
+
+Doppler's official **Server Protect** also watches account ages and join bursts. If you use both, turn the overlapping checks off in one of them.
+
+Verifier stores each new member's ID, name, status, warnings and join time, and a history of what happened and who decided. Actions from the dashboard are recorded as "Dashboard".
 
 ## Development
 
@@ -90,4 +123,4 @@ To move to a newer Doppler, change `.doppler-commit`, update `.bot` to match and
 
 **An update does not appear.** GitHub can serve the old `index.json` for about five minutes. If it still does not appear, check that `version` was raised and `index.json` was rebuilt on `main`. Press **Reinstall** in **Browse** to update; the plugin's settings and data are kept.
 
-**Members cannot open tickets.** Look at the notices on the Tickets overview.
+**Members cannot open tickets or verify.** Look at the notices on that plugin's overview.

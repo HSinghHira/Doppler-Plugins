@@ -73,7 +73,7 @@ A page is one HTML file in an iframe with `sandbox="allow-scripts allow-modals"`
 - Persistent views need `timeout=None` and fixed `custom_id`s that start with the plugin ID.
 - Set `allowed_mentions` wherever user text is sent.
 - Handle `Forbidden`, `NotFound` and `HTTPException`, and name the missing permission.
-- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `play`, `ticket`, `ticket-panel`.
+- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`.
 
 ## Security
 
