@@ -35,6 +35,7 @@ class Role(discord.Role):
         self.mentionable = mentionable
         self.position = position
         self._permissions = permissions
+        self._colour = 0
         self.managed = False
 
 
