@@ -81,3 +81,12 @@ async def tickets(doppler, http):
     doppler.install(ROOT / "tickets")
     assert await doppler.registry.load("tickets"), doppler.registry.errors
     return await fakes.TicketsHarness(doppler, http).prepare()
+
+
+@pytest.fixture
+async def verifier(doppler, http):
+    """The Verifier plugin, configured, with a published panel."""
+    harness = fakes.VerifierHarness(doppler, http)
+    doppler.install(ROOT / "verifier")
+    assert await doppler.registry.load("verifier"), doppler.registry.errors
+    return await harness.prepare()
