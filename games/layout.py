@@ -1,0 +1,72 @@
+"""Where everything is on the pictures, for drawing them and for scripts/draw_games.py."""
+
+import math
+
+from .rules import roulette
+
+WIDTH, HEIGHT = 720, 400
+COVER = (720, 220)
+
+# Cards: small ones for Blackjack, a large one for Higher or Lower.
+CARD, BIG_CARD = (92, 130), (150, 212)
+
+# Slots: the window of each reel, and the size of one symbol in it.
+CELL = (124, 96)
+REELS = tuple((52 + reel * 136, 56) for reel in range(3))
+
+# Roulette, first the table with its fields, then the wheel.
+FIELD, FIELD_AT = (46, 62), (84, 56)
+WHEEL_AT, WHEEL_SIZE, POCKET, TRACK = (200, 200), 360, 118, 158
+
+
+def spot(key: str) -> tuple[int, int]:
+    """The middle of a field on the roulette table, where chips go."""
+    (wide, high), (left, top) = FIELD, FIELD_AT
+    if key == "n0":
+        return left - 26, top + high * 3 // 2
+    if key[0] == "n":
+        number = int(key[1:])
+        return left + (number - 1) // 3 * wide + wide // 2, top + (2 - (number - 1) % 3) * high + high // 2
+    if key.startswith("column"):
+        return left + 12 * wide + wide // 2, top + (3 - int(key[-1])) * high + high // 2
+    if key.startswith("dozen"):
+        return left + (int(key[-1]) - 1) * 4 * wide + 2 * wide, top + 3 * high + 26
+    place = ("low", "even", "red", "black", "odd", "high").index(key)
+    return left + place * 2 * wide + wide, top + 3 * high + 78
+
+
+def pocket(number: int) -> float:
+    """The angle of a number on the wheel, with 0 at the top, clockwise."""
+    return roulette.WHEEL.index(number) * math.tau / len(roulette.WHEEL)
+
+
+def on_wheel(angle: float, radius: float) -> tuple[int, int]:
+    return round(WHEEL_AT[0] + math.sin(angle) * radius), round(WHEEL_AT[1] - math.cos(angle) * radius)
+
+
+# Crash: the corner where the curve begins, and how far it can go.
+CURVE_AT, CURVE = (64, 340), (520, 250)
+
+# Mines: the first tile, and the distance between them.
+TILE, TILE_STEP, TILES_AT = 66, 72, (338, 23)
+
+# Plinko: pegs in rows that get wider, and the slots below.
+PEGS_AT, PEG_STEP, ROW_STEP = (250, 44), 34, 24
+SLOTS_TOP = PEGS_AT[1] + 12 * ROW_STEP - 2
+
+
+def peg(row: int, place: int) -> tuple[int, int]:
+    """Row 0 has 3 pegs, each row after it one more."""
+    return PEGS_AT[0] + round((place - (row + 2) / 2) * PEG_STEP), PEGS_AT[1] + row * ROW_STEP
+
+
+def plinko_slot(slot: int) -> int:
+    """The middle of a slot."""
+    return PEGS_AT[0] + (slot - 6) * PEG_STEP
+
+
+# Connect 4: the middle of the hole at the bottom left, and the distance between holes.
+HOLE, HOLE_STEP, HOLES_AT = 50, 58, (186, 351)
+
+# Rock Paper Scissors: the middle of each hand.
+HANDS_AT, HAND = ((180, 205), (540, 205)), 210

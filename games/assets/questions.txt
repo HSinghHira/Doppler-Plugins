@@ -1,0 +1,287 @@
+[general]
+How many minutes are in a full day? | 1,440 | 1,240 | 1,640 | 2,400
+Which colour do you get by mixing blue and yellow paint? | Green | Purple | Orange | Brown
+How many sides does a hexagon have? | 6 | 5 | 7 | 8
+What is the name for a shape with three sides? | Triangle | Square | Pentagon | Circle
+How many zeros does a million have? | 6 | 5 | 7 | 9
+Which month has the fewest days? | February | April | June | November
+What do you call a group of 12 things? | A dozen | A score | A gross | A pair
+How many degrees does a right angle have? | 90 | 45 | 100 | 180
+Which Roman numeral stands for 50? | L | C | D | X
+What does a philatelist collect? | Stamps | Coins | Butterflies | Postcards
+How many keys does a standard piano have? | 88 | 76 | 92 | 100
+Which day comes after the day before yesterday? | Yesterday | Today | Tomorrow | The day after tomorrow
+How many cards are in a standard deck without jokers? | 52 | 48 | 54 | 50
+What is the next prime number after 7? | 11 | 9 | 10 | 13
+Which instrument has 47 strings on its concert version? | Harp | Violin | Guitar | Cello
+What is a baker's dozen? | 13 | 11 | 12 | 14
+In which direction does the sun rise? | East | West | North | South
+How many years are in a century? | 100 | 10 | 50 | 1,000
+What is half of a half? | A quarter | A third | An eighth | One and a half
+Which alphabet begins with alpha and beta? | Greek | Cyrillic | Hebrew | Arabic
+What does the "www" in web addresses stand for? | World Wide Web | World Web Window | Wide World Wire | Web Without Wires
+How many edges does a cube have? | 12 | 6 | 8 | 10
+What is the square root of 144? | 12 | 11 | 13 | 14
+Which colour is at the top of a traffic light? | Red | Green | Yellow | White
+How many strings does a standard violin have? | 4 | 5 | 6 | 3
+What is the fear of spiders called? | Arachnophobia | Claustrophobia | Acrophobia | Hydrophobia
+What is the most common blood type system called? | ABO | XYZ | HLA | RGB
+Which word means the same forwards and backwards? | Level | Table | River | Window
+How many seconds are in an hour? | 3,600 | 3,000 | 6,000 | 360
+What do you call a word with the opposite meaning? | Antonym | Synonym | Homonym | Acronym
+
+[science]
+What is the chemical symbol for gold? | Au | Ag | Go | Gd
+Which planet is closest to the sun? | Mercury | Venus | Mars | Earth
+What gas do plants take in from the air to grow? | Carbon dioxide | Oxygen | Nitrogen | Helium
+What is the largest planet in our solar system? | Jupiter | Saturn | Neptune | Uranus
+What is H₂O better known as? | Water | Salt | Hydrogen | Sugar
+Which part of a cell holds most of its DNA? | Nucleus | Membrane | Ribosome | Vacuole
+What does a thermometer measure? | Temperature | Pressure | Humidity | Speed
+Which element has the atomic number 1? | Hydrogen | Helium | Oxygen | Carbon
+What force keeps the planets in orbit around the sun? | Gravity | Magnetism | Friction | Inertia
+Which gas makes up most of the air we breathe? | Nitrogen | Oxygen | Carbon dioxide | Argon
+How many bones does an adult human usually have? | 206 | 186 | 226 | 306
+What is the hardest natural material? | Diamond | Quartz | Granite | Iron
+Which planet is famous for its bright rings? | Saturn | Mars | Venus | Mercury
+What is the unit of electrical resistance? | Ohm | Volt | Ampere | Watt
+Which organ pumps blood through the body? | Heart | Liver | Lung | Kidney
+What kind of animal was Dolly, the first mammal cloned from an adult cell? | Sheep | Dog | Cow | Mouse
+What is the centre of an atom called? | Nucleus | Electron | Shell | Core
+Which metal is liquid at room temperature? | Mercury | Lead | Tin | Zinc
+What do we call molten rock that has reached the surface? | Lava | Magma | Basalt | Ash
+Who developed the theory of general relativity? | Albert Einstein | Isaac Newton | Niels Bohr | Galileo Galilei
+What is the chemical symbol for iron? | Fe | Ir | In | Fr
+Which planet is called the Red Planet? | Mars | Venus | Jupiter | Mercury
+What pH does pure water have at room temperature? | 7 | 5 | 9 | 1
+Which vitamin does the skin make in sunlight? | Vitamin D | Vitamin A | Vitamin C | Vitamin K
+What does DNA carry? | Genetic information | Oxygen | Electricity | Hormones
+Which blood cells carry oxygen? | Red blood cells | White blood cells | Platelets | Stem cells
+What is the study of earthquakes called? | Seismology | Meteorology | Geography | Ecology
+Who is known for three laws of motion? | Isaac Newton | Marie Curie | Charles Darwin | Nikola Tesla
+What is the largest organ of the human body? | Skin | Liver | Brain | Lungs
+At what temperature does water boil at sea level? | 100 °C | 90 °C | 110 °C | 80 °C
+
+[nature]
+What is the largest animal that has ever lived? | Blue whale | African elephant | Argentinosaurus | Megalodon
+How many legs does a spider have? | 8 | 6 | 10 | 12
+Which bird is known for its very colourful tail feathers? | Peacock | Crow | Penguin | Ostrich
+What is the fastest land animal? | Cheetah | Lion | Pronghorn | Greyhound
+What do pandas eat most of the time? | Bamboo | Fish | Berries | Grass
+How many hearts does an octopus have? | 3 | 1 | 2 | 8
+What is a young kangaroo called? | Joey | Cub | Kit | Calf
+Which mammal can truly fly? | Bat | Flying squirrel | Sugar glider | Colugo
+What is the tallest animal? | Giraffe | Elephant | Ostrich | Camel
+What do bees make? | Honey | Silk | Milk | Sap
+Which animal changes its colour and moves each eye on its own? | Chameleon | Iguana | Gecko | Newt
+What do caterpillars turn into? | Butterflies and moths | Beetles | Dragonflies | Bees
+Which is the largest living bird? | Ostrich | Emu | Albatross | Condor
+What is a group of wolves called? | Pack | Herd | Flock | School
+How many legs does an insect have? | 6 | 4 | 8 | 10
+Which tree grows from an acorn? | Oak | Beech | Maple | Pine
+What is the largest cat species? | Tiger | Lion | Jaguar | Leopard
+Which animal sleeps standing up and is ridden by people? | Horse | Dog | Goat | Pig
+What kind of animal is a Komodo dragon? | Lizard | Snake | Crocodile | Salamander
+Which sea creature has five arms and no brain? | Starfish | Jellyfish | Squid | Crab
+What is the only continent without native ants? | Antarctica | Europe | Australia | South America
+What do you call an animal that eats only plants? | Herbivore | Carnivore | Omnivore | Insectivore
+Which bird cannot fly but swims very well? | Penguin | Duck | Gull | Kiwi
+What is the process called in which bears sleep through winter? | Hibernation | Migration | Photosynthesis | Germination
+Which snake is the heaviest in the world? | Green anaconda | King cobra | Black mamba | Boa constrictor
+What do koalas mainly eat? | Eucalyptus leaves | Bamboo | Acorns | Insects
+Which animal builds dams? | Beaver | Otter | Badger | Mole
+What is the part of a flower that attracts insects with its colour? | Petal | Root | Stem | Stamen
+What is the name for animals that are active at night? | Nocturnal | Diurnal | Aquatic | Migratory
+Which animal is known as man's best friend? | Dog | Cat | Horse | Parrot
+
+[geography]
+What is the capital of France? | Paris | Lyon | Marseille | Nice
+Which is the largest ocean? | Pacific | Atlantic | Indian | Arctic
+What is the capital of Japan? | Tokyo | Osaka | Kyoto | Nagoya
+Which country has the shape of a boot? | Italy | Greece | Spain | Croatia
+What is the capital of Australia? | Canberra | Sydney | Melbourne | Perth
+On which continent is Egypt? | Africa | Asia | Europe | South America
+Which is the highest mountain above sea level? | Mount Everest | K2 | Kilimanjaro | Mont Blanc
+What is the capital of Canada? | Ottawa | Toronto | Vancouver | Montreal
+Which river flows through London? | Thames | Seine | Danube | Rhine
+What is the largest country by area? | Russia | Canada | China | United States
+Which desert covers much of North Africa? | Sahara | Gobi | Kalahari | Atacama
+What is the capital of Spain? | Madrid | Barcelona | Seville | Valencia
+Which country is home to Machu Picchu? | Peru | Mexico | Chile | Bolivia
+What is the smallest country in the world? | Vatican City | Monaco | San Marino | Malta
+Which city has the Brandenburg Gate? | Berlin | Vienna | Munich | Prague
+What is the capital of Brazil? | Brasília | Rio de Janeiro | São Paulo | Salvador
+Which two countries share the longest land border? | Canada and the United States | Russia and China | India and Bangladesh | Chile and Argentina
+On which continent are the Andes? | South America | Asia | Africa | Europe
+What is the capital of India? | New Delhi | Mumbai | Kolkata | Chennai
+Which country has a maple leaf on its flag? | Canada | Lebanon | Cyprus | New Zealand
+What is the largest island in the world? | Greenland | Madagascar | Borneo | Great Britain
+Which sea lies between Europe and Africa? | Mediterranean Sea | Red Sea | Black Sea | Baltic Sea
+What is the capital of Turkey? | Ankara | Istanbul | Izmir | Antalya
+In which country are the pyramids of Giza? | Egypt | Mexico | Sudan | Greece
+Which US state is made up of islands in the Pacific? | Hawaii | Alaska | Florida | California
+What is the capital of Switzerland? | Bern | Zurich | Geneva | Basel
+Through which city does the prime meridian at Greenwich run? | London | Paris | Lisbon | Dublin
+Which country is known for its fjords and the city of Oslo? | Norway | Finland | Denmark | Netherlands
+What is the deepest lake in the world? | Lake Baikal | Lake Superior | Lake Victoria | Loch Ness
+How many continents are there in the seven-continent model? | 7 | 5 | 6 | 8
+
+[history]
+In which year did the First World War begin? | 1914 | 1912 | 1916 | 1918
+Who was the first person to walk on the moon? | Neil Armstrong | Buzz Aldrin | Yuri Gagarin | John Glenn
+In which year did the Berlin Wall fall? | 1989 | 1985 | 1991 | 1979
+Which ship sank on its first voyage in 1912? | Titanic | Lusitania | Britannic | Bismarck
+Who was the first president of the United States? | George Washington | Thomas Jefferson | Abraham Lincoln | John Adams
+Which ancient civilisation built the Colosseum? | Romans | Greeks | Egyptians | Persians
+Who painted the ceiling of the Sistine Chapel? | Michelangelo | Leonardo da Vinci | Raphael | Donatello
+In which year did the Second World War end? | 1945 | 1943 | 1947 | 1939
+Who was the first human in space? | Yuri Gagarin | Neil Armstrong | Alan Shepard | Valentina Tereshkova
+Which wall was built to protect China's northern borders? | The Great Wall | Hadrian's Wall | The Western Wall | The Berlin Wall
+In which country did the French Revolution begin in 1789? | France | Belgium | Italy | Switzerland
+Who is said to have discovered penicillin in 1928? | Alexander Fleming | Louis Pasteur | Robert Koch | Edward Jenner
+Which queen of Egypt was close to Julius Caesar? | Cleopatra | Nefertiti | Hatshepsut | Isis
+What did Johannes Gutenberg bring to Europe? | Printing with movable type | The telescope | The steam engine | The compass
+Which explorer reached the Americas in 1492? | Christopher Columbus | Vasco da Gama | Ferdinand Magellan | James Cook
+What was the name of the trade routes between China and Europe? | Silk Road | Amber Road | Salt Road | Spice Trail
+Which city was buried by Mount Vesuvius in the year 79? | Pompeii | Rome | Athens | Carthage
+Who was known as the Maid of Orléans? | Joan of Arc | Marie Antoinette | Catherine the Great | Mary Stuart
+Which writing did the ancient Egyptians use? | Hieroglyphs | Runes | Cuneiform | Latin letters
+In which country did the Industrial Revolution begin? | Great Britain | Germany | United States | France
+Who led India's nonviolent movement for independence? | Mahatma Gandhi | Jawaharlal Nehru | Nelson Mandela | Indira Gandhi
+Which brothers made the first powered flight in 1903? | Wright | Montgolfier | Lumière | Grimm
+Where were the first modern Olympic Games held in 1896? | Athens | Paris | London | Rome
+Which empire did Genghis Khan found? | Mongol Empire | Ottoman Empire | Persian Empire | Roman Empire
+What did Magna Carta limit in 1215? | The power of the king | Taxes on tea | The size of ships | The length of wars
+Who became South Africa's president in 1994? | Nelson Mandela | Desmond Tutu | Thabo Mbeki | F. W. de Klerk
+Which people sailed from Scandinavia in longships? | Vikings | Celts | Phoenicians | Saxons
+What is the name of the stone that helped to decipher hieroglyphs? | Rosetta Stone | Blarney Stone | Philosopher's Stone | Stone of Scone
+Who wrote a famous diary while hiding in Amsterdam? | Anne Frank | Sophie Scholl | Virginia Woolf | Astrid Lindgren
+In which century did Columbus first sail to the Americas? | 15th | 14th | 16th | 17th
+
+[screen]
+Which film series is about a wizard school called Hogwarts? | Harry Potter | The Lord of the Rings | Narnia | Percy Jackson
+What is the name of the toy cowboy in Toy Story? | Woody | Buzz | Andy | Rex
+Who directed Jaws and E.T.? | Steven Spielberg | George Lucas | James Cameron | Ridley Scott
+Which film features a ship, Jack and Rose? | Titanic | Poseidon | The Perfect Storm | Pearl Harbor
+What kind of fish is Nemo? | Clownfish | Goldfish | Blue tang | Pufferfish
+Who says "I am your father" in Star Wars? | Darth Vader | Obi-Wan Kenobi | Yoda | The Emperor
+In which city does Batman live? | Gotham City | Metropolis | Star City | New York
+What is the name of the lion cub in The Lion King? | Simba | Mufasa | Scar | Nala
+Which family lives at 742 Evergreen Terrace? | The Simpsons | The Griffins | The Flintstones | The Addams Family
+What colour is the pill that shows Neo the truth in The Matrix? | Red | Blue | Green | White
+Which animated film is about a rat who cooks? | Ratatouille | Flushed Away | Stuart Little | Zootopia
+What is the name of the snowman in Frozen? | Olaf | Sven | Kristoff | Hans
+Who plays Iron Man in the Marvel films? | Robert Downey Jr. | Chris Evans | Chris Hemsworth | Mark Ruffalo
+Which series is set in a coffee house called Central Perk? | Friends | Seinfeld | Frasier | How I Met Your Mother
+What does a film's director shout to start a scene? | Action! | Cut! | Lights! | Roll credits!
+Which band sang Bohemian Rhapsody? | Queen | The Beatles | ABBA | Pink Floyd
+Which green ogre lives in a swamp? | Shrek | Hulk | Grinch | Mike Wazowski
+In which film does a DeLorean travel through time? | Back to the Future | The Terminator | Looper | Tron
+Who is the archenemy of Sherlock Holmes? | Moriarty | Watson | Lestrade | Mycroft
+Which singer is known as the King of Pop? | Michael Jackson | Elvis Presley | Prince | Stevie Wonder
+What is the home planet of Superman? | Krypton | Vulcan | Tatooine | Asgard
+Which film series features Katniss Everdeen? | The Hunger Games | Divergent | Twilight | The Maze Runner
+What is the name of Mickey Mouse's dog? | Pluto | Goofy | Max | Bolt
+Which city were The Beatles from? | Liverpool | London | Manchester | Birmingham
+Who directed Spirited Away? | Hayao Miyazaki | Akira Kurosawa | Makoto Shinkai | Satoshi Kon
+Which chemistry teacher is the main character of Breaking Bad? | Walter White | Jesse Pinkman | Saul Goodman | Hank Schrader
+What colour is SpongeBob SquarePants? | Yellow | Pink | Green | Orange
+Who lives in a pineapple next to Squidward? | SpongeBob | Patrick | Mr. Krabs | Sandy
+Which award is given for the best films in Hollywood? | Oscar | Grammy | Tony | Emmy
+Which group had a hit with Dancing Queen? | ABBA | Boney M. | The Bee Gees | Roxette
+
+[games]
+What is the name of Mario's brother? | Luigi | Wario | Toad | Yoshi
+Which blocks fall from the top in a game from 1984? | Tetris blocks | Lego bricks | Minecraft blocks | Jenga bricks
+In which game do you build with cubes and avoid creepers? | Minecraft | Terraria | Roblox | Fortnite
+What is the name of the princess in the Zelda series? | Zelda | Peach | Daisy | Link
+Which yellow character eats dots in a maze? | Pac-Man | Kirby | Pikachu | Sonic
+How many squares does a chessboard have? | 64 | 81 | 49 | 100
+Which chess piece can only move diagonally? | Bishop | Rook | Knight | King
+What kind of animal is Sonic? | Hedgehog | Fox | Echidna | Squirrel
+What is the highest throw with two normal dice? | 12 | 10 | 11 | 18
+In which board game do you buy streets and hotels? | Monopoly | Risk | Cluedo | Catan
+Which company makes the PlayStation? | Sony | Microsoft | Nintendo | Sega
+What is Pikachu's type? | Electric | Fire | Water | Grass
+In which game are players crewmates or impostors? | Among Us | Fall Guys | Town of Salem | Lethal Company
+Who is the hero of The Legend of Zelda? | Link | Zelda | Ganon | Navi
+How many points does a K have on its tile in English Scrabble? | 5 | 1 | 3 | 8
+Which material is needed to craft a Nether portal frame? | Obsidian | Bedrock | Iron | Diamond
+What does "NPC" stand for? | Non-player character | New player code | Next playable chapter | Network play controller
+Which game series features Master Chief? | Halo | Gears of War | Destiny | Doom
+What is the best possible hand in poker? | Royal flush | Full house | Four of a kind | Straight
+Which company created Mario? | Nintendo | Sega | Atari | Capcom
+In which game do portals and a voice called GLaDOS play a role? | Portal | Half-Life | BioShock | Quantum Break
+Which piece is the most powerful in chess? | Queen | King | Rook | Bishop
+What do you shout when you have one card left in a famous card game? | Uno | Snap | Bingo | Gin
+Which farm game was made by one person and released in 2016? | Stardew Valley | Harvest Moon | FarmVille | Hay Day
+What is the name of the plumber's dinosaur friend? | Yoshi | Bowser | Birdo | Koopa
+Which studio makes The Witcher video games? | CD Projekt Red | BioWare | Bethesda | Ubisoft
+How many players are on the board in a normal game of chess? | 2 | 1 | 3 | 4
+What does "FPS" mean as a type of game? | First-person shooter | Fast-paced strategy | Full-power sports | Fantasy puzzle series
+In the board game Cluedo, what do you have to solve? | A murder | A robbery | A kidnapping | A riddle about gold
+Which ghost chases Pac-Man and is red? | Blinky | Pinky | Inky | Clyde
+
+[sports]
+How many players of one team are on the field in football (soccer)? | 11 | 10 | 9 | 12
+In which sport do you win a set with at least six games? | Tennis | Badminton | Volleyball | Table tennis
+How many rings are on the Olympic flag? | 5 | 4 | 6 | 7
+How long is a marathon? | 42.195 km | 40 km | 45.5 km | 38.6 km
+In which sport is a puck used? | Ice hockey | Golf | Polo | Cricket
+How many points is a touchdown worth in American football? | 6 | 3 | 7 | 5
+What is it called when a golfer needs one stroke less than par? | Birdie | Eagle | Bogey | Albatross
+In which sport do you throw strikes at ten pins? | Bowling | Baseball | Darts | Curling
+How many players of one team are on a basketball court? | 5 | 6 | 7 | 4
+Which colour is the jersey of the leader in the Tour de France? | Yellow | Green | White | Red
+Which sport is Usain Bolt famous for? | Sprinting | Swimming | Long jump | Boxing
+In which sport can you be out leg before wicket? | Cricket | Baseball | Rugby | Field hockey
+What is the highest score with one dart? | 60 | 50 | 20 | 100
+Which swimming stroke is the fastest? | Front crawl | Butterfly | Backstroke | Breaststroke
+How often are the Summer Olympics usually held? | Every 4 years | Every 2 years | Every 3 years | Every 5 years
+Which martial art comes from Korea and uses many kicks? | Taekwondo | Judo | Karate | Aikido
+In which sport is Wimbledon a famous tournament? | Tennis | Golf | Football | Rowing
+How many holes does a full round of golf have? | 18 | 9 | 12 | 20
+What do referees show for a sending-off in football? | Red card | Yellow card | Blue card | Black card
+Which sport uses brooms and stones on ice? | Curling | Bandy | Ice stock | Speed skating
+How many points is a free throw worth in basketball? | 1 | 2 | 3 | 5
+In which sport do you hit a shuttlecock? | Badminton | Squash | Tennis | Lacrosse
+How many players does a volleyball team have on the court? | 6 | 5 | 7 | 8
+Which country invented sumo wrestling? | Japan | China | Mongolia | Korea
+What is the perfect score in a ten-pin bowling game? | 300 | 200 | 250 | 400
+How many events does a decathlon have? | 10 | 7 | 5 | 12
+Which board sport takes place on ocean waves? | Surfing | Skateboarding | Snowboarding | Sandboarding
+In which sport do riders and horses do dressage? | Equestrian | Rodeo | Polo | Harness racing
+What is zero points called in tennis? | Love | Nil | Duck | Blank
+Which country won the first football World Cup in 1930? | Uruguay | Brazil | Argentina | Italy
+
+[food]
+What is the main ingredient of guacamole? | Avocado | Peas | Cucumber | Lime
+From which country does sushi come? | Japan | China | Thailand | Vietnam
+What is tofu made from? | Soybeans | Milk | Rice | Wheat
+Which fruit is dried to make raisins? | Grapes | Plums | Figs | Dates
+What gives bread dough its bubbles? | Yeast | Salt | Oil | Sugar
+Which nut is used in marzipan? | Almond | Walnut | Hazelnut | Cashew
+What is the most expensive spice by weight? | Saffron | Vanilla | Cinnamon | Cardamom
+Which Italian dish has layers of pasta, sauce and cheese? | Lasagne | Risotto | Gnocchi | Carpaccio
+What are prunes made from? | Plums | Grapes | Cherries | Apricots
+Which vegetable makes many people cry when they cut it? | Onion | Carrot | Potato | Celery
+What is hummus mainly made from? | Chickpeas | Lentils | Beans | Peas
+Which drink is made from roasted beans? | Coffee | Tea | Lemonade | Cider
+From which country does feta cheese come? | Greece | Italy | France | Spain
+What is the main ingredient of an omelette? | Eggs | Flour | Milk | Potatoes
+Which fruit is known for its strong smell and is banned in some hotels? | Durian | Jackfruit | Papaya | Lychee
+What is pesto alla genovese mainly made from? | Basil | Parsley | Spinach | Mint
+Which grain is used for risotto? | Rice | Barley | Wheat | Corn
+What do you call pasta shaped like butterflies? | Farfalle | Penne | Fusilli | Rigatoni
+Which sugar is found mostly in milk? | Lactose | Fructose | Maltose | Sucrose
+Which country is the origin of the croissant's ancestor, the kipferl? | Austria | France | Belgium | Italy
+What is kimchi usually made from? | Cabbage | Seaweed | Tofu | Noodles
+Which fruit has its seeds on the outside? | Strawberry | Raspberry | Blueberry | Kiwi
+What is chocolate made from? | Cocoa beans | Coffee beans | Carob | Hazelnuts
+What kind of food is brie? | Cheese | Bread | Sausage | Cake
+Which group of vegetables do pumpkins and courgettes belong to? | Squashes | Cabbages | Root vegetables | Nightshades
+What is the Japanese horseradish served with sushi called? | Wasabi | Miso | Nori | Tempura
+Which dish from Spain is cooked in a wide pan with rice? | Paella | Tapas | Gazpacho | Tortilla
+What is the dough of baklava called? | Filo | Shortcrust | Sourdough | Brioche
+Which spice makes curry yellow? | Turmeric | Paprika | Cumin | Coriander
+What do you get when you churn cream? | Butter | Yoghurt | Cheese | Custard
