@@ -37,6 +37,7 @@ class Role(discord.Role):
         self._permissions = permissions
         self._colour = 0
         self.managed = False
+        self.tags = None
 
 
 class Member:

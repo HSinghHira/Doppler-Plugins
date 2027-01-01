@@ -1,0 +1,637 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "channel": "starboard",
+      "problems": [],
+      "emoji": "⭐",
+      "threshold": 5,
+      "total": 9,
+      "stars": 96,
+      "authors": 7,
+      "members": [
+        {
+          "rank": 1,
+          "name": "Robin",
+          "stars": 38,
+          "posts": 2
+        },
+        {
+          "rank": 2,
+          "name": "Kim",
+          "stars": 19,
+          "posts": 1
+        },
+        {
+          "rank": 3,
+          "name": "AVeryLongMemberNameWithoutAnySpaces",
+          "stars": 11,
+          "posts": 1
+        },
+        {
+          "rank": 4,
+          "name": "Alex <img src=x onerror=alert(1)>",
+          "stars": 8,
+          "posts": 1
+        },
+        {
+          "rank": 5,
+          "name": "Noor",
+          "stars": 7,
+          "posts": 1
+        },
+        {
+          "rank": 6,
+          "name": "Former member",
+          "stars": 6,
+          "posts": 1
+        },
+        {
+          "rank": 7,
+          "name": "Mika",
+          "stars": 5,
+          "posts": 1
+        },
+        {
+          "rank": 8,
+          "name": "Sam",
+          "stars": 2,
+          "posts": 1
+        }
+      ],
+      "blocked": [
+        {
+          "id": "1456001234567890190",
+          "name": "Jules",
+          "channel": "general",
+          "at": "2026-12-25T10:12:00+00:00",
+          "link": "https://discord.com/channels/1234567890123456700/1234567890123456702/1456001234567890190"
+        }
+      ],
+      "scan": {
+        "running": false,
+        "done": 0,
+        "total": 0,
+        "found": 0,
+        "posted": 0,
+        "left": 0
+      },
+      "limits": {
+        "days": 365
+      }
+    },
+    "GET /posts": {
+      "total": 9,
+      "posts": [
+        {
+          "id": "1456001234567890100",
+          "name": "Robin",
+          "channel": "memes",
+          "at": "2026-12-31T19:22:00+00:00",
+          "link": "https://discord.com/channels/1234567890123456700/1234567890123456702/1456001234567890100",
+          "repost": "https://discord.com/channels/1234567890123456700/1234567890123456701/1456001234567890150",
+          "stars": 27,
+          "chosen": false,
+          "excerpt": "When the build passes on the first try and you start to worry"
+        },
+        {
+          "id": "1456001234567890101",
+          "name": "Kim",
+          "channel": "photography",
+          "at": "2026-12-31T08:05:00+00:00",
+          "link": "https://discord.com/channels/1234567890123456700/1234567890123456702/1456001234567890101",
+          "repost": "https://discord.com/channels/1234567890123456700/1234567890123456701/1456001234567890151",
+          "stars": 19,
+          "chosen": false,
+          "excerpt": "📎 northern-lights.jpg"
+        },
+        {
+          "id": "1456001234567890102",
+          "name": "AVeryLongMemberNameWithoutAnySpaces",
+          "channel": "general",
+          "at": "2026-12-30T22:41:00+00:00",
+          "link": "https://discord.com/channels/1234567890123456700/1234567890123456702/1456001234567890102",
+          "repost": "https://discord.com/channels/1234567890123456700/1234567890123456701/1456001234567890152",
+          "stars": 11,
+          "chosen": false,
+          "excerpt": "To whoever fixed my homework at 2 am: you are the reason this server is great"
+        },
+        {
+          "id": "1456001234567890103",
+          "name": "Alex <img src=x onerror=alert(1)>",
+          "channel": "general",
+          "at": "2026-12-29T17:30:00+00:00",
+          "link": "https://discord.com/channels/1234567890123456700/1234567890123456702/1456001234567890103",
+          "repost": "https://discord.com/channels/1234567890123456700/1234567890123456701/1456001234567890153",
+          "stars": 8,
+          "chosen": false,
+          "excerpt": "https://example.com/an/address/that/is/very/long/and/has/no/spaces/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "id": "1456001234567890104",
+          "name": "Sam",
+          "channel": "announcements",
+          "at": "2026-12-28T12:00:00+00:00",
+          "link": "https://discord.com/channels/1234567890123456700/1234567890123456702/1456001234567890104",
+          "repost": "https://discord.com/channels/1234567890123456700/1234567890123456701/1456001234567890154",
+          "stars": 2,
+          "chosen": true,
+          "excerpt": "Movie night is every Friday from now on"
+        },
+        {
+          "id": "1456001234567890105",
+          "name": "Former member",
+          "channel": null,
+          "at": "2026-12-27T20:15:00+00:00",
+          "link": "https://discord.com/channels/1234567890123456700/1234567890123456702/1456001234567890105",
+          "repost": "https://discord.com/channels/1234567890123456700/1234567890123456701/1456001234567890155",
+          "stars": 6,
+          "chosen": false,
+          "excerpt": "It is not a bug, it is a surprise"
+        },
+        {
+          "id": "1456001234567890106",
+          "name": "Mika",
+          "channel": "art",
+          "at": "2026-12-26T15:09:00+00:00",
+          "link": "https://discord.com/channels/1234567890123456700/1234567890123456702/1456001234567890106",
+          "repost": "https://discord.com/channels/1234567890123456700/1234567890123456701/1456001234567890156",
+          "stars": 5,
+          "chosen": false,
+          "excerpt": "Finished my first painting of the year"
+        }
+      ]
+    },
+    "GET /posts?sort=new&offset=7": {
+      "total": 9,
+      "posts": [
+        {
+          "id": "1456001234567890120",
+          "name": "Robin",
+          "channel": "memes",
+          "at": "2026-12-31T19:22:00+00:00",
+          "link": "https://discord.com/channels/1234567890123456700/1234567890123456702/1456001234567890100",
+          "repost": "https://discord.com/channels/1234567890123456700/1234567890123456701/1456001234567890150",
+          "stars": 11,
+          "chosen": false,
+          "excerpt": "Good morning to everyone except my alarm clock"
+        },
+        {
+          "id": "1456001234567890121",
+          "name": "Noor",
+          "channel": "memes",
+          "at": "2026-12-31T19:22:00+00:00",
+          "link": "https://discord.com/channels/1234567890123456700/1234567890123456702/1456001234567890100",
+          "repost": "https://discord.com/channels/1234567890123456700/1234567890123456701/1456001234567890150",
+          "stars": 7,
+          "chosen": false,
+          "excerpt": "Free cookies in the kitchen. Bring your own kitchen"
+        }
+      ]
+    },
+    "GET /posts?sort=top&offset=0": {
+      "total": 9,
+      "posts": [
+        {
+          "id": "1456001234567890100",
+          "name": "Robin",
+          "channel": "memes",
+          "at": "2026-12-31T19:22:00+00:00",
+          "link": "https://discord.com/channels/1234567890123456700/1234567890123456702/1456001234567890100",
+          "repost": "https://discord.com/channels/1234567890123456700/1234567890123456701/1456001234567890150",
+          "stars": 27,
+          "chosen": false,
+          "excerpt": "When the build passes on the first try and you start to worry"
+        },
+        {
+          "id": "1456001234567890101",
+          "name": "Kim",
+          "channel": "photography",
+          "at": "2026-12-31T08:05:00+00:00",
+          "link": "https://discord.com/channels/1234567890123456700/1234567890123456702/1456001234567890101",
+          "repost": "https://discord.com/channels/1234567890123456700/1234567890123456701/1456001234567890151",
+          "stars": 19,
+          "chosen": false,
+          "excerpt": "📎 northern-lights.jpg"
+        },
+        {
+          "id": "1456001234567890102",
+          "name": "AVeryLongMemberNameWithoutAnySpaces",
+          "channel": "general",
+          "at": "2026-12-30T22:41:00+00:00",
+          "link": "https://discord.com/channels/1234567890123456700/1234567890123456702/1456001234567890102",
+          "repost": "https://discord.com/channels/1234567890123456700/1234567890123456701/1456001234567890152",
+          "stars": 11,
+          "chosen": false,
+          "excerpt": "To whoever fixed my homework at 2 am: you are the reason this server is great"
+        },
+        {
+          "id": "1456001234567890103",
+          "name": "Alex <img src=x onerror=alert(1)>",
+          "channel": "general",
+          "at": "2026-12-29T17:30:00+00:00",
+          "link": "https://discord.com/channels/1234567890123456700/1234567890123456702/1456001234567890103",
+          "repost": "https://discord.com/channels/1234567890123456700/1234567890123456701/1456001234567890153",
+          "stars": 8,
+          "chosen": false,
+          "excerpt": "https://example.com/an/address/that/is/very/long/and/has/no/spaces/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "id": "1456001234567890105",
+          "name": "Former member",
+          "channel": null,
+          "at": "2026-12-27T20:15:00+00:00",
+          "link": "https://discord.com/channels/1234567890123456700/1234567890123456702/1456001234567890105",
+          "repost": "https://discord.com/channels/1234567890123456700/1234567890123456701/1456001234567890155",
+          "stars": 6,
+          "chosen": false,
+          "excerpt": "It is not a bug, it is a surprise"
+        },
+        {
+          "id": "1456001234567890106",
+          "name": "Mika",
+          "channel": "art",
+          "at": "2026-12-26T15:09:00+00:00",
+          "link": "https://discord.com/channels/1234567890123456700/1234567890123456702/1456001234567890106",
+          "repost": "https://discord.com/channels/1234567890123456700/1234567890123456701/1456001234567890156",
+          "stars": 5,
+          "chosen": false,
+          "excerpt": "Finished my first painting of the year"
+        },
+        {
+          "id": "1456001234567890104",
+          "name": "Sam",
+          "channel": "announcements",
+          "at": "2026-12-28T12:00:00+00:00",
+          "link": "https://discord.com/channels/1234567890123456700/1234567890123456702/1456001234567890104",
+          "repost": "https://discord.com/channels/1234567890123456700/1234567890123456701/1456001234567890154",
+          "stars": 2,
+          "chosen": true,
+          "excerpt": "Movie night is every Friday from now on"
+        }
+      ]
+    },
+    "POST /add": {
+      "new": true
+    },
+    "POST /remove": {},
+    "POST /allow": {},
+    "POST /scan": {
+      "running": true,
+      "done": 3,
+      "total": 12,
+      "found": 0,
+      "posted": 0,
+      "left": 0
+    },
+    "GET /channels": {
+      "connected": true,
+      "known": [
+        {
+          "id": "1234567890123456710",
+          "name": "Chat (whole category)"
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "#general"
+        },
+        {
+          "id": "1234567890123456703",
+          "name": "#memes"
+        },
+        {
+          "id": "1234567890123456704",
+          "name": "#spam"
+        }
+      ],
+      "ignored": [
+        "1234567890123456704",
+        "1234567890123456799"
+      ],
+      "left_out": [
+        {
+          "name": "spam",
+          "reason": "it is ignored"
+        },
+        {
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "reason": "@everyone can see #starboard, but not this channel"
+        },
+        {
+          "name": "late-night",
+          "reason": "this channel is age-restricted, and #starboard is not"
+        }
+      ]
+    },
+    "PUT /channels": {
+      "connected": true,
+      "known": [
+        {
+          "id": "1234567890123456710",
+          "name": "Chat (whole category)"
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "#general"
+        },
+        {
+          "id": "1234567890123456703",
+          "name": "#memes"
+        },
+        {
+          "id": "1234567890123456704",
+          "name": "#spam"
+        }
+      ],
+      "ignored": [
+        "1234567890123456704",
+        "1234567890123456799"
+      ],
+      "left_out": [
+        {
+          "name": "spam",
+          "reason": "it is ignored"
+        },
+        {
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "reason": "@everyone can see #starboard, but not this channel"
+        },
+        {
+          "name": "late-night",
+          "reason": "this channel is age-restricted, and #starboard is not"
+        }
+      ]
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "channel_id",
+          "type": "channel",
+          "label": "Highlights channel",
+          "description": "Popular messages are reposted here. Messages that were reposted earlier stay where they are.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#starboard",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#general",
+              "group": "Chat"
+            }
+          ],
+          "value": "1234567890123456701"
+        },
+        {
+          "key": "threshold",
+          "type": "int",
+          "label": "Stars a message needs",
+          "description": "How many different members have to react.",
+          "min": 1,
+          "max": 100,
+          "value": 5
+        },
+        {
+          "key": "emojis",
+          "type": "string",
+          "label": "Emojis that count",
+          "description": "Up to 5, with a space between them. Write this server's own emojis as :name:. A member counts once, however many of them they use.",
+          "value": "⭐"
+        },
+        {
+          "key": "self_stars",
+          "type": "bool",
+          "label": "Count members who star their own message",
+          "description": "",
+          "value": false
+        },
+        {
+          "key": "max_days",
+          "type": "int",
+          "label": "Oldest message, in days",
+          "description": "Older messages are not reposted, however many stars they get. 0 allows any age.",
+          "min": 0,
+          "max": 3650,
+          "value": 30
+        },
+        {
+          "key": "drop",
+          "type": "bool",
+          "label": "Take messages down when they have too few stars again",
+          "description": "Otherwise they stay until nobody stars them any more.",
+          "value": false
+        },
+        {
+          "key": "keep_deleted",
+          "type": "bool",
+          "label": "Keep messages whose original is deleted",
+          "description": "Then a message that a moderator deletes stays highlighted, without its pictures.",
+          "value": false
+        },
+        {
+          "key": "bots",
+          "type": "bool",
+          "label": "Repost messages written by bots",
+          "description": "",
+          "value": false
+        },
+        {
+          "key": "private",
+          "type": "bool",
+          "label": "Include channels that not everybody here can see",
+          "description": "Normally, messages are left out when somebody who sees the highlights channel cannot see where they come from, such as a staff channel.",
+          "value": false
+        },
+        {
+          "key": "hidden_role_id",
+          "type": "role",
+          "label": "Role that is never reposted",
+          "description": "For members who do not want to appear.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@No highlights",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456801"
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "channel_id",
+          "type": "channel",
+          "label": "Highlights channel",
+          "description": "Popular messages are reposted here. Messages that were reposted earlier stay where they are.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#starboard",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#general",
+              "group": "Chat"
+            }
+          ],
+          "value": "1234567890123456701"
+        },
+        {
+          "key": "threshold",
+          "type": "int",
+          "label": "Stars a message needs",
+          "description": "How many different members have to react.",
+          "min": 1,
+          "max": 100,
+          "value": 5
+        },
+        {
+          "key": "emojis",
+          "type": "string",
+          "label": "Emojis that count",
+          "description": "Up to 5, with a space between them. Write this server's own emojis as :name:. A member counts once, however many of them they use.",
+          "value": "⭐"
+        },
+        {
+          "key": "self_stars",
+          "type": "bool",
+          "label": "Count members who star their own message",
+          "description": "",
+          "value": false
+        },
+        {
+          "key": "max_days",
+          "type": "int",
+          "label": "Oldest message, in days",
+          "description": "Older messages are not reposted, however many stars they get. 0 allows any age.",
+          "min": 0,
+          "max": 3650,
+          "value": 30
+        },
+        {
+          "key": "drop",
+          "type": "bool",
+          "label": "Take messages down when they have too few stars again",
+          "description": "Otherwise they stay until nobody stars them any more.",
+          "value": false
+        },
+        {
+          "key": "keep_deleted",
+          "type": "bool",
+          "label": "Keep messages whose original is deleted",
+          "description": "Then a message that a moderator deletes stays highlighted, without its pictures.",
+          "value": false
+        },
+        {
+          "key": "bots",
+          "type": "bool",
+          "label": "Repost messages written by bots",
+          "description": "",
+          "value": false
+        },
+        {
+          "key": "private",
+          "type": "bool",
+          "label": "Include channels that not everybody here can see",
+          "description": "Normally, messages are left out when somebody who sees the highlights channel cannot see where they come from, such as a staff channel.",
+          "value": false
+        },
+        {
+          "key": "hidden_role_id",
+          "type": "role",
+          "label": "Role that is never reposted",
+          "description": "For members who do not want to appear.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@No highlights",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456801"
+        }
+      ]
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "channel": null,
+      "problems": [
+        "Choose the highlights channel in the settings. Until then, nothing is reposted."
+      ],
+      "emoji": "⭐",
+      "threshold": 3,
+      "total": 0,
+      "stars": 0,
+      "authors": 0,
+      "members": [],
+      "blocked": [],
+      "scan": {
+        "running": false,
+        "done": 0,
+        "total": 0,
+        "found": 0,
+        "posted": 0,
+        "left": 0
+      },
+      "limits": {
+        "days": 365
+      }
+    },
+    "GET /posts": {
+      "total": 0,
+      "posts": []
+    },
+    "GET /channels": {
+      "connected": true,
+      "known": [
+        {
+          "id": "1234567890123456710",
+          "name": "Chat (whole category)"
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "#general"
+        },
+        {
+          "id": "1234567890123456703",
+          "name": "#memes"
+        },
+        {
+          "id": "1234567890123456704",
+          "name": "#spam"
+        }
+      ],
+      "ignored": [],
+      "left_out": []
+    }
+  }
+}
