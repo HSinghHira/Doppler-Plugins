@@ -117,6 +117,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/serverlog.png"><img src="docs/screenshots/serverlog.png" width="440" alt="Server Log preview"></a></td>
 </tr>
 <tr>
+<td><h3>💾 Server Backup</h3><hr>Saves your roles, channels and permissions every day, shows what has changed since, and brings back what was deleted. Roles go back to the members who had them.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-server-backup"><b>Set up Server Backup →</b></a></td>
+<td><a href="docs/screenshots/serverbackup.png"><img src="docs/screenshots/serverbackup.png" width="440" alt="Server Backup preview"></a></td>
+</tr>
+<tr>
 <td><h3>💡 Suggestions</h3><hr>Members post ideas with a form, others vote with buttons, and staff approve or decline them with an answer. Approved ideas can become GitHub issues.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-suggestions"><b>Set up Suggestions →</b></a></td>
 <td><a href="docs/screenshots/suggestions.png"><img src="docs/screenshots/suggestions.png" width="440" alt="Suggestions preview"></a></td>
 </tr>
@@ -194,7 +198,7 @@ Auto Role and Server Log have no page. Run `/autorole setup` or `/serverlog setu
 | Free Games Alert | #free-games and a role to notify | Today's free games |
 | Temp Voice Channels | A category, the voice channel to join and #voice-controls | A message with the control buttons |
 
-Verifier and Server Stats have a one-click setup of their own, described below. Fancy Channels creates channels anyway. Scheduled Messages and Sticky Message need your own text first.
+Verifier and Server Stats have a one-click setup of their own, described below. Fancy Channels creates channels anyway. Scheduled Messages and Sticky Message need your own text first. Server Backup needs no channels or roles.
 
 ## Set up Tickets
 
@@ -1289,6 +1293,53 @@ To change a counter's text, rename its channel in Discord or press **Edit** on t
 - New counters can be seen by whoever can see their category. To hide them from some members, change View Channel on the category before you add counters, or on each channel.
 
 Server Stats stores which channel shows which number, and its text. It stores nothing about members.
+
+## Set up Server Backup
+
+The first backup is made within a minute after you install it, and then one every day. To restore, the bot also needs this in **Server Settings > Roles**:
+
+1. Give it **Administrator**. With only Manage Roles and Manage Channels it works too, but Discord then refuses every permission that the bot does not have itself. The page shows what would be left out.
+2. Drag its role to the top. It cannot change roles above its own, or give them to members.
+
+**To restore**, open the **Backup** page and pick a backup. It is compared with the server as it is now:
+
+- **Deleted since then** is ticked already. Roles come back with their colour, permissions, place and members. Channels come back with their category, permissions, topic and other options. Channels that are still there get the permissions of a deleted role back, and return to a deleted category.
+- **Changed since then** is not ticked. Tick what should be as it was, such as permissions or a name.
+- **New since then** is only listed. Server Backup never deletes a channel or role.
+
+Press **Restore** and confirm. It runs in the background, and you can stop it. What it did stays, and comparing again shows the rest. Before each restore, the server is saved as it is at that moment.
+
+**What cannot come back:** messages and threads, members who left, roles that belong to bots or boosts, pictures of roles, emojis, webhooks, invite links, and the server's own settings. The order of channels and roles that still exist is not changed.
+
+**After an attack:**
+
+- If many channels or roles are missing at the next backup, the one before it is kept until you delete it.
+- Staff roles are created again, but their members are not ticked. Check first that none of them was hacked. `/backup restore` never gives staff roles to anybody.
+- Members who left and joined again since the backup get no roles back, so that nobody gets around Verifier.
+- A channel whose permissions the bot cannot set completely is not created, because more people might see it than before.
+
+**Other plugins:** whatever comes back gets a new ID from Discord, so other plugins still look for the old one.
+
+- **Settings**, such as a log channel or a staff role, are pointed at the new ones after a restore. This works for every plugin that is running, also those by others. Untick it if you do not want that. The page then lists those settings, with a button to do it later.
+- **Lists that plugins keep themselves** are not changed, such as role rewards in Levels, the roles in Reaction Roles or the channel of a scheduled message. The page names the installed plugins that have such lists. If one of them used something that was deleted, choose the new channel or role there.
+- **Messages that plugins had posted** in a deleted channel, such as a ticket panel, have to be posted again.
+- Temporary voice channels, ticket channels and the counters of Server Stats are left out of backups, because their own plugins look after them.
+
+| Command | What it does |
+|---|---|
+| `/backup create` | Makes a backup now, which is kept until you delete it |
+| `/backup list` | Shows the newest backups and how far a restore is |
+| `/backup check` | Shows what was deleted or changed since a backup |
+| `/backup restore` | Brings back what was deleted. Run it again with `confirm` to go ahead. |
+| `/backup stop` | Stops a running restore |
+
+- All commands need Administrator.
+- In **Settings**, choose how often a backup is made, and how many automatic ones are kept. When nothing has changed, no new one is saved.
+- You can keep 50 backups of your own.
+- Discord limits how fast a bot can work. Giving a role back to 1,000 members takes a while.
+- Backups are stored with the bot's other data. They do not help if you lose that.
+
+Server Backup stores the names, options and permissions of your roles and channels, and the Discord IDs of who has which role. You can turn off the latter in **Settings**; backups made before keep theirs until they are deleted.
 
 ## Development
 

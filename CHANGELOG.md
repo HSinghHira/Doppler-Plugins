@@ -14,6 +14,18 @@ Versions belong to each plugin, not to the repository.
 - **Auto Setup** and **Check permissions** buttons.
 - `/guard status` and `/guard release`.
 
+## Server Backup
+
+### 1.0.0
+
+- Saves roles, channels, categories and permissions, and who has which role, every day or as often as you choose. Nothing is saved twice when nothing has changed.
+- Shows what was deleted, changed or added since a backup, and restores what you tick. It never deletes a channel or role.
+- Deleted roles go back to their members. For staff roles, only when you ask for it.
+- Keeps the last good backup when many channels and roles are suddenly missing.
+- Points the settings of other plugins at the restored channels and roles, and names the plugins that you have to look at yourself.
+- Dashboard page with the backups, a comparison, the progress and result of a restore, and the settings.
+- `/backup create`, `list`, `check`, `restore` and `stop` for administrators.
+
 ## Reminders
 
 ### 1.0.0
@@ -159,6 +171,10 @@ Versions belong to each plugin, not to the repository.
 - Dashboard page with the reports, forms, panel, connection and settings.
 
 ## Custom Commands
+
+### 1.1.3
+
+- `/backup` is no longer available as a name of your own, because Server Backup uses it.
 
 ### 1.1.2
 
