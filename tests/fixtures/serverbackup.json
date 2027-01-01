@@ -1,0 +1,1985 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "backups": [
+        {
+          "id": 41,
+          "created_at": 1798700000,
+          "checked_at": 1798700000,
+          "kind": "auto",
+          "name": "",
+          "kept": false,
+          "roles": 15,
+          "channels": 27,
+          "size": 14200
+        },
+        {
+          "id": 40,
+          "created_at": 1798613600,
+          "checked_at": 1798613600,
+          "kind": "auto",
+          "name": "Before 10 channels and roles were deleted",
+          "kept": true,
+          "roles": 18,
+          "channels": 34,
+          "size": 14200
+        },
+        {
+          "id": 37,
+          "created_at": 1798354400,
+          "checked_at": 1798527200,
+          "kind": "auto",
+          "name": "",
+          "kept": false,
+          "roles": 18,
+          "channels": 34,
+          "size": 14200
+        },
+        {
+          "id": 36,
+          "created_at": 1798268000,
+          "checked_at": 1798268000,
+          "kind": "manual",
+          "name": "Before the redesign <img src=x onerror=alert(1)>",
+          "kept": true,
+          "roles": 17,
+          "channels": 31,
+          "size": 14200
+        },
+        {
+          "id": 35,
+          "created_at": 1798181600,
+          "checked_at": 1798181600,
+          "kind": "before",
+          "name": "Before a restore",
+          "kept": false,
+          "roles": 18,
+          "channels": 34,
+          "size": 14200
+        },
+        {
+          "id": 34,
+          "created_at": 1798095200,
+          "checked_at": 1798095200,
+          "kind": "auto",
+          "name": "",
+          "kept": false,
+          "roles": 18,
+          "channels": 34,
+          "size": 14200
+        },
+        {
+          "id": 33,
+          "created_at": 1798008800,
+          "checked_at": 1798008800,
+          "kind": "auto",
+          "name": "",
+          "kept": false,
+          "roles": 18,
+          "channels": 34,
+          "size": 14200
+        }
+      ],
+      "every": 24,
+      "next_at": 1900000000,
+      "keep": 30,
+      "problem": "",
+      "trouble": [],
+      "running": null,
+      "last": {
+        "backup_id": 36,
+        "started_at": 1798181600,
+        "finished_at": 1798181695,
+        "status": "done",
+        "report": {
+          "roles": 1,
+          "channels": 3,
+          "changed": 2,
+          "given": 12,
+          "left": 1,
+          "notes": [
+            "Lounge: has no category now, because the one it was in does not exist."
+          ],
+          "failed": [
+            "@Booster for AVeryLongMemberNameWithoutAnySpaces: Discord refused. The bot lacks a permission here, or its role is not high enough."
+          ],
+          "settings": [
+            "Tickets: Log channel",
+            "Moderation: a list of its own"
+          ],
+          "to_check": [
+            {
+              "plugin": "Levels",
+              "what": "the role rewards and places without XP"
+            },
+            {
+              "plugin": "Reaction Roles",
+              "what": "the roles and the messages to react to"
+            },
+            {
+              "plugin": "Tickets",
+              "what": "the panels and their staff roles"
+            }
+          ]
+        }
+      },
+      "outdated": [
+        "Welcome: Welcome channel"
+      ],
+      "limits": {
+        "name": 80,
+        "kept": 50
+      }
+    },
+    "GET /compare": {
+      "backup": {
+        "id": 41,
+        "created_at": 1798700000,
+        "checked_at": 1798700000,
+        "kind": "auto",
+        "name": "",
+        "kept": false,
+        "roles": 15,
+        "channels": 27,
+        "size": 14200
+      },
+      "added": [],
+      "added_count": 0,
+      "items": [],
+      "to_check": [
+        {
+          "plugin": "Levels",
+          "what": "the role rewards and places without XP"
+        },
+        {
+          "plugin": "Reaction Roles",
+          "what": "the roles and the messages to react to"
+        },
+        {
+          "plugin": "Tickets",
+          "what": "the panels and their staff roles"
+        }
+      ]
+    },
+    "GET /compare?id=41": {
+      "backup": {
+        "id": 41,
+        "created_at": 1798700000,
+        "checked_at": 1798700000,
+        "kind": "auto",
+        "name": "",
+        "kept": false,
+        "roles": 15,
+        "channels": 27,
+        "size": 14200
+      },
+      "added": [
+        "hacked-lol",
+        "free-nitro"
+      ],
+      "added_count": 2,
+      "items": [
+        {
+          "key": "channel:20",
+          "type": "channel",
+          "state": "changed",
+          "name": "rules",
+          "kind": "text",
+          "group": "Information",
+          "role": "",
+          "changes": [
+            "Topic"
+          ],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        }
+      ],
+      "to_check": [
+        {
+          "plugin": "Levels",
+          "what": "the role rewards and places without XP"
+        },
+        {
+          "plugin": "Reaction Roles",
+          "what": "the roles and the messages to react to"
+        },
+        {
+          "plugin": "Tickets",
+          "what": "the panels and their staff roles"
+        }
+      ]
+    },
+    "GET /compare?id=40": {
+      "backup": {
+        "id": 40,
+        "created_at": 1798613600,
+        "checked_at": 1798613600,
+        "kind": "auto",
+        "name": "Before 10 channels and roles were deleted",
+        "kept": true,
+        "roles": 18,
+        "channels": 34,
+        "size": 14200
+      },
+      "added": [
+        "hacked-lol",
+        "free-nitro"
+      ],
+      "added_count": 2,
+      "items": [
+        {
+          "key": "role:1",
+          "type": "role",
+          "state": "deleted",
+          "name": "Moderator",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "Its permissions in 9 channels come back too."
+          ],
+          "blocked": "",
+          "selected": true,
+          "powerful": true,
+          "members": 0,
+          "colour": 3447003,
+          "posts": false
+        },
+        {
+          "key": "holders:1",
+          "type": "holders",
+          "state": "deleted",
+          "name": "Moderator",
+          "kind": "role",
+          "group": "",
+          "role": "1",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": true,
+          "members": 4,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "role:2",
+          "type": "role",
+          "state": "deleted",
+          "name": "VIP",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "Its permissions in 1 channel come back too."
+          ],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 15844367,
+          "posts": false
+        },
+        {
+          "key": "holders:2",
+          "type": "holders",
+          "state": "deleted",
+          "name": "VIP",
+          "kind": "role",
+          "group": "",
+          "role": "2",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 23,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "role:3",
+          "type": "role",
+          "state": "deleted",
+          "name": "Music Bot",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "It belongs to a bot or to boosts, so only Discord can make it again.",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:10",
+          "type": "channel",
+          "state": "deleted",
+          "name": "Community",
+          "kind": "category",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "3 channels go back into it."
+          ],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:11",
+          "type": "channel",
+          "state": "deleted",
+          "name": "general",
+          "kind": "text",
+          "group": "Community",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:12",
+          "type": "channel",
+          "state": "deleted",
+          "name": "Lounge",
+          "kind": "voice",
+          "group": "Community",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:13",
+          "type": "channel",
+          "state": "deleted",
+          "name": "ideas",
+          "kind": "forum",
+          "group": "Community",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "There is a new one with this name. Restoring makes a second one."
+          ],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:14",
+          "type": "channel",
+          "state": "deleted",
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "kind": "text",
+          "group": "Staff",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "role:9",
+          "type": "role",
+          "state": "changed",
+          "name": "@everyone",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [
+            "Permissions: loses Administrator, Mention Everyone"
+          ],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "holders:5",
+          "type": "holders",
+          "state": "changed",
+          "name": "Member",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 2,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:20",
+          "type": "channel",
+          "state": "changed",
+          "name": "rules",
+          "kind": "text",
+          "group": "Information",
+          "role": "",
+          "changes": [
+            "Name: hacked-lol → rules",
+            "Permissions for @everyone, @Moderator"
+          ],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        }
+      ],
+      "to_check": [
+        {
+          "plugin": "Levels",
+          "what": "the role rewards and places without XP"
+        },
+        {
+          "plugin": "Reaction Roles",
+          "what": "the roles and the messages to react to"
+        },
+        {
+          "plugin": "Tickets",
+          "what": "the panels and their staff roles"
+        }
+      ]
+    },
+    "GET /compare?id=37": {
+      "backup": {
+        "id": 37,
+        "created_at": 1798354400,
+        "checked_at": 1798527200,
+        "kind": "auto",
+        "name": "",
+        "kept": false,
+        "roles": 18,
+        "channels": 34,
+        "size": 14200
+      },
+      "added": [
+        "hacked-lol",
+        "free-nitro"
+      ],
+      "added_count": 2,
+      "items": [
+        {
+          "key": "role:1",
+          "type": "role",
+          "state": "deleted",
+          "name": "Moderator",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "Its permissions in 9 channels come back too."
+          ],
+          "blocked": "",
+          "selected": true,
+          "powerful": true,
+          "members": 0,
+          "colour": 3447003,
+          "posts": false
+        },
+        {
+          "key": "holders:1",
+          "type": "holders",
+          "state": "deleted",
+          "name": "Moderator",
+          "kind": "role",
+          "group": "",
+          "role": "1",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": true,
+          "members": 4,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "role:2",
+          "type": "role",
+          "state": "deleted",
+          "name": "VIP",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "Its permissions in 1 channel come back too."
+          ],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 15844367,
+          "posts": false
+        },
+        {
+          "key": "holders:2",
+          "type": "holders",
+          "state": "deleted",
+          "name": "VIP",
+          "kind": "role",
+          "group": "",
+          "role": "2",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 23,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "role:3",
+          "type": "role",
+          "state": "deleted",
+          "name": "Music Bot",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "It belongs to a bot or to boosts, so only Discord can make it again.",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:10",
+          "type": "channel",
+          "state": "deleted",
+          "name": "Community",
+          "kind": "category",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "3 channels go back into it."
+          ],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:11",
+          "type": "channel",
+          "state": "deleted",
+          "name": "general",
+          "kind": "text",
+          "group": "Community",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:12",
+          "type": "channel",
+          "state": "deleted",
+          "name": "Lounge",
+          "kind": "voice",
+          "group": "Community",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:13",
+          "type": "channel",
+          "state": "deleted",
+          "name": "ideas",
+          "kind": "forum",
+          "group": "Community",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "There is a new one with this name. Restoring makes a second one."
+          ],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:14",
+          "type": "channel",
+          "state": "deleted",
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "kind": "text",
+          "group": "Staff",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "role:9",
+          "type": "role",
+          "state": "changed",
+          "name": "@everyone",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [
+            "Permissions: loses Administrator, Mention Everyone"
+          ],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "holders:5",
+          "type": "holders",
+          "state": "changed",
+          "name": "Member",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 2,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:20",
+          "type": "channel",
+          "state": "changed",
+          "name": "rules",
+          "kind": "text",
+          "group": "Information",
+          "role": "",
+          "changes": [
+            "Name: hacked-lol → rules",
+            "Permissions for @everyone, @Moderator"
+          ],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        }
+      ],
+      "to_check": [
+        {
+          "plugin": "Levels",
+          "what": "the role rewards and places without XP"
+        },
+        {
+          "plugin": "Reaction Roles",
+          "what": "the roles and the messages to react to"
+        },
+        {
+          "plugin": "Tickets",
+          "what": "the panels and their staff roles"
+        }
+      ]
+    },
+    "GET /compare?id=36": {
+      "backup": {
+        "id": 36,
+        "created_at": 1798268000,
+        "checked_at": 1798268000,
+        "kind": "manual",
+        "name": "Before the redesign <img src=x onerror=alert(1)>",
+        "kept": true,
+        "roles": 17,
+        "channels": 31,
+        "size": 14200
+      },
+      "added": [
+        "hacked-lol",
+        "free-nitro"
+      ],
+      "added_count": 2,
+      "items": [
+        {
+          "key": "role:1",
+          "type": "role",
+          "state": "deleted",
+          "name": "Moderator",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "Its permissions in 9 channels come back too."
+          ],
+          "blocked": "",
+          "selected": true,
+          "powerful": true,
+          "members": 0,
+          "colour": 3447003,
+          "posts": false
+        },
+        {
+          "key": "holders:1",
+          "type": "holders",
+          "state": "deleted",
+          "name": "Moderator",
+          "kind": "role",
+          "group": "",
+          "role": "1",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": true,
+          "members": 4,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "role:2",
+          "type": "role",
+          "state": "deleted",
+          "name": "VIP",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "Its permissions in 1 channel come back too."
+          ],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 15844367,
+          "posts": false
+        },
+        {
+          "key": "holders:2",
+          "type": "holders",
+          "state": "deleted",
+          "name": "VIP",
+          "kind": "role",
+          "group": "",
+          "role": "2",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 23,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "role:3",
+          "type": "role",
+          "state": "deleted",
+          "name": "Music Bot",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "It belongs to a bot or to boosts, so only Discord can make it again.",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:10",
+          "type": "channel",
+          "state": "deleted",
+          "name": "Community",
+          "kind": "category",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "3 channels go back into it."
+          ],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:11",
+          "type": "channel",
+          "state": "deleted",
+          "name": "general",
+          "kind": "text",
+          "group": "Community",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:12",
+          "type": "channel",
+          "state": "deleted",
+          "name": "Lounge",
+          "kind": "voice",
+          "group": "Community",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:13",
+          "type": "channel",
+          "state": "deleted",
+          "name": "ideas",
+          "kind": "forum",
+          "group": "Community",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "There is a new one with this name. Restoring makes a second one."
+          ],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:14",
+          "type": "channel",
+          "state": "deleted",
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "kind": "text",
+          "group": "Staff",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "role:9",
+          "type": "role",
+          "state": "changed",
+          "name": "@everyone",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [
+            "Permissions: loses Administrator, Mention Everyone"
+          ],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "holders:5",
+          "type": "holders",
+          "state": "changed",
+          "name": "Member",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 2,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:20",
+          "type": "channel",
+          "state": "changed",
+          "name": "rules",
+          "kind": "text",
+          "group": "Information",
+          "role": "",
+          "changes": [
+            "Name: hacked-lol → rules",
+            "Permissions for @everyone, @Moderator"
+          ],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        }
+      ],
+      "to_check": [
+        {
+          "plugin": "Levels",
+          "what": "the role rewards and places without XP"
+        },
+        {
+          "plugin": "Reaction Roles",
+          "what": "the roles and the messages to react to"
+        },
+        {
+          "plugin": "Tickets",
+          "what": "the panels and their staff roles"
+        }
+      ]
+    },
+    "GET /compare?id=35": {
+      "backup": {
+        "id": 35,
+        "created_at": 1798181600,
+        "checked_at": 1798181600,
+        "kind": "before",
+        "name": "Before a restore",
+        "kept": false,
+        "roles": 18,
+        "channels": 34,
+        "size": 14200
+      },
+      "added": [
+        "hacked-lol",
+        "free-nitro"
+      ],
+      "added_count": 2,
+      "items": [
+        {
+          "key": "role:1",
+          "type": "role",
+          "state": "deleted",
+          "name": "Moderator",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "Its permissions in 9 channels come back too."
+          ],
+          "blocked": "",
+          "selected": true,
+          "powerful": true,
+          "members": 0,
+          "colour": 3447003,
+          "posts": false
+        },
+        {
+          "key": "holders:1",
+          "type": "holders",
+          "state": "deleted",
+          "name": "Moderator",
+          "kind": "role",
+          "group": "",
+          "role": "1",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": true,
+          "members": 4,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "role:2",
+          "type": "role",
+          "state": "deleted",
+          "name": "VIP",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "Its permissions in 1 channel come back too."
+          ],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 15844367,
+          "posts": false
+        },
+        {
+          "key": "holders:2",
+          "type": "holders",
+          "state": "deleted",
+          "name": "VIP",
+          "kind": "role",
+          "group": "",
+          "role": "2",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 23,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "role:3",
+          "type": "role",
+          "state": "deleted",
+          "name": "Music Bot",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "It belongs to a bot or to boosts, so only Discord can make it again.",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:10",
+          "type": "channel",
+          "state": "deleted",
+          "name": "Community",
+          "kind": "category",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "3 channels go back into it."
+          ],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:11",
+          "type": "channel",
+          "state": "deleted",
+          "name": "general",
+          "kind": "text",
+          "group": "Community",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:12",
+          "type": "channel",
+          "state": "deleted",
+          "name": "Lounge",
+          "kind": "voice",
+          "group": "Community",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:13",
+          "type": "channel",
+          "state": "deleted",
+          "name": "ideas",
+          "kind": "forum",
+          "group": "Community",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "There is a new one with this name. Restoring makes a second one."
+          ],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:14",
+          "type": "channel",
+          "state": "deleted",
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "kind": "text",
+          "group": "Staff",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "role:9",
+          "type": "role",
+          "state": "changed",
+          "name": "@everyone",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [
+            "Permissions: loses Administrator, Mention Everyone"
+          ],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "holders:5",
+          "type": "holders",
+          "state": "changed",
+          "name": "Member",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 2,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:20",
+          "type": "channel",
+          "state": "changed",
+          "name": "rules",
+          "kind": "text",
+          "group": "Information",
+          "role": "",
+          "changes": [
+            "Name: hacked-lol → rules",
+            "Permissions for @everyone, @Moderator"
+          ],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        }
+      ],
+      "to_check": [
+        {
+          "plugin": "Levels",
+          "what": "the role rewards and places without XP"
+        },
+        {
+          "plugin": "Reaction Roles",
+          "what": "the roles and the messages to react to"
+        },
+        {
+          "plugin": "Tickets",
+          "what": "the panels and their staff roles"
+        }
+      ]
+    },
+    "GET /compare?id=34": {
+      "backup": {
+        "id": 34,
+        "created_at": 1798095200,
+        "checked_at": 1798095200,
+        "kind": "auto",
+        "name": "",
+        "kept": false,
+        "roles": 18,
+        "channels": 34,
+        "size": 14200
+      },
+      "added": [
+        "hacked-lol",
+        "free-nitro"
+      ],
+      "added_count": 2,
+      "items": [
+        {
+          "key": "role:1",
+          "type": "role",
+          "state": "deleted",
+          "name": "Moderator",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "Its permissions in 9 channels come back too."
+          ],
+          "blocked": "",
+          "selected": true,
+          "powerful": true,
+          "members": 0,
+          "colour": 3447003,
+          "posts": false
+        },
+        {
+          "key": "holders:1",
+          "type": "holders",
+          "state": "deleted",
+          "name": "Moderator",
+          "kind": "role",
+          "group": "",
+          "role": "1",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": true,
+          "members": 4,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "role:2",
+          "type": "role",
+          "state": "deleted",
+          "name": "VIP",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "Its permissions in 1 channel come back too."
+          ],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 15844367,
+          "posts": false
+        },
+        {
+          "key": "holders:2",
+          "type": "holders",
+          "state": "deleted",
+          "name": "VIP",
+          "kind": "role",
+          "group": "",
+          "role": "2",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 23,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "role:3",
+          "type": "role",
+          "state": "deleted",
+          "name": "Music Bot",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "It belongs to a bot or to boosts, so only Discord can make it again.",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:10",
+          "type": "channel",
+          "state": "deleted",
+          "name": "Community",
+          "kind": "category",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "3 channels go back into it."
+          ],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:11",
+          "type": "channel",
+          "state": "deleted",
+          "name": "general",
+          "kind": "text",
+          "group": "Community",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:12",
+          "type": "channel",
+          "state": "deleted",
+          "name": "Lounge",
+          "kind": "voice",
+          "group": "Community",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:13",
+          "type": "channel",
+          "state": "deleted",
+          "name": "ideas",
+          "kind": "forum",
+          "group": "Community",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "There is a new one with this name. Restoring makes a second one."
+          ],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:14",
+          "type": "channel",
+          "state": "deleted",
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "kind": "text",
+          "group": "Staff",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "role:9",
+          "type": "role",
+          "state": "changed",
+          "name": "@everyone",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [
+            "Permissions: loses Administrator, Mention Everyone"
+          ],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "holders:5",
+          "type": "holders",
+          "state": "changed",
+          "name": "Member",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 2,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:20",
+          "type": "channel",
+          "state": "changed",
+          "name": "rules",
+          "kind": "text",
+          "group": "Information",
+          "role": "",
+          "changes": [
+            "Name: hacked-lol → rules",
+            "Permissions for @everyone, @Moderator"
+          ],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        }
+      ],
+      "to_check": [
+        {
+          "plugin": "Levels",
+          "what": "the role rewards and places without XP"
+        },
+        {
+          "plugin": "Reaction Roles",
+          "what": "the roles and the messages to react to"
+        },
+        {
+          "plugin": "Tickets",
+          "what": "the panels and their staff roles"
+        }
+      ]
+    },
+    "GET /compare?id=33": {
+      "backup": {
+        "id": 33,
+        "created_at": 1798008800,
+        "checked_at": 1798008800,
+        "kind": "auto",
+        "name": "",
+        "kept": false,
+        "roles": 18,
+        "channels": 34,
+        "size": 14200
+      },
+      "added": [
+        "hacked-lol",
+        "free-nitro"
+      ],
+      "added_count": 2,
+      "items": [
+        {
+          "key": "role:1",
+          "type": "role",
+          "state": "deleted",
+          "name": "Moderator",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "Its permissions in 9 channels come back too."
+          ],
+          "blocked": "",
+          "selected": true,
+          "powerful": true,
+          "members": 0,
+          "colour": 3447003,
+          "posts": false
+        },
+        {
+          "key": "holders:1",
+          "type": "holders",
+          "state": "deleted",
+          "name": "Moderator",
+          "kind": "role",
+          "group": "",
+          "role": "1",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": true,
+          "members": 4,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "role:2",
+          "type": "role",
+          "state": "deleted",
+          "name": "VIP",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "Its permissions in 1 channel come back too."
+          ],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 15844367,
+          "posts": false
+        },
+        {
+          "key": "holders:2",
+          "type": "holders",
+          "state": "deleted",
+          "name": "VIP",
+          "kind": "role",
+          "group": "",
+          "role": "2",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 23,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "role:3",
+          "type": "role",
+          "state": "deleted",
+          "name": "Music Bot",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "It belongs to a bot or to boosts, so only Discord can make it again.",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:10",
+          "type": "channel",
+          "state": "deleted",
+          "name": "Community",
+          "kind": "category",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "3 channels go back into it."
+          ],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:11",
+          "type": "channel",
+          "state": "deleted",
+          "name": "general",
+          "kind": "text",
+          "group": "Community",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:12",
+          "type": "channel",
+          "state": "deleted",
+          "name": "Lounge",
+          "kind": "voice",
+          "group": "Community",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:13",
+          "type": "channel",
+          "state": "deleted",
+          "name": "ideas",
+          "kind": "forum",
+          "group": "Community",
+          "role": "",
+          "changes": [],
+          "notes": [
+            "There is a new one with this name. Restoring makes a second one."
+          ],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:14",
+          "type": "channel",
+          "state": "deleted",
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "kind": "text",
+          "group": "Staff",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": true,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "role:9",
+          "type": "role",
+          "state": "changed",
+          "name": "@everyone",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [
+            "Permissions: loses Administrator, Mention Everyone"
+          ],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "holders:5",
+          "type": "holders",
+          "state": "changed",
+          "name": "Member",
+          "kind": "role",
+          "group": "",
+          "role": "",
+          "changes": [],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 2,
+          "colour": 0,
+          "posts": false
+        },
+        {
+          "key": "channel:20",
+          "type": "channel",
+          "state": "changed",
+          "name": "rules",
+          "kind": "text",
+          "group": "Information",
+          "role": "",
+          "changes": [
+            "Name: hacked-lol → rules",
+            "Permissions for @everyone, @Moderator"
+          ],
+          "notes": [],
+          "blocked": "",
+          "selected": false,
+          "powerful": false,
+          "members": 0,
+          "colour": 0,
+          "posts": false
+        }
+      ],
+      "to_check": [
+        {
+          "plugin": "Levels",
+          "what": "the role rewards and places without XP"
+        },
+        {
+          "plugin": "Reaction Roles",
+          "what": "the roles and the messages to react to"
+        },
+        {
+          "plugin": "Tickets",
+          "what": "the panels and their staff roles"
+        }
+      ]
+    },
+    "POST /create": {
+      "id": 36,
+      "created_at": 1798268000,
+      "checked_at": 1798268000,
+      "kind": "manual",
+      "name": "Before the redesign <img src=x onerror=alert(1)>",
+      "kept": true,
+      "roles": 17,
+      "channels": 31,
+      "size": 14200
+    },
+    "POST /edit": {
+      "id": 41,
+      "created_at": 1798700000,
+      "checked_at": 1798700000,
+      "kind": "auto",
+      "name": "Renamed",
+      "kept": true,
+      "roles": 15,
+      "channels": 27,
+      "size": 14200
+    },
+    "POST /delete": {},
+    "POST /restore": {
+      "steps": 41
+    },
+    "POST /stop": {
+      "__status": 409,
+      "message": "No restore is running."
+    },
+    "POST /repoint": {
+      "changed": [
+        "Welcome: Welcome channel"
+      ]
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "every",
+          "type": "select",
+          "label": "Make a backup",
+          "description": "When nothing has changed since the last backup, no new one is saved. That one is marked as checked instead.",
+          "choices": [
+            {
+              "value": "6",
+              "label": "Every 6 hours"
+            },
+            {
+              "value": "12",
+              "label": "Every 12 hours"
+            },
+            {
+              "value": "24",
+              "label": "Every day"
+            },
+            {
+              "value": "168",
+              "label": "Every week"
+            },
+            {
+              "value": "0",
+              "label": "Only when I ask for one"
+            }
+          ],
+          "value": "24"
+        },
+        {
+          "key": "keep",
+          "type": "int",
+          "label": "Automatic backups to keep",
+          "description": "Older ones are deleted. Backups that you made or chose to keep stay until you delete them.",
+          "min": 3,
+          "max": 200,
+          "value": 30
+        },
+        {
+          "key": "members",
+          "type": "bool",
+          "label": "Remember who has which role",
+          "description": "So that a deleted role can be given back to its members. Only their Discord IDs are saved.",
+          "value": true
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "every",
+          "type": "select",
+          "label": "Make a backup",
+          "description": "When nothing has changed since the last backup, no new one is saved. That one is marked as checked instead.",
+          "choices": [
+            {
+              "value": "6",
+              "label": "Every 6 hours"
+            },
+            {
+              "value": "12",
+              "label": "Every 12 hours"
+            },
+            {
+              "value": "24",
+              "label": "Every day"
+            },
+            {
+              "value": "168",
+              "label": "Every week"
+            },
+            {
+              "value": "0",
+              "label": "Only when I ask for one"
+            }
+          ],
+          "value": "24"
+        },
+        {
+          "key": "keep",
+          "type": "int",
+          "label": "Automatic backups to keep",
+          "description": "Older ones are deleted. Backups that you made or chose to keep stay until you delete them.",
+          "min": 3,
+          "max": 200,
+          "value": 30
+        },
+        {
+          "key": "members",
+          "type": "bool",
+          "label": "Remember who has which role",
+          "description": "So that a deleted role can be given back to its members. Only their Discord IDs are saved.",
+          "value": true
+        }
+      ]
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "backups": [],
+      "every": 24,
+      "next_at": 1900000000,
+      "keep": 30,
+      "problem": "",
+      "trouble": [],
+      "running": null,
+      "last": null,
+      "outdated": [],
+      "limits": {
+        "name": 80,
+        "kept": 50
+      }
+    }
+  }
+}
