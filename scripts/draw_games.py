@@ -2,12 +2,14 @@
 # ruff: noqa: E501 (a shape is easier to read in one line)
 """Draw the pictures of the Games plugin, games/assets, from the shapes in this file.
 
-Only needed to change how the games look. Every shape here was made for this plugin.
+Only needed to change how the games look. Every shape here was made for this plugin,
+except the flags of countries, which come from flag-icons.
 
     pip install playwright pillow && playwright install chromium
     python scripts/draw_games.py                 # everything, and the logos in games/page.html
     python scripts/draw_games.py logos covers    # only some parts
     python scripts/draw_games.py --chromium /path/to/chromium
+    python scripts/draw_games.py flags --flags /path/to/flag-icons
 """
 
 import argparse
@@ -26,7 +28,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 from games import layout  # noqa: E402
-from games.rules import cards, connect4, plinko, roulette, scratch, slots  # noqa: E402
+from games.rules import cards, colourclash, connect4, plinko, roulette, scratch, slots  # noqa: E402
+from games.rules import flags as countries  # noqa: E402
 
 ASSETS = REPO_ROOT / "games" / "assets"
 PAGE = REPO_ROOT / "games" / "page.html"
@@ -46,13 +49,16 @@ COLOURS = {
     "tower": ("#fb923c", "#9a3412"), "keno": ("#8b5cf6", "#3b0764"), "scratch": ("#facc15", "#a16207"),
     "lottery": ("#ec4899", "#701a75"), "poker": ("#059669", "#022c22"), "tictactoe": ("#14b8a6", "#134e4a"),
     "hangman": ("#38bdf8", "#1e3a8a"), "counting": ("#d946ef", "#581c87"), "lobby": ("#818cf8", "#3730a3"),
+    "horserace": ("#84cc16", "#3f6212"), "colourclash": ("#fb923c", "#9f1239"), "battleship": ("#0ea5e9", "#0c4a6e"),
+    "wordguess": ("#22c55e", "#14532d"), "flags": ("#38bdf8", "#4338ca"),
 }
 NAMES = {
     "blackjack": "Blackjack", "slots": "Slots", "roulette": "Roulette", "crash": "Crash", "mines": "Mines",
     "plinko": "Plinko", "higherlower": "Higher or Lower", "baccarat": "Baccarat", "videopoker": "Video Poker",
     "tower": "Tower", "keno": "Keno", "scratch": "Scratch Cards", "lottery": "Lottery", "poker": "Poker",
     "rps": "Rock Paper Scissors", "connect4": "Connect 4", "tictactoe": "Tic-Tac-Toe", "hangman": "Hangman",
-    "counting": "Counting", "trivia": "Trivia",
+    "counting": "Counting", "trivia": "Trivia", "horserace": "Horse Race", "colourclash": "Colour Clash",
+    "battleship": "Battleship", "wordguess": "Word Guess", "flags": "Guess the Flag",
 }
 LINES = {
     "blackjack": "Get closer to 21 than the dealer", "slots": "Three reels, five lines",
@@ -63,7 +69,8 @@ LINES = {
     "tower": "How high do you dare to climb?", "keno": "Ten of 40 numbers are drawn", "scratch": "Three of the same win",
     "lottery": "Up to three members win", "poker": "Texas Hold'em for two to six", "tictactoe": "Three in a row wins",
     "hangman": "Guess the word, save the balloons", "counting": "Count up, one number each",
-    "lobby": "Pick a game and have fun",
+    "horserace": "Six horses, one winner", "colourclash": "Get rid of your cards first", "battleship": "Find all hidden ships",
+    "wordguess": "Five letters, six tries", "flags": "Which country is it?", "lobby": "Pick a game and have fun",
 }
 
 # ------------------------------------------------------------------- shapes, each in a box of 100 by 100
@@ -341,6 +348,93 @@ def small_card(card: int) -> str:
             + text(cards.RANKS[card % 13], wide / 2, 26, 25, colour, extra='letter-spacing="-1.5"') + suit(index, wide / 2, 42, 22))
 
 
+# Horse Race: a coat, a mane and the colours of the rider for each horse.
+COATS = (("#8a5230", "#3b1f10", "#ef4444"), ("#d9a066", "#fff4dc", "#3b82f6"), ("#4b4453", "#191521", "#facc15"),
+         ("#e7e2dc", "#9a948d", "#a855f7"), ("#a8442a", "#4a160c", "#f8fafc"), ("#6b4a38", "#e8d3bd", "#fb923c"))
+# Hooves in four moments of a gallop, each leg as knee and hoof, from the back to the front.
+GALLOP = (((-14, 15, -24, 22), (-8, 17, -17, 26), (12, 15, 23, 18), (8, 17, 18, 25)),
+          ((-9, 16, -14, 27), (-5, 17, -6, 28), (10, 17, 15, 27), (7, 17, 8, 28)),
+          ((-3, 16, 3, 24), (-6, 17, 0, 27), (4, 17, -3, 24), (8, 16, 2, 27)),
+          ((-8, 16, -4, 27), (-12, 15, -13, 27), (9, 15, 15, 21), (6, 17, 6, 27)))
+
+
+def horse(index: int, leg: int = 0, rider: bool = True) -> str:
+    """A galloping horse in a box of 96 by 52, its nose at the right edge."""
+    coat, mane, silk = COATS[index]
+    lift = (0, 1, 2, 1)[leg]
+    legs = "".join(f'<path d="M{44 + x * .9:.1f} 30 {44 + x:.1f} {16 + y:.1f} {44 + hx:.1f} {20 + hy:.1f}" stroke="{coat}" stroke-width="4.4" fill="none" '
+                   f'stroke-linecap="round" stroke-linejoin="round" opacity="{1 if at % 2 == 0 else .75}"/><circle cx="{44 + hx:.1f}" cy="{20 + hy:.1f}" r="2.3" fill="{mane}"/>'
+                   for at, (x, y, hx, hy) in enumerate(GALLOP[leg]))
+    body = (f'<path d="M24 24C14 20 8 24 4 32c8-3 12-1 20 0Z" fill="{mane}"/><path d="M22 25c2-7 12-8 22-7 9 1 14-1 20-8l7-7 3 3 6 3 15 9-1 5-5 1-12-3c-3 9-9 14-16 15-10 2-22 3-30 1-7-2-10-6-9-12Z" fill="{coat}"/>'
+            f'<path d="M73 3 62 7C55 13 53 18 46 19l7 2c8-3 12-9 20-14Z" fill="{mane}"/><path d="m70 5 1-5 5 5Z" fill="{coat}"/><circle cx="80" cy="10" r="1.5" fill="#0f1022"/>')
+    man = (f'<path d="M40 19 46 7l9 3-4 10Z" fill="{silk}"/><path d="m50 9 11 5" stroke="{silk}" stroke-width="3.6" stroke-linecap="round"/><path d="m43 19 8 2-1 7" stroke="#fff" stroke-width="3.6" '
+           f'stroke-linecap="round" fill="none"/><circle cx="54" cy="5" r="4" fill="#ffcf9f"/><path d="M49.5 4.5a4.6 4.6 0 0 1 9 0h2v1.200H49.5Z" fill="{silk}"/>' if rider else "")
+    return f'<g transform="translate(0 {lift})">{legs}{body}{man}</g>'
+
+
+CLASH = {"red": ("#ef4444", "#991b1b"), "yellow": ("#fbbf24", "#b45309"), "green": ("#22c55e", "#15803d"), "blue": ("#3b82f6", "#1e40af")}
+SIGNS = {
+    "red": '<path d="M52 4c4 18 28 28 28 56 0 20-14 34-30 34S20 82 20 62c0-14 8-22 14-34 4 8 6 12 10 14 6-10 4-24 8-38Z"/>',
+    "yellow": '<circle cx="50" cy="50" r="24"/>' + "".join(f'<rect x="45" y="4" width="10" height="16" rx="5" transform="rotate({turn} 50 50)"/>' for turn in range(0, 360, 45)),
+    "green": '<path d="M12 88C10 40 36 10 90 10c2 52-24 80-64 72l-8 12Z"/>',
+    "blue": '<path d="M4 44c14-22 30-22 46-6s32 14 46-4v18c-14 20-32 20-46 4S18 42 4 62ZM4 72c14-20 30-20 46-4s32 14 46-4v14c-14 18-32 20-46 4s-32-14-46 4Z"/>',
+}
+TURNING = '<path d="M20 44a31 31 0 0 1 54-15l8-8 4 29-29-3 8-8a19 19 0 0 0-32 9ZM80 56a31 31 0 0 1-54 15l-8 8-4-29 29 3-8 8a19 19 0 0 0 32-9Z"/>'
+BLOCKED = '<path d="M50 8a42 42 0 1 0 0 84 42 42 0 0 0 0-84Zm0 14c6 0 12 2 16 5L27 66a28 28 0 0 1 23-44Zm0 56c-6 0-12-2-16-5l39-39a28 28 0 0 1-23 44Z" fill-rule="evenodd"/>'
+
+
+def four(x: float, y: float, size: float) -> str:
+    """A joker's diamond in all colours."""
+    return at("".join(f'<path d="M50 50 {a} {b}Z" fill="{CLASH[name][0]}"/>' for name, a, b in (
+        ("red", "50 4", "4 50"), ("yellow", "50 4", "96 50"), ("green", "50 96", "4 50"), ("blue", "50 96", "96 50"))), x, y, size)
+
+
+def clash_card(colour: str, face: str) -> str:
+    """A card for Colour Clash in a box of 88 by 128. Each colour also has a sign of its own."""
+    one, two = CLASH.get(colour, ("#312e81", "#1b1c36"))
+    label = {"block": "", "turn": "", "joker": ""}.get(face, face)
+    corner = text(label, 15, 26, 21 if len(label) < 2 else 17) if label else at(
+        {"block": BLOCKED, "turn": TURNING}.get(face, ""), 16, 19, 18, extra='fill="#fff"') if face != "joker" else four(16, 19, 19)
+    shape = at(SIGNS[colour], 44, 64, 104, extra='fill="#fff" opacity=".16"') if colour else ""
+    if face in ("joker", "+3"):
+        middle = four(44, 64, 62) + (f'<circle cx="44" cy="64" r="20" fill="{INK}"/>' + text("+3", 43, 72, 22) if face == "+3" else star(44, 65, 15, 6.5, fill=WHITE))
+        if colour:
+            middle += f'<rect x="5" y="5" width="78" height="118" rx="9" fill="none" stroke="{one}" stroke-width="5"/>'
+            one, two = CLASH[colour][1], "#1b1c36"
+    elif label:
+        middle = text(label, 44, 64 + (22 if len(label) < 2 else 16), 62 if len(label) < 2 else 44)
+    else:
+        middle = at({"block": BLOCKED, "turn": TURNING}[face], 44, 64, 50, extra='fill="#fff"')
+    small = at(SIGNS[colour], 74, 19, 15, extra='fill="#fff"') if colour else ""
+    name = f"c{colour}{len(face)}"
+    return (f'<defs>{gradient(name, one, two, 60)}</defs><rect x="1" y="1" width="86" height="126" rx="13" fill="#fff"/><rect x="5" y="5" width="78" height="118" rx="9" fill="url(#{name})"/>'
+            f'{shape}{middle}{corner}{small}<g transform="rotate(180 44 64)">{corner}{small}</g>')
+
+
+def clash_back(wide: float = 88, high: float = 128) -> str:
+    return (f'<g transform="scale({wide / 88} {high / 128})"><rect x="1" y="1" width="86" height="126" rx="13" fill="#fff"/><rect x="5" y="5" width="78" height="118" rx="9" fill="#1b1c36"/>'
+            + four(44, 64, 66) + '<circle cx="44" cy="64" r="15" fill="#1b1c36"/>' + star(44, 65, 11, 4.6, fill=GOLD) + '</g>')
+
+
+SHIP = ('<path d="M6 62h88c-3 14-9 22-18 26H22C13 84 8 74 6 62Z" fill="#e2e8f0"/><path d="M50 62h44c-3 14-9 22-18 26H46c6-8 6-18 4-26Z" fill="#94a3b8"/><path d="M26 62V48h42v14Z" fill="#cbd5e1"/>'
+        '<path d="M36 48V34h22v14Z" fill="#f8fafc"/><path d="M45 34V14h4v20Z" fill="#64748b"/><path d="M49 14l16 5-16 6Z" fill="#ef4444"/><path d="M68 54h18v5H68ZM12 54h14v5H12Z" fill="#64748b"/>'
+        '<circle cx="28" cy="72" r="3" fill="#0c4a6e"/><circle cx="42" cy="72" r="3" fill="#0c4a6e"/><circle cx="56" cy="72" r="3" fill="#0c4a6e"/><circle cx="70" cy="72" r="3" fill="#0c4a6e"/>')
+HIT = star(50, 50, 48, 26, 9, fill="#f97316") + star(50, 50, 32, 16, 9, fill="#fde047") + star(50, 50, 15, 8, 9, fill="#fff")
+
+
+def letters(word: str, marks: str, x: float, y: float, size: float) -> str:
+    """Tiles of Word Guess: g is right, y elsewhere and anything else wrong."""
+    return "".join(f'<rect x="{x + i * size * 1.1:.1f}" y="{y}" width="{size}" height="{size}" rx="{size * .18:.1f}" fill="{dict(g="#22a054", y="#d9a014").get(mark, "#474b6e")}"/>'
+                   + text(letter, x + i * size * 1.1 + size / 2, y + size * .71, size * .6) for i, (letter, mark) in enumerate(zip(word, marks, strict=True)))
+
+
+def banner(one: str, two: str, three: str) -> str:
+    """A flag of no country, waving on its pole, in a box of 100."""
+    wave = "M16 {0}C32 {1} 46 {2} 60 {0}S84 {2} 94 {0}V{3}C84 {4} 74 {5} 60 {3}S32 {4} 16 {3}Z"
+    return "".join(f'<path d="{wave.format(y, y - 8, y + 8, y + 18, y + 10, y + 26)}" fill="{fill}"/>' for y, fill in ((14, one), (31, two), (48, three))) \
+        + '<rect x="10" y="6" width="7" height="90" rx="3.5" fill="#f1f5f9"/><circle cx="13.5" cy="7" r="6" fill="#fde047"/>'
+
+
 # ------------------------------------------------------------------------- logos, in a box of 100
 
 def emblem(game: str) -> str:
@@ -421,6 +515,18 @@ def emblem(game: str) -> str:
         case "counting":
             return steps(50, 84, 24, (34, 50, 22), 5) + "".join(
                 text(n, x, y, 20, INK) for n, x, y in (("2", 24, 78), ("1", 50, 78), ("3", 76, 78))) + at(CROWN, 50, 23, 30)
+        case "horserace":
+            return (f'<g transform="translate(5 23) scale(.94)">{horse(0)}</g><path d="M8 80h84" stroke="#ecfccb" stroke-width="4" stroke-linecap="round"/>'
+                    '<path d="M16 88h22M50 88h34" stroke="#ecfccb" stroke-width="3" stroke-linecap="round" opacity=".6"/>')
+        case "colourclash":
+            return "".join(f'<g transform="translate({x} {y}) rotate({turn} 22 32) scale(.5)">{clash_card(colour, face)}</g>'
+                           for colour, face, x, y, turn in (("blue", "7", 12, 19, -18), ("yellow", "+2", 28, 15, 0), ("red", "4", 44, 19, 18)))
+        case "battleship":
+            return at(SHIP, 50, 46, 72) + '<path d="M8 80q10-8 21 0t21 0 21 0 21 0" stroke="#bae6fd" stroke-width="5" fill="none" stroke-linecap="round"/>' + at(HIT, 76, 28, 24)
+        case "wordguess":
+            return letters("WO", "gy", 20, 20, 28) + letters("RD", "xg", 20, 52, 28)
+        case "flags":
+            return at(banner("#f43f5e", "#fde047", "#8b5cf6"), 53, 50, 74)
     # The lobby: a controller.
     return ('<path d="M30 30h40c14 0 21 14 23 34 1 12-11 16-18 7l-6-8H31l-6 8c-7 9-19 5-18-7 2-20 9-34 23-34Z" fill="#fff"/>'
             '<path d="M29 39v14M22 46h14" stroke="#4338ca" stroke-width="5.5" stroke-linecap="round"/>'
@@ -474,6 +580,14 @@ def cover(game: str) -> str:
             disc(466 + c * 48, 48 + r * 48, 40, *(GOLD_DISC if (c, r) in ((0, 3), (1, 2), (2, 1), (3, 0)) else RED_DISC))
             if (c, r) in ((0, 3), (1, 2), (2, 1), (3, 0), (1, 3), (2, 3), (2, 2), (3, 3), (3, 2), (3, 1)) else
             f'<circle cx="{466 + c * 48}" cy="{48 + r * 48}" r="20" fill="#172554"/>' for c in range(5) for r in range(4))),
+        "horserace": ('<path d="M380 190h340M380 130h340M380 70h340" stroke="#fff" stroke-width="3" opacity=".3"/><rect x="676" y="0" width="12" height="220" fill="#fff" opacity=".75"/>'
+                      + "".join(f'<g transform="translate({x} {y}) scale(1.5)">{horse(n, leg)}</g>' for n, x, y, leg in ((1, 424, 2, 1), (2, 528, 62, 0), (0, 458, 128, 3)))),
+        "colourclash": "".join(f'<g transform="translate({438 + i * 46} {50 - abs(i - 2) * -9}) rotate({-22 + i * 11} 44 64) scale(1.1)">{clash_card(colour, face)}</g>'
+                               for i, (colour, face) in enumerate((("blue", "turn"), ("green", "8"), ("", "joker"), ("yellow", "3"), ("red", "+2")))),
+        "battleship": ("".join(f'<path d="M{410 + i * 44} 0v220M410 {i * 44}h310" stroke="#fff" stroke-width="1.5" opacity=".16"/>' for i in range(8)) + at(SHIP, 560, 92, 190)
+                       + '<path d="M400 176q20-16 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0V220H400Z" fill="#0369a1"/>' + at(HIT, 662, 54, 64)),
+        "wordguess": letters("PLANE", "xygxx", 448, 20, 44) + letters("GLASS", "xxggx", 448, 76, 44) + letters("TOAST", "ggggg", 448, 132, 44),
+        "flags": at(banner("#f43f5e", "#fde047", "#8b5cf6"), 480, 120, 150, -6) + at(banner("#fbbf24", "#2563eb", "#fbbf24"), 622, 112, 168, 5),
         "trivia": (at(f'<circle cx="50" cy="50" r="48" fill="#fff" opacity=".12"/>{text("?", 50, 76, 78, "#fde047")}', 585, 110, 190)
                    + text("?", 462, 92, 70, "#ddd6fe", extra='transform="rotate(-16 462 80)" opacity=".7"')
                    + text("!", 690, 190, 70, "#ddd6fe", extra='transform="rotate(14 690 180)" opacity=".7"')),
@@ -504,7 +618,7 @@ def cover(game: str) -> str:
         "counting": (steps(570, 236, 84, (96, 138, 70), 8, 12) + "".join(text(n, x, y, 46, INK) for n, x, y in (("2", 482, 192), ("1", 570, 156), ("3", 658, 212)))
                      + at(CROWN, 570, 60, 62) + "".join(text(n, x, y, size, WHITE, extra=f'opacity=".3" transform="rotate({turn} {x} {y})"')
                                                         for n, x, y, size, turn in (("98", 432, 70, 40, -12), ("99", 500, 104, 34, 8), ("100", 682, 76, 40, 10)))),
-        "lobby": "".join(at(logo(name), 400 + i % 7 * 45 + (i > 13) * 22, 62 + i // 7 * 47, 39) for i, name in enumerate(NAMES)),
+        "lobby": "".join(at(logo(name), 396 + i % 7 * 46 + (i > 20) * 69, 40 + i // 7 * 46, 40) for i, name in enumerate(NAMES)),
     }[game]
     title = {"lobby": "Games"}.get(game, NAMES.get(game))
     size = 50 if len(title) < 11 else 38 if len(title) < 16 else 30
@@ -812,6 +926,48 @@ def balloon_sky() -> str:
             + '<path d="M0 372q120-22 240-4t250-6 230 8v40H0Z" fill="#166534"/><rect x="262" y="24" width="436" height="318" rx="26" fill="#0b1030" opacity=".5"/>')
 
 
+def track() -> str:
+    """Six lanes. The grass has one flat colour, because the horses are drawn on it with the same one."""
+    top, lane, finish = layout.LANE_TOP, layout.LANE, layout.FINISH_AT
+    crowd = "".join(f'<circle cx="{8 + i * 15 % W}" cy="{17 + i * 7 % 3 * 6}" r="6" fill="{BALLOONS[i * 5 % 7]}" opacity=".8"/>' for i in range(48))
+    lanes = "".join(f'<rect x="0" y="{top + i * lane}" width="{W}" height="{lane}" fill="{GRASS}"/><rect x="0" y="{top + i * lane - 1}" width="{W}" height="2" fill="#d9f99d"/>'
+                    + f'<circle cx="22" cy="{top + (i + .5) * lane}" r="14" fill="{COATS[i][2]}"/>' + text(str(i + 1), 22, top + (i + .5) * lane + 6, 17, INK if i in (2, 4) else WHITE) for i in range(6))
+    squares = "".join(f'<rect x="{finish + c * 8}" y="{top + r * 8}" width="8" height="8" fill="{"#fff" if (c + r) % 2 else INK}"/>' for c in range(2) for r in range(42))
+    return (f'<rect width="{W}" height="{H}" fill="#365314"/><rect width="{W}" height="44" fill="#1e293b"/>{crowd}<rect y="40" width="{W}" height="9" fill="#f8fafc"/>'
+            f'{lanes}<rect y="{top + 6 * lane - 1}" width="{W}" height="2" fill="#d9f99d"/>{squares}')
+
+
+GRASS = "#4d7c0f"
+
+
+def sea_squares(x: int, y: int, size: int) -> str:
+    return "".join(f'<rect x="{x + c * size + 1}" y="{y + r * size + 1}" width="{size - 2}" height="{size - 2}" rx="5" fill="{"#0369a1" if (c + r) % 2 else "#075985"}"/>' for c in range(8) for r in range(8))
+
+
+def seas() -> str:
+    return (f'<defs>{gradient("g", "#0c4a6e", "#0b1030", 70)}</defs><rect width="{W}" height="{H}" fill="url(#g)"/>{sky(121, W, H, 40)}'
+            + "".join(f'<rect x="{x - 30}" y="{y - 78}" width="316" height="376" rx="18" fill="#000" opacity=".25"/>' + sea_squares(x, y, layout.FIELD_OF_SEA) for x, y in layout.SEAS_AT))
+
+
+def own_sea() -> str:
+    x, y = layout.FLEET_AT
+    return (f'<defs>{gradient("g", "#0c4a6e", "#0b1030", 70)}</defs><rect width="{W}" height="{H}" fill="url(#g)"/>{sky(122, W, H, 40)}{sea_squares(x, y, layout.FLEET_FIELD)}'
+            + at(SHIP, 92, 300, 110) + at(SHIP, 630, 110, 80))
+
+
+def clash_table(high: int) -> str:
+    burst = "".join(f'<path d="M360 {high / 2} {360 + 600 * math.cos(a * math.pi / 8):.0f} {high / 2 + 600 * math.sin(a * math.pi / 8):.0f} {360 + 600 * math.cos((a + .5) * math.pi / 8):.0f} '
+                    f'{high / 2 + 600 * math.sin((a + .5) * math.pi / 8):.0f}Z" fill="#fff" opacity=".04"/>' for a in range(16))
+    return f'<defs>{gradient("g", "#9f1239", "#2e1065", 50)}{glow("l", "#fb923c", .4)}</defs><rect width="{W}" height="{high}" fill="url(#g)"/>{burst}<circle cx="360" cy="{high / 2}" r="280" fill="url(#l)"/>'
+
+
+def direction(way: int) -> str:
+    """Two arrows around the cards in the middle."""
+    shape = ('<path d="M34 92A150 104 0 0 1 306 84" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".55"/><path d="m288 88 24 12 4-27Z" fill="#fff" opacity=".8"/>')
+    turned = f'{shape}<g transform="rotate(180 170 130)">{shape}</g>'
+    return turned if way > 0 else f'<g transform="translate(340 0) scale(-1 1)">{turned}</g>'
+
+
 CATEGORIES = {
     "general": ("#818cf8", "#3730a3", at(SYMBOLS["star"], 50, 50, 84)),
     "science": ("#34d399", "#065f46", '<path d="M38 8h24v6h-4v24l24 40c5 9-1 16-9 16H27c-8 0-14-7-9-16l24-40V14h-4Z" fill="#ecfdf5"/>'
@@ -1045,6 +1201,59 @@ def counting(paint: Painter):
     save(paint.draw(at(CROWN, 22, 22, 42), 44, 44), "counting/crown", 48)
 
 
+def race(paint: Painter):
+    """The horses stand on the colour of the lanes, which the plugin takes for the empty part."""
+    wide, high = layout.HORSE
+    images = {"horserace/track": paint.draw(track(), W, H)}
+    for index in range(len(COATS)):
+        for leg in range(4):
+            images[f"horserace/{index}-{leg}"] = paint.draw(f'<rect width="{wide}" height="{high}" fill="{GRASS}"/>{horse(index, leg)}', wide, high)
+    save_together(images)
+
+
+def battle(paint: Painter):
+    save(paint.draw(seas(), W, H), "battleship/seas")
+    save(paint.draw(own_sea(), W, H), "battleship/fleet")
+    save(paint.draw(at(HIT, 14, 14, 28), 28, 28), "battleship/hit", 32)
+
+
+def clash_cards(paint: Painter):
+    save(paint.draw(clash_table(H), W, H), "colourclash/table")
+    save(paint.draw(clash_table(280), W, 280), "colourclash/hand")
+    wide, high = layout.CLASH_CARD
+    for colour, face in {(card.colour, card.face) for card in colourclash.DECK} | {
+            (colour, face) for colour in CLASH for face in (colourclash.JOKER, colourclash.THREE)}:
+        save(paint.draw(clash_card(colour, face), wide, high), f"colourclash/{colour or 'any'}-{face.replace('+', 'plus')}", 64)
+    save(paint.draw(clash_back(), wide, high), "colourclash/back", 64)
+    save(paint.draw(clash_back(*layout.CLASH_SMALL), *layout.CLASH_SMALL), "colourclash/tiny", 32)
+    for way in (1, -1):
+        save(paint.draw(direction(way), 340, 260), f"colourclash/way{way}", 32)
+
+
+def words(paint: Painter):
+    save(paint.draw(f'<defs>{gradient("g", "#14532d", "#0b1226", 60)}</defs><rect width="{W}" height="{H}" fill="url(#g)"/>{sky(131, W, H, 50)}'
+                    '<rect x="18" y="10" width="330" height="380" rx="20" fill="#000" opacity=".28"/>', W, H), "wordguess/board")
+
+
+def flags(paint: Painter):
+    """The flags themselves come from flag-icons, see games/assets/flags/LICENSE.txt."""
+    (x, y), (wide, high) = layout.FLAG_AT, layout.FLAG
+    save(paint.draw(f'<defs>{gradient("g", "#38bdf8", "#4338ca", 50)}{glow("l", WHITE, .35)}</defs><rect width="{W}" height="{H}" fill="url(#g)"/><circle cx="360" cy="200" r="340" fill="url(#l)"/>'
+                    f'{sky(141, W, H, 40)}<rect x="{x - 4}" y="{y + 4}" width="{wide + 16}" height="{high + 14}" rx="16" fill="#0b1030" opacity=".35"/>'
+                    f'<rect x="{x - 10}" y="{y - 10}" width="{wide + 20}" height="{high + 20}" rx="14" fill="#fff"/>', W, H), "flags/wall")
+    if FLAGS is None:
+        print("The flags were left as they are. Give the folder of flag-icons with --flags to draw them.")
+        return
+    for flag in countries.all_flags():
+        shape = (FLAGS / "flags" / "4x3" / f"{flag.code}.svg").read_text(encoding="utf-8")
+        address = base64.b64encode(shape.encode()).decode()
+        paint.page.evaluate("address => { const image = new Image(); image.src = address; return image.decode(); }", f"data:image/svg+xml;base64,{address}")
+        save(paint.draw(f'<rect width="{wide}" height="{high}" fill="#e2e8f0"/><image href="data:image/svg+xml;base64,{address}" width="{wide}" height="{high}"/>', wide, high), f"flags/{flag.code}", 48)
+    (ASSETS / "flags" / "LICENSE.txt").write_text(
+        "The flags in this folder were drawn from flag-icons (https://github.com/lipis/flag-icons).\n\n"
+        + (FLAGS / "LICENSE").read_text(encoding="utf-8"), encoding="utf-8")
+
+
 def page_logos(_):
     """The same logos inside the dashboard page, as shapes."""
     markup = "\n".join(
@@ -1058,15 +1267,20 @@ def page_logos(_):
 PARTS = {
     "logos": logos, "covers": covers, "cards": playing_cards, "slots": slot_machine, "roulette": roulette_table,
     "crash": crash, "mines": mines, "plinko": plinko_boards, "connect4": connect, "rps": hands, "baccarat": baccarat_cards, "poker": poker_parts, "tower": tower, "keno": keno, "scratch": scratch_cards,
-    "lottery": lottery, "tictactoe": marks, "hangman": balloons, "counting": counting, "page": page_logos,
+    "lottery": lottery, "tictactoe": marks, "hangman": balloons, "counting": counting, "horserace": race,
+    "battleship": battle, "colourclash": clash_cards, "wordguess": words, "flags": flags, "page": page_logos,
 }
+FLAGS: Path | None = None        # Where flag-icons is, from --flags.
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Draw the pictures of the Games plugin.")
     parser.add_argument("parts", nargs="*", metavar="part", help=f"any of: {', '.join(PARTS)}")
     parser.add_argument("--chromium", help="a Chromium to use instead of Playwright's own")
+    parser.add_argument("--flags", type=Path, help="the unpacked npm package flag-icons, only needed to draw the flags")
     args = parser.parse_args()
+    global FLAGS
+    FLAGS = args.flags
     if unknown := set(args.parts) - set(PARTS):
         print(f"error: there is no part called {', '.join(sorted(unknown))}", file=sys.stderr)
         return 1

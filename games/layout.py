@@ -111,3 +111,22 @@ MARK, MARK_STEP, MARKS_AT = 104, 116, (192, 32)
 # Counting: the top of each step of the podium by its middle, the best one first, and the size of the pictures.
 PODIUM_AT, FACES = ((360, 318), (150, 348), (570, 366)), (104, 88, 80)
 PODIUM_HIGH = 460
+
+# Word Guess: the first letter, its size and the distance between them, then the first key and its size.
+LETTER, LETTER_STEP, LETTERS_AT = 54, 60, (36, 23)
+KEY, KEY_STEP, KEYS_AT = (30, 44), 34, (366, 120)
+
+# Guess the Flag.
+FLAG, FLAG_AT = (400, 300), (160, 50)
+
+# Horse Race: the first lane, its height, where noses are at the start and at the finish, and the size of a horse.
+LANE_TOP, LANE, START_AT, FINISH_AT, HORSE = 58, 56, 128, 640, (96, 52)
+
+# Battleship: the first field of each sea and the size of a field. Below, the same for the private picture.
+FIELD_OF_SEA, SEAS_AT = 34, ((56, 92), (404, 92))
+FLEET_FIELD, FLEET_AT = 40, (208, 56)
+
+# Colour Clash: the cards, the seats around the table, and the pile and the stock in the middle.
+CLASH_CARD, CLASH_SMALL = (88, 128), (26, 38)
+CLASH_SEATS = ((360, 352), (110, 290), (110, 104), (360, 46), (610, 104), (610, 290))
+PILE_AT, STOCK_AT = (372, 134), (262, 134)

@@ -1,11 +1,14 @@
 """More pictures of games as they stand, like pictures.py. Nothing here waits, so call it in a thread."""
 
+import functools
+
 from . import gif, layout
 from .canvas import GOLD, GREEN, MUTED, RED, WHITE, Canvas, colours, indexed
 from .pictures import DARK, TONES, W, _badge, _facts, times
 from .rules import baccarat as house
+from .rules import battleship as ships
 from .rules import keno as lots
-from .rules import pokerhands, videopoker
+from .rules import pokerhands, videopoker, wordguess
 from .rules import tower as climb
 
 # ------------------------------------------------------------------ Baccarat
@@ -364,4 +367,237 @@ def counting(number: int, facts, share: float) -> bytes:
     canvas.box(44, 250, 380, 14, 7, DARK, 0.5)
     if share:
         canvas.box(44, 250, max(14, 380 * share), 14, 7, GOLD)
+    return canvas.png()
+
+
+# ------------------------------------------------------------------ Word Guess
+
+_MARKS = {wordguess.RIGHT: (34, 160, 84), wordguess.ELSEWHERE: (217, 160, 20), wordguess.WRONG: (71, 75, 110)}
+_KEYS = ("QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM")
+
+
+def word_guess(game: wordguess.WordGuess) -> bytes:
+    """All tries, and what is known about each letter."""
+    canvas, (left, top), size = Canvas("wordguess/board"), layout.LETTERS_AT, layout.LETTER
+    for row in range(wordguess.TRIES):
+        word = game.tries[row] if row < len(game.tries) else ""
+        marks = wordguess.compare(word, game.answer) if word else ()
+        for column in range(wordguess.LENGTH):
+            x, y = left + column * layout.LETTER_STEP, top + row * layout.LETTER_STEP
+            if not word:
+                canvas.box(x, y, size, size, 10, WHITE, 0.16 if row == len(game.tries) and not game.over else 0.07)
+                continue
+            canvas.box(x, y, size, size, 10, _MARKS[marks[column]])
+            canvas.text(word[column], x + size / 2, y + size / 2, 32, WHITE, "center")
+    (wide, high), (across, down), known = layout.KEY, layout.KEYS_AT, game.letters
+    for row, keys in enumerate(_KEYS):
+        start = across + (10 - len(keys)) * layout.KEY_STEP / 2
+        for column, letter in enumerate(keys):
+            x, y, mark = start + column * layout.KEY_STEP, down + row * (high + 8), known.get(letter)
+            canvas.box(x, y, wide, high, 7, _MARKS[mark] if mark else (129, 140, 190), 0.55 if mark is None else
+                       0.45 if mark == wordguess.WRONG else 1)
+            canvas.text(letter, x + wide / 2, y + high / 2, 18, MUTED if mark == wordguess.WRONG else WHITE, "center")
+    words, tone = f"Try {len(game.tries) + 1} of {wordguess.TRIES}", WHITE
+    if game.over:
+        words, tone = f"{game.answer}, {game.score}", GREEN if game.solved else RED
+    canvas.text(words, across + 168, 84, 24, tone, "center", 330)
+    return canvas.png()
+
+
+# ------------------------------------------------------------------ Guess the Flag
+
+def flag(code: str) -> bytes:
+    canvas, (x, y) = Canvas("flags/wall"), layout.FLAG_AT
+    canvas.stamp(f"flags/{code}", x, y)
+    return canvas.png()
+
+
+# ------------------------------------------------------------------ Horse Race
+
+def _runs(name: str) -> list[list[tuple[int, int]]]:
+    """Which parts of each row belong to the horse, and not to the lane around it."""
+    wide, high, _, _, pixels = indexed(name)
+    empty, rows = pixels[0], []
+    for row in range(high):
+        line, runs, start = pixels[row * wide:(row + 1) * wide], [], None
+        for column, value in enumerate((*line, empty)):
+            if value != empty and start is None:
+                start = column
+            elif value == empty and start is not None:
+                runs.append((start, column))
+                start = None
+        rows.append(runs)
+    return rows
+
+
+def _field(places: list[float], leg: int, left: int, right: int) -> bytes:
+    """The track between two columns, with all horses on it."""
+    across, _, _, _, scene = indexed("horserace/track")
+    wide, high = right - left, layout.LANE * len(places)
+    piece = bytearray(gif.cut(scene, across, left, layout.LANE_TOP, wide, high))
+    for horse, gone in enumerate(places):
+        name = f"horserace/{horse}-{(leg + horse) % 4}"
+        size, _, _, _, pixels = indexed(name)
+        x, y = _nose(gone) - size - left, horse * layout.LANE
+        for row, runs in enumerate(_runs_of(name)):
+            for start, end in runs:
+                at = (y + row) * wide + x
+                piece[at + start:at + end] = pixels[row * size + start:row * size + end]
+    return bytes(piece)
+
+
+_runs_of = functools.lru_cache(maxsize=32)(_runs)
+
+
+def _nose(gone: float) -> int:
+    return round(layout.START_AT + gone * (layout.FINISH_AT - layout.START_AT))
+
+
+def horse_movie(race, ways: list[list[float]]) -> tuple[bytes, float]:
+    """All horses run, and the picture stops when the first one reaches the finish."""
+    across, down, palette, _, scene = indexed("horserace/track")
+    movie, steps, size = gif.Movie(across, down, palette), len(ways[0]), layout.HORSE[0]
+    movie.add(0, 0, across, down, scene, 2)
+    before, seconds = [0.0] * len(ways), 0.0
+    for step in range(-1, steps):
+        now = [way[step] for way in ways] if step >= 0 else before
+        left, right = _nose(min(before)) - size, _nose(max(now))
+        delay = 60 if step < 0 else 14
+        movie.add(left, layout.LANE_TOP, right - left, layout.LANE * len(ways),
+                  _field(now, step + 1, left, right), delay)
+        before, seconds = now, seconds + delay / 100
+    return movie.finish(), seconds + 0.6
+
+
+def _track(places: list[float]) -> Canvas:
+    canvas = Canvas("horserace/track")
+    left, right = _nose(min(places)) - layout.HORSE[0], _nose(max(places))
+    data = bytearray(indexed("horserace/track")[4])
+    gif.paste(data, canvas.width, left, layout.LANE_TOP, right - left, _field(places, 0, left, right))
+    canvas.data = colours(bytes(data), indexed("horserace/track")[2])
+    return canvas
+
+
+def horses(race, counts: list[int]) -> bytes:
+    """Before the start: all horses with what they pay, and how many members chose them."""
+    canvas = _track([0.0] * len(race.names))
+    for horse, name in enumerate(race.names):
+        y = layout.LANE_TOP + (horse + 0.5) * layout.LANE
+        canvas.box(150, y - 18, 440, 36, 18, DARK, 0.55)
+        canvas.text(name, 170, y, 21, WHITE, room=210)
+        canvas.text(times(race.pays(horse)), 480, y, 22, GOLD, "right")
+        if counts[horse]:
+            canvas.dot(552, y, 28, GOLD)
+            canvas.text(counts[horse], 552, y, 16, DARK, "center")
+    return canvas.png()
+
+
+def horse_finish(race, ways: list[list[float]]) -> bytes:
+    """The end, with the place of each horse."""
+    ends = [way[-1] for way in ways]
+    canvas = _track(ends)
+    for place, horse in enumerate(race.order):
+        y = layout.LANE_TOP + (horse + 0.5) * layout.LANE
+        canvas.box(56, y - 16, 210, 32, 16, GOLD if place == 0 else DARK, 1 if place == 0 else 0.55)
+        canvas.text(f"{place + 1}. {race.names[horse]}", 72, y, 18, DARK if place == 0 else WHITE, room=180)
+    return canvas.png()
+
+
+# ------------------------------------------------------------------ Battleship
+
+_SHOWN = (148, 163, 184)
+
+
+def _sea(canvas: Canvas, sea, x: int, y: int, size: int, shown: bool, letters: int = 13):
+    """One sea: shots, sunk ships, and with `shown` also those that float."""
+    sunk = sea.sunk
+    for at in range(ships.SIZE):
+        canvas.text(ships.LETTERS[at], x + (at + 0.5) * size, y - 14, letters, WHITE, "center")
+        canvas.text(at + 1, x - 14, y + (at + 0.5) * size, letters, WHITE, "center")
+    for ship in sea.fleet:
+        if not shown and ship not in sunk:
+            continue
+        across = ship[-1] - ship[0] < ships.SIZE
+        row, column = divmod(ship[0], ships.SIZE)
+        long, thick = len(ship) * size - 8, size - 8
+        canvas.box(x + column * size + 4, y + row * size + 4, long if across else thick, thick if across else long,
+                   thick / 2.2, (190, 50, 80) if ship in sunk else _SHOWN)
+    for place in sea.shots:
+        row, column = divmod(place, ships.SIZE)
+        middle = x + (column + 0.5) * size, y + (row + 0.5) * size
+        if sea.ship(place):
+            canvas.stamp("battleship/hit", *middle, middle=True)
+        else:
+            canvas.dot(*middle, size * 0.3, WHITE, 0.75)
+
+
+def battleship(seas: list, names: list[str], target: int | None, column: int | None, shown: list[bool]) -> bytes:
+    """Both seas. `target` is the one that is shot at next."""
+    canvas, size = Canvas("battleship/seas"), layout.FIELD_OF_SEA
+    wide = size * ships.SIZE
+    for side, (sea, name, (x, y)) in enumerate(zip(seas, names, layout.SEAS_AT, strict=True)):
+        if side == target:
+            canvas.box(x - 30, y - 78, wide + 44, 8, 4, GOLD)
+            if column is not None:
+                canvas.box(x + column * size, y, size, wide, 6, GOLD, 0.35)
+        canvas.text(name, x + wide / 2, y - 46, 20, GOLD if side == target else WHITE, "center", wide)
+        _sea(canvas, sea, x, y, size, shown[side])
+        left = [len(ship) for ship in sea.fleet if ship not in sea.sunk]
+        at = x
+        for length in left:
+            canvas.box(at, y + wide + 12, length * 11, 9, 4.5, _SHOWN)
+            at += length * 11 + 9
+        if not left:
+            canvas.text("All ships sunk", x, y + wide + 17, 14, RED)
+    return canvas.png()
+
+
+def fleet(sea) -> bytes:
+    canvas = Canvas("battleship/fleet")
+    _sea(canvas, sea, *layout.FLEET_AT, layout.FLEET_FIELD, True, 16)
+    return canvas.png()
+
+
+# ------------------------------------------------------------------ Colour Clash
+
+def _clash_name(card) -> str:
+    return f"colourclash/{card.colour or 'any'}-{card.face.replace('+', 'plus')}"
+
+
+def clash(seats: list[dict], top, way: int, stock: int) -> bytes:
+    """The table as everybody sees it, with the number of cards each player holds."""
+    canvas = Canvas("colourclash/table")
+    canvas.stamp(f"colourclash/way{way}", W / 2, 198, middle=True)
+    if stock:
+        canvas.stamp("colourclash/back", *layout.STOCK_AT)
+    canvas.stamp(_clash_name(top), *layout.PILE_AT)
+    for seat, (x, y) in zip(seats, layout.CLASH_SEATS, strict=False):
+        tone = GOLD if seat["next"] else GREEN if seat["won"] else DARK
+        canvas.box(x - 92, y - 34, 184, 68, 20, tone, 1 if seat["next"] or seat["won"] else 0.55)
+        canvas.box(x - 89, y - 31, 178, 62, 18, (30, 27, 60), 0.94)
+        dull = 0.6 if seat["gone"] else 0
+        canvas.text(seat["name"], x, y - 18, 16, MUTED if dull else WHITE, "center", 162)
+        if seat["gone"] or seat["won"]:
+            canvas.text("left" if seat["gone"] else "wins!", x, y + 11, 16, MUTED if seat["gone"] else GREEN, "center")
+            continue
+        few = min(seat["cards"], 7)
+        for index in range(few):
+            canvas.stamp("colourclash/tiny", x - 72 + index * 12, y - 6)
+        canvas.text(seat["cards"], x + 66, y + 12, 22, RED if seat["cards"] == 1 else WHITE, "center")
+    return canvas.png()
+
+
+def clash_hand(hand: list, fitting: set, top, mine: bool) -> bytes:
+    """Somebody's own cards. Those that fit are higher."""
+    canvas, (wide, high) = Canvas("colourclash/hand"), layout.CLASH_CARD
+    canvas.text("On top", 74, 40, 15, MUTED, "center")
+    canvas.stamp(_clash_name(top), 30, 58)
+    rows = [hand] if len(hand) <= 12 else [hand[:len(hand) // 2], hand[len(hand) // 2:]]
+    for row, cards in enumerate(rows):
+        step = min(wide + 8, (548 - wide) / max(1, len(cards) - 1))
+        left = 430 - (step * (len(cards) - 1) + wide) / 2
+        y = (canvas.height - high) / 2 + 8 if len(rows) == 1 else 20 + row * 116
+        for index, card in enumerate(cards):
+            fits = card in fitting
+            canvas.stamp(_clash_name(card), left + index * step, y - 14 * fits, dim=0.5 if mine and not fits else 0)
     return canvas.png()
