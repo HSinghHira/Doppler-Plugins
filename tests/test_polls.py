@@ -374,6 +374,15 @@ async def test_members_add_answers(polls):
     assert "cannot add" in await polls.press(one, f"add:{closed}")
 
 
+async def test_moderation_filters_apply_to_added_answers(polls):
+    polls.doppler.install(ROOT / "automod")
+    assert await polls.doppler.registry.load("automod"), polls.doppler.registry.errors
+    await polls.doppler.registry.loaded["automod"].instance.settings.set("banned_words", "badword")
+    poll_id = await polls.create(suggest=True)
+    assert "filters" in await polls.press(polls.people[0], f"new:{poll_id}", typed="a badword here")
+    assert "is added" in await polls.press(polls.people[0], f"new:{poll_id}", typed="Soup")
+
+
 async def test_an_answer_added_while_staff_edit_is_kept(polls):
     poll_id = await polls.create(suggest=True)
     old = await polls.shown(poll_id)

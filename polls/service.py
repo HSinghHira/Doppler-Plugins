@@ -10,6 +10,7 @@ import discord
 
 from . import messages
 from .errors import PollError
+from .neighbour import objects
 from .spec import (
     FIXED,
     LIMITS,
@@ -319,6 +320,8 @@ class PollService:
         return poll
 
     async def add_answer(self, member, poll_id: int, text: str) -> str:
+        if await objects(self.bot, text, self.log):
+            raise PollError("This server's filters do not allow that answer.", 403)
         async with self._lock, self._votes:
             poll = await self.may_add(member, poll_id)
             spec = poll["spec"]

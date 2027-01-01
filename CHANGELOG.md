@@ -23,7 +23,7 @@ Versions belong to each plugin, not to the repository.
 - Rankings are counted in rounds, and the page shows each of them.
 - Anonymous polls. Who voted is shown to nobody, and deleted when the poll is over. Otherwise staff or everybody can see who voted for what.
 - The result is visible always, after voting or at the end, and is announced in the channel.
-- Members can add answers of their own if you allow it.
+- Members can add answers of their own if you allow it. The filters of the Moderation plugin apply.
 - Limit polls to roles or to members who have been here for some days, let votes of some roles count more, and set how many members must vote.
 - Plan polls ahead, and repeat them every day, week, 2 weeks or 4 weeks.
 - Dashboard page with all polls, a preview, the results and the settings.
@@ -150,7 +150,7 @@ Versions belong to each plugin, not to the repository.
 
 ### 1.1.1
 
-- The names of Polls' commands are no longer available for your own.
+- The names of the commands of Reminders and Polls are no longer available for your own.
 
 ### 1.1.0
 

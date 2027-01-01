@@ -1027,7 +1027,7 @@ Events stores your events, and the IDs of who signed up and when. All of that is
 - **Put the answers in order:** the favourite first. The answer with the fewest votes drops out, and its votes go to the next choice of whoever gave them, until an answer has more than half. The page shows each round. Of several with the fewest, the one that had fewer votes in an earlier round drops out, then the one that is on fewer ballots, and otherwise all of them together.
 - **Give a rating:** from 1 to 5 or 1 to 10. The result is the average.
 
-Members can change their vote until the poll ends. **My vote** shows it and takes it back. They can add an answer of their own if you allow it, one each and without links or mentions. The Moderation plugin does not check these. Remove one on the page if it does not belong there.
+Members can change their vote until the poll ends. **My vote** shows it and takes it back. They can add an answer of their own if you allow it, one each and without links or mentions. The filters of the Moderation plugin apply to them, if it is installed. You can also remove one on the page.
 
 **Who sees what:**
 
