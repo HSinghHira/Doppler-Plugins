@@ -2,6 +2,22 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Games
+
+### 1.0.0
+
+- Ten games, each with a switch of its own: Blackjack, Slots, Roulette, Crash, Mines, Plinko, Higher or Lower, Rock Paper Scissors, Connect 4 and Trivia.
+- Logos, pictures and animations made for this plugin.
+- Bets in the coins of the server, which Economy gives. Games with bets start turned off.
+- A lowest and a highest bet, a highest bet for each game, a limit for losses in 24 hours and for what one round can pay.
+- Members can give themselves a lower limit, or take a break from betting.
+- Bets go back when the bot restarts during a round or nobody plays on.
+- Trivia for everybody in the channel, with 270 questions in nine categories and your own.
+- Play friends or the bot in Rock Paper Scissors and Connect 4, for coins if you allow it.
+- `/game` starts a game, and `/games` shows the lobby, which can also be posted in a channel.
+- Dashboard page with switches, a leaderboard, all rounds, statistics, questions, the lobby and settings.
+- **Auto Setup** and **Check permissions** buttons.
+
 ## Advanced Embed Builder
 
 ### 1.0.0
@@ -48,6 +64,10 @@ Versions belong to each plugin, not to the repository.
 - `/guard status` and `/guard release`.
 
 ## Server Backup
+
+### 1.0.3
+
+- Names Games among the plugins to check after a restore.
 
 ### 1.0.2
 
@@ -226,6 +246,10 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 - Dashboard page with the reports, forms, panel, connection and settings.
 
 ## Custom Commands
+
+### 1.1.6
+
+- `/game` and `/games` are no longer available as names of your own, because Games uses them.
 
 ### 1.1.5
 

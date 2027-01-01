@@ -55,6 +55,7 @@ PAGES = {
     "reminders": (),
     "serverguard": (),
     "serverbackup": ("text=Before 10 channels",),
+    "games": (),
     "polls": ("text=What should we do on Saturday?",),
 }
 WITHOUT_PAGE = ("autorole", "serverlog")

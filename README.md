@@ -45,6 +45,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/economy.png"><img src="docs/screenshots/economy.png" width="440" alt="Economy preview"></a></td>
 </tr>
 <tr>
+<td><h3>🎮 Games</h3><hr>Ten games with their own pictures and animations: Blackjack, Slots, Roulette, Crash, Mines, Plinko, Higher or Lower, Rock Paper Scissors, Connect 4 and Trivia. Turn on the ones you want. Members bet your server's coins, with limits for bets and losses.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-games"><b>Set up Games →</b></a></td>
+<td><a href="docs/screenshots/games.png"><img src="docs/screenshots/games.png" width="440" alt="Games preview"></a></td>
+</tr>
+<tr>
 <td><h3>🔢 Counting Game</h3><hr>Members count up together in one channel, taking turns. A wrong number costs the server its count, or as much of it as you choose. With a record, a leaderboard and sums.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-counting-game"><b>Set up Counting Game →</b></a></td>
 <td><a href="docs/screenshots/counting.png"><img src="docs/screenshots/counting.png" width="440" alt="Counting Game preview"></a></td>
 </tr>
@@ -187,6 +191,7 @@ Auto Role and Server Log have no page. Run `/autorole setup` or `/serverlog setu
 | Rules Writer | #rules | Your rules, or nine ready-made ones to change |
 | Levels | #level-ups | An introduction |
 | Economy | #economy | What the commands do |
+| Games | #games. A channel for large wins if you want it. | The lobby, where members pick a game |
 | Counting Game | #counting | The rules of the game |
 | Starboard | #starboard | An introduction |
 | Invite Tracker | #invite-rewards, #invite-log and a Staff role | An introduction in each |
@@ -503,6 +508,51 @@ All of this can be changed or turned off in **Settings** and **Earning**. Under 
 - Without a trusted source there is no page. The settings are then in Doppler's own form, and the shop is set up with commands.
 
 Economy stores the shop, each member's bank account and items, when they last did something, what they bought, the text they add when they ask staff for an item, and the history. It never stores their messages. Doppler itself stores how many coins each member has in the wallet.
+
+## Set up Games
+
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
+
+1. Trivia, Rock Paper Scissors and Connect 4 are on from the start. On the **Games** page, turn on the others you want. They are played for coins, so they start turned off.
+2. Members need coins for those. Install [Economy](#set-up-economy), where they earn them. Games uses the same coins, and they have no value outside your server.
+3. Open **Lobby**, choose a channel and press **Post the lobby**. The bot needs View Channel, Send Messages, Embed Links and Attach Files there. Under **Where members can play** you can allow only some channels.
+4. Look at the limits under **Settings**.
+
+![Nine of the games in Discord](docs/screenshots/games-discord.png)
+
+| Game | How it works | Goes back to members in the long run |
+|---|---|---|
+| Blackjack | Six decks, hit, stand, double and split. The dealer stands on 17, and a blackjack pays 3:2. | Up to 99.5%, if played well |
+| Slots | Three reels and five lines. The star stands for any symbol. | 96.4% |
+| Roulette | Up to 12 chips on numbers, colours, dozens, rows and halves. One zero. | 97.3% |
+| Crash | Get out before the rocket explodes, by hand or automatically. | 97% |
+| Mines | 25 tiles with 1 to 24 bombs. Stop whenever you like. | 97% |
+| Plinko | 12 rows of pegs, with low, medium or high risk. | 97.1 to 97.9% |
+| Higher or Lower | Guess the next card, as often as you dare. | 97% |
+| Rock Paper Scissors | Against a member or the bot, up to several wins. | |
+| Connect 4 | Against a member, or the bot on three levels. | |
+| Trivia | Everybody in the channel answers. 270 questions in nine categories, and your own. | |
+
+For Crash, Mines and Higher or Lower, you choose the share that the house keeps in the settings.
+
+| Command | Who can use it |
+|---|---|
+| `/games` | Everyone. Shows the lobby with all games that are on, your results, the leaderboard and your limits. |
+| `/game` | Everyone. Starts a game. For games with coins, you can add a **bet** such as 250, 2.5k, half or all, and an **opponent** for games with two players. |
+
+**Limits:** bets go from 10 to 1,000 coins, and each game can have a highest bet of its own. Nobody can lose more than 5,000 coins in 24 hours, and no round pays more than 100,000. You can change all of this, and name a role that members need to bet. Members can give themselves a lower limit or take a break from betting under **My limits** in `/games`. A lower limit counts at once, a higher one after a day, and a break cannot be taken back.
+
+**Your own questions:** open **Questions**, and add them one by one or many at once. They form a category of their own.
+
+- Members play each other only without coins, until you allow it in the settings. Then both put in the same, and the winner takes it all.
+- Each right answer in Trivia gives 10 coins, up to 200 a day. Set it to 0 to give none.
+- Games with coins that are started in the lobby are private. Those started with `/game` can be seen by all, unless you change it.
+- After three minutes without a press, a game ends. Blackjack stands, Mines and Higher or Lower cash out what was won so far, and whoever does not move in a game for two loses. If nothing has happened yet, the bet goes back.
+- If the bot stops during a round, the bets go back when it starts again. In the rare case that it stops in the moment in which coins are on their way, the round is listed first under **History** as undecided, and you choose whether to give them.
+- The logos appear as emojis that belong to your bot. The plugin adds them when it starts.
+- For a counting channel, see [Counting Game](#set-up-counting-game).
+
+Games stores each member's results, the rounds of the last 90 days, and the limits that members give themselves. **Forget** under **Members** deletes the results and rounds of a member. It stores no messages.
 
 ## Set up Counting Game
 
@@ -1496,6 +1546,13 @@ The answers come from `tests/fixtures/<id>.json`. The bar at the top simulates s
 ```sh
 pip install playwright && playwright install chromium
 python scripts/take_screenshots.py tickets
+```
+
+**Draw the artwork** of Games again after changing a shape in `scripts/draw_games.py`:
+
+```sh
+pip install playwright pillow && playwright install chromium
+python scripts/draw_games.py
 ```
 
 **Auto Setup** of a plugin is described in its `recipe.py`. The rest is the same in every plugin: change it in `template/shared/`, then copy it with:

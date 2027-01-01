@@ -65,7 +65,7 @@
     {
       "id": "customcommands",
       "name": "Custom Commands",
-      "version": "1.1.5",
+      "version": "1.1.6",
       "api_version": "2.1",
       "description": "Make slash commands of your own, and use ready-made ones such as /clear, which empties a channel.",
       "author": "Hira",
@@ -132,6 +132,18 @@
       "icon": "🎁",
       "requirements": [],
       "path": "freegames",
+      "services": []
+    },
+    {
+      "id": "games",
+      "name": "Games",
+      "version": "1.0.0",
+      "api_version": "2.2",
+      "description": "Ten games with their own pictures and animations: Blackjack, Slots, Roulette, Crash, Mines, Plinko, Higher or Lower, Rock Paper Scissors, Connect 4 and Trivia. Turn on the ones you want, with bets in your server's coins and limits for losses.",
+      "author": "Hira",
+      "icon": "🎮",
+      "requirements": [],
+      "path": "games",
       "services": []
     },
     {
@@ -245,7 +257,7 @@
     {
       "id": "serverbackup",
       "name": "Server Backup",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "api_version": "2.1",
       "description": "Saves your roles, channels and permissions on a schedule, shows what has changed since, and brings back what was deleted.",
       "author": "Hira",
