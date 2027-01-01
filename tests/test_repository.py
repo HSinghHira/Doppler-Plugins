@@ -182,3 +182,13 @@ def test_preview_server():
     finally:
         server.shutdown()
         server.server_close()
+
+
+async def test_all_plugins_run_next_to_each_other(doppler):
+    """Nobody can install two that use the same name for a cog, a command or a button."""
+    for folder in PLUGINS:
+        doppler.install(folder)
+    for folder in PLUGINS:
+        assert await doppler.registry.load(folder.name), (folder.name, doppler.registry.errors)
+    assert len(doppler.registry.loaded) == len(PLUGINS)
+    assert len(doppler.bot.tree.get_commands()) <= 100      # More than that, Discord refuses.

@@ -225,6 +225,14 @@ class Store:
         await self.db.executemany("UPDATE rounds SET worth = ? WHERE id = ?",
                                   [(amount, round_id) for round_id, amount in amounts.items()])
 
+    async def later(self, round_id: int, worth: int | None):
+        """It cannot be paid now. Without an amount, the bet goes back."""
+        await self.db.execute("UPDATE rounds SET state = 'open', worth = ? WHERE id = ?", (worth, round_id))
+
+    async def paid_tickets(self) -> int:
+        (number,) = await self.db.fetchone("SELECT COUNT(*) FROM rounds WHERE state = 'ticket' AND stake > 0")
+        return number
+
     async def unsure(self, round_id: int, detail: str):
         await self.db.execute("UPDATE rounds SET state = 'unsure', detail = ? WHERE id = ?", (detail, round_id))
 

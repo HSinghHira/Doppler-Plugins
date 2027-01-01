@@ -4,6 +4,12 @@ Versions belong to each plugin, not to the repository.
 
 ## Games
 
+### 1.4.2
+
+- Games can be installed together with Free Games. Until now, whichever came second failed to load.
+- On versions of Doppler without server coins, Games now uses the coins of the Economy plugin (2.1.0 or newer). Once that is installed and turned on, gambling and coins as prizes can be turned on as anywhere else.
+- If the Economy plugin is turned off or updated while bets are running there, the bets wait and are paid or given back when it is on again.
+
 ### 1.4.1
 
 - Games can be installed on versions of Doppler that have no server coins, which refused it before. All games are played just for fun there, and the Games page says why gambling and coins as prizes cannot be turned on. Nothing changes where Doppler has coins.
@@ -177,6 +183,11 @@ Versions belong to each plugin, not to the repository.
 - `/events` for everybody, and `/event create`, `cancel` and `remove` for staff.
 
 ## Economy
+
+### 2.1.0
+
+- Economy can be installed on versions of Doppler that have no server coins, which refused it before. It keeps the wallets itself there, and the name and emoji of the coins are in its own settings.
+- Where Doppler has server coins, nothing changes. If yours gets them with an update, the coins move there by themselves.
 
 ### 2.0.0
 
@@ -584,6 +595,10 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 - Never gives roles with staff permissions, and lets nobody choose before verification unless told to.
 
 ## Moderation
+
+### 2.1.1
+
+- Moderation and Custom Commands can be installed together. Until now, whichever came second failed to load.
 
 ### 2.1.0
 

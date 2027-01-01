@@ -13,7 +13,7 @@ from . import questions
 from .access import MAX_COINS, Config, keep_habits
 from .bank import Bank
 from .catalog import BETTING, CASINO, GAMES
-from .coins import MISSING, wallets
+from .coins import MISSING, Coins
 from .counting import Counting
 from .errors import GameError
 from .fun import Fun
@@ -38,7 +38,7 @@ STATISTICS_DAYS = 30
 class GamesService:
     def __init__(self, plugin):
         self.bot, self.log, self.settings = plugin.bot, plugin.log, plugin.settings
-        self.economy, self.has_coins = wallets(plugin.ctx)
+        self.economy = Coins(plugin)
         self.rng = random.SystemRandom()
         self.store = Store(plugin.ctx.db)
         self.bank, self.logos, self.lobby = Bank(self), Logos(plugin.bot, plugin.log), Lobby(self)
@@ -62,6 +62,10 @@ class GamesService:
         self._locks: WeakValueDictionary = WeakValueDictionary()
         self._tasks: list[asyncio.Task] = []
         self._pruned = 0.0
+
+    @property
+    def has_coins(self) -> bool:
+        return self.economy.there
 
     async def start(self):
         await keep_habits(self.settings, await self.store.habits())
@@ -135,6 +139,7 @@ class GamesService:
                     self.log.exception("A game of %s could not be ended. Its bets go back.", session.game)
                     self.forget(session)
                     await session.abandon()
+        await self.bank.catch_up()
         if self.guild is not None:
             await self.lottery.tick()
             await self.counting.look()
@@ -410,6 +415,9 @@ class GamesService:
         if config.gambling and (betting or config.stakes) and "economy" not in self.bot.plugins.manifests:
             found.append("Members need coins to bet, and nothing gives them any yet. Install the Economy "
                          "plugin, where they earn coins by chatting, talking and with a daily reward.")
+        if not self.has_coins and (waiting := await self.bank.waiting()):
+            found.append(f"{waiting:,} {'bet' if waiting == 1 else 'bets'} cannot be paid or given back until the "
+                         "Economy plugin, which keeps the coins, is turned on again.")
         if config.bet_role_id and guild.get_role(config.bet_role_id) is None:
             found.append("The role members need to bet no longer exists, so nobody can bet. Choose "
                          "another one in Settings.")
@@ -529,7 +537,7 @@ class GamesService:
             raise GameError("That round has been decided already.", 404)
         missing = 0
         if pay and not self.has_coins:
-            raise GameError("This version of Doppler has no server coins, so nothing can be paid.")
+            raise GameError(MISSING)
         if pay:
             # While paying, the whole payout may be missing. While taking, the bet so far and what was on its way.
             missing = -row["moving"] if row["moving"] < 0 else row["stake"] + row["moving"]

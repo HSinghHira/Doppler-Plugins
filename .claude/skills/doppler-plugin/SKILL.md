@@ -19,7 +19,7 @@ These rules come from Doppler's source at the commit in `.doppler-commit` (plugi
 ## Manifest
 
 - `id` is 2-32 lowercase letters, digits and underscores, starts with a letter and equals the folder name.
-- Use `api_version` `2.1`. Use `2.2` only for a plugin that is useless without `ctx.economy`: some versions of Doppler have no wallets and refuse every plugin that asks for 2.2. A plugin that only offers coins as an extra stays on `2.1` and checks for them, like `games/coins.py`.
+- Use `api_version` `2.1`. Never ask for `2.2`, also with `ctx.economy`: some versions of Doppler have no wallets and refuse every plugin that does.
 - `requirements` is only displayed. Nothing is installed, so use the standard library and what `.bot/requirements.txt` brings (`discord.py`, `aiohttp`, `httpx`, `aiosqlite`).
 - Do not declare `services` (containers) unless asked.
 
@@ -66,7 +66,8 @@ These rules come from Doppler's source at the commit in `.doppler-commit` (plugi
 - Server Guard stops accounts that delete channels or roles, ban, or kick too much. It ignores what the bot itself does, so plugins need not tell it anything, and counts `/ban` and `/kick` for whoever used them. Add a new command that bans or kicks to `COMMANDS` in `serverguard/cog.py`.
 - Server Backup points settings at restored channels and roles. It finds 17 to 20 digit IDs in every setting that is not a secret, including hidden lists, through the running plugin's own `settings`. Read such settings each time instead of remembering them. A new plugin that keeps channels or roles in its database belongs in `LISTS` in `serverbackup/neighbours.py`, and one that creates and deletes channels by itself in `passing()`. That uses `rooms` of Temp Voice, `search()` of Tickets and `describe()` of Server Stats, so keep those compatible.
 - To pause invites, use `guild.edit(invites_disabled_until=...)`, as `serverguard/raid.py` does. It needs Manage Server, lasts 24 hours at most and ends by itself. Deleting invites cannot be taken back.
-- Coins are Doppler's: use `ctx.economy` (plugin API 2.2), never a table of your own, and `ctx.economy.currency()` for their name. Taking coins and writing to `ctx.db` are two databases, so note each step of a purchase, as `economy/shop.py` does.
+- Give each cog a class name that no other plugin here uses, like `<Plugin>Cog`. Doppler refuses a second cog with the same name.
+- Coins are Doppler's, or the Economy plugin's where Doppler has none: use them like `games/coins.py`, which expects that they can be missing at any moment, never a table of your own, and `ctx.economy.currency()` for their name. Taking coins and writing to `ctx.db` are two databases, so note each step of a purchase, as `economy/shop.py` does.
 
 ## Endpoints
 

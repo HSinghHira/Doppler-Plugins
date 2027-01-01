@@ -11,8 +11,6 @@ from conftest import ROOT
 from test_games import CASINO, Harness, buttons, games, rules, text  # noqa: F401
 from test_games_more import due, menus, write
 
-from dopplerbot.plugins import api
-
 # Nothing in a game that is played for fun may sound like betting.
 MONEY = re.compile(r"\b(coins?|bets?|cash|price|pays?|paid|wallet)\b|\*\* loses|🔞", re.IGNORECASE)
 
@@ -232,41 +230,103 @@ async def test_switching_gambling_on_needs_adults(fun):
     assert (await fun.call("PUT", "/settings", {"values": {"gambling": True}}))[0] == 400
 
 
-async def test_a_doppler_without_server_coins(doppler, http, monkeypatch):
-    """Some versions of Doppler have no wallets and refuse plugins that ask for them."""
-    load = api.PluginContext.__init__
+async def coinless(doppler, http, *plugins):
+    """Games on a Doppler without wallets, next to what may bring some."""
+    for plugin in plugins:
+        doppler.install(ROOT / plugin)
+        assert await doppler.registry.load(plugin), doppler.registry.errors
+    return Harness(doppler, http)
 
-    def without(ctx, *args, **kwargs):
-        load(ctx, *args, **kwargs)
-        ctx.__dict__.pop("economy", None)
 
-    monkeypatch.setattr(api.PluginContext, "__init__", without)
-    plain = Harness(doppler, http)
-    doppler.install(ROOT / "games")
-    assert await doppler.registry.load("games"), doppler.registry.errors
+def newcomer(games, name):  # noqa: F811
+    member = fakes.Member(games.guild, name)
+    member.name = name.lower()
+    games.guild.members.append(member)
+    return member
+
+
+async def test_a_doppler_without_server_coins(doppler, http, without_coins):
+    plain = await coinless(doppler, http, "games")
     assert doppler.registry.manifests["games"].api_version == "2.1"
-    # Also when it was on before the bot was moved to such a version.
-    await plain.set(gambling=True, prizes=True)
+    await plain.set(gambling=True, prizes=True)     # Such as from before the Economy plugin was removed.
     config = await plain.service.config()
     assert not config.gambling and not config.prizes and config.trivia_coins == 0
     _, page = await plain.call("GET", "/overview")
     assert not page["has_coins"] and not page["gambling"] and not page["prizes"] and not page["problems"]
     for body in ({"key": "gambling", "on": True, "adults": True}, {"key": "prizes", "on": True}):
         status, answer = await plain.call("POST", "/switch", body)
-        assert status == 400 and "no server coins" in answer["message"]
-    robin = fakes.Member(plain.guild, "Robin")
-    plain.guild.members.append(robin)
+        assert status == 400 and "Economy" in answer["message"]
+    robin = newcomer(plain, "Robin")
     opened = await plain.command(robin, play="slots")
     assert opened.last is None
     clean(opened.shown)
     spun = await plain.press(robin, "play")
     assert spun.last is None
     clean(spun.shown)
-    # A bet from before the move ends, although there is no wallet left to give it back to.
-    left = await plain.store.begin(robin.id, "slots", 50)
-    await plain.store.staked(left)
-    await plain.service.bank.start()
-    assert not await plain.store.open_rounds()
+
+
+async def test_coins_of_the_economy_plugin(doppler, http, without_coins):
+    both = await coinless(doppler, http, "economy", "games")
+    registry = doppler.registry
+    wallets = registry.loaded["economy"].instance.wallets
+    await registry.loaded["economy"].instance.settings.set("currency_name", "gems")
+    robin = newcomer(both, "Robin")
+    await wallets.add(robin, 100)
+    status, page = await both.call("POST", "/switch", {"key": "gambling", "on": True, "adults": True})
+    assert status == 200 and page["gambling"] and page["has_coins"] and not page["problems"]
+    assert page["currency"]["name"] == "gems"
+    bank = both.service.bank
+    with pytest.raises(Exception, match="You only have .*100.* gems"):
+        await bank.open(robin, "slots", 101)
+    won, back, lost = [await bank.open(robin, "slots", 20) for _ in range(3)]
+    assert await wallets.balance(robin) == 40
+
+    # The Economy plugin is updated or turned off while they play.
+    await registry.unload("economy")
+    assert await bank.settle(won, 50) == 50
+    await bank.refund(back, "Nobody played on")
+    await bank.settle(lost, 0)
+    assert [row["id"] for row in await both.store.open_rounds()] == [won.id, back.id]
+    assert not (await both.store.total(robin.id, "slots"))["won"]
+    _, page = await both.call("GET", "/overview")
+    assert not page["gambling"] and "2 bets" in page["problems"][0]
+    await both.service.tick()
+    assert len(await both.store.open_rounds()) == 2
+
+    # Also when this plugin starts first.
+    await registry.reload("games")
+    assert len(await both.store.open_rounds()) == 2
+    assert await registry.load("economy")
+    for _ in range(2):      # Nobody is paid twice.
+        await both.service.tick()
+        assert await registry.loaded["economy"].instance.wallets.balance(robin) == 40 + 50 + 20
+    assert not await both.store.open_rounds()
+    row = await both.store.total(robin.id, "slots")
+    assert (row["played"], row["won"], row["lost"]) == (2, 1, 1)
+    assert (await both.call("GET", "/overview"))[1]["gambling"]
+
+
+async def test_a_paid_draw_waits_for_the_coins(doppler, http, without_coins):
+    both = await coinless(doppler, http, "economy", "games")
+    registry, people = doppler.registry, [newcomer(both, name) for name in ("Robin", "Kim")]
+    for member in people:
+        await registry.loaded["economy"].instance.wallets.add(member, 100)
+    await both.set(gambling=True)
+    for member in people:
+        await both.service.lottery.buy(member, 1)
+    price, draw = (await both.service.config()).ticket_price, await both.store.draw()
+    await both.store.db.execute("UPDATE draws SET due = 1")
+    await registry.unload("economy")
+    await both.service.lottery.tick()
+    assert (await both.store.draw())["id"] == draw["id"]
+    assert "2 bets" in (await both.call("GET", "/overview"))[1]["problems"][0]
+    with pytest.raises(Exception, match="waits until"):
+        await both.service.lottery.buy(people[0], 1)
+    await registry.load("economy")
+    await both.service.lottery.tick()
+    assert await both.store.draw() is None
+    wallets = registry.loaded["economy"].instance.wallets
+    assert sum([await wallets.balance(member) for member in people]) > 200 - 2 * price
 
 
 @pytest.mark.parametrize(("bets", "rewards"), [(True, True), (False, True), (False, False)])

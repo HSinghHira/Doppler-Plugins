@@ -5,7 +5,7 @@ from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 from .access import CHOICES, LIMITS
 from .auto_setup import MEMORY, AutoSetup
 from .catalog import BETTING, GAMES
-from .cog import GamesCog
+from .cog import GameRoomCog
 from .endpoints import register
 from .recipe import GamesSetup
 from .service import GamesService
@@ -143,7 +143,7 @@ class GamesPlugin(Plugin):
         self.service = GamesService(self)
         try:
             await self.service.start()
-            await self.ctx.add_cog(GamesCog(self.service))
+            await self.ctx.add_cog(GameRoomCog(self.service))
             register(self, self.service)
             self.auto_setup = AutoSetup(self, GamesSetup(self))
             self.auto_setup.add_endpoints()

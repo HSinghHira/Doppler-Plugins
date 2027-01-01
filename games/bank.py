@@ -25,25 +25,39 @@ class Bank:
     def __init__(self, service):
         self.service, self.log = service, service.log
         self.store, self.economy = service.store, service.economy
-        self.unsure = 0     # Rounds that staff have to look at, for the page.
+        self._left: set[int] = set()    # Rounds to end once the coins are there.
 
     async def start(self):
-        """Give back every bet of a game that the bot stopped in."""
+        """Find every bet of a game that the bot stopped in."""
         for row in await self.store.open_rounds():
             if row["moving"] > 0:
                 detail = f"The bot stopped while it took {row['moving']:,} as a bet"
             elif row["moving"] < 0:
                 detail = f"The bot stopped while it paid {-row['moving']:,}"
             else:
-                bet = Bet(row["id"], row["user_id"], row["game"], row["stake"])
-                if row["worth"] is None:
-                    await self.refund(bet, "The bot restarted")
-                else:
-                    await self.settle(bet, row["worth"], "The bot restarted", capped=False)
+                self._left.add(row["id"])
                 continue
             await self.store.unsure(row["id"], detail)
             self.log.warning("A round of %s by %s was interrupted. See History on the Games page.", row["game"],
                              row["user_id"])
+        await self.catch_up()
+
+    async def catch_up(self):
+        """End these rounds. Where the Economy plugin keeps the coins, it can start after this one."""
+        for round_id in sorted(self._left):
+            if not self.economy.there:
+                return
+            self._left.discard(round_id)
+            row = await self.store.round(round_id)
+            bet = Bet(row["id"], row["user_id"], row["game"], row["stake"])
+            if row["worth"] is None:
+                await self.refund(bet, "The bot restarted")
+            else:
+                await self.settle(bet, row["worth"], "The bot restarted", capped=False)
+
+    async def waiting(self) -> int:
+        """How many bets cannot end without the coins."""
+        return len(self._left) + await self.store.paid_tickets()
 
     # ------------------------------------------------------------ what is allowed
 
@@ -145,7 +159,8 @@ class Bank:
         if capped and limit:
             payout = min(payout, max(limit, bet.stake))
         result = "won" if payout > bet.stake else "push" if payout == bet.stake else "lost"
-        await self._pay(bet, payout, result, detail)
+        if not await self._pay(bet, payout, result, detail):
+            return payout
         await self.store.count(bet.user_id, bet.game, won=result == "won", lost=result == "lost", staked=bet.stake,
                                returned=payout, times=payout * 100 // bet.stake if bet.stake else 0)
         return payout
@@ -156,15 +171,21 @@ class Bank:
             bet.open = False
             await self._pay(bet, bet.stake, "refund", detail)
 
-    async def _pay(self, bet: Bet, payout: int, result: str, detail: str):
+    async def _pay(self, bet: Bet, payout: int, result: str, detail: str) -> bool:
+        """Returns whether the round is over. Without the coins, it stays open until they are back."""
+        if payout and not self.economy.there:
+            await self.store.later(bet.id, None if result == "refund" else payout)
+            self._left.add(bet.id)
+            return False
         if payout:
             await self.store.move(bet.id, -payout)
             try:
                 await self.economy.add(bet.user_id, payout)
             except EconomyError as error:
-                # Only for accounts that cannot have a wallet, or a Doppler without any, so there is nobody to pay.
+                # Only for accounts that cannot have a wallet, so there is nobody to pay.
                 self.log.warning("A payout in %s was refused: %s", GAMES[bet.game].name, error)
         await self.store.finish(bet.id, payout, result, detail[:200])
+        return True
 
     async def reward(self, member, game: str, amount: int, most_a_day: int,
                      detail: str = "Right answers") -> int:
@@ -172,7 +193,7 @@ class Bank:
         async with self.service.lock(member.id):
             if most_a_day:
                 amount = min(amount, most_a_day - await self.store.rewards_today(member.id, game))
-            if amount <= 0:
+            if amount <= 0 or not self.economy.there:
                 return 0
             round_id = await self.store.begin(member.id, game, 0)
             await self._pay(Bet(round_id, member.id, game, 0), amount, "won", detail)

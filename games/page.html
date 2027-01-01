@@ -630,7 +630,7 @@ async function loadGames() {
 }
 
 function drawGames(data) {
-  const coinless = el('p', { className: 'hint', style: 'margin: 10px 0 0', text: 'Your version of Doppler has no server coins, so this cannot be turned on. All games are played just for fun.' });
+  const coinless = el('p', { className: 'hint', style: 'margin: 10px 0 0', text: 'Your server has no coins yet. To use this, install the Economy plugin and turn it on.' });
   // Also after a switch, when only this tab is drawn again.
   coinsOn = { gambling: data.gambling, prizes: data.prizes };
   drawTrouble(data);

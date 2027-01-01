@@ -101,7 +101,7 @@ class Harness:
 
     async def command(self, user, name="game", channel=None, **arguments):
         interaction = Interaction(user, channel or self.channel)
-        cog = self.bot.get_cog("GamesCog")
+        cog = self.bot.get_cog("GameRoomCog")
         await next(c for c in cog.walk_app_commands() if c.name == name).callback(cog, interaction, **arguments)
         return interaction
 
@@ -766,7 +766,7 @@ async def test_logos_become_emojis(games):
 
 async def test_autocomplete_offers_what_is_on(games):
     await games.set(on_crash=False)
-    cog = games.bot.get_cog("GamesCog")
+    cog = games.bot.get_cog("GameRoomCog")
     found = [choice.value for choice in await cog._names(None, "")]
     assert "crash" not in found and len(found) == 23
     assert [choice.value for choice in await cog._names(None, "conn")] == ["connect4"]

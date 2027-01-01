@@ -17,7 +17,7 @@
     {
       "id": "automod",
       "name": "Moderation",
-      "version": "2.1.0",
+      "version": "2.1.1",
       "api_version": "2.1",
       "description": "Warnings with a history, mutes, kicks and temporary bans, filters for spam, links and banned words, punishments for repeat offenders, and a log of edited and deleted messages.",
       "author": "Hira",
@@ -77,8 +77,8 @@
     {
       "id": "economy",
       "name": "Economy",
-      "version": "2.0.0",
-      "api_version": "2.2",
+      "version": "2.1.0",
+      "api_version": "2.1",
       "description": "Members earn coins by chatting, talking, working and with a daily reward, and spend them in a shop with roles and your own items. With role income, trading, and a bank and robberies if you want them.",
       "author": "Hira",
       "icon": "🪙",
@@ -137,7 +137,7 @@
     {
       "id": "games",
       "name": "Games",
-      "version": "1.4.1",
+      "version": "1.4.2",
       "api_version": "2.1",
       "description": "25 games with their own pictures and animations: Poker, Blackjack, Slots, Roulette, Crash, Mines, Plinko, Tower, Keno, Baccarat, Video Poker, Scratch Cards, Lottery, Higher or Lower, Rock Paper Scissors, Connect 4, Tic-Tac-Toe, Battleship, Colour Clash, Horse Race, Hangman, Word Guess, Guess the Flag, Counting and Trivia. Turn on the ones you want, played just for fun. Bets with your server's coins are off at first and only for servers where everybody is 18 or older.",
       "author": "Hira",

@@ -10,7 +10,7 @@ from .screen import PREFIX
 from .service import GamesService
 
 
-class GamesCog(commands.Cog):
+class GameRoomCog(commands.Cog):
     def __init__(self, service: GamesService):
         self.service = service
 

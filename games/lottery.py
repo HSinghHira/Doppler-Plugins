@@ -37,6 +37,9 @@ class Lottery:
         async with self._lock:
             draw = await self.store.draw()
             if draw and (draw["state"] != "open" or draw["due"] <= time.time()):
+                if not draw["free"] and not self.service.has_coins:
+                    raise GameError("The last draw waits until the server's coins are back. Staff can turn on the "
+                                    "Economy plugin for that.")
                 raise GameError("The winners are being drawn right now. Try again in a moment.")
             if draw is None:
                 draw_id = await self.store.open_draw(int(time.time()) + config.draw_hours * 3600, not config.gambling)
@@ -87,6 +90,8 @@ class Lottery:
         draw = await self.store.draw()
         if draw is None or draw["state"] == "open" and draw["due"] > time.time():
             return
+        if not draw["free"] and not self.service.has_coins:
+            return      # Until they are back.
         self._next = time.monotonic() + AGAIN
         async with self._lock:
             if draw["state"] == "open":

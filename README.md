@@ -473,7 +473,7 @@ All of this can be changed or turned off in **Settings** and **Earning**. Under 
 
 **Limits:** you can set a maximum for each member. It stops what Economy pays by itself, but not staff or other plugins. Coins for new members only go to those who join after you set them.
 
-**Name and emoji:** choose what the coins are called in Doppler's own **Settings > Main > Currency**.
+**Name and emoji:** choose what the coins are called in Doppler's own **Settings > Main > Currency**. If your version of Doppler has no such setting, it is in Economy's **Settings**.
 
 **With Verifier:** in **Settings**, set **Who takes part** to "Only members with the role below" and choose Verifier's verified role as the **role they need**. While Verifier is installed, even if it is turned off, the shop and using items stay closed with "Everyone on the server", so that nobody buys their way in unverified. If you do want that, choose "Everyone on the server, also before verification". Economy only recognises Verifier by itself; for another plugin, choose its role in the same way.
 
@@ -498,6 +498,7 @@ All of this can be changed or turned off in **Settings** and **Earning**. Under 
 | `/economy-admin stats`, `status` | Manage Server. Shows where the coins are, and anything that is in the way. |
 
 - The wallets are Doppler's own. Every plugin that uses coins sees the same balance, and **Empty all wallets** affects them all. Removing Economy does not delete the coins in wallets, but other plugins cannot see those in the bank.
+- Some versions of Doppler have no wallets. Economy keeps them itself there, and Games uses them while Economy is on. If a later version of Doppler has wallets, the coins move there when Economy starts. They do not move back if you return to a version without them.
 - Commands that are turned off are still listed in Discord, and say so when used. To hide them, go to **Server Settings > Integrations** and choose the bot.
 - If Discord refuses a role, the member gets the coins or the item back.
 - Under **Purchases**, staff can end the purchase of a role, with or without a refund. **History** shows rewards, payments, purchases, items, robberies and what staff changed in the last 90 days, but not coins for writing, talking, activities and role income. **Statistics** has their sums.
@@ -507,7 +508,7 @@ All of this can be changed or turned off in **Settings** and **Earning**. Under 
 - The shop can have 25 roles and 100 items.
 - Without a trusted source there is no page. The settings are then in Doppler's own form, and the shop is set up with commands.
 
-Economy stores the shop, each member's bank account and items, when they last did something, what they bought, the text they add when they ask staff for an item, and the history. It never stores their messages. Doppler itself stores how many coins each member has in the wallet.
+Economy stores the shop, each member's bank account and items, when they last did something, what they bought, the text they add when they ask staff for an item, and the history. It never stores their messages. How many coins each member has in the wallet is stored by Doppler itself, or by Economy where Doppler has no wallets.
 
 ## Set up Games
 
@@ -567,7 +568,7 @@ For Crash, Mines, Tower, Higher or Lower and Horse Race, you choose the advantag
 - Bets go from 10 to 1,000 coins, and each game can have a highest bet of its own. Nobody can lose more than 5,000 coins in 24 hours, and no round pays more than 100,000. You can change all of this, and name a role that members need to bet.
 - Members can give themselves a lower limit or take a break from betting under **My limits** in `/games`. A lower limit counts at once, a higher one after a day, and a break cannot be taken back.
 - Rounds that are running when you flip the switch end the way they began.
-- Some versions of Doppler have no server coins. Games runs there too, just for fun, and both switches for coins stay off.
+- Some versions of Doppler have no coins of their own. There, both switches need the Economy plugin, which keeps the coins. If you turn it off while bets are running, they wait and are paid or given back when it is on again.
 
 **Coins as prizes:** a second switch, also off at first, gives coins for right answers in Trivia and Guess the Flag, for words in Hangman and Word Guess, and for the podium in Counting. There are no bets, and nobody can lose any.
 
