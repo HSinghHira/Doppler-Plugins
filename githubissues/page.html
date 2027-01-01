@@ -1,0 +1,823 @@
+<!-- Runs in a sandboxed frame. It reaches the plugin only through window.doppler. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub Issues</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 12px; background: #1e1f22; color: #dbdee1; font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+p { margin: 0; }
+.bar, .head, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar, .head { justify-content: space-between; }
+.bar { margin-bottom: 12px; }
+.tabs { display: flex; gap: 4px; padding: 4px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; }
+.card { background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+.head { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid #3f4147; }
+h2, label { margin: 0; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.hint { color: #a3a8b0; font-size: 12px; }
+input, select, textarea { width: 100%; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+textarea { min-height: 90px; resize: vertical; }
+button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #35373c; }
+button.primary, .tabs [aria-selected=true] { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+button.primary:hover:not(:disabled) { background: #4338ca; }
+button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+button.danger:hover:not(:disabled) { background: #991b1b; }
+.tabs button { border-color: transparent; background: transparent; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.notice { padding: 10px 12px; margin-top: 8px; border-left: 3px solid; background: #1e1f22; border-radius: 4px; overflow-wrap: anywhere; }
+.notice.error { border-color: #f87171; }
+.notice.warning { border-color: #fbbf24; }
+.notice.good { border-color: #4ade80; }
+.actions .grow { flex: 1 1 180px; min-width: 0; }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.field { margin-bottom: 12px; }
+.embed { padding: 10px 14px; margin-top: 4px; background: #2b2d31; border-left: 4px solid; border-radius: 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.embed strong { display: block; color: #fff; }
+.embed > strong { font-size: 15px; }
+.setting + .setting { margin-top: 16px; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; cursor: pointer; }
+input[type=number] { max-width: 160px; }
+.setting label { display: block; margin-bottom: 4px; }
+.setting label.check { display: flex; }
+#settings-actions { margin-top: 16px; }
+#settings-offline { margin-bottom: 16px; }
+#message { position: sticky; bottom: 8px; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; font-weight: 600; text-align: center; }
+#message.error { border-color: #f87171; color: #fca5a5; }
+#message.success { border-color: #4ade80; color: #86efac; }
+#message.warning { border-color: #fbbf24; color: #fcd34d; }
+.row { display: flex; justify-content: space-between; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; margin-bottom: 8px; text-align: left; font-weight: 400; }
+.row .what { min-width: 0; overflow-wrap: anywhere; }
+.row b { color: #fff; }
+.row small { display: block; color: #a3a8b0; font-size: 12px; }
+.badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #3f4147; color: #dbdee1; }
+.badge.good { background: #14532d; color: #bbf7d0; }
+.badge.bad { background: #713f12; color: #fef08a; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.url { user-select: all; overflow-wrap: anywhere; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; }
+.facts dt { color: #a3a8b0; font-size: 12px; }
+.facts dd { margin: 0; color: #fff; font-size: 16px; font-weight: 600; }
+.report { padding: 12px 0; }
+.report + .report { border-top: 1px solid #3f4147; }
+.report .top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.report .top > div { min-width: 0; overflow-wrap: anywhere; }
+.report b { color: #fff; font-size: 14px; }
+.report .text { max-height: 220px; margin-top: 8px; padding: 10px 12px; overflow-y: auto; background: #1e1f22; border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.report .actions { margin-top: 10px; }
+.report .reason { flex: 1 1 200px; width: auto; }
+.badge.purple { background: #4c1d95; color: #ddd6fe; }
+.question { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; padding: 12px; margin-bottom: 8px; background: #232428; border: 1px solid #3f4147; border-radius: 6px; }
+.question .wide { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between; }
+label.check { color: #dbdee1; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips:not(:empty) { margin-top: 8px; }
+.chips button { padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 400; max-width: 100%; overflow-wrap: anywhere; }
+.chips button[aria-pressed=true] { background: #3730a3; border-color: #818cf8; color: #fff; }
+.chips i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; }
+.steps { margin: 0 0 12px; padding-left: 20px; }
+.steps li + li { margin-top: 4px; }
+.pretend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pretend span { padding: 6px 14px; background: #4e5058; color: #fff; border-radius: 4px; font-weight: 600; overflow-wrap: anywhere; }
+.issue { padding: 12px; background: #1e1f22; border: 1px solid #3f4147; border-radius: 6px; overflow-wrap: anywhere; }
+.issue strong { display: block; margin-top: 10px; color: #fff; }
+.issue .title { margin: 0; font-size: 15px; }
+#filter { width: auto; }
+@media (max-width: 700px) {
+  .question { grid-template-columns: minmax(0, 1fr); }
+  .editor { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="tabs" role="tablist" aria-label="GitHub Issues sections" style="flex-wrap: wrap">
+    <button type="button" role="tab" id="tab-reports" aria-controls="view-reports" aria-selected="true">Reports</button>
+    <button type="button" role="tab" id="tab-forms" aria-controls="view-forms" aria-selected="false" tabindex="-1">Forms</button>
+    <button type="button" role="tab" id="tab-panel" aria-controls="view-panel" aria-selected="false" tabindex="-1">Panel</button>
+    <button type="button" role="tab" id="tab-connection" aria-controls="view-connection" aria-selected="false" tabindex="-1">Connection</button>
+    <button type="button" role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1">Settings</button>
+  </div>
+  <button type="button" id="refresh">Refresh</button>
+</div>
+
+<p id="state" class="card">Loading…</p>
+
+<div id="view-reports" role="tabpanel" aria-labelledby="tab-reports" hidden>
+  <div id="notices"></div>
+  <div class="card"><dl class="facts" id="facts"></dl></div>
+  <div class="card">
+    <div class="head"><h2>Reports</h2>
+      <select id="filter" aria-label="Which reports to show">
+        <option value="waiting">To check</option><option value="trouble">Not sent yet</option><option value="all">All</option>
+      </select></div>
+    <div id="reports"></div>
+    <button type="button" id="more" hidden>Show more</button>
+  </div>
+</div>
+
+<div id="view-forms" role="tabpanel" aria-labelledby="tab-forms" hidden>
+  <div class="card" id="kinds">
+    <div class="head"><h2>Forms <span id="kinds-count" class="hint"></span></h2><button type="button" id="kind-new" class="primary">+ New form</button></div>
+    <div id="kinds-list"></div>
+    <p class="hint">Members choose one of these with <b>/issue new</b> or on the panel.</p>
+  </div>
+  <div id="editor" hidden>
+    <div class="bar"><button type="button" id="back">← All forms</button><span id="kind-status" class="hint" role="status"></span></div>
+    <div class="editor">
+      <div>
+        <div class="card">
+          <div class="head"><h2>Form</h2></div>
+          <div class="pair field">
+            <div><label for="name">Name</label><input id="name" autocomplete="off"></div>
+            <div><label for="emoji">Emoji</label><select id="emoji"></select></div>
+          </div>
+          <div class="field"><label for="repository">Repository</label><input id="repository" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="repository-hint">
+            <p id="repository-hint" class="hint">Leave empty for the one under Connection. The token must be allowed to use this one, too.</p></div>
+          <label for="label">Labels</label>
+          <div class="actions"><input id="label" class="grow" autocomplete="off" placeholder="bug"><button type="button" id="label-add">Add</button>
+            <button type="button" id="label-load">Load from GitHub</button></div>
+          <div class="chips" id="labels"></div>
+          <p class="hint" id="labels-hint" style="margin-top: 6px"></p>
+          <div class="chips" id="offered"></div>
+        </div>
+        <div class="card">
+          <div class="head"><h2>Questions</h2><button type="button" id="question-add">+ Question</button></div>
+          <p class="hint" style="margin-bottom: 8px">Discord allows five fields in a form. The first is always the title.</p>
+          <div id="questions"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="head"><h2>The issue on GitHub</h2><span class="hint">With sample answers</span></div>
+          <div class="issue" id="issue"></div>
+        </div>
+        <div class="card">
+          <div class="actions">
+            <button type="button" id="kind-save" class="primary">Save</button>
+            <button type="button" id="kind-delete" class="danger">Delete</button>
+          </div>
+          <p id="kind-hint" class="hint" style="margin-top: 8px"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="view-panel" role="tabpanel" aria-labelledby="tab-panel" hidden>
+  <p class="notice warning offline" style="margin: 0 0 12px" hidden>The bot is not connected to Discord yet, so the panel cannot be changed. Use Refresh in a moment.</p>
+  <div class="editor">
+    <div class="card">
+      <div class="head"><h2>Panel</h2><span id="panel-state" class="badge"></span></div>
+      <div class="field"><label for="channel">Channel</label><select id="channel"></select></div>
+      <div class="field"><label for="title">Title</label><input id="title" autocomplete="off"></div>
+      <div class="field"><label for="text">Text</label><textarea id="text"></textarea></div>
+      <div class="actions"><button type="button" id="panel-save" class="primary">Post panel</button>
+        <button type="button" id="panel-delete" class="danger">Remove panel</button></div>
+      <p class="hint" style="margin-top: 8px">There is one panel. Posting it again removes the previous message.</p>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Preview</h2></div>
+      <div class="embed" id="panel-preview" style="border-color: #3fb950; background: #313338"></div>
+      <div class="pretend" id="panel-buttons"></div>
+    </div>
+  </div>
+</div>
+
+<div id="view-connection" role="tabpanel" aria-labelledby="tab-connection" hidden>
+  <div class="card">
+    <div class="head"><h2>GitHub</h2><span id="connection-state" class="badge"></span></div>
+    <p id="connection-facts" class="notice" style="margin: 0 0 12px" hidden></p>
+    <ol class="steps">
+      <li>On GitHub, open <span class="url">github.com/settings/personal-access-tokens/new</span></li>
+      <li>Under Repository access, choose “Only select repositories” and pick yours.</li>
+      <li>Under Permissions, add Issues and set it to “Read and write”.</li>
+      <li>Create the token, copy it and paste it here.</li>
+    </ol>
+    <div class="field"><label for="token">Token</label><input id="token" type="password" autocomplete="off" maxlength="500" aria-describedby="token-hint">
+      <p id="token-hint" class="hint">Stored with the bot and never shown here again. Issues appear on GitHub as written by the token's account.</p></div>
+    <div class="field"><label for="main">Repository</label><input id="main" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="owner/name"></div>
+    <div class="actions"><button type="button" id="connect" class="primary">Check and save</button>
+      <button type="button" id="disconnect" class="danger">Remove token</button></div>
+  </div>
+</div>
+
+<div id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+  <p id="settings-state" class="card">Loading…</p>
+  <div class="card" id="settings-form" hidden>
+    <p id="settings-offline" class="hint" hidden>The bot is not connected to Discord, so channels and roles cannot be changed right now.</p>
+    <div id="settings-fields"></div>
+    <div class="actions" id="settings-actions">
+      <button type="button" id="settings-save" class="primary" data-off="1">Save settings</button>
+      <span id="settings-status" class="hint" role="status"></span>
+    </div>
+  </div>
+</div>
+
+<p id="message" role="status" aria-live="polite" hidden></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let busy = false;
+let view = 'reports';
+let data = null;          // the server's last overview
+let chosen = false;       // whether somebody has picked a filter
+let listed = [];          // the reports shown
+let draft = null;         // the form being edited, or null while the list is shown
+let savedDraft = '';      // JSON of its last saved version, to spot unsaved changes
+let offered = [];         // labels that GitHub has
+let savedPanel = '';
+let savedMain = null;     // the repository under Connection, once it was loaded
+let settings = [];        // the settings as the server last described them
+let savedSettings = {};   // their saved values, to spot unsaved changes
+
+// ------------------------------------------------------------------ helpers
+
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name === 'text') node.textContent = value;
+    else if (name === 'on') for (const [event, handler] of Object.entries(value)) node.addEventListener(event, handler);
+    else if (name in node) node[name] = value;
+    else node.setAttribute(name, value);
+  }
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+
+function button(text, handler, className = '') {
+  return el('button', { type: 'button', text, className, on: { click: handler } });
+}
+
+let messageTimer;
+function say(text, kind = 'success') {
+  clearTimeout(messageTimer);
+  $('message').hidden = !text;
+  $('message').textContent = text;
+  $('message').className = kind;
+  if (kind === 'success') messageTimer = setTimeout(() => { $('message').hidden = true; }, 6000);
+}
+
+// Buttons whose state depends on something other than a running request.
+function updateControls() {
+  document.querySelectorAll('button, select, input, textarea').forEach((control) => {
+    control.disabled = busy || control.dataset.off === '1';
+  });
+}
+
+function setOff(control, off) {
+  control.dataset.off = off ? '1' : '';
+  updateControls();
+}
+
+// One request at a time, with the controls off until it finishes.
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  const focused = document.activeElement;
+  updateControls();
+  try {
+    await task();
+  } catch (error) {
+    say(error.message, 'error');
+  } finally {
+    busy = false;
+    updateControls();
+    // A disabled button loses focus, which would strand keyboard users.
+    if (focused !== document.body && focused?.isConnected && document.activeElement === document.body) focused.focus();
+  }
+}
+
+// ------------------------------------------------------------------ reports
+
+async function loadOverview() {
+  try {
+    data = await doppler.call('GET', '/overview');
+  } catch (error) {
+    data = null;
+    for (const name of Object.keys(LOADERS)) if (name !== 'settings') $(`view-${name}`).hidden = true;
+    $('state').hidden = false;
+    $('state').textContent = 'This could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  $('state').hidden = true;
+  $(`view-${view}`).hidden = false;
+  document.querySelectorAll('.offline').forEach((node) => { node.hidden = data.connected; });
+}
+
+async function loadReports() {
+  await loadOverview();
+  const { counts } = data;
+  const trouble = counts.queued + counts.failed;
+  $('notices').replaceChildren(...data.notices.map((text) =>
+    el('p', { className: 'notice warning', style: 'margin: 0 0 12px', text })));
+  $('facts').replaceChildren(...[['To check', counts.waiting], ['Not sent yet', trouble], ['Open', counts.open],
+    ['Closed', counts.closed], ['Rejected', counts.rejected]]
+    .map(([name, value]) => el('div', {}, el('dt', { text: name }), el('dd', { text: value.toLocaleString('en-US') }))));
+  if (!chosen) $('filter').value = counts.waiting ? 'waiting' : trouble ? 'trouble' : 'all';
+  await fetchReports(false);
+}
+
+async function fetchReports(more) {
+  const before = more && listed.length ? `&before=${listed.at(-1).id}` : '';
+  let page;
+  try {
+    page = await doppler.call('GET', `/reports?filter=${$('filter').value}${before}`);
+  } catch (error) {
+    if (!more) {
+      listed = [];
+      $('more').hidden = true;
+      $('reports').replaceChildren(el('p', { className: 'hint', text: 'The reports could not be loaded. Use Refresh to try again.' }));
+    }
+    throw error;
+  }
+  listed = more ? [...listed, ...page.reports] : page.reports;
+  const empty = { waiting: 'There is nothing to check.', trouble: 'Everything has been sent.', all: 'There are no reports yet.' };
+  $('reports').replaceChildren(...(listed.length ? listed.map(reportCard)
+    : [el('p', { className: 'hint', text: empty[$('filter').value] })]));
+  $('more').hidden = !page.more;
+  updateControls();
+}
+
+const reasonsTyped = () => [...document.querySelectorAll('.reason')].some((input) => input.value.trim());
+const KINDS = { waiting: 'bad', queued: 'bad', failed: 'bad', open: 'good', closed: 'purple', rejected: '' };
+
+function reportCard(report) {
+  const when = new Date(report.created_at * 1000).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+  const about = [report.kind, `from ${report.from || 'a former member'}`, when, report.repository,
+    report.decided_by && `decided by ${report.decided_by}`].filter(Boolean).join(' · ');
+  const actions = [];
+  if (report.status === 'waiting') {
+    const reason = el('input', { className: 'reason', autocomplete: 'off', maxLength: data.limits.reason,
+      placeholder: 'Reason for rejecting (optional)', 'aria-label': `Reason for rejecting: ${report.title}` });
+    actions.push(button('Create issue', () => act('/reports/accept', report, sent), 'primary'), reason,
+      button('Reject', () => {
+        if (!confirm(`Reject “${report.title}”? Its text is deleted.`)) return;
+        act('/reports/reject', report, () => say('Rejected.'), { reason: reason.value.trim() });
+      }, 'danger'));
+  }
+  if (report.status === 'queued' || report.status === 'failed') {
+    actions.push(button('Try again now', () => act('/reports/retry', report, sent), 'primary'));
+  }
+  const remove = button('Delete entry', () => {
+    const effect = report.number ? 'The issue on GitHub stays, but members are not told about it any more.' : 'It will not go to GitHub.';
+    if (confirm(`Delete “${report.title}” from this list? ${effect}`)) act('/reports/delete', report, () => say('Deleted.'));
+  });
+  remove.setAttribute('aria-label', `Delete entry: ${report.title}`);
+  actions.push(remove);
+  return el('div', { className: 'report' },
+    el('div', { className: 'top' },
+      el('div', {}, el('b', { text: `${report.number ? `#${report.number} ` : ''}${report.title}` }), el('div', { className: 'hint', text: about }),
+        report.url ? el('div', { className: 'url hint', text: report.url }) : null),
+      el('span', { className: `badge ${KINDS[report.status]}`, text: report.state })),
+    report.body ? el('div', { className: 'text', tabIndex: 0, text: report.body }) : null,
+    report.problem ? el('p', { className: 'notice warning', text: report.problem }) : null,
+    el('div', { className: 'actions' }, ...actions));
+}
+
+function act(path, report, done, more = {}) {
+  run(async () => {
+    const result = await doppler.call('POST', path, { id: report.id, ...more });
+    await loadReports();
+    done(result);
+  });
+}
+function sent(result) {
+  if (result.status === 'open') say(`Issue #${result.number} is on GitHub.`);
+  else say(`It is not on GitHub yet: ${result.problem}`, 'warning');
+}
+
+$('filter').addEventListener('change', () => { chosen = true; say(''); run(() => fetchReports(false)); });
+$('more').addEventListener('click', () => run(() => fetchReports(true)));
+
+// -------------------------------------------------------------------- forms
+
+const formDirty = () => draft !== null && JSON.stringify(draft) !== savedDraft;
+
+async function loadForms() {
+  await loadOverview();
+  const current = draft?.id && data.kinds.find((kind) => kind.id === draft.id);
+  if (current) edit(current);
+  else showKinds();
+}
+
+function showKinds() {
+  draft = null;
+  $('editor').hidden = true;
+  $('kinds').hidden = false;
+  $('kinds-count').textContent = `${data.kinds.length} of ${data.limits.kinds}`;
+  $('kinds-list').replaceChildren(...data.kinds.map((kind) => {
+    const place = kind.repository || data.connection.repository || 'no repository yet';
+    const count = kind.questions.length === 1 ? '1 question' : `${kind.questions.length} questions`;
+    return el('button', { type: 'button', className: 'row', on: { click: () => { say(''); edit(kind); } } },
+      el('span', { className: 'what' }, el('b', { text: `${kind.emoji} ${kind.name}`.trim() }),
+        el('small', { text: `${place} · ${count}` })),
+      kind.labels.length ? el('span', { className: 'badge', text: kind.labels.length === 1 ? kind.labels[0] : `${kind.labels.length} labels` }) : null);
+  }));
+  setOff($('kind-new'), data.kinds.length >= data.limits.kinds);
+}
+
+function edit(kind) {
+  draft = structuredClone(kind);
+  savedDraft = JSON.stringify(draft);
+  offered = [];
+  drawEditor();
+}
+
+$('kind-new').addEventListener('click', () => {
+  say('');
+  edit({ id: null, name: '', emoji: '', repository: '', labels: [], questions: [{ label: 'What is it about?', hint: '', long: true, required: true }] });
+  $('name').focus();
+});
+
+function drawEditor() {
+  $('kinds').hidden = true;
+  $('editor').hidden = false;
+  $('emoji').replaceChildren(el('option', { value: '', text: 'None' }), ...data.emojis.map((emoji) => el('option', { value: emoji, text: emoji })));
+  $('name').maxLength = data.limits.name;
+  $('label').maxLength = data.limits.label;
+  $('repository').placeholder = data.connection.repository || 'owner/name';
+  for (const key of ['name', 'emoji', 'repository']) $(key).value = draft[key];
+  $('label').value = '';
+  $('kind-delete').hidden = draft.id === null;
+  setOff($('label-load'), !data.connection.token);
+  setOff($('kind-delete'), data.kinds.length === 1);
+  drawLabels();
+  drawQuestions();
+}
+
+function drawLabels() {
+  const has = new Set(draft.labels);
+  $('labels').replaceChildren(...draft.labels.map((label) => {
+    const node = button(`${label} ×`, () => { draft.labels = draft.labels.filter((other) => other !== label); drawLabels(); });
+    node.setAttribute('aria-label', `Remove label ${label}`);
+    return node;
+  }));
+  $('offered').replaceChildren(...offered.map((label) => {
+    const node = button('', () => {
+      if (has.has(label.name)) draft.labels = draft.labels.filter((other) => other !== label.name);
+      else addLabel(label.name);
+      drawLabels();
+    });
+    node.append(el('i', { style: `background: ${/^#[0-9a-f]{6}$/i.test(label.colour) ? label.colour : '#888'}` }), label.name);
+    node.setAttribute('aria-pressed', String(has.has(label.name)));
+    return node;
+  }));
+  $('labels-hint').textContent = offered.length ? 'These exist on GitHub. Press one to add or remove it.'
+    : draft.labels.length ? 'GitHub creates labels that do not exist yet.' : 'Optional. Each issue from this form gets them.';
+  drawIssue();
+}
+
+function addLabel(name) {
+  if (draft.labels.length >= data.limits.labels) say(`There can be at most ${data.limits.labels} labels.`, 'error');
+  else if (!draft.labels.includes(name)) draft.labels.push(name);
+}
+function typedLabel() {
+  const name = $('label').value.trim().replace(/\s+/g, ' ');
+  if (!name || $('label-add').disabled) return;
+  addLabel(name);
+  $('label').value = '';
+  drawLabels();
+}
+$('label-add').addEventListener('click', typedLabel);
+$('label').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) typedLabel(); });
+$('label-load').addEventListener('click', () => run(async () => {
+  // The dashboard refuses addresses with two dots in a row.
+  const repository = encodeURIComponent(draft.repository.trim()).replaceAll('.', '%2E');
+  const found = await doppler.call('GET', `/labels?repository=${repository}`);
+  offered = found.labels;
+  drawLabels();
+  say(offered.length ? '' : `${found.repository} has no labels.`, 'warning');
+}));
+
+function drawQuestions() {
+  $('questions').replaceChildren(...draft.questions.map((question, index) => {
+    const field = (key, label, most) => {
+      const id = `question-${index}-${key}`;
+      return el('div', {}, el('label', { htmlFor: id, text: label }), el('input', {
+        id, value: question[key], maxLength: most, autocomplete: 'off',
+        on: { input: (event) => { question[key] = event.target.value; drawIssue(); } },
+      }));
+    };
+    const check = (key, label) => el('label', { className: 'check' }, el('input', {
+      type: 'checkbox', checked: question[key], on: { change: (event) => { question[key] = event.target.checked; drawIssue(); } },
+    }), label);
+    const swap = () => {
+      [draft.questions[index - 1], draft.questions[index]] = [question, draft.questions[index - 1]];
+      drawQuestions();
+    };
+    const up = button('↑', swap);
+    up.setAttribute('aria-label', `Move question ${index + 1} up`);
+    up.dataset.off = index ? '' : '1';
+    const remove = button('Remove', () => { draft.questions.splice(index, 1); drawQuestions(); });
+    remove.setAttribute('aria-label', `Remove question ${index + 1}`);
+    remove.dataset.off = draft.questions.length === 1 ? '1' : '';
+    return el('div', { className: 'question' },
+      field('label', `Question ${index + 1}`, data.limits.question), field('hint', 'Hint (optional)', data.limits.hint),
+      el('div', { className: 'wide' }, el('div', { className: 'actions' }, check('long', 'Several lines'), check('required', 'Required')),
+        el('div', { className: 'actions' }, up, remove)));
+  }));
+  setOff($('question-add'), draft.questions.length >= data.limits.questions);
+  drawIssue();
+}
+$('question-add').addEventListener('click', () => {
+  draft.questions.push({ label: '', hint: '', long: true, required: false });
+  drawQuestions();
+  $(`question-${draft.questions.length - 1}-label`).focus();
+});
+
+function wrongForm() {
+  if (!draft.name.trim()) return 'Give the form a name.';
+  if (draft.questions.some((question) => !question.label.trim())) return 'Fill in every question.';
+  return '';
+}
+
+function drawIssue() {
+  $('issue').replaceChildren(el('strong', { className: 'title', text: 'The title a member enters' }),
+    ...draft.questions.flatMap((question) => [el('strong', { text: question.label || '…' }),
+      el('div', { className: 'hint', text: question.required ? 'Their answer' : 'Their answer, or “No answer”' })]),
+    el('div', { className: 'hint', style: 'margin-top: 12px; padding-top: 8px; border-top: 1px solid #3f4147', text: 'Reported on Discord' }),
+    el('div', { className: 'pretend' }, ...draft.labels.map((label) => el('small', { className: 'badge', text: label }))));
+  const wrong = wrongForm();
+  const dirty = formDirty();
+  $('kind-status').textContent = draft.id === null ? 'Not saved yet' : dirty ? 'Unsaved changes' : 'Saved';
+  $('kind-hint').textContent = wrong || (data.kinds.length === 1 && draft.id !== null ? 'The last form cannot be deleted.'
+    : 'The buttons on the panel change by themselves.');
+  setOff($('kind-save'), Boolean(wrong) || (draft.id !== null && !dirty));
+}
+
+for (const key of ['name', 'emoji', 'repository']) {
+  $(key).addEventListener('input', () => {
+    draft[key] = $(key).value;
+    if (key === 'repository' && offered.length) { offered = []; drawLabels(); } else drawIssue();
+  });
+}
+$('back').addEventListener('click', () => {
+  if (formDirty() && !confirm('Discard your unsaved changes?')) return;
+  say('');
+  showKinds();
+});
+$('kind-save').addEventListener('click', () => run(async () => {
+  const { id, ...kind } = draft;
+  const result = await doppler.call('POST', '/kinds/save', { id, kind });
+  draft = null;
+  await loadForms();
+  say(result.warning || 'Saved.', result.warning ? 'warning' : 'success');
+}));
+$('kind-delete').addEventListener('click', () => {
+  if (!confirm('Delete this form? Reports that were sent with it stay.')) return;
+  run(async () => {
+    await doppler.call('POST', '/kinds/delete', { id: draft.id });
+    draft = null;
+    await loadForms();
+    say('Deleted.');
+  });
+});
+
+// -------------------------------------------------------------------- panel
+
+const panelNow = () => JSON.stringify(['channel', 'title', 'text'].map((id) => $(id).value));
+const panelDirty = () => savedPanel !== '' && panelNow() !== savedPanel;
+
+async function loadPanel() {
+  savedPanel = '';
+  await loadOverview();
+  const { panel, channels, limits } = data;
+  const options = channels.map((channel) => el('option', {
+    value: channel.id, disabled: channel.missing.length > 0,
+    text: `#${channel.name}${channel.category ? ` (${channel.category})` : ''}${channel.missing.length ? ` – the bot needs ${channel.missing.join(', ')}` : ''}`,
+  }));
+  if (panel.channel_id && !channels.some((channel) => channel.id === panel.channel_id)) {
+    options.unshift(el('option', { value: panel.channel_id, text: 'A deleted or hidden channel' }));
+  }
+  $('channel').replaceChildren(el('option', { value: '', text: channels.length ? 'Choose a channel' : 'No text channels available' }), ...options);
+  $('channel').value = panel.channel_id;
+  $('title').value = panel.title;
+  $('text').value = panel.text;
+  $('title').maxLength = limits.panel_title;
+  $('text').maxLength = limits.panel_text;
+  $('panel-state').textContent = panel.posted ? 'Posted' : 'Not posted';
+  $('panel-state').className = `badge ${panel.posted ? 'good' : ''}`;
+  $('panel-save').textContent = panel.posted ? 'Post again' : 'Post panel';
+  $('panel-delete').hidden = !panel.posted;
+  $('panel-buttons').replaceChildren(...data.kinds.map((kind) => el('span', { text: `${kind.emoji} ${kind.name}`.trim() })));
+  savedPanel = panelNow();
+  drawPanel();
+}
+function drawPanel() {
+  const title = $('title').value.trim();
+  const text = $('text').value.trim();
+  $('panel-preview').replaceChildren(...(title ? [el('strong', { text: title })] : []), text);
+  $('panel-delete').dataset.off = data.connected ? '' : '1';
+  setOff($('panel-save'), !data.connected || !$('channel').value || !(title || text));
+}
+for (const id of ['channel', 'title', 'text']) $(id).addEventListener('input', drawPanel);
+$('panel-save').addEventListener('click', () => run(async () => {
+  const { channel } = await doppler.call('POST', '/panel', { channel_id: $('channel').value, title: $('title').value, text: $('text').value });
+  await loadPanel();
+  say(`The panel is in #${channel}.`);
+}));
+$('panel-delete').addEventListener('click', () => {
+  if (!confirm('Remove the panel from Discord? Its text is kept.')) return;
+  run(async () => {
+    await doppler.call('POST', '/panel/delete', {});
+    await loadPanel();
+    say('Removed.');
+  });
+});
+
+// --------------------------------------------------------------- connection
+
+const connectionDirty = () => savedMain !== null && ($('token').value !== '' || $('main').value.trim() !== savedMain);
+
+async function loadConnection() {
+  await loadOverview();
+  const { connection } = data;
+  $('token').value = '';
+  $('token').placeholder = connection.token ? 'Saved. Enter a new one to replace it' : 'github_pat_…';
+  $('main').value = savedMain = connection.repository;
+  const [text, kind] = connection.checked ? ['Connected', 'good'] : connection.token && connection.repository ? ['Not checked', 'bad'] : ['Not connected', ''];
+  $('connection-state').textContent = text;
+  $('connection-state').className = `badge ${kind}`;
+  $('connection-facts').hidden = !connection.checked;
+  $('connection-facts').className = `notice ${connection.private ? 'good' : 'warning'}`;
+  $('connection-facts').textContent = `${connection.repository} is ${connection.private ? 'private. Members cannot open the links to issues unless they have access on GitHub.' : 'public. Everybody on the internet can read the issues.'}${
+    connection.expires ? ` The token expires on ${connection.expires}.` : ''}`;
+  $('disconnect').hidden = !connection.token;
+}
+function connect() {
+  if (!$('main').value.trim() || (!data.connection.token && !$('token').value.trim())) {
+    say('Enter a token and a repository.', 'error');
+    return;
+  }
+  run(async () => {
+    const body = { repository: $('main').value };
+    if ($('token').value.trim()) body.token = $('token').value.trim();
+    const { warning } = await doppler.call('PUT', '/connection', body);
+    await loadConnection();
+    say(warning || 'Connected. Whether the token may also write shows with the first issue.', warning ? 'warning' : 'success');
+  });
+}
+$('connect').addEventListener('click', connect);
+for (const id of ['token', 'main']) {
+  $(id).addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) connect(); });
+}
+$('disconnect').addEventListener('click', () => {
+  if (!confirm('Remove the token? Nobody can report anything until you add a new one.')) return;
+  run(async () => {
+    await doppler.call('POST', '/connection/delete', {});
+    await loadConnection();
+    say('Removed.');
+  });
+});
+
+// ----------------------------------------------------------------- settings
+
+function settingValue(field) {
+  const control = $(`setting-${field.key}`);
+  if (field.type === 'bool') return control.checked;
+  if (field.type === 'int') return control.value === '' ? null : Number(control.value);
+  return control.value;
+}
+
+// Only what was changed is sent, so a deleted channel does not get in the way of the rest.
+function changedSettings() {
+  return Object.fromEntries(settings.map((field) => [field.key, settingValue(field)])
+    .filter(([key, value]) => value !== savedSettings[key]));
+}
+
+const settingsDirty = () => Object.keys(changedSettings()).length > 0;
+
+function settingChoices(field) {
+  const options = field.choices.map((choice) => [choice.group || '', el('option', { value: choice.value, text: choice.label })]);
+  const nodes = [];
+  for (const [group, option] of options) {
+    const last = nodes.at(-1);
+    if (!group) nodes.push(option);
+    else if (last?.label === group && last.tagName === 'OPTGROUP') last.append(option);
+    else nodes.push(el('optgroup', { label: group }, option));
+  }
+  return nodes;
+}
+
+function drawSetting(field, connected) {
+  const id = `setting-${field.key}`;
+  const hint = el('p', { className: 'hint', id: `${id}-hint`, text: field.description });
+  const options = { id, 'aria-describedby': hint.id };
+  if (field.type === 'bool') {
+    const box = el('input', { ...options, type: 'checkbox', checked: field.value });
+    return el('div', { className: 'setting' }, el('label', { className: 'check' }, box, field.label), hint);
+  }
+  let control;
+  if (field.choices) {
+    control = el('select', options, ...settingChoices(field));
+    control.dataset.off = !connected && field.type !== 'select' ? '1' : '';
+  } else if (field.type === 'text') {
+    control = el('textarea', options);
+  } else {
+    control = el('input', { ...options, autocomplete: 'off', type: field.type === 'int' ? 'number' : 'text' });
+    if (field.type === 'int') for (const limit of ['min', 'max']) if (field[limit] !== null) control[limit] = field[limit];
+  }
+  control.value = field.value;
+  return el('div', { className: 'setting' }, el('label', { htmlFor: id, text: field.label }), control, hint);
+}
+
+function drawSettingsStatus() {
+  const dirty = settingsDirty();
+  $('settings-status').textContent = dirty ? 'Unsaved changes' : '';
+  setOff($('settings-save'), !dirty);
+}
+
+function useSettings(data) {
+  settings = data.fields;
+  $('settings-fields').replaceChildren(...settings.map((field) => drawSetting(field, data.connected)));
+  savedSettings = Object.fromEntries(settings.map((field) => [field.key, settingValue(field)]));
+  $('settings-offline').hidden = data.connected;
+  drawSettingsStatus();
+}
+
+async function loadSettings() {
+  let data;
+  try {
+    data = await doppler.call('GET', '/settings');
+  } catch (error) {
+    settings = [];
+    $('settings-form').hidden = true;
+    $('settings-state').hidden = false;
+    $('settings-state').textContent = 'The settings could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  $('settings-state').hidden = true;
+  $('settings-form').hidden = false;
+  useSettings(data);
+}
+
+function saveSettings() {
+  const values = changedSettings();
+  if (busy || !Object.keys(values).length) return;
+  run(async () => {
+    const data = await doppler.call('PUT', '/settings', { values });
+    useSettings(data);
+    say('Settings saved.');
+  });
+}
+
+$('settings-fields').addEventListener('input', drawSettingsStatus);
+$('settings-fields').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing && event.target.tagName === 'INPUT') saveSettings();
+});
+$('settings-save').addEventListener('click', saveSettings);
+
+// --------------------------------------------------------------------- page
+
+const LOADERS = { reports: loadReports, forms: loadForms, panel: loadPanel, connection: loadConnection, settings: loadSettings };
+const DIRTY = { reports: reasonsTyped, forms: formDirty, panel: panelDirty, connection: connectionDirty, settings: settingsDirty };
+
+const load = (name) => run(LOADERS[name]);
+
+function show(name) {
+  if (busy) return undefined;
+  view = name;
+  for (const other of Object.keys(LOADERS)) {
+    const selected = other === name;
+    $(`view-${other}`).hidden = !selected || (!data && name !== 'settings');
+    $(`tab-${other}`).setAttribute('aria-selected', String(selected));
+    $(`tab-${other}`).tabIndex = selected ? 0 : -1;
+  }
+  $('state').hidden = name === 'settings' || data !== null;
+  say('');
+  // Unsaved edits must stay.
+  return DIRTY[name]() ? undefined : load(name);
+}
+
+for (const name of Object.keys(LOADERS)) $(`tab-${name}`).addEventListener('click', () => show(name));
+document.querySelector('.tabs').addEventListener('keydown', (event) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!step || busy) return;
+  const names = Object.keys(LOADERS);
+  const name = names[(names.indexOf(view) + step + names.length) % names.length];
+  $(`tab-${name}`).focus();
+  show(name);
+});
+$('refresh').addEventListener('click', () => {
+  if (DIRTY[view]() && !confirm('Discard your unsaved changes?')) return;
+  if (view === 'forms' && !draft?.id) draft = null;
+  say('');
+  load(view);
+});
+// New reports appear by themselves, unless somebody is in the middle of something.
+setInterval(() => {
+  if (!document.hidden && !busy && data && view === 'reports' && listed.length <= 20 && !reasonsTyped()
+      && !$('reports').contains(document.activeElement)) {
+    loadReports().catch(() => {});
+  }
+}, 30000);
+load('reports');
+</script>
+</body>
+</html>
