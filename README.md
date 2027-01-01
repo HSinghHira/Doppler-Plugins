@@ -45,7 +45,7 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/economy.png"><img src="docs/screenshots/economy.png" width="440" alt="Economy preview"></a></td>
 </tr>
 <tr>
-<td><h3>🎮 Games</h3><hr>20 games with their own pictures and animations: Poker, Blackjack, Slots, Roulette, Crash, Mines, Plinko, Tower, Keno, Baccarat, Video Poker, Scratch Cards, a Lottery, Higher or Lower, Rock Paper Scissors, Connect 4, Tic-Tac-Toe, Hangman, Counting with a podium every 100 numbers, and Trivia. Turn on the ones you want. Everything is played just for fun. Servers for adults can turn on bets with their coins, which is off at first.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-games"><b>Set up Games →</b></a></td>
+<td><h3>🎮 Games</h3><hr>25 games with their own pictures and animations: Poker, Blackjack, Slots, Roulette, Crash, Mines, Plinko, Tower, Keno, Baccarat, Video Poker, Scratch Cards, a Lottery, Higher or Lower, Rock Paper Scissors, Connect 4, Tic-Tac-Toe, Battleship, Colour Clash, Horse Race, Hangman, Word Guess with a word of the day, Guess the Flag, Counting with a podium every 100 numbers, and Trivia. Turn on the ones you want. Everything is played just for fun. Servers for adults can turn on bets with their coins, which is off at first.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-games"><b>Set up Games →</b></a></td>
 <td><a href="docs/screenshots/games.png"><img src="docs/screenshots/games.png" width="440" alt="Games preview"></a></td>
 </tr>
 <tr>
@@ -519,6 +519,8 @@ Economy stores the shop, each member's bank account and items, when they last di
 
 ![Eight of the games in Discord](docs/screenshots/games-discord.png)
 
+![Word Guess, Guess the Flag, Horse Race, Battleship and Colour Clash in Discord](docs/screenshots/games-new.png)
+
 | Game | How it works | With bets, goes back to members in the long run |
 |---|---|---|
 | Blackjack | Six decks, hit, stand, double and split. The dealer stands on 17, and a blackjack counts one and a half times. | Up to 99.5%, if played well |
@@ -533,18 +535,23 @@ Economy stores the shop, each member's bank account and items, when they last di
 | Tower | Eight floors with two to four doors, and one or two traps on each. Stop whenever you like. | 97% |
 | Keno | Choose 1 to 8 of 40 numbers, or take lucky ones. Ten are drawn. | 95.9 to 96.4% |
 | Scratch Cards | Nine fields. Three of the same symbol win up to 100 times the price. | 96% |
+| Horse Race | Everybody in the channel can choose one of six horses. The better it is, the lower its multiplier. | 97% |
 | Lottery | Everybody gets a free ticket for the next draw, and up to three members win. With bets, tickets cost coins and the winners share the pot. | 95% |
 | Poker | Texas Hold'em for two to six members. Bots can fill the seats when it is not for coins. | |
+| Colour Clash | Play a card with the same colour or sign, and get rid of all first. Two to six members, with bots if you like. | |
+| Battleship | Find five hidden ships on 64 fields. Against a member, or the bot on three levels. | |
 | Tic-Tac-Toe | Against a member, or the bot on three levels. | |
 | Rock Paper Scissors | Against a member or the bot, up to several wins. | |
 | Connect 4 | Against a member, or the bot on three levels. | |
 | Hangman | 240 words in eight categories, for everybody in the channel or alone. Each mistake pops a balloon. | |
+| Word Guess | Find a word with five letters in six tries, with everybody in the channel or alone. Each day, there is one word for the whole server. | |
+| Guess the Flag | Everybody in the channel answers. The flags of 195 countries, by continent or only well-known ones. | |
 | Counting | Everybody counts up together in a channel. Every 100 numbers, the three who counted the most stand on the podium. | |
 | Trivia | Everybody in the channel answers. 270 questions in nine categories, and your own. | |
 
 Without bets, a round shows how well it went as a multiplier, such as 3.2×. The leaderboard ranks wins, wins in a row and the best multipliers.
 
-For Crash, Mines, Tower and Higher or Lower, you choose the advantage of the house in the settings.
+For Crash, Mines, Tower, Higher or Lower and Horse Race, you choose the advantage of the house in the settings.
 
 | Command | Who can use it |
 |---|---|
@@ -561,9 +568,17 @@ For Crash, Mines, Tower and Higher or Lower, you choose the advantage of the hou
 - Members can give themselves a lower limit or take a break from betting under **My limits** in `/games`. A lower limit counts at once, a higher one after a day, and a break cannot be taken back.
 - Rounds that are running when you flip the switch end the way they began.
 
-**Coins as prizes:** a second switch, also off at first, gives coins for right answers in Trivia, for words in Hangman and for the podium in Counting. There are no bets, and nobody can lose any.
+**Coins as prizes:** a second switch, also off at first, gives coins for right answers in Trivia and Guess the Flag, for words in Hangman and Word Guess, and for the podium in Counting. There are no bets, and nobody can lose any.
 
 **Poker:** `/game` opens a table where members sit down, and whoever opened it presses **Start**. Cards are only shown to their owner, in a private message behind **My cards** that changes with every hand. Each turn has 40 seconds. After that the bot checks or folds, and after two turns without a press the member has to stand up. The blinds double every six hands. Everybody gets 1,000 chips that are worth nothing. With a bet, which needs gambling and **Members can play each other for coins**, everybody buys in for the same amount and can leave with the chips they have at any time.
+
+**Word of the day:** the button in Word Guess opens the same word for everybody on the server, in a message that only the member sees. Tries are saved, so they can go on later. At the end they can share their result as coloured squares, without giving the word away. Solving it on several days in a row makes a streak. A new word comes at midnight UTC.
+
+**Horse Race:** `/game` opens a race, members choose their horses, and whoever opened it presses **Start the race**. With bets, everybody puts in the same. When the bet changes, all others have to choose again, so nobody pays more than they agreed to.
+
+**Battleship:** choose a column and then a row, or type a field such as C5. After a hit, you shoot again. **My ships** shows your own in private, and you can move them until the first shot.
+
+**Colour Clash:** `/game` opens a table, as in Poker. Members play from a private message behind **My cards**. Some cards block the next player, turn the direction around or make others draw two or three, and jokers change the colour. Each turn has 40 seconds. After that the bot draws a card, and after two turns without a press the member has to stand up. With a bet, everybody puts in the same and the winner takes it all.
 
 **Lottery:** the draw is 24 hours after the first ticket. Every member can take one free ticket, and up to three win, but never everybody. The winners are mentioned in the channel for lottery results. Where gambling is on, a ticket costs 50 coins instead, and each member can have up to 50. 95% of what they cost go into the pot, and you can add coins of your own. The first prize is 70% of it, the second 20% and the third 10%, and nobody wins two of them. If only one member took part, they get their coins back. Tickets stay valid when the bot restarts or you turn the lottery off.
 
@@ -581,13 +596,14 @@ For Crash, Mines, Tower and Higher or Lower, you choose the advantage of the hou
 
 **Your own questions:** open **Questions**, and add them one by one or many at once. They form a category of their own.
 
-- With **Coins as prizes**, each right answer in Trivia gives 10 coins, and each word in Hangman gives 20 to everybody who helped to find it. Members get up to 200 a day from each of the two, and from Counting. Set them to 0 to give none.
-- Games under Cards and luck that are started in the lobby are private. Those started with `/game` can be seen by all.
+- With **Coins as prizes**, each right answer in Trivia and Guess the Flag gives 10 coins, and each word in Hangman and Word Guess gives 20 to everybody who helped to find it. Members get up to 200 a day from each of these games, and from Counting. Set them to 0 to give none.
+- Games under Cards and luck that are started in the lobby are private, except Horse Race. Those started with `/game` can be seen by all.
 - After three minutes without a press, a game ends. Blackjack stands, Mines, Tower and Higher or Lower stop with what was won so far, Video Poker keeps the best cards, and whoever does not move in a game for two loses. If nothing has happened yet, the round does not count, and a bet goes back.
 - If the bot stops during a round, bets go back when it starts again. In Poker, everybody gets what they had before the hand. In the rare case that it stops in the moment in which coins are on their way, the round is listed first under **History** as undecided, and you choose whether to give them.
 - The logos appear as emojis that belong to your bot. The plugin adds them when it starts.
+- The flags come from [flag-icons](https://github.com/lipis/flag-icons), and the list of words that Word Guess accepts from [an-array-of-english-words](https://github.com/words/an-array-of-english-words). Both have the MIT licence, which is next to them in `games/assets`.
 
-Games stores each member's results, the rounds of the last 90 days, lottery tickets, the last lottery winners, and the limits that members give themselves. **Forget** under **Members** deletes the results and rounds of a member. For Counting, it stores how many numbers each member had right and wrong, the last podium and the last 50 mistakes. **Forget** and **Reset Counting** delete that. It stores no messages.
+Games stores each member's results, the rounds of the last 90 days, lottery tickets, the last lottery winners, streaks and today's tries in Word Guess, and the limits that members give themselves. **Forget** under **Members** deletes the results and rounds of a member. For Counting, it stores how many numbers each member had right and wrong, the last podium and the last 50 mistakes. **Forget** and **Reset Counting** delete that. It stores no messages.
 
 ## Set up Counting Game
 

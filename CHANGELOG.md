@@ -4,6 +4,16 @@ Versions belong to each plugin, not to the repository.
 
 ## Games
 
+### 1.4.0
+
+- Five new games, each with its own logo and pictures. They are on from the start, for fun and, where gambling is on, for coins where that makes sense.
+- **Word Guess:** five letters and six tries, with everybody in the channel or alone. Each day, there is one word for the whole server, with streaks and a result that can be shared without the word.
+- **Guess the Flag:** the flags of 195 countries, by continent or only the well-known ones.
+- **Horse Race:** everybody in the channel can choose a horse, and then the race is shown as an animation.
+- **Battleship:** against a member or the bot on three levels.
+- **Colour Clash:** a card game for two to six with bots, played from a private message.
+- The settings for prizes and for the time to answer now also count for Word Guess and Guess the Flag. The leaderboard for Trivia shows the points of both quizzes.
+
 ### 1.3.0
 
 - All games can now be played just for fun, without bets, coins or the Economy plugin. New servers start this way, with every game on except Counting.
