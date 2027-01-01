@@ -11,7 +11,7 @@ from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 from . import clash
 from .auto_setup import MEMORY, AutoSetup
 from .checker import Checker
-from .cog import CommandsCog, EventsCog
+from .cog import AutoModCog, EventsCog
 from .config import MAX_RECENT, MAX_TIMEOUT_MINUTES
 from .endpoints import register_endpoints
 from .messagelog import MessageLog
@@ -174,7 +174,7 @@ class ModerationPlugin(Plugin):
             raise
 
     async def _add_commands(self):
-        cog = CommandsCog(self.moderation, self.checker)
+        cog = AutoModCog(self.moderation, self.checker)
         missing = await clash.taken(self.bot, [command.name for command in cog.get_app_commands()])
         self.moderation.missing = missing
         cog.leave_out(missing)

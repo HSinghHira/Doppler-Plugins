@@ -62,7 +62,7 @@ class _Cog(commands.Cog):
 
 
 # The names are long, because Doppler refuses a second cog with the same name as another plugin's.
-class CommandsCog(_Cog, name="Hira Moderation commands"):
+class AutoModCog(_Cog, name="Hira Moderation commands"):
     history = app_commands.Group(
         name="history", description="Warnings and punishments of a member", guild_only=True,
         default_permissions=discord.Permissions(moderate_members=True),
