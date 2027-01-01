@@ -1,0 +1,673 @@
+<!-- Runs in a sandboxed frame. It reaches the plugin only through window.doppler. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server Backup</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 12px; background: #1e1f22; color: #dbdee1; font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+p { margin: 0; }
+.bar, .head, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar, .head { justify-content: space-between; }
+.bar { margin-bottom: 12px; }
+.tabs { display: flex; gap: 4px; padding: 4px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; }
+.card { background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+.head { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid #3f4147; }
+h2, label { margin: 0; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.hint { color: #a3a8b0; font-size: 12px; }
+input, select, textarea { width: 100%; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #35373c; }
+button.primary, .tabs [aria-selected=true] { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+button.primary:hover:not(:disabled) { background: #4338ca; }
+button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+button.danger:hover:not(:disabled) { background: #991b1b; }
+.tabs button { border-color: transparent; background: transparent; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.notice { padding: 10px 12px; margin-top: 8px; border-left: 3px solid; background: #1e1f22; border-radius: 4px; overflow-wrap: anywhere; }
+.notice.error { border-color: #f87171; }
+.notice.warning { border-color: #fbbf24; }
+.notice.good { border-color: #4ade80; }
+.actions .grow { flex: 1 1 180px; min-width: 0; }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.field { margin-bottom: 12px; }
+.setting + .setting { margin-top: 16px; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; cursor: pointer; }
+input[type=number] { max-width: 160px; }
+.setting label { display: block; margin-bottom: 4px; }
+.setting label.check { display: flex; }
+#settings-actions { margin-top: 16px; }
+#settings-offline { margin-bottom: 16px; }
+#message { position: sticky; bottom: 8px; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; font-weight: 600; text-align: center; }
+#message.error { border-color: #f87171; color: #fca5a5; }
+#message.success { border-color: #4ade80; color: #86efac; }
+#message.warning { border-color: #fbbf24; color: #fcd34d; }
+.columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; align-items: start; }
+.notice .actions { margin-top: 8px; }
+#notices .notice { margin: 0 0 12px; background: #2b2d31; }
+.bar-track { height: 8px; margin: 8px 0; background: #1e1f22; border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; background: #818cf8; transition: width .3s; }
+#list { max-height: 560px; margin-top: 12px; overflow-y: auto; }
+.backup { display: block; width: 100%; padding: 8px 10px; background: transparent; border-color: transparent; font-weight: 400; text-align: left; overflow-wrap: anywhere; }
+.backup[aria-pressed=true] { background: #35373c; border-color: #818cf8; }
+.backup b { color: #fff; }
+.backup small { display: block; color: #a3a8b0; font-size: 12px; }
+.tag { display: inline-block; margin-left: 6px; padding: 0 6px; background: #1e1f22; color: #dbdee1; border: 1px solid #4e5058; border-radius: 9px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.tag.warn { border-color: #fbbf24; color: #fcd34d; }
+.section { margin-top: 16px; }
+.section h3 { margin: 0; color: #fff; font-size: 14px; }
+.group { margin: 10px 0 2px; color: #b5bac1; font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+.item { display: flex; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.item:hover { background: #35373c; }
+.item.sub { margin-left: 26px; }
+.item.off { cursor: default; }
+.item .what { flex: 1; min-width: 0; color: #fff; overflow-wrap: anywhere; }
+.item small { display: block; color: #a3a8b0; font-size: 12px; }
+.item small.bad { color: #fcd34d; }
+.dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border: 1px solid #a3a8b0; border-radius: 50%; }
+.confirm { position: sticky; bottom: 0; padding: 12px 0 0; margin-top: 16px; background: #2b2d31; border-top: 1px solid #3f4147; }
+.confirm .check { margin-bottom: 8px; color: #dbdee1; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+details { margin-top: 8px; }
+summary { cursor: pointer; }
+ul { margin: 4px 0; padding-left: 20px; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .columns { grid-template-columns: minmax(0, 1fr); } #list { max-height: 260px; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="tabs" role="tablist" aria-label="Server Backup sections">
+    <button type="button" role="tab" id="tab-backups" aria-controls="view-backups" aria-selected="true">Backups</button>
+    <button type="button" role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1">Settings</button>
+  </div>
+  <button type="button" id="refresh">Refresh</button>
+</div>
+
+<div id="view-backups" role="tabpanel" aria-labelledby="tab-backups">
+  <p id="backups-state" class="card">Loading…</p>
+  <div id="overview" hidden>
+    <div id="notices"></div>
+    <div class="card" id="progress" hidden>
+      <div class="head"><h2>Restoring</h2><button type="button" id="stop">Stop</button></div>
+      <p id="progress-text" role="status"></p>
+      <div class="bar-track"><div class="bar-fill" id="progress-fill"></div></div>
+      <p class="hint">Discord limits how fast this goes. You can close the page.</p>
+    </div>
+    <div class="columns">
+      <div class="card">
+        <div class="head"><h2>Backups</h2><span id="next" class="hint"></span></div>
+        <label for="new-name" style="display: block; margin-bottom: 4px">New backup</label>
+        <div class="actions">
+          <input id="new-name" class="grow" style="width: auto" autocomplete="off" placeholder="Name, if you like">
+          <button type="button" id="create" class="primary">Back up now</button>
+        </div>
+        <div id="list"></div>
+      </div>
+      <div class="card">
+        <p id="compare-state" class="hint"></p>
+        <div id="compare" hidden>
+          <div class="head"><h2 id="compare-title"></h2><span id="compare-size" class="hint"></span></div>
+          <div class="actions">
+            <input id="name" class="grow" style="width: auto" autocomplete="off" aria-label="Name of this backup" placeholder="No name">
+            <label class="check"><input type="checkbox" id="kept">Keep</label>
+            <button type="button" id="save-name">Save</button>
+            <button type="button" id="delete">Delete</button>
+          </div>
+          <div id="items"></div>
+          <div class="confirm" id="confirm">
+            <label class="check"><input type="checkbox" id="repoint-too" checked><span>Also point the settings of other plugins at the new channels and roles</span></label>
+            <div class="actions"><button type="button" id="restore" class="primary"></button><span id="restore-hint" class="hint"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="last" hidden></div>
+  </div>
+</div>
+
+<div id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+  <p id="settings-state" class="card">Loading…</p>
+  <div class="card" id="settings-form" hidden>
+    <p id="settings-offline" class="hint" hidden>The bot is not connected to Discord, so channels and roles cannot be changed right now.</p>
+    <div id="settings-fields"></div>
+    <div class="actions" id="settings-actions">
+      <button type="button" id="settings-save" class="primary" data-off="1">Save settings</button>
+      <span id="settings-status" class="hint" role="status"></span>
+    </div>
+  </div>
+</div>
+
+<p id="message" role="status" aria-live="polite" hidden></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let busy = false;
+let view = 'backups';
+let data = null;          // the server's last answer
+let chosen = 0;           // the backup that is compared
+let plan = null;          // what differs between it and the server
+let picked = new Set();   // what will be restored
+let settings = [];        // the settings as the server last described them
+let savedSettings = {};   // their saved values, to spot unsaved changes
+
+// ------------------------------------------------------------------ helpers
+
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name === 'text') node.textContent = value;
+    else if (name === 'on') for (const [event, handler] of Object.entries(value)) node.addEventListener(event, handler);
+    else if (name in node) node[name] = value;
+    else node.setAttribute(name, value);
+  }
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+
+function button(text, handler, className = '') {
+  return el('button', { type: 'button', text, className, on: { click: handler } });
+}
+
+let messageTimer;
+function say(text, kind = 'success') {
+  clearTimeout(messageTimer);
+  $('message').hidden = !text;
+  $('message').textContent = text;
+  $('message').className = kind;
+  if (kind === 'success') messageTimer = setTimeout(() => { $('message').hidden = true; }, 6000);
+}
+
+// Buttons whose state depends on something other than a running request.
+function updateControls() {
+  document.querySelectorAll('button, select, input, textarea').forEach((control) => {
+    control.disabled = busy || control.dataset.off === '1';
+  });
+}
+
+function setOff(control, off) {
+  control.dataset.off = off ? '1' : '';
+  updateControls();
+}
+
+// One request at a time, with the controls off until it finishes.
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  const focused = document.activeElement;
+  updateControls();
+  try {
+    await task();
+  } catch (error) {
+    say(error.message, 'error');
+  } finally {
+    busy = false;
+    updateControls();
+    // A disabled button loses focus, which would strand keyboard users.
+    if (focused !== document.body && focused?.isConnected && document.activeElement === document.body) focused.focus();
+  }
+}
+
+// ------------------------------------------------------------------ backups
+
+const many = (number, word) => `${number.toLocaleString()} ${word}${number === 1 ? '' : 's'}`;
+const when = (seconds) => new Date(seconds * 1000).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+const backupOf = (id) => data?.backups.find((backup) => backup.id === id);
+const nameDirty = () => Boolean(plan) && ($('name').value !== plan.backup.name || $('kept').checked !== plan.backup.kept);
+const isDirty = () => nameDirty() || $('new-name').value.trim() !== '';
+const KINDS = { auto: 'Automatic', manual: 'Made by you', before: 'Before a restore' };
+const SIGNS = { voice: '🔊 ', stage: '🎙️ ', category: '📁 ', forum: '💬 ', media: '🖼️ ', news: '📢 ', text: '#' };
+const label = (item) => (item.kind === 'role' ? `@${item.name.replace(/^@/, '')}` : SIGNS[item.kind] + item.name);
+
+async function loadBackups() {
+  try {
+    data = await doppler.call('GET', '/overview');
+  } catch (error) {
+    data = null;
+    fail('The backups could not be loaded. Use Refresh to try again.');
+    throw error;
+  }
+  drawOverview();
+  if (!backupOf(chosen)) chosen = data.backups[0]?.id || 0;
+  await loadPlan();
+}
+
+function fail(text) {
+  $('overview').hidden = true;
+  $('backups-state').hidden = false;
+  $('backups-state').textContent = text;
+}
+
+function drawOverview() {
+  $('backups-state').hidden = true;
+  $('overview').hidden = false;
+  const notices = [data.connected ? '' : 'The bot is not connected to Discord yet. Use Refresh in a moment.', data.problem, ...data.trouble]
+    .filter(Boolean).map((text) => el('p', { className: 'notice warning', text }));
+  if (data.outdated.length) {
+    notices.push(el('div', { className: 'notice warning' },
+      el('p', { text: `${many(data.outdated.length, 'setting')} of other plugins still point${data.outdated.length === 1 ? 's' : ''} at a channel or role from before a restore:` }),
+      el('ul', {}, ...data.outdated.map((text) => el('li', { text }))),
+      el('div', { className: 'actions' }, button('Point them at the new ones', repoint))));
+  }
+  $('notices').replaceChildren(...notices);
+  $('next').textContent = !data.next_at ? 'No automatic backups'
+    : data.next_at * 1000 <= Date.now() ? 'Next one soon' : `Next one ${when(data.next_at)}`;
+  drawProgress();
+  drawLast();
+  $('new-name').maxLength = data.limits.name;
+  $('list').replaceChildren(...(data.backups.length ? data.backups.map(row)
+    : [el('p', { className: 'hint', text: data.connected && data.every ? 'The first backup is made within a minute.' : 'No backups yet.' })]));
+  setOff($('create'), !data.connected || Boolean(data.running));
+}
+
+function row(backup) {
+  const title = el('b', { text: backup.name || when(backup.created_at) });
+  const node = el('button', { type: 'button', className: 'backup', 'data-id': backup.id, 'aria-pressed': String(backup.id === chosen), on: { click: () => choose(backup.id) } },
+    title, backup.kept ? el('span', { className: 'tag', text: 'Kept' }) : null,
+    el('small', { text: `${backup.name ? `${when(backup.created_at)} · ` : ''}${KINDS[backup.kind]} · ${many(backup.roles, 'role')}, ${many(backup.channels, 'channel')}` }),
+    backup.checked_at > backup.created_at ? el('small', { text: `Nothing had changed by ${when(backup.checked_at)}` }) : null);
+  return node;
+}
+
+function drawProgress() {
+  const { running } = data;
+  $('progress').hidden = !running;
+  if (!running) return;
+  $('progress-text').textContent = running.stopping ? 'Stopping after this step…' : `Step ${running.done} of ${running.total}: ${running.doing}`;
+  $('progress-fill').style.width = `${running.total ? Math.min(100, (running.done / running.total) * 100) : 0}%`;
+  setOff($('stop'), running.stopping);
+}
+
+const bullets = (title, texts, open = false) => (texts?.length ? el('details', { open }, el('summary', { text: title }),
+  el('ul', {}, ...texts.map((text) => el('li', { text })))) : null);
+
+function drawLast() {
+  const { last } = data;
+  $('last').hidden = !last || Boolean(data.running);
+  if (!last) return;
+  const report = last.report;
+  const status = { done: 'Finished', stopped: 'Stopped before the end' }[last.status] || 'Interrupted, because the bot restarted or something went wrong';
+  const results = [
+    [report.roles, many(report.roles || 0, 'role') + ' created'], [report.channels, many(report.channels || 0, 'channel') + ' created'],
+    [report.changed, many(report.changed || 0, 'change') + ' undone'], [report.given, `roles given back ${many(report.given || 0, 'time')}`],
+    [report.left, `${many(report.left || 0, 'member')} no longer here`],
+  ].filter(([number]) => number).map(([, text]) => text);
+  $('last').replaceChildren(
+    el('div', { className: 'head' }, el('h2', { text: 'Last restore' }), el('span', { className: 'hint', text: when(last.finished_at) })),
+    el('p', { text: `${status}${results.length ? `: ${results.join(', ')}.` : '.'}` }),
+    ...(last.status === 'done' ? [] : [el('p', { className: 'hint', text: 'What it did stays. Compare below and restore the rest.' })]),
+    ...[bullets(`${many(report.failed?.length || 0, 'thing')} did not work`, report.failed, true), bullets('Good to know', report.notes),
+      bullets(`${many(report.settings?.length || 0, 'setting')} of other plugins changed`, report.settings),
+      bullets('Look at these plugins yourself', checkTexts(report.to_check))].filter(Boolean));
+}
+
+const checkTexts = (list) => (list || []).map((entry) => `${entry.plugin}: ${entry.what}`);
+
+// ------------------------------------------------------------------ compare
+
+function forget(text) {
+  plan = null;
+  $('compare').hidden = true;
+  $('compare-state').hidden = false;
+  $('compare-state').textContent = text;
+}
+
+async function loadPlan() {
+  for (const node of document.querySelectorAll('.backup')) node.setAttribute('aria-pressed', String(Number(node.dataset.id) === chosen));
+  if (!chosen) return forget('A backup holds your roles, channels and permissions. Messages are not part of it.');
+  if (!data.connected) return forget('The comparison needs a connection to Discord.');
+  if (data.running) return forget('You can compare again when the restore is done.');
+  // Keep what was ticked when the same backup is compared again.
+  const before = new Map(plan?.backup.id === chosen ? plan.items.map((item) => [item.key, picked.has(item.key)]) : []);
+  forget('Comparing…');
+  try {
+    plan = await doppler.call('GET', `/compare?id=${chosen}`);
+  } catch (error) {
+    forget('The comparison could not be loaded. Use Refresh to try again.');
+    throw error;
+  }
+  picked = new Set(plan.items.filter((item) => before.get(item.key) ?? item.selected).map((item) => item.key));
+  $('compare-state').hidden = true;
+  $('compare').hidden = false;
+  $('name').maxLength = data.limits.name;
+  $('name').value = plan.backup.name;
+  $('kept').checked = plan.backup.kept;
+  drawPlan();
+  return undefined;
+}
+
+function choose(id) {
+  if (id === chosen && plan) return;
+  if (nameDirty() && !confirm('Discard your unsaved changes?')) return;
+  say('');
+  chosen = id;
+  run(loadPlan);
+}
+
+function drawPlan() {
+  const { backup, items } = plan;
+  $('compare-title').textContent = `Backup of ${when(backup.created_at)}`;
+  $('compare-size').textContent = `${Math.max(1, Math.round(backup.size / 1024))} KB`;
+  const deleted = items.filter((item) => item.state === 'deleted');
+  const changed = items.filter((item) => item.state === 'changed');
+  $('items').replaceChildren(
+    section('Deleted since then', deleted, 'Nothing was deleted.', 'These come back as new channels and roles, without their old messages.'),
+    section('Changed since then', changed, 'Nothing was changed.', 'Tick what should be as it was in the backup.'),
+    ...(plan.added_count ? [el('div', { className: 'section' }, el('h3', { text: 'New since then' }),
+      el('p', { className: 'hint', text: `Nothing happens to these: ${plan.added.join(', ')}${plan.added_count > plan.added.length ? ` and ${plan.added_count - plan.added.length} more` : ''}` }))] : []),
+    ...(deleted.length && plan.to_check.length ? [el('div', { className: 'section' },
+      el('p', { className: 'hint', text: 'Discord gives everything that comes back a new ID. These plugins keep channels or roles in lists of their own, or posted messages in them. If one of those was deleted, set it again there:' }),
+      bullets(many(plan.to_check.length, 'plugin') + ' to check', checkTexts(plan.to_check)))] : []));
+  drawStatus();
+}
+
+function section(title, items, empty, hint) {
+  const usable = items.filter((item) => !item.blocked);
+  const nodes = [];
+  let group = null;
+  for (const item of items) {
+    const name = item.kind === 'role' ? 'Roles' : item.group || (item.kind === 'category' ? 'Categories' : 'Without a category');
+    if (name !== group) nodes.push(el('p', { className: 'group', text: name }));
+    group = name;
+    nodes.push(line(item));
+  }
+  const all = button('', () => {
+    const on = !usable.every((item) => picked.has(item.key));
+    for (const item of usable) if (on) picked.add(item.key); else picked.delete(item.key);
+    drawPlan();
+    $('items').querySelector(`[aria-label="${all.getAttribute('aria-label')}"]`)?.focus();
+  });
+  all.textContent = usable.every((item) => picked.has(item.key)) ? 'Select none' : 'Select all';
+  all.setAttribute('aria-label', `${title}: select all or none`);
+  return el('div', { className: 'section' },
+    el('div', { className: 'bar', style: 'margin: 0' }, el('h3', { text: title }), usable.length > 1 ? all : null),
+    el('p', { className: 'hint', text: items.length ? hint : empty }), ...nodes);
+}
+
+// Giving a role back needs the role.
+const needed = (item) => (item.type === 'holders' && item.state === 'deleted' ? `role:${item.role}` : null);
+
+function line(item) {
+  const holders = item.type === 'holders';
+  const off = Boolean(item.blocked) || (needed(item) && !picked.has(needed(item)));
+  const box = el('input', { type: 'checkbox', checked: picked.has(item.key) && !off, 'data-off': off ? '1' : '' });
+  box.addEventListener('change', () => {
+    if (box.checked) picked.add(item.key); else picked.delete(item.key);
+    const sub = `holders:${item.key.split(':')[1]}`;
+    if (item.type === 'role' && item.state === 'deleted' && plan.items.some((other) => other.key === sub)) {
+      const other = plan.items.find((one) => one.key === sub);
+      if (box.checked && !other.powerful) picked.add(sub);
+      if (!box.checked) picked.delete(sub);
+      drawPlan();
+      $('items').querySelector(`[data-key="${item.key}"] input`)?.focus();
+    }
+    drawStatus();
+  });
+  const dot = item.kind === 'role' && !holders
+    ? el('span', { className: 'dot', style: item.colour ? `background: #${item.colour.toString(16).padStart(6, '0')}` : '' }) : null;
+  const text = !holders ? label(item) : item.state === 'deleted'
+    ? `Give ${label(item)} back to ${many(item.members, 'member')}` : `${many(item.members, 'member')} no longer ${item.members === 1 ? 'has' : 'have'} ${label(item)}`;
+  return el('label', { className: `item${holders && item.state === 'deleted' ? ' sub' : ''}${off ? ' off' : ''}`, 'data-key': item.key, style: 'text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 400' }, box,
+    el('span', { className: 'what' }, dot, text, item.powerful ? el('span', { className: 'tag warn', text: 'Staff role' }) : null,
+      ...(holders && item.powerful ? [el('small', { text: 'Check first that none of them was hacked.' })] : []),
+      ...item.changes.map((change) => el('small', { text: change })),
+      ...item.notes.map((note) => el('small', { text: note })),
+      item.blocked ? el('small', { className: 'bad', text: `Cannot be restored. ${item.blocked}` }) : null));
+}
+
+const chosenItems = () => plan.items.filter((item) => picked.has(item.key) && !item.blocked && (!needed(item) || picked.has(needed(item))));
+
+function drawStatus() {
+  if (!plan) return;
+  const items = chosenItems();
+  $('confirm').hidden = !plan.items.some((item) => !item.blocked);
+  $('restore').textContent = items.length ? `Restore ${items.length} selected` : 'Restore';
+  $('restore-hint').textContent = items.length ? 'Nothing is deleted.' : 'Select something above.';
+  setOff($('restore'), !items.length);
+  setOff($('save-name'), !nameDirty());
+}
+
+$('restore').addEventListener('click', () => {
+  const items = chosenItems();
+  const count = (test) => items.filter(test).length;
+  const parts = [
+    [count((item) => item.state === 'deleted' && item.type === 'role'), (number) => `create ${many(number, 'role')}`],
+    [count((item) => item.state === 'deleted' && item.type === 'channel'), (number) => `create ${many(number, 'channel')}`],
+    [count((item) => item.state === 'changed' && item.type !== 'holders'), (number) => `change ${number === 1 ? '1 thing' : `${number} things`} back`],
+    [items.filter((item) => item.type === 'holders').reduce((sum, item) => sum + item.members, 0), (number) => `give roles back ${many(number, 'time')}`],
+  ].filter(([number]) => number).map(([number, text]) => text(number));
+  const staff = items.filter((item) => item.type === 'holders' && item.powerful).map(label);
+  if (!confirm(`This will ${parts.join(', ')}.${staff.length ? `\n\nStaff roles are given back: ${staff.join(', ')}.` : ''}\n\nGo ahead?`)) return;
+  run(async () => {
+    await doppler.call('POST', '/restore', { id: chosen, items: items.map((item) => item.key), settings: $('repoint-too').checked });
+    await loadBackups();
+    say('Started.');
+    window.scrollTo(0, 0);
+  });
+});
+$('stop').addEventListener('click', () => {
+  if (!confirm('Stop restoring? What was done so far stays.')) return;
+  run(async () => {
+    await doppler.call('POST', '/stop');
+    await loadBackups();
+  });
+});
+
+function repoint() {
+  if (!confirm('Change these settings of other plugins?')) return;
+  run(async () => {
+    const { changed } = await doppler.call('POST', '/repoint');
+    await loadBackups();
+    say(`${many(changed.length, 'setting')} changed.`);
+  });
+}
+
+function create() {
+  if ($('create').disabled) return;
+  if (nameDirty() && !confirm('Discard your unsaved changes?')) return;
+  run(async () => {
+    const made = await doppler.call('POST', '/create', { name: $('new-name').value });
+    $('new-name').value = '';
+    chosen = made.id;
+    await loadBackups();
+    say('Saved. This backup stays until you delete it.');
+  });
+}
+
+function saveName() {
+  if ($('save-name').disabled) return;
+  run(async () => {
+    plan.backup = await doppler.call('POST', '/edit', { id: chosen, name: $('name').value, kept: $('kept').checked });
+    $('name').value = plan.backup.name;
+    $('kept').checked = plan.backup.kept;
+    data = await doppler.call('GET', '/overview');
+    drawOverview();
+    drawStatus();
+    say('Saved.');
+  });
+}
+
+$('create').addEventListener('click', create);
+$('save-name').addEventListener('click', saveName);
+for (const [id, action] of [['new-name', create], ['name', saveName]]) {
+  $(id).addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) action(); });
+}
+$('name').addEventListener('input', drawStatus);
+$('kept').addEventListener('change', drawStatus);
+$('delete').addEventListener('click', () => {
+  if (!confirm('Delete this backup? It cannot be brought back.')) return;
+  run(async () => {
+    await doppler.call('POST', '/delete', { id: chosen });
+    chosen = 0;
+    plan = null;
+    await loadBackups();
+    say('Deleted.');
+  });
+});
+
+// Follow a running restore, and otherwise look once a minute.
+let waited = 0;
+setInterval(() => {
+  waited += 2;
+  if (document.hidden || busy || view !== 'backups' || !data || (!data.running && waited < 60)) return;
+  waited = 0;
+  doppler.call('GET', '/overview').then((answer) => {
+    if (busy || view !== 'backups') return;
+    const finished = data.running && !answer.running;
+    const focused = document.activeElement?.closest('.backup')?.dataset.id;
+    const scrolled = $('list').scrollTop;
+    const first = !data.backups.length || !data.connected;
+    data = answer;
+    drawOverview();
+    $('list').scrollTop = scrolled;
+    // The rows are new, so give the focus back to the same one.
+    if (focused) document.querySelector(`.backup[data-id="${focused}"]`)?.focus();
+    if (finished || (first && answer.backups.length && answer.connected)) {
+      run(async () => {
+        await loadBackups();
+        if (finished) $('last').scrollIntoView({ block: 'center' });
+      });
+    }
+  }).catch(() => { /* The next round or Refresh tries again. */ });
+}, 2000);
+
+// ----------------------------------------------------------------- settings
+
+function settingValue(field) {
+  const control = $(`setting-${field.key}`);
+  if (field.type === 'bool') return control.checked;
+  if (field.type === 'int') return control.value === '' ? null : Number(control.value);
+  return control.value;
+}
+
+// Only what was changed is sent, so a deleted channel does not get in the way of the rest.
+function changedSettings() {
+  return Object.fromEntries(settings.map((field) => [field.key, settingValue(field)])
+    .filter(([key, value]) => value !== savedSettings[key]));
+}
+
+const settingsDirty = () => Object.keys(changedSettings()).length > 0;
+
+function settingChoices(field) {
+  const options = field.choices.map((choice) => [choice.group || '', el('option', { value: choice.value, text: choice.label })]);
+  const nodes = [];
+  for (const [group, option] of options) {
+    const last = nodes.at(-1);
+    if (!group) nodes.push(option);
+    else if (last?.label === group && last.tagName === 'OPTGROUP') last.append(option);
+    else nodes.push(el('optgroup', { label: group }, option));
+  }
+  return nodes;
+}
+
+function drawSetting(field, connected) {
+  const id = `setting-${field.key}`;
+  const hint = el('p', { className: 'hint', id: `${id}-hint`, text: field.description });
+  const options = { id, 'aria-describedby': hint.id };
+  if (field.type === 'bool') {
+    const box = el('input', { ...options, type: 'checkbox', checked: field.value });
+    return el('div', { className: 'setting' }, el('label', { className: 'check' }, box, field.label), hint);
+  }
+  let control;
+  if (field.choices) {
+    control = el('select', options, ...settingChoices(field));
+    control.dataset.off = !connected && field.type !== 'select' ? '1' : '';
+  } else if (field.type === 'text') {
+    control = el('textarea', options);
+  } else {
+    control = el('input', { ...options, autocomplete: 'off', type: field.type === 'int' ? 'number' : 'text' });
+    if (field.type === 'int') for (const limit of ['min', 'max']) if (field[limit] !== null) control[limit] = field[limit];
+  }
+  control.value = field.value;
+  return el('div', { className: 'setting' }, el('label', { htmlFor: id, text: field.label }), control, hint);
+}
+
+function drawSettingsStatus() {
+  const dirty = settingsDirty();
+  $('settings-status').textContent = dirty ? 'Unsaved changes' : '';
+  setOff($('settings-save'), !dirty);
+}
+
+function useSettings(data) {
+  settings = data.fields;
+  $('settings-fields').replaceChildren(...settings.map((field) => drawSetting(field, data.connected)));
+  savedSettings = Object.fromEntries(settings.map((field) => [field.key, settingValue(field)]));
+  $('settings-offline').hidden = data.connected;
+  drawSettingsStatus();
+}
+
+async function loadSettings() {
+  let data;
+  try {
+    data = await doppler.call('GET', '/settings');
+  } catch (error) {
+    settings = [];
+    $('settings-form').hidden = true;
+    $('settings-state').hidden = false;
+    $('settings-state').textContent = 'The settings could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  $('settings-state').hidden = true;
+  $('settings-form').hidden = false;
+  useSettings(data);
+}
+
+function saveSettings() {
+  const values = changedSettings();
+  if (busy || !Object.keys(values).length) return;
+  run(async () => {
+    const data = await doppler.call('PUT', '/settings', { values });
+    useSettings(data);
+    say('Settings saved.');
+  });
+}
+
+$('settings-fields').addEventListener('input', drawSettingsStatus);
+$('settings-fields').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing && event.target.tagName === 'INPUT') saveSettings();
+});
+$('settings-save').addEventListener('click', saveSettings);
+
+// --------------------------------------------------------------------- page
+
+const LOADERS = { backups: loadBackups, settings: loadSettings };
+const DIRTY = { backups: isDirty, settings: settingsDirty };
+
+const load = (name) => run(LOADERS[name]);
+
+function show(name) {
+  if (busy) return undefined;
+  view = name;
+  for (const other of Object.keys(LOADERS)) {
+    const selected = other === name;
+    $(`view-${other}`).hidden = !selected;
+    $(`tab-${other}`).setAttribute('aria-selected', String(selected));
+    $(`tab-${other}`).tabIndex = selected ? 0 : -1;
+  }
+  say('');
+  // Unsaved edits must stay.
+  return DIRTY[name]() ? undefined : load(name);
+}
+
+for (const name of Object.keys(LOADERS)) $(`tab-${name}`).addEventListener('click', () => show(name));
+document.querySelector('.tabs').addEventListener('keydown', (event) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!step || busy) return;
+  const names = Object.keys(LOADERS);
+  const name = names[(names.indexOf(view) + step + names.length) % names.length];
+  $(`tab-${name}`).focus();
+  show(name);
+});
+$('refresh').addEventListener('click', () => {
+  if (DIRTY[view]() && !confirm('Discard your unsaved changes?')) return;
+  if (view === 'backups') $('new-name').value = '';
+  say('');
+  load(view);
+});
+load('backups');
+</script>
+</body>
+</html>

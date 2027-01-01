@@ -34,6 +34,7 @@ RESERVED = frozenset("""
     remind reminders
     poll polls
     guard
+    backup
 """.split())
 
 
