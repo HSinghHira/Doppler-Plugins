@@ -85,7 +85,6 @@ class Harness:
         guild.bitrate_limit, guild.premium_tier, guild.emojis, guild.rules_channel = 96000, 0, [], None
         guild.afk_channel = None
         guild.name = "Testing"
-        type(guild).text_channels = property(lambda g: [c for c in g.channels if isinstance(c, fakes.TextChannel)])
         everyone = ("view_channel", "send_messages", "read_message_history", "connect", "send_messages_in_threads")
         guild.default_role._permissions = discord.Permissions(**dict.fromkeys(everyone, True)).value
         self.top = guild.role("Doppler", position=50)
@@ -176,6 +175,9 @@ def server(doppler, http, monkeypatch):
         assert reason
         role.guild.roles.remove(role)
     monkeypatch.setattr(fakes.Role, "delete", delete)
+    # Only for this test: others give their server a list of their own.
+    channels = property(lambda guild: [c for c in guild.channels if isinstance(c, fakes.TextChannel)])
+    monkeypatch.setattr(fakes.Guild, "text_channels", channels, raising=False)
     return Harness(doppler, http)
 
 
