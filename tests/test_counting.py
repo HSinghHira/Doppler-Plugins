@@ -131,18 +131,13 @@ class Harness:
         return interaction.last
 
 
-async def settle():
-    for _ in range(40):
-        await asyncio.sleep(0.001)
-
-
 @pytest.fixture
 async def game(doppler, http):
     harness = Harness(doppler, http)
     doppler.install(ROOT / "counting")
     assert await doppler.registry.load("counting"), doppler.registry.errors
     await harness.set(channel_id=harness.channel.id)
-    await settle()
+    await fakes.settle(doppler.registry)
     return harness
 
 
@@ -332,7 +327,7 @@ async def test_reload_counts_what_was_missed(game):
     for who, text in ((game.b, 4), (game.a, "so quiet"), (game.a, 5), (game.a, 6), (game.b, 7)):
         game.write(who, text)
     assert await game.doppler.registry.load("counting"), game.doppler.registry.errors
-    await settle()
+    await fakes.settle(game.doppler.registry)
     # Ann may not count twice, and nobody could tell Bo. Nothing is lost.
     assert game.count == 5
     assert game.said == ["👋 I was away for a moment. The next number is **6**."]
@@ -495,7 +490,7 @@ async def test_state_survives_reloads_and_untrusted_sources(game):
         assert game.bot.tree.get_commands() == []
         game.doppler.set_trusted(trusted)
         assert await game.doppler.registry.load("counting"), game.doppler.registry.errors
-        await settle()
+        await fakes.settle(game.doppler.registry)
         assert game.count == 4
         (entry,) = await game.doppler.registry.describe()
         assert bool(entry["settings_schema"]) is not trusted

@@ -434,8 +434,10 @@ async def test_long_entries_fit(log):
 async def test_retries_when_discord_does_not_answer(log):
     log.error = fakes.http_error(discord.DiscordServerError, 503)
     log.receive("guild_member_add", **member(50))
-    await asyncio.sleep(0.1)
-    assert log.attempts >= 2 and "could not be reached" in await log.command("status")
+    async with asyncio.timeout(5):
+        while log.attempts < 2:  # noqa: ASYNC110
+            await asyncio.sleep(0.01)
+    assert "could not be reached" in await log.command("status")
     log.error = None
     assert (await log.entry())[0] == "Member joined"
     assert "⚠️" not in await log.command("status")
@@ -446,7 +448,7 @@ async def test_says_so_when_entries_had_to_be_dropped(log, monkeypatch):
     log.error = OSError()
     for number in range(100, 105):
         log.receive("guild_member_add", **member(number))
-    await asyncio.sleep(0.05)
+    await fakes.settle(log.doppler.registry)
     log.error = None
     embeds = await log.entries()
     assert embeds[0].description.startswith("2 older entries") and len(embeds) == 4

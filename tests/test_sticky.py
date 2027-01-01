@@ -285,7 +285,7 @@ async def reload(sticky, between):
     async with asyncio.timeout(3):
         while sticky.service._look.is_set():  # noqa: ASYNC110
             await asyncio.sleep(0.001)
-    await asyncio.sleep(0.02)
+    await fakes.settle(sticky.doppler.registry, 20)
 
 
 @pytest.mark.parametrize("history", [True, False])
@@ -318,7 +318,7 @@ async def test_reconnecting_looks_again(sticky):
     await sticky.save()
     sticky.channel.messages.append(fakes.Message(sticky.channel, "missed"))
     await sticky.cog.on_ready()
-    await asyncio.sleep(0.02)
+    await fakes.settle(sticky.doppler.registry, 20)
     await sticky.rest()
     assert sticky.texts == ["missed", "Read the rules"]
 

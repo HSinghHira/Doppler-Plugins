@@ -133,8 +133,7 @@ class Harness:
         return channel, counter["id"]
 
     async def settle(self):
-        for _ in range(60):
-            await asyncio.sleep(0.001)
+        await fakes.settle(self.doppler.registry, 60)
 
     async def command(self, name, *args, user=None, **options):
         interaction = fakes.Interaction(user or self.staff, self.general)

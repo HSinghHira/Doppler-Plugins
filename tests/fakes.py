@@ -8,6 +8,8 @@ from types import SimpleNamespace
 import discord
 from discord.ext import commands
 
+from dopplerbot import database
+
 _ids = itertools.count(1_234_567_890_123_456_701)
 
 
@@ -25,6 +27,20 @@ def forbidden():
 
 def not_found():
     return http_error(discord.NotFound, 404, 10003)
+
+
+async def settle(registry, rounds: int = 40):
+    """Wait until background work is done, which is when nothing has used a database for a while.
+
+    Counting only quiet rounds makes this work on a slow disk, where a fixed time would be too short.
+    """
+    quiet = 0
+    async with asyncio.timeout(20):
+        while quiet < rounds:
+            await asyncio.sleep(0.001)
+            databases = [loaded.instance.ctx._db for loaded in registry.loaded.values()]
+            locks = [database._db_lock, *(db._lock for db in databases if db)]
+            quiet = 0 if any(lock.locked() for lock in locks) else quiet + 1
 
 
 class Role(discord.Role):

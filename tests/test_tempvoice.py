@@ -166,8 +166,7 @@ class Harness:
             await self.plugin.settings.set(key, value)
 
     async def settle(self, rounds=60):
-        for _ in range(rounds):
-            await asyncio.sleep(0.001)
+        await fakes.settle(self.doppler.registry, rounds)
 
     async def join(self, member, channel=None):
         self.guild.put(member, channel or self.hub)
