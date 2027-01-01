@@ -48,6 +48,7 @@ PAGES = {
     "suggestions": (),
     "customcommands": ("b:has-text('/hug')",),
     "giveaways": ("text=Discord Nitro for a year",),
+    "events": ("text=Weekly game night",),
     "economy": ("#tab-shop",),
 }
 WITHOUT_PAGE = ("autorole", "serverlog")

@@ -81,6 +81,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/giveaways.png"><img src="docs/screenshots/giveaways.png" width="440" alt="Giveaways preview"></a></td>
 </tr>
 <tr>
+<td><h3>📅 Events</h3><hr>Members sign up for game nights and other events with a button. With limited places, a waiting list, reminders and events that repeat.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-events"><b>Set up Events →</b></a></td>
+<td><a href="docs/screenshots/events.png"><img src="docs/screenshots/events.png" width="440" alt="Events preview"></a></td>
+</tr>
+<tr>
 <td><h3>🎁 Free Games Alert</h3><hr>Posts one message a day with the games that are free to keep, sorted by store with each store's logo. Covers Epic Games, Steam, GOG, itch.io, PlayStation, Xbox, Google Play and more.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-free-games-alert"><b>Set up Free Games Alert →</b></a></td>
 <td><a href="docs/screenshots/freegames.png"><img src="docs/screenshots/freegames.png" width="440" alt="Free Games Alert preview"></a></td>
 </tr>
@@ -843,6 +847,42 @@ Requirements are checked when somebody enters and again in the draw. Whoever lef
 - In **Settings** you can change the message to the winners and also send them a private message.
 
 Giveaways stores your giveaways, the IDs of who entered and when, and who won. All of that is deleted 30 days after the end, which you can change. Drawing again is possible until then.
+
+## Set up Events
+
+1. Give the bot View Channel, Send Messages, Embed Links and Read Message History in the channel for events. To notify @everyone, @here or a role that is not mentionable, it also needs Mention Everyone.
+2. On the **Events** page, open **Settings** and enter your **time zone**, such as `Europe/Berlin`.
+3. Under **Events**, press **+ New event**. Enter a title, when it starts, how long it lasts and the channel. The preview shows the message.
+4. If you like, limit the places, add reminders or let it repeat, then press **Post event**. It is posted right away.
+
+Members press **Sign up** below the message, and **Leave** if they cannot come. The message lists who is going. Everybody sees the time in their own time zone.
+
+**Places:** when all are taken, members join a waiting list. If somebody leaves the event or the server, the first one on the list gets the place and is told. This goes on until the event starts, also after sign-ups have closed. You can turn the waiting list off for an event. Fewer places take nobody's place away.
+
+**Reminders:** up to five for each event, from two weeks before until the moment it starts. They mention everybody who has a place in the event's channel, or go out as private messages if you choose that in **Settings**. Members who do not accept private messages are mentioned in the channel instead. Those on the waiting list are not reminded.
+
+**Repeating:** every day, week, 2 weeks or 4 weeks, at the same time in your time zone. When one event is over, the bot posts the next one with empty sign-ups, and notifies the same role again. **Skip this one** leaves out one date. **Cancel and stop repeating** ends the series.
+
+**With Verifier:** in **Settings**, set **Who can sign up** to "Only members with the role below" and choose Verifier's verified role as the **role they need**. While Verifier is installed, even if it is turned off, nobody can sign up with "Everyone on the server", so that nobody gets in unverified by accident.
+
+| Command | What it does |
+|---|---|
+| `/events` | For everyone. Shows the coming events in channels they can see, and which ones they signed up for. |
+| `/event create` | Posts one in this channel or another, such as `title: Game night` and `start: friday 20:00`. Also takes `2027-01-31 20:00`, `tomorrow 20:00` or `in 3h`. It reminds a day and an hour before. |
+| `/event cancel` | Calls one off. With `skip`, one that repeats goes on with the next date. |
+| `/event remove` | Takes a member off the list |
+
+- The `/event` commands need Manage Events.
+- You can change an event until it is over, except for its channel. Its start can be changed until it has started.
+- Everybody who signed up, also on the waiting list, is told when you change the start or cancel the event before it starts. Other changes notify nobody, and neither does taking somebody off the list.
+- After being offline, the bot sends only the latest reminder it missed, and none once the event has started. "Starts now" is sent up to 15 minutes late.
+- If the bot cannot post or remind, it tries again every 5 minutes. The page says what is wrong.
+- If somebody deletes the message, **Post the message again** brings it back with everybody who signed up.
+- The names in the message are updated every 10 seconds at most. It shows the first 30; the page shows all.
+- There can be 50 events at the same time, with up to 1,000 places each or no limit.
+- These are messages by the bot. They do not appear in Discord's own list of server events.
+
+Events stores your events, and the IDs of who signed up and when. All of that is deleted 30 days after the event, which you can change.
 
 ## Set up Suggestions
 

@@ -2,6 +2,19 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Events
+
+### 1.0.0
+
+- Members sign up for events with a button and can leave again. The message shows who is going, and everybody sees the time in their own time zone.
+- Limited places with a waiting list. When somebody leaves, the next member gets the place and is told.
+- Up to five reminders for each event, in the channel or as private messages.
+- Events can repeat every day, week, 2 weeks or 4 weeks. The next one is posted when the last one is over.
+- Close sign-ups before the start, and limit them to members with certain roles.
+- Members who signed up are told when an event moves or is cancelled.
+- Dashboard page with all events, a preview, who signed up and the settings.
+- `/events` for everybody, and `/event create`, `cancel` and `remove` for staff.
+
 ## Economy
 
 ### 1.0.0
@@ -74,6 +87,10 @@ Versions belong to each plugin, not to the repository.
 - Dashboard page with the reports, forms, panel, connection and settings.
 
 ## Custom Commands
+
+### 1.0.5
+
+- The names of Events' commands are no longer available for your own.
 
 ### 1.0.4
 
