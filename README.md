@@ -69,6 +69,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/customcommands.png"><img src="docs/screenshots/customcommands.png" width="440" alt="Custom Commands preview"></a></td>
 </tr>
 <tr>
+<td><h3>🎁 Giveaways</h3><hr>Members enter with a button, and the bot draws the winners on time. Ask for roles, a level or a number of invites, and draw again when somebody does not claim the prize.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-giveaways"><b>Set up Giveaways →</b></a></td>
+<td><a href="docs/screenshots/giveaways.png"><img src="docs/screenshots/giveaways.png" width="440" alt="Giveaways preview"></a></td>
+</tr>
+<tr>
 <td><h3>🎁 Free Games Alert</h3><hr>Posts one message a day with the games that are free to keep, sorted by store with each store's logo. Covers Epic Games, Steam, GOG, itch.io, PlayStation, Xbox, Google Play and more.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-free-games-alert"><b>Set up Free Games Alert →</b></a></td>
 <td><a href="docs/screenshots/freegames.png"><img src="docs/screenshots/freegames.png" width="440" alt="Free Games Alert preview"></a></td>
 </tr>
@@ -705,6 +709,48 @@ These need Manage Server. Cards and roles can only be set on the page.
 - If you choose a **log channel**, it notes who used `/clear`, `/lock`, `/unlock`, `/say` and `/move-all`.
 
 Custom Commands stores your commands, how often each was used, and the earlier permissions of locked channels. It does not store who used a command or any messages.
+
+## Set up Giveaways
+
+1. Give the bot View Channel, Send Messages, Embed Links and Read Message History in the channel for giveaways. To notify @everyone, @here or a role that is not mentionable, it also needs Mention Everyone.
+2. On the **Giveaways** page, press **+ New giveaway**. Enter the prize, when it ends, the channel and how many members win. The preview shows the message.
+3. If you like, choose who can enter, then press **Start giveaway**. It is posted right away.
+
+Members press **Enter** below the message, and can leave again with the button in the bot's answer. At the end, the bot draws the winners at random, updates the message and mentions them in the channel. Everybody has the same chance.
+
+| Who can enter | Needs |
+|---|---|
+| Members with a role, or with one or all of up to 10 roles | |
+| Members without certain roles | |
+| A minimum level | The **Levels** plugin |
+| A minimum number of invites | The **Invite Tracker** plugin |
+| Members who have been on the server for some days | |
+| Accounts of a minimum age | |
+
+Requirements are checked when somebody enters and again in the draw. Whoever left the server or lost a role they need cannot win, and the page shows that next to their name. If Levels or Invite Tracker is not running, nobody can enter a giveaway that needs it, and the draw relies on the check from when members entered.
+
+**Drawing again:** open a giveaway that has ended and press **Draw someone else** next to a winner, or **Draw all again**. The new winners are announced. Nobody is drawn twice in the same giveaway.
+
+**With Verifier:** in **Settings**, set **Who can enter** to "Only members with the role below" and choose Verifier's verified role as the **role they need**. While Verifier is installed, even if it is turned off, nobody can enter with "Everyone on the server", so that nobody wins unverified by accident.
+
+| Command | What it does |
+|---|---|
+| `/giveaway start` | Starts one in this channel or another, such as `prize: Steam key` and `duration: 1d 12h`. One role, a level, invites and a role to notify can be set. |
+| `/giveaway list` | Shows all giveaways, their winners and any problems |
+| `/giveaway end` | Ends one now and draws the winners |
+| `/giveaway reroll` | Draws again, for one winner or for all |
+| `/giveaway cancel` | Stops one without a winner |
+
+- All commands need Manage Server.
+- You can change a running giveaway, except for its channel. Members who entered stay in.
+- If the bot is offline at the end, it draws the winners when it is back. Nobody can enter after the end.
+- If the bot cannot post the result, the winners stay the same, and it tries again every 5 minutes. The page says what is wrong.
+- If somebody deletes the message, nobody can enter any more. **Post the message again** brings it back with all entries.
+- The number of entries in the message is updated every 10 seconds at most.
+- There can be 50 giveaways at the same time, with up to 20 winners each.
+- In **Settings** you can change the message to the winners and also send them a private message.
+
+Giveaways stores your giveaways, the IDs of who entered and when, and who won. All of that is deleted 30 days after the end, which you can change. Drawing again is possible until then.
 
 ## Set up Free Games Alert
 

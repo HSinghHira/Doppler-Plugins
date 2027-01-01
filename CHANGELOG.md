@@ -2,6 +2,19 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Giveaways
+
+### 1.0.0
+
+- Members enter with a button and can leave again. The bot draws up to 20 winners at the time you choose, and mentions them.
+- Requirements: one or all of several roles, excluded roles, days on the server, age of the account, a level from Levels and invites from Invite Tracker. They are checked again in the draw.
+- Draw somebody else for one winner or for all. Nobody is drawn twice.
+- End early, cancel, change while it runs, and post the message again if it was deleted.
+- Your own message to the winners, and optional private messages.
+- Draws after a restart if the bot was offline, and announces again when Discord refuses.
+- Dashboard page with all giveaways, a preview, who entered and who cannot win.
+- `/giveaway start`, `list`, `end`, `reroll` and `cancel`.
+
 ## Custom Commands
 
 ### 1.0.0

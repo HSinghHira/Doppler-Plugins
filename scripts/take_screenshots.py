@@ -44,6 +44,7 @@ PAGES = {
     "starboard": (),
     "sticky": ("text=#introductions",),
     "customcommands": ("b:has-text('/hug')",),
+    "giveaways": ("text=Discord Nitro for a year",),
 }
 WITHOUT_PAGE = ("autorole", "serverlog")
 
