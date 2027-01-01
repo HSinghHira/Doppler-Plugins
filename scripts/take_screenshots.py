@@ -34,6 +34,7 @@ PAGES = {
     "socialalerts": (),
     "fancychannels": ("[aria-label*='📢']",),
     "serverstats": (),
+    "freegames": (),
 }
 WITHOUT_PAGE = ("autorole", "serverlog")
 

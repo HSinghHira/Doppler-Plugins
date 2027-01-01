@@ -2,6 +2,16 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Free Games Alert
+
+### 1.0.0
+
+- One message a day with the games that are free to keep, grouped by store with each store's logo, usual price, end date and link.
+- 13 stores: Epic Games, Steam, GOG, Ubisoft Connect, EA app, Battle.net, itch.io, IndieGala, PlayStation, Xbox, Nintendo Switch, Google Play and App Store. Others are listed together.
+- Dashboard page with everything that is free right now, a switch for each store and a button to post at once.
+- Choose the time, time zone and a role to notify. Optionally post only new games, include DLC, or keep only the newest message.
+- `/free-games` and `/free-games-post`.
+
 ## Server Stats
 
 ### 1.0.0

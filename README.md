@@ -37,6 +37,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/socialalerts.png"><img src="docs/screenshots/socialalerts.png" width="440" alt="Social Alerts preview"></a></td>
 </tr>
 <tr>
+<td><h3>🎁 Free Games Alert</h3><hr>Posts one message a day with the games that are free to keep, sorted by store with each store's logo. Covers Epic Games, Steam, GOG, itch.io, PlayStation, Xbox, Google Play and more.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-free-games-alert"><b>Set up Free Games Alert →</b></a></td>
+<td><a href="docs/screenshots/freegames.png"><img src="docs/screenshots/freegames.png" width="440" alt="Free Games Alert preview"></a></td>
+</tr>
+<tr>
 <td><h3>✨ Fancy Channels</h3><hr>Creates channels and categories with an emoji, a separator and fancy letters, such as 📢┋𝐀𝐧𝐧𝐨𝐮𝐧𝐜𝐞𝐦𝐞𝐧𝐭𝐬. Plan your server by drag and drop, then create everything with one button.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-fancy-channels"><b>Set up Fancy Channels →</b></a></td>
 <td><a href="docs/screenshots/fancychannels.png"><img src="docs/screenshots/fancychannels.png" width="440" alt="Fancy Channels preview"></a></td>
 </tr>
@@ -389,6 +393,32 @@ Moderation stores the ID, name, reason, time and staff member of every warning a
 - Changes made while the bot is offline or the plugin is turned off are not logged.
 
 Server Log stores nothing itself. Everything it notes is in the log channel, where you can delete it.
+
+## Set up Free Games Alert
+
+1. On the **Free Games** page, open **Settings** and choose a **channel**. The bot needs View Channel, Send Messages and Embed Links there.
+2. Choose the **time of day** and your **time zone**. To notify a role, make it mentionable or give the bot Mention Everyone.
+3. Under **Free today**, turn off the stores you do not want. **Post now** posts the list right away, without notifying anybody.
+
+Once a day, the bot posts one message with every game that is free that day: its usual price, when the offer ends and a link. Games that were not in an earlier message are marked 🆕. Nothing is posted when no game is free.
+
+| Where it looks | Stores |
+|---|---|
+| The store itself, with US prices | Epic Games Store, Steam |
+| [GamerPower](https://www.gamerpower.com), a website that collects giveaways | The same two, and GOG, Ubisoft Connect, EA app, Battle.net, itch.io, IndieGala, PlayStation, Xbox and Microsoft Store, Nintendo Switch, Google Play and App Store. Anything else appears under **Other stores**. |
+
+| Command | Who can use it |
+|---|---|
+| `/free-games` | Everyone. Shows the list to them alone. |
+| `/free-games-post` | Manage Server. Posts the list in the chosen channel now. |
+
+- In **Settings**, you can post only new games, include DLC and in-game items, change how many games each store shows, leave out the picture, or delete the previous message each day.
+- If a website does not answer, the bot tries again after 10 and 20 minutes and then posts what the others gave. A message that was due while the bot was offline is posted when it is back.
+- The logos are uploaded as emojis of the bot itself the first time they are needed. They take no emoji places in your server. If you remove the plugin, you can delete them in the Discord Developer Portal under **Emojis**.
+- Games marked as a key come from another website, which can run out of them. Some giveaways ask for an account or a few steps.
+- Subscriptions such as Prime Gaming, PlayStation Plus and Game Pass are not included, and neither are games that are always free.
+
+Free Games Alert stores which games it posted in the last month and its last message. It stores nothing about members. The logos belong to their owners. All but those of IndieGala and other stores, which are plain drawings, come from [Simple Icons](https://simpleicons.org).
 
 ## Set up Fancy Channels
 
