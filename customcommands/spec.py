@@ -37,6 +37,7 @@ RESERVED = frozenset("""
     backup
     embed-builder
     stats stats-admin
+    game games
 """.split())
 
 

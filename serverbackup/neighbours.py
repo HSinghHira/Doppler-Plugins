@@ -22,6 +22,7 @@ LISTS = {
     "economy": "the shop, items, role income, boosts and places without coins",
     "embedbuilder": "roles on buttons and the posted copies",
     "events": "the events and their messages",
+    "games": "the lobby and the channels for games",
     "githubissues": "the message to report",
     "giveaways": "running giveaways",
     "invites": "the role rewards",
