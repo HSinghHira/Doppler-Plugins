@@ -4,6 +4,16 @@ Versions belong to each plugin, not to the repository.
 
 ## Games
 
+### 1.1.0
+
+- Nine more games, each with a switch, logo, pictures and odds of its own: Poker, Baccarat, Video Poker, Tower, Keno, Scratch Cards, Lottery, Tic-Tac-Toe and Hangman.
+- **Poker:** Texas Hold'em for two to six members or bots, with private cards, side pots, a clock for each turn, and blinds that double. For coins if you allow it, and members can leave with their chips at any time.
+- **Lottery:** one draw for the whole server, with three prizes, a price and a time that you choose, and a message with the winners. Tickets outlive a restart.
+- **Hangman:** 240 words in eight categories, for everybody or alone, with coins for those who solve it.
+- The Games tab shows the pot and the time of the next lottery.
+- **Auto Setup** can create a channel for lottery results.
+- Rewards in Hangman have the same daily limit as those in Trivia, each on its own.
+
 ### 1.0.0
 
 - Ten games, each with a switch of its own: Blackjack, Slots, Roulette, Crash, Mines, Plinko, Higher or Lower, Rock Paper Scissors, Connect 4 and Trivia.
