@@ -66,6 +66,17 @@ def panel_embed(room, channel) -> discord.Embed:
     return embed
 
 
+def controls_embed() -> discord.Embed:
+    """Above the buttons that work for whichever channel somebody is in."""
+    return discord.Embed(
+        title="🎙️ Control your voice channel", color=COLOUR,
+        description="Join a creator channel to get a voice channel of your own. Then use these buttons to rename it, "
+                    "limit it, lock it, hide it or choose who can join.\n\n"
+                    "They always change the channel you are in, and only its owner can use them. If the owner has "
+                    "left, **Claim** makes it yours.",
+    )
+
+
 class _View(discord.ui.View):
     def __init__(self, service: VoiceService, timeout: float | None):
         super().__init__(timeout=timeout)
@@ -117,9 +128,13 @@ class PanelView(_View):
         if room is not None and room.hidden:
             self.hide.label, self.hide.emoji = "Show", "👁️"
 
+    def _room(self, interaction) -> int:
+        """The buttons are in the channel's own chat, or in a channel for everybody's."""
+        return self.service.find(interaction.user, interaction.channel_id)
+
     async def _owner(self, interaction) -> int:
         """Before a form or a menu opens, so that nobody fills it in for nothing."""
-        room_id = interaction.channel_id
+        room_id = self._room(interaction)
         async with self.service.control(room_id, interaction.user):
             return room_id
 
@@ -129,12 +144,14 @@ class PanelView(_View):
 
     @discord.ui.button(label="Name", emoji="✏️", custom_id="tempvoice:name", row=0)
     async def name(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self._form(interaction, NameForm(self.service, await self._owner(interaction), interaction.channel.name))
+        room_id = await self._owner(interaction)
+        await self._form(interaction, NameForm(self.service, room_id, interaction.guild.get_channel(room_id).name))
 
     @discord.ui.button(label="Limit", emoji="👥", custom_id="tempvoice:limit", row=0)
     async def limit(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await self._form(interaction, LimitForm(self.service, await self._owner(interaction),
-                                                interaction.channel.user_limit))
+        room_id = await self._owner(interaction)
+        await self._form(interaction, LimitForm(self.service, room_id,
+                                                interaction.guild.get_channel(room_id).user_limit))
 
     @discord.ui.button(label="Status", emoji="💬", custom_id="tempvoice:status", row=0)
     async def status(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -142,11 +159,11 @@ class PanelView(_View):
 
     @discord.ui.button(label="Lock", emoji="🔒", custom_id="tempvoice:lock", row=0)
     async def lock(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await switch(self.service, interaction, interaction.channel_id, "locked")
+        await switch(self.service, interaction, self._room(interaction), "locked")
 
     @discord.ui.button(label="Hide", emoji="👻", custom_id="tempvoice:hide", row=0)
     async def hide(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await switch(self.service, interaction, interaction.channel_id, "hidden")
+        await switch(self.service, interaction, self._room(interaction), "hidden")
 
     async def _choose(self, interaction, action: str):
         menu = PersonMenu(self.service, await self._owner(interaction), action)
@@ -175,7 +192,7 @@ class PanelView(_View):
 
     @discord.ui.button(label="Claim", emoji="🙋", custom_id="tempvoice:claim", row=2)
     async def claim(self, interaction: discord.Interaction, button: discord.ui.Button):
-        await claim(self.service, interaction, interaction.channel_id)
+        await claim(self.service, interaction, self._room(interaction))
 
     @discord.ui.button(label="Quality", emoji="🎚️", custom_id="tempvoice:quality", row=2)
     async def quality(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -187,6 +204,13 @@ class PanelView(_View):
                        style=discord.ButtonStyle.danger)
     async def delete(self, interaction: discord.Interaction, button: discord.ui.Button):
         await ask_to_delete(self.service, interaction, await self._owner(interaction))
+
+
+def controls_view(service: VoiceService) -> PanelView:
+    """The same buttons, for every channel at once, so they cannot show how one of them is set."""
+    view = PanelView(service)
+    view.lock.label, view.hide.label = "Lock or unlock", "Hide or show"
+    return view
 
 
 async def claim(service: VoiceService, interaction: discord.Interaction, room_id: int):

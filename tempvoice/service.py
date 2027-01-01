@@ -102,6 +102,7 @@ def missing(place, me, wanted) -> list[str]:
 class VoiceService:
     make_panel_view = None      # Set by the plugin, because views.py needs this file.
     make_panel_embed = None
+    make_controls = None
 
     def __init__(self, plugin):
         self.bot, self.log, self.settings = plugin.bot, plugin.log, plugin.settings
@@ -539,6 +540,40 @@ class VoiceService:
         message = channel.get_partial_message(room.panel_id)
         if not await self._quietly(message.edit(embed=self.make_panel_embed(room, channel), view=view)):
             self._shown.pop(room.channel_id, None)
+
+    # ------------------------------------------- the buttons in a channel of their own
+
+    async def controls(self) -> tuple[int, int]:
+        """The channel and ID of the message with the buttons for everybody's channel, or zeros."""
+        channel_id, _, message_id = (await self.settings.get("controls")).partition(":")
+        return (int(channel_id), int(message_id)) if channel_id.isdecimal() and message_id.isdecimal() else (0, 0)
+
+    @operation
+    async def post_controls(self, channel_id: int):
+        """Post that message, and remove the previous one."""
+        guild, old = self._require_guild(), await self.controls()
+        channel = guild.get_channel(channel_id)
+        if not isinstance(channel, discord.TextChannel):
+            raise VoiceError("Choose a normal text channel for the buttons.")
+        if names := missing(channel, guild.me, FOR_PANEL):
+            raise VoiceError(f"The bot needs {', '.join(names)} in #{channel.name}.", 403)
+        embed, view = self.make_controls()
+        # Finished views are not remembered for the message, so the one given to Doppler answers.
+        view.stop()
+        message = await self._ask(channel.send(embed=embed, view=view), channel)
+        await self.settings.set("controls", f"{channel.id}:{message.id}")
+        await self._delete_controls(guild, *old)
+
+    @operation
+    async def remove_controls(self):
+        guild, old = self._require_guild(), await self.controls()
+        await self.settings.set("controls", "")
+        await self._delete_controls(guild, *old)
+
+    async def _delete_controls(self, guild, channel_id: int, message_id: int):
+        channel = guild.get_channel(channel_id)
+        if isinstance(channel, discord.TextChannel) and message_id:
+            await self._quietly(channel.get_partial_message(message_id).delete())
 
     # --------------------------------------------------------------- control
 

@@ -863,3 +863,23 @@ async def test_settings(tv):
     await tv.set(empty_seconds=-5, owner_gone="nonsense")
     config = await tv.service.config()
     assert config["empty_seconds"] == 0 and config["owner_gone"] == "claim"
+
+
+async def test_controls_in_a_channel_of_their_own(tv):
+    """One message whose buttons change whichever channel somebody is in."""
+    text = tv.guild.channel("voice-controls")
+    await tv.service.post_controls(text.id)
+    first = text.messages[0]
+    assert "Lock or unlock" in first.buttons and await tv.service.controls() == (text.id, first.id)
+
+    channel = await tv.create(tv.ann)
+    await tv.press("lock", tv.ann, text)
+    assert tv.service.rooms[channel.id].locked
+    form = (await tv.press("name", tv.ann, text)).modal
+    assert form.room_id == channel.id and form.text.default == channel.name
+    assert "Join a temporary voice channel first" in (await tv.press("lock", tv.bo, text)).last
+
+    await tv.service.post_controls(text.id)
+    assert len(text.messages) == 1 and text.messages[0].id != first.id
+    await tv.service.remove_controls()
+    assert text.messages == [] and await tv.service.controls() == (0, 0)
