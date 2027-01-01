@@ -19,7 +19,7 @@ These rules come from Doppler's source at the commit in `.doppler-commit` (plugi
 ## Manifest
 
 - `id` is 2-32 lowercase letters, digits and underscores, starts with a letter and equals the folder name.
-- Use `api_version` `2.1`. Use `2.2` only with `ctx.economy`.
+- Use `api_version` `2.1`. Use `2.2` only for a plugin that is useless without `ctx.economy`: some versions of Doppler have no wallets and refuse every plugin that asks for 2.2. A plugin that only offers coins as an extra stays on `2.1` and checks for them, like `games/coins.py`.
 - `requirements` is only displayed. Nothing is installed, so use the standard library and what `.bot/requirements.txt` brings (`discord.py`, `aiohttp`, `httpx`, `aiosqlite`).
 - Do not declare `services` (containers) unless asked.
 
