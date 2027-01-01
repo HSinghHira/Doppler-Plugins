@@ -255,15 +255,15 @@ async def test_endpoints_and_bad_requests(server, name):
 
 
 async def test_works_through_the_page(server):
-    await server.load("counting")
+    await server.load("starboard")
     _, plan = await server.call("POST", "/auto-setup/plan", {})
     status, progress = await server.call("POST", "/auto-setup", {"choices": {}, "plan": plan["plan"]})
     assert status == 200 and progress["running"]
     assert (await server.call("POST", "/auto-setup", {"choices": {}, "plan": plan["plan"]}))[0] == 409
     await server.setup.task
     _, state = await server.call("GET", "/auto-setup")
-    assert state["undo"]["created"] == ["#counting"] and not state["progress"]["running"]
-    assert "Counting" in server.named("counting").messages[0].embed.title
+    assert state["undo"]["created"] == ["#starboard"] and not state["progress"]["running"]
+    assert "Starboard" in server.named("starboard").messages[0].embed.title
 
 
 async def test_untrusted_source_still_loads(server):
@@ -288,8 +288,8 @@ async def test_existing_channels_and_roles_are_used_as_they_are(server):
 
 
 async def test_a_channel_is_never_taken_just_for_its_name(server):
-    server.add("counting")
-    await server.load("counting")
+    server.add("starboard")
+    await server.load("starboard")
     assert server.value(await server.setup.plan(), "channel") == "new"
 
 
@@ -402,19 +402,19 @@ async def test_undo_keeps_what_others_use_or_changed(server):
 
 
 async def test_undo_without_deleting(server):
-    await server.load("counting")
+    await server.load("starboard")
     await server.run()
     await server.undo(delete=False)
-    assert server.named("counting") and await server.plugin.settings.get("channel_id") == 0
+    assert server.named("starboard") and await server.plugin.settings.get("channel_id") == 0
 
 
 async def test_memory_survives_a_reload_and_nonsense(server):
-    await server.load("counting")
+    await server.load("starboard")
     await server.run()
-    assert await server.doppler.registry.unload("counting") and await server.doppler.registry.load("counting")
-    server.plugin = server.doppler.registry.loaded["counting"].instance
+    assert await server.doppler.registry.unload("starboard") and await server.doppler.registry.load("starboard")
+    server.plugin = server.doppler.registry.loaded["starboard"].instance
     server.setup = server.plugin.auto_setup
-    assert (await server.setup.undoable())["created"] == ["#counting"]
+    assert (await server.setup.undoable())["created"] == ["#starboard"]
     await server.plugin.settings.set("auto_setup", "{broken")
     assert await server.setup.undoable() is None
 

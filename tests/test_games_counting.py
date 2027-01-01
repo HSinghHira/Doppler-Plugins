@@ -460,22 +460,36 @@ async def test_what_is_missing(count):
 
 
 async def test_next_to_the_separate_plugin(count):
-    registry = count.games.doppler.registry
-    count.games.doppler.install(ROOT / "counting")
-    assert await registry.load("counting"), registry.errors
-    other = registry.loaded["counting"].instance
-    assert (await count.games.call("POST", "/counting/take-over", {}))[0] == 400     # It has no channel yet.
-    await other.settings.set("channel_id", count.channel.id)
-    await other.settings.set("mistake", "ten")
-    await fakes.settle(registry)
-    for number in range(1, 13):
-        await count.say(count.ann if number % 2 else count.bo, number)
-    assert count.state.count == 0 and other.service.state.count == 12       # Only one of them counts.
-    assert "separate Counting Game" in (await count.counting.overview())["problems"][0]
-    status, body = await count.games.call("POST", "/counting/take-over", {})
-    assert status == 200 and body == {"next": 13, "members": 2}
-    await count.say(count.ann, 13)
-    await registry.unload("counting")
+    """Counting Game is gone from this repository, but servers can still have it."""
+    registry, channel = count.games.doppler.registry, count.channel
+    assert (await count.games.call("POST", "/counting/take-over", {}))[0] == 400     # It is not there.
+    settings = {"channel_id": 0, "mistake": "ten", "chances": 2, "turns": "ignore", "pause": 0, "sums": True,
+                "reactions": True, "guard": True, "tidy": False}
+
+    async def config():
+        return dict(settings)
+
+    async def players():
+        return [SimpleNamespace(user_id=member.id, counted=6, mistakes=1, highest=highest, mistake_id=0)
+                for member, highest in ((count.ann, 11), (count.bo, 12))]
+
+    state = SimpleNamespace(count=12, user_id=count.bo.id, message_id=5, seen_id=5, used=1, record=12, record_id=5,
+                            old_record=0)
+    service = SimpleNamespace(state=state, config=config, store=SimpleNamespace(players=players))
+    registry.loaded["counting"] = SimpleNamespace(instance=SimpleNamespace(service=service))
+    try:
+        assert (await count.games.call("POST", "/counting/take-over", {}))[0] == 400     # It has no channel yet.
+        settings["channel_id"] = channel.id
+        await count.say(count.ann, 1)
+        assert count.state.count == 0       # Only one of them counts.
+        assert "separate Counting Game" in (await count.counting.overview())["problems"][0]
+        status, body = await count.games.call("POST", "/counting/take-over", {})
+        assert status == 200 and body == {"next": 13, "members": 2}
+        await count.say(count.ann, 13)
+        assert count.state.count == 12
+    finally:
+        del registry.loaded["counting"]
+    # What was written before the other one left counts as well.
     assert (await count.say(count.bo, 14)).reactions == ["✅"] and count.state.count == 14
     page = await count.counting.overview()
     assert page["counted"] == 14 and not page["other"] and not page["problems"] and page["record"] == 14

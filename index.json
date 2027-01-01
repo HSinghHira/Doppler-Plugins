@@ -51,18 +51,6 @@
       "services": []
     },
     {
-      "id": "counting",
-      "name": "Counting Game",
-      "version": "1.1.0",
-      "api_version": "2.1",
-      "description": "Members count up together in one channel, one number each. A wrong number costs the server its count.",
-      "author": "Hira",
-      "icon": "🔢",
-      "requirements": [],
-      "path": "counting",
-      "services": []
-    },
-    {
       "id": "customcommands",
       "name": "Custom Commands",
       "version": "1.1.6",

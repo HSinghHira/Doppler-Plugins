@@ -457,6 +457,10 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 
 ## Counting Game
 
+### Removed
+
+- Counting is part of Games now, which can take over the count, record, members and settings. Installed copies keep working, but get no more updates.
+
 ### 1.1.0
 
 - **Auto Setup** button: creates #counting, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.

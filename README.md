@@ -49,10 +49,6 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/games.png"><img src="docs/screenshots/games.png" width="440" alt="Games preview"></a></td>
 </tr>
 <tr>
-<td><h3>🔢 Counting Game</h3><hr>Members count up together in one channel, taking turns. A wrong number costs the server its count, or as much of it as you choose. With a record, a leaderboard and sums.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-counting-game"><b>Set up Counting Game →</b></a></td>
-<td><a href="docs/screenshots/counting.png"><img src="docs/screenshots/counting.png" width="440" alt="Counting Game preview"></a></td>
-</tr>
-<tr>
 <td><h3>⭐ Starboard</h3><hr>Members react with ⭐ to the best messages, and those with enough stars are reposted to a highlights channel. Messages from private channels stay private.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-starboard"><b>Set up Starboard →</b></a></td>
 <td><a href="docs/screenshots/starboard.png"><img src="docs/screenshots/starboard.png" width="440" alt="Starboard preview"></a></td>
 </tr>
@@ -192,7 +188,6 @@ Auto Role and Server Log have no page. Run `/autorole setup` or `/serverlog setu
 | Levels | #level-ups | An introduction |
 | Economy | #economy | What the commands do |
 | Games | #games. Channels for large wins, lottery results and Counting if you want them. | The lobby, where members pick a game |
-| Counting Game | #counting | The rules of the game |
 | Starboard | #starboard | An introduction |
 | Invite Tracker | #invite-rewards, #invite-log and a Staff role | An introduction in each |
 | Birthdays | #birthdays and a Birthday role | How to enter a birthday |
@@ -594,7 +589,8 @@ For Crash, Mines, Tower, Higher or Lower and Horse Race, you choose the advantag
 - The bot says so when somebody deletes or edits the last number. Numbers written while it was offline are counted when it is back.
 - **Best counters**, **My numbers** and **Next number and rules** are buttons below each picture, and in `/game`. Members with Manage Server can also change the next number there.
 - The **Counting** tab shows the best counters, the last podium and the last mistakes. The newest mistake that cost something has an **Undo** button.
-- [Counting Game](#set-up-counting-game) is the smaller plugin for servers that only want to count. If you use it already, press **Take over** in the **Counting** tab to bring its count, record, members and settings here, and then turn it off. Both never count in the same channel.
+- **Moderation** counts 6 messages within 5 seconds as spam, and **Levels** gives XP for counting. Leave the counting channel out of both if you do not want that.
+- There used to be a separate plugin called Counting Game. If you still have it, press **Take over** in the **Counting** tab to bring its count, record, members and settings here, and then uninstall it. Both never count in the same channel.
 
 **Your own questions:** open **Questions**, and add them one by one or many at once. They form a category of their own.
 
@@ -606,44 +602,6 @@ For Crash, Mines, Tower, Higher or Lower and Horse Race, you choose the advantag
 - The flags come from [flag-icons](https://github.com/lipis/flag-icons), and the list of words that Word Guess accepts from [an-array-of-english-words](https://github.com/words/an-array-of-english-words). Both have the MIT licence, which is next to them in `games/assets`.
 
 Games stores each member's results, the rounds of the last 90 days, lottery tickets, the last lottery winners, streaks and today's tries in Word Guess, and the limits that members give themselves. **Forget** under **Members** deletes the results and rounds of a member. For Counting, it stores how many numbers each member had right and wrong, the last podium and the last 50 mistakes. **Forget** and **Reset Counting** delete that. It stores no messages.
-
-## Set up Counting Game
-
-[Games](#set-up-games) has Counting, too, with podium pictures every 100 numbers and coins. This plugin is for servers that want nothing but the counting channel.
-
-**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
-
-1. Create a text channel for the game. Give the bot View Channel, Send Messages, Read Message History, Add Reactions and, to post the rules, Embed Links in it.
-2. On the **Counting** page, open **Settings**, choose the **counting channel** and save.
-3. Decide what a wrong number costs, then press **Post in the channel** under **Game** to post the rules. Somebody writes `1`, and the game is on.
-
-A message counts when it is nothing but the next number, such as `43` or `1,043`, or a sum with that result, such as `6*7+1`. Everything else is chat. A wrong number is a mistake. A wrong sum is not, so that `24/7` or `10/10` in a chat do no harm.
-
-| Setting | At first |
-|---|---|
-| After a wrong number | Start again from 1. Or go back to the last full hundred or ten, or lose nothing. |
-| Second chances | None. Up to 10 mistakes can be forgiven before the count is lost. |
-| Two numbers in a row by the same member | Do not count. They can also be a mistake, or be allowed. |
-| Pause after a mistake | Off. Up to a week in which the member's numbers do not count. |
-| Accept sums | On, with `+`, `-`, `*`, `/`, `^` and brackets |
-| Celebrate every | 100 numbers |
-| React to numbers | On |
-| Say when the last number is deleted or edited | On |
-| Delete everything else in the channel | Off. Needs Manage Messages. |
-
-| Command | Who can use it |
-|---|---|
-| `/counting status` | Everyone. Shows the next number, the record and the rules. |
-| `/counting top`, `/counting stats` | Everyone. Shows the best counters, or one member's numbers. |
-| `/counting-admin set` | Manage Server. Goes on from another number, for example to undo a mistake or to move here from another bot. |
-| `/counting-admin rules` | Manage Server. Posts the rules in the counting channel. |
-
-- When two members write the same number within 5 seconds, the later one is ignored rather than punished.
-- Numbers written while the bot was offline are counted when it is back, and wrong ones cost nothing. It reads up to 2,000 messages.
-- The page shows the last mistakes. The newest one that cost something has an **Undo** button.
-- **Moderation** counts 6 messages within 5 seconds as spam, and **Levels** gives XP for counting. Leave the channel out of both if you do not want that.
-
-Counting Game stores the ID of everybody who counted, with how many numbers were right and wrong and the highest one, and the last 50 mistakes. **Reset statistics** on the page deletes that. It does not store messages.
 
 ## Set up Starboard
 

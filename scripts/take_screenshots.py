@@ -38,7 +38,6 @@ PAGES = {
     "statsbot": (),
     "freegames": (),
     "ruleswriter": ("text=Server Rules",),
-    "counting": (),
     "invites": (),
     "tempvoice": (),
     "scheduled": ("text=Weekly game night",),
