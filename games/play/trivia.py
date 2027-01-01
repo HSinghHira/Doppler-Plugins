@@ -5,6 +5,7 @@ import time
 from dataclasses import dataclass
 
 from .. import canvas, money
+from ..catalog import GAMES
 from ..errors import GameError
 from ..questions import CATEGORIES
 from ..screen import GREEN, GREY, RED, Button, Menu, Screen, reply
@@ -42,6 +43,29 @@ class TriviaQuiz(Session):
         self.seconds = 20
         self._hurry = asyncio.Event()
 
+    # ---------------------------------------------------------- for other quizzes
+
+    about = "Everybody in the channel can answer, once per question. Right answers give 100 points, and up to 50 " \
+            "more for being fast."
+    plural = "questions"
+
+    def groups(self) -> dict[str, tuple[str, int]]:
+        """What to choose from: names and how many questions each has. The first one is the usual one."""
+        found = self.service.categories()
+        return {"all": ("All categories", sum(found.values())),
+                **{key: (CATEGORIES[key], count) for key, count in found.items()}}
+
+    def draw(self) -> list:
+        return self.service.draw(self.category, self.length)
+
+    def topic(self, question) -> str:
+        return CATEGORIES[question.category]
+
+    async def picture(self, question) -> bytes:
+        return await asyncio.to_thread(canvas.file, f"questions/{question.category}")
+
+    # -------------------------------------------------------------------- presses
+
     @property
     def busy(self):
         return self.phase in (ASKING, SHOWING)
@@ -62,7 +86,7 @@ class TriviaQuiz(Session):
             self.task.cancel()
             await self._finish()
             return await self.show(interaction)
-        if action == "category" and (value == "all" or value in self.service.categories()):
+        if action == "category" and value in self.groups():
             self.category = value
         elif action == "length" and value in map(str, LENGTHS):
             self.length = int(value)
@@ -76,7 +100,7 @@ class TriviaQuiz(Session):
 
     async def _start(self, interaction):
         await self.service.may_start(self.owner, self.game, self)
-        self.questions = self.service.draw(self.category, self.length)
+        self.questions = self.draw()
         self.players, self.rewards, self.at = {}, {}, 0
         # Discord lets the bot change the message for 15 minutes, so long quizzes have to be a bit faster.
         self.seconds = min((await self.service.config()).trivia_seconds, LONGEST // len(self.questions) - PAUSE)
@@ -178,28 +202,24 @@ class TriviaQuiz(Session):
         return await screens[self.phase]()
 
     async def _setup(self):
-        categories = self.service.categories()
-        config = await self.service.config()
-        if self.category not in categories:
+        groups, config, about = self.groups(), await self.service.config(), self.about
+        if self.category not in groups:
             self.category = "all"
-        about = "Everybody in the channel can answer, once per question. Right answers give 100 points, and up to 50 " \
-                "more for being fast."
         if config.trivia_coins:
             about += f"\nEach right answer also brings {(await self.service.currency()).text(config.trivia_coins)}."
-        total = sum(categories.values())
         menus = [
-            Menu("category", "Which category?", (("all", "All categories", f"{total} questions"), *(
-                (key, CATEGORIES[key], f"{count} questions") for key, count in categories.items())), self.category),
-            Menu("length", "How many questions?", tuple((str(count), f"{count} questions", "") for count in LENGTHS),
+            Menu("category", "Which ones?", tuple(
+                (key, name, f"{count} {self.plural}") for key, (name, count) in groups.items()), self.category),
+            Menu("length", "How many?", tuple((str(count), f"{count} {self.plural}", "") for count in LENGTHS),
                  str(self.length)),
         ]
-        picture = await asyncio.to_thread(canvas.file, "covers/trivia")
-        return Screen(self.game, about, picture, [*menus, [Button("start", "Start", GREEN, "▶️", off=not total)]],
-                      alt="Trivia: choose a category")
+        picture = await asyncio.to_thread(canvas.file, f"covers/{self.game}")
+        start = Button("start", "Start", GREEN, "▶️", off=not groups["all"][1])
+        return Screen(self.game, about, picture, [*menus, [start]], alt=f"{GAMES[self.game].name}: choose how to play")
 
     async def _question(self):
         question, showing = self.questions[self.at], self.phase == SHOWING
-        head = f"-# Question {self.at + 1} of {len(self.questions)} · {CATEGORIES[question.category]}"
+        head = f"-# Question {self.at + 1} of {len(self.questions)} · {self.topic(question)}"
         lines = [head, f"## {money.plain(question.text)}"]
         for index, choice in enumerate(question.choices):
             sign = ""
@@ -220,8 +240,7 @@ class TriviaQuiz(Session):
                           off=showing)
                    for index in range(len(question.choices))]
         rows = [buttons, [Button("stop", "End the quiz", RED)]]
-        picture = await asyncio.to_thread(canvas.file, f"questions/{question.category}")
-        return Screen(self.game, "\n".join(lines), picture, rows, alt=CATEGORIES[question.category])
+        return Screen(self.game, "\n".join(lines), await self.picture(question), rows, alt=self.topic(question))
 
     async def _result(self):
         currency, lines = await self.service.currency(), []
@@ -232,6 +251,6 @@ class TriviaQuiz(Session):
             if player.member.id in self.rewards:
                 line += f" · +{currency.text(self.rewards[player.member.id])}"
             lines.append(line)
-        picture = await asyncio.to_thread(canvas.file, "covers/trivia")
+        picture = await asyncio.to_thread(canvas.file, f"covers/{self.game}")
         return Screen(self.game, "**The quiz is over!**\n" + ("\n".join(lines) or "Nobody answered."), picture,
                       [[Button("again", "Play again", GREEN, "🔁")]], alt="The results of the quiz")

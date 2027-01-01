@@ -113,7 +113,9 @@ async def keep_habits(settings, habits: dict | None):
     if habits is None:
         return
     values = await settings.all()
-    if values["stakes"] or any(values[f"on_{game.id}"] for game in GAMES.values() if game.kind == CASINO):
+    # Horse Race is newer, so it is on without anybody having chosen that.
+    if values["stakes"] or any(values[f"on_{game.id}"] for game in GAMES.values()
+                               if game.kind == CASINO and game.id != "horserace"):
         await settings.set("gambling", True)
     if habits["prizes"]:
         await settings.set("prizes", True)

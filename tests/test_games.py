@@ -13,7 +13,7 @@ from conftest import ROOT
 from dopplerbot import database
 
 CASINO = ("blackjack", "slots", "roulette", "crash", "mines", "plinko", "higherlower", "baccarat", "videopoker",
-          "tower", "keno", "scratch")
+          "tower", "keno", "scratch", "horserace")
 
 
 class Interaction(fakes.Interaction):
@@ -180,7 +180,7 @@ async def test_every_casino_game_keeps_count_of_coins(games, game):
     robin, luck = await games.member(coins=100_000), random.Random(3)
     games.rig()
     opened = await games.command(robin, play=game)
-    assert "Your bet" in text(opened.shown) or "Each chip" in text(opened.shown)
+    assert any(words in text(opened.shown) for words in ("Your bet", "Each chip", "Each bet"))
     assert opened.file.startswith(b"\x89PNG") and not opened.private
     rounds = 0
     for _ in range(100):
@@ -192,6 +192,8 @@ async def test_every_casino_game_keeps_count_of_coins(games, game):
             pressed = await games.press(robin, "place", luck.choice(("red", "dozen2", "column1")))
         elif game == "baccarat" and not session.side:
             pressed = await games.press(robin, "side", "banker")
+        elif game == "horserace" and session.phase == "bet" and not session.ready():
+            pressed = await games.press(robin, "horse", luck.choice("012345"))
         elif session.phase != "play" and "play" in usable:
             pressed = await games.press(robin, "play")
         else:
@@ -676,11 +678,11 @@ async def test_a_failing_message_never_keeps_a_bet(games):
 async def test_lobby_and_private_answers(games):
     robin = await games.member()
     lobby = await games.command(robin, "games")
-    assert "before you hit a bomb" not in text(lobby.shown)     # All 20 games are on, so it is kept short.
-    await games.set(**{f"on_{game}": False for game in CASINO if game != "mines"})
+    assert "before you hit a bomb" not in text(lobby.shown)     # All 25 games are on, so it is kept short.
+    await games.set(**{f"on_{game}": False for game in (*CASINO, "flags", "wordguess") if game != "mines"})
     assert "before you hit a bomb" in text((await games.command(robin, "games")).shown)
     await games.set(**{f"on_{game}": True for game in CASINO})
-    assert lobby.private and len([key for key in buttons(lobby.shown) if key.startswith("go-")]) == 19
+    assert lobby.private and len([key for key in buttons(lobby.shown) if key.startswith("go-")]) == 24
     casino, quiz_ = await games.raw(robin, "games:lobby:go-slots"), await games.raw(robin, "games:lobby:go-trivia")
     assert casino.private and not quiz_.private
     await games.command(robin, play="slots", bet="100")
@@ -753,20 +755,20 @@ async def test_large_wins_are_announced(games):
 
 async def test_logos_become_emojis(games):
     async with asyncio.timeout(5):
-        while len(games.service.logos.ready) < 20:      # noqa: ASYNC110
+        while len(games.service.logos.ready) < 25:      # noqa: ASYNC110
             await asyncio.sleep(0.01)
     robin = await games.member()
     shown = (await games.command(robin, "games")).shown
     assert "games_v1_slots" in text(shown) and buttons(shown)["go-slots"].emoji.id
     await games.service.logos.prepare()
-    assert len(games.emojis) == 21
+    assert len(games.emojis) == 26
 
 
 async def test_autocomplete_offers_what_is_on(games):
     await games.set(on_crash=False)
     cog = games.bot.get_cog("GamesCog")
     found = [choice.value for choice in await cog._names(None, "")]
-    assert "crash" not in found and len(found) == 18
+    assert "crash" not in found and len(found) == 23
     assert [choice.value for choice in await cog._names(None, "conn")] == ["connect4"]
 
 
@@ -867,7 +869,7 @@ def test_all_games_fit_together():
 
 async def test_overview_and_switches(games):
     status, overview = await games.call("GET", "/overview")
-    assert status == 200 and len(overview["games"]) == 20 and len(overview["days"]) == 30
+    assert status == 200 and len(overview["games"]) == 25 and len(overview["days"]) == 30
     assert any("Economy" in problem for problem in overview["problems"])
     status, overview = await games.call("POST", "/game", {"id": "slots", "on": False, "most": 250})
     slots = next(game for game in overview["games"] if game["id"] == "slots")

@@ -124,6 +124,27 @@ MIGRATIONS = (
     ALTER TABLE totals ADD COLUMN times INTEGER NOT NULL DEFAULT 0;
     ALTER TABLE draws ADD COLUMN free INTEGER NOT NULL DEFAULT 0;
     """,
+    # Word Guess: the word of each day, what members tried, and how they do. Days are counted in UTC.
+    """
+    CREATE TABLE words (
+        day INTEGER PRIMARY KEY,
+        word TEXT NOT NULL
+    );
+    CREATE TABLE word_tries (
+        day INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        tries TEXT NOT NULL,
+        PRIMARY KEY (day, user_id)
+    );
+    CREATE TABLE word_players (
+        user_id INTEGER PRIMARY KEY,
+        played INTEGER NOT NULL,
+        solved INTEGER NOT NULL,
+        streak INTEGER NOT NULL,
+        longest INTEGER NOT NULL,
+        last_day INTEGER NOT NULL
+    );
+    """,
 )
 WITHOUT_SWITCH = 3      # Up to this version, games with coins had no switch of their own.
 ROUND = ("id", "user_id", "game", "stake", "payout", "moving", "state", "result", "detail", "at",
@@ -311,6 +332,44 @@ class Store:
             "UPDATE rounds SET stake = stake + moving, moving = 0, state = 'ticket', draw = ?, tickets = tickets + ?, "
             "at = ? WHERE id = ?", (draw_id, tickets, int(time.time()), round_id))
 
+    # ------------------------------------------------------------- word of the day
+
+    async def word(self, day: int, choose) -> str:
+        """The word of this day. `choose` gets those of the last year and returns a new one."""
+        found = dict(await self.db.fetchall("SELECT day, word FROM words"))
+        if day not in found:
+            await self.db.execute("INSERT INTO words (day, word) VALUES (?, ?)", (day, choose(set(found.values()))))
+            await self.db.execute("DELETE FROM words WHERE day < ?", (day - 365,))
+            await self.db.execute("DELETE FROM word_tries WHERE day < ?", (day - 1,))
+            return await self.word(day, choose)
+        return found[day]
+
+    async def tries(self, day: int, user_id: int) -> list[str]:
+        row = await self.db.fetchone("SELECT tries FROM word_tries WHERE day = ? AND user_id = ?", (day, user_id))
+        return row[0].split() if row else []
+
+    async def save_tries(self, day: int, user_id: int, tries: list[str]):
+        await self.db.execute("INSERT OR REPLACE INTO word_tries (day, user_id, tries) VALUES (?, ?, ?)",
+                              (day, user_id, " ".join(tries)))
+
+    async def word_player(self, user_id: int, day: int) -> dict:
+        """`streak` is how many days in a row were solved, up to today or yesterday."""
+        row = await self.db.fetchone(
+            "SELECT played, solved, streak, longest, last_day FROM word_players WHERE user_id = ?", (user_id,))
+        found = dict(zip(("played", "solved", "streak", "longest", "last_day"), row or (0,) * 5, strict=True))
+        return found if found["last_day"] >= day - 1 else found | {"streak": 0}
+
+    async def word_done(self, user_id: int, day: int, solved: bool) -> dict:
+        row = await self.word_player(user_id, day)
+        row["played"] += 1
+        row["solved"] += solved
+        row["streak"] = row["streak"] + 1 if solved else 0
+        row["longest"], row["last_day"] = max(row["longest"], row["streak"]), day
+        await self.db.execute(
+            "INSERT OR REPLACE INTO word_players (user_id, played, solved, streak, longest, last_day) VALUES "
+            "(?, ?, ?, ?, ?, ?)", (user_id, *row.values()))
+        return row
+
     # --------------------------------------------------------------- counting
 
     async def _put(self, table: str, row, key: tuple = ()):
@@ -426,6 +485,8 @@ class Store:
             await self.db.execute(f"DELETE FROM {table} WHERE {rule}",  # noqa: S608
                                   () if user_id is None else (user_id,))
         await self.forget_counters(user_id)
+        # What was tried today stays, so that nobody can play the same word twice.
+        await self.db.execute("DELETE FROM word_players WHERE ? IS NULL OR user_id = ?", (user_id, user_id))
         await self.db.execute("DELETE FROM draws WHERE state = 'done' AND winners LIKE ?",
                               ("%" if user_id is None else f"%[{user_id},%",))
 

@@ -23,7 +23,8 @@ from .lottery import Lottery
 from .money import Currency, amount, plain
 from .play import TABLES
 from .play.session import IDLE
-from .rules import baccarat, hangman, keno, lottery, plinko, scratch, slots, videopoker
+from .play.wordguess import DailyWord
+from .rules import baccarat, flags, hangman, keno, lottery, plinko, scratch, slots, videopoker, wordguess
 from .screen import NOBODY, reply
 from .store import KEEP_DAYS, SORTS, Store
 
@@ -53,6 +54,8 @@ class GamesService:
         self.failure: str | None = None                 # Why the last large win was not announced.
         self._asked: deque[str] = deque(maxlen=ASKED)
         self._words: deque[str] = deque(maxlen=ASKED)
+        self._flags: deque[str] = deque(maxlen=60)
+        self._secret: deque[str] = deque(maxlen=ASKED)
         self._recent = {"roulette": deque(maxlen=6), "crash": deque(maxlen=7)}
         self._started: dict[int, float] = {}
         self._locks: WeakValueDictionary = WeakValueDictionary()
@@ -344,6 +347,39 @@ class GamesService:
         self._words.append(chosen[1])
         return chosen
 
+    def flags(self, group: str, count: int) -> list[questions.Question]:
+        """Flags in random order. Those that were shown lately come last."""
+        pool = flags.group(group)
+        self.rng.shuffle(pool)
+        shown = {code: place for place, code in enumerate(self._flags)}
+        pool.sort(key=lambda flag: shown.get(flag.code, -1))
+        self._flags.extend(flag.code for flag in pool[:count])
+        return [flags.question(flag, group, self.rng) for flag in pool[:count]]
+
+    def secret(self) -> str:
+        """A word for Word Guess."""
+        chosen = self.rng.choice([word for word in wordguess.answers() if word not in self._secret])
+        self._secret.append(chosen)
+        return chosen
+
+    async def daily(self, interaction: discord.Interaction):
+        """The word of the day, only for whoever asked. What they tried is saved."""
+        if "wordguess" in (await self.config()).off:
+            raise GameError("Word Guess is turned off on this server.")
+        session = DailyWord(self, secrets.token_hex(5), interaction.user)
+        await session.prepare()
+        for other in list(self.sessions.values()):
+            if isinstance(other, DailyWord) and other.owner.id == interaction.user.id:
+                self.forget(other)
+                other.closed = True
+        self.sessions[session.key] = session
+        try:
+            async with session.lock:
+                await session.open(interaction)
+        except BaseException:
+            self.forget(session)
+            raise
+
     @operation
     async def save_questions(self, rows: list[dict], question_id: int = 0) -> int:
         if question_id:
@@ -395,7 +431,7 @@ class GamesService:
 
     def _returns(self, game: str) -> str:
         """What goes back to the players in the long run."""
-        if game in ("crash", "mines", "tower", "higherlower"):
+        if game in ("crash", "mines", "tower", "higherlower", "horserace"):
             return f"{100 - self.edge}%"
         if game == "plinko":
             shares = [plinko.returned(risk) * 100 for risk in plinko.TABLES]

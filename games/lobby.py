@@ -16,7 +16,7 @@ MISSING = (("view_channel", "View Channel"), ("send_messages", "Send Messages"),
 HEADINGS = {CASINO: "Cards and luck", FRIENDS: "With a friend or the bot", QUIZ: "For everybody"}
 EXPLAINED = 10      # With more games than this, the lobby only shows their names.
 BOARDS = {"profit": "Most coins won", "best": "Largest wins", "won": "Most games won", "played": "Most games played",
-          "points": "Best at Trivia", "streak": "Most wins in a row", "times": "Best multipliers"}
+          "points": "Most quiz points", "streak": "Most wins in a row", "times": "Best multipliers"}
 FOR_COINS = ("profit", "best")       # Boards that only make sense with bets.
 BREAKS = {1: "1 day", 7: "7 days", 30: "30 days", 365: "1 year"}
 
@@ -132,9 +132,10 @@ class Lobby:
     async def press(self, interaction: discord.Interaction, action: str, value: str):
         member = interaction.user
         if action.startswith("go-") and action[3:] in GAMES:
-            # Everybody sees the lobby in a channel, so betting stays private there.
+            # Everybody sees the lobby in a channel, so betting stays private there. Races are more fun together.
             game = action[3:]
-            await self.service.launch(interaction, game, private=GAMES[game].kind == CASINO)
+            await self.service.launch(interaction, game, private=None if game == "horserace" else
+                                      GAMES[game].kind == CASINO)
         elif action == "mine":
             await self.show(interaction, await self.results(member))
         elif action == "top":

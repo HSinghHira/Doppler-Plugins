@@ -88,6 +88,11 @@ GAMES = {game.id: game for game in (
          "Your bet is the price of the card. Scratch the fields one by one or all at once. "
          "Three of the same symbol win.",
          "Scratch the fields one by one or all at once. Three of the same symbol win."),
+    Game("horserace", "Horse Race", CASINO, "🏇", "Six horses, one winner. Pick yours, and race together.",
+         "Everybody in the channel can choose a horse, for the same bet. The better a horse is, the less it pays. Only "
+         "the winner pays.",
+         "Everybody in the channel can choose a horse. The better a horse is, the lower its multiplier. Only the "
+         "winner counts."),
     Game("lottery", "Lottery", CASINO, "🎟️", "Everybody buys tickets, and three members share the pot.",
          "Buy tickets for the next draw. 70% of the pot go to the first prize, 20% to the second and 10% to the third. "
          "More tickets mean a better chance, but everybody wins only once.",
@@ -96,6 +101,13 @@ GAMES = {game.id: game for game in (
     Game("poker", "Poker", FRIENDS, "♠️", "Texas Hold'em for two to six, with bots if you like.",
          "Everybody gets two cards that only they can see, and five more come onto the table. The best five win "
          "the pot. The blinds double every six hands."),
+    Game("colourclash", "Colour Clash", FRIENDS, "🌈", "Get rid of your cards first, for two to six with bots.",
+         "Play a card with the same colour or the same sign as the one on top, or draw one. Some cards block the next "
+         "player, turn the direction around or make others draw. A joker fits everywhere and changes the colour. "
+         "Whoever has no cards left wins."),
+    Game("battleship", "Battleship", FRIENDS, "🚢", "Find the hidden ships of a friend or the bot.",
+         "Both have five hidden ships on 64 fields. Shoot at each other's sea in turns, and after a hit you shoot "
+         "again. Whoever sinks all ships first wins."),
     Game("tictactoe", "Tic-Tac-Toe", FRIENDS, "❌", "Three in a row wins, against a friend or the bot.",
          "Take turns. Whoever first has three in a row wins: across, down or diagonally."),
     Game("rps", "Rock Paper Scissors", FRIENDS, "✂️", "Against a friend or the bot.",
@@ -104,8 +116,14 @@ GAMES = {game.id: game for game in (
          "Drop discs in turns. Whoever first has four in a row wins: across, down or diagonally."),
     Game("hangman", "Hangman", QUIZ, "🎈", "Guess the word letter by letter, alone or together.",
          "Guess the word letter by letter. After seven mistakes, the game is over."),
+    Game("wordguess", "Word Guess", QUIZ, "🟩", "Five letters, six tries, and a new word for everybody each day.",
+         "Find the word with five letters in six tries. Green letters are in the right place, and yellow ones belong "
+         "somewhere else."),
     Game("counting", "Counting", QUIZ, "🔢", "Count up together, and get onto the podium every 100 numbers.",
          "Write the next number in the counting channel."),
+    Game("flags", "Guess the Flag", QUIZ, "🏁", "Which country has this flag? For everybody in the channel.",
+         "Everybody in the channel can answer, once per flag. Right answers give 100 points, and up to 50 more for "
+         "being fast."),
     Game("trivia", "Trivia", QUIZ, "💡", "A quiz for everybody in the channel.",
          "Everybody in the channel can answer, once per question. Right answers give 100 points, and "
          "up to 50 more for being fast."),

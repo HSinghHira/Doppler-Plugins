@@ -43,6 +43,8 @@ async def test_every_casino_game_without_coins(fun, game):
             pressed = await fun.press(robin, "place", luck.choice(("red", "dozen2", "column1")))
         elif game == "baccarat" and not session.side:
             pressed = await fun.press(robin, "side", "banker")
+        elif game == "horserace" and session.phase == "bet" and not session.ready():
+            pressed = await fun.press(robin, "horse", luck.choice("012345"))
         elif session.phase != "play" and "play" in usable:
             pressed = await fun.press(robin, "play")
         else:
@@ -239,6 +241,8 @@ async def test_servers_from_before_the_switch(fun, bets, rewards):
         for column in ("streak", "longest", "times"):
             db.execute(f"ALTER TABLE totals DROP COLUMN {column}")
         db.execute("ALTER TABLE draws DROP COLUMN free")
+        for table in ("words", "word_tries", "word_players"):
+            db.execute(f"DROP TABLE {table}")
         db.execute("PRAGMA user_version = 3")
     db.close()
     assert await registry.load("games"), registry.errors

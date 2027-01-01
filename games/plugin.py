@@ -34,7 +34,8 @@ class GamesPlugin(Plugin):
         ),
         PluginSetting(
             "prizes", SettingType.BOOL, default=False, label="Coins as prizes",
-            description="Trivia, Hangman and the Counting podium give coins. Nobody can lose any.",
+            description="Trivia, Guess the Flag, Hangman, Word Guess and the Counting podium give coins. Nobody can "
+                        "lose any.",
         ),
         # On the page, these are in the Games tab.
         *(PluginSetting(
@@ -51,8 +52,8 @@ class GamesPlugin(Plugin):
         _number("win_max", 100_000, "Most a round can pay",
                 "Protects your server's coins from a single lucky round. 0 means no limit."),
         _number("edge", 3, "Advantage of the house, in percent",
-                "In Crash, Mines, Tower and Higher or Lower. A higher number makes them a little harder. With 3, "
-                "97% of all bets go back to members in the long run."),
+                "In Crash, Mines, Tower, Higher or Lower and Horse Race. A higher number makes them a little harder. "
+                "With 3, 97% of all bets go back to members in the long run."),
         _number("wait", 2, "Seconds between two rounds", "In the games under Cards and luck."),
         PluginSetting(
             "bet_role_id", SettingType.ROLE, default=0, label="Role needed to bet",
@@ -60,23 +61,25 @@ class GamesPlugin(Plugin):
         ),
         PluginSetting(
             "stakes", SettingType.BOOL, default=False, label="Members can play each other for coins",
-            description="In Poker, Tic-Tac-Toe, Rock Paper Scissors and Connect 4. All put in the same.",
+            description="In all games under With friends. All put in the same.",
         ),
         PluginSetting(
             "private", SettingType.BOOL, default=False, label="Only the player sees games with coins",
-            description="Otherwise everybody can watch. Games started in the lobby are always private.",
+            description="Otherwise everybody can watch. Games started in the lobby are always "
+                        "private, except Horse Race.",
         ),
         PluginSetting(
             "movies", SettingType.BOOL, default=True, label="Animations",
             description="Spinning reels, falling balls, drawn numbers and cards that are turned over. "
                         "Without them, results come right away.",
         ),
-        _number("trivia_seconds", 20, "Seconds to answer a Trivia question", "Shorter once everybody has answered."),
-        _number("trivia_coins", 10, "Coins for a right Trivia answer", "0 gives none."),
-        _number("hangman_coins", 20, "Coins for a word in Hangman",
-                "For each member who found a letter of a solved word, or the word. 0 gives none."),
-        _number("trivia_day", 200, "Most coins from Trivia, Hangman and Counting in 24 hours",
-                "For each member and each of the three. 0 means no limit."),
+        _number("trivia_seconds", 20, "Seconds to answer a question",
+                "In Trivia and Guess the Flag. Shorter once everybody has answered."),
+        _number("trivia_coins", 10, "Coins for a right answer", "In Trivia and Guess the Flag. 0 gives none."),
+        _number("hangman_coins", 20, "Coins for a word",
+                "For each member who helped to solve it in Hangman or Word Guess. 0 gives none."),
+        _number("trivia_day", 200, "Most coins as prizes in 24 hours",
+                "For each member and each game. 0 means no limit."),
         PluginSetting(
             "counting_channel_id", SettingType.CHANNEL, default=0, label="Counting channel",
             description="A text channel of its own, where members count. Another one keeps the count.",
