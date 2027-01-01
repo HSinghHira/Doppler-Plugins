@@ -1,0 +1,408 @@
+<!-- Runs in a sandboxed frame. It reaches the plugin only through window.doppler. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Games</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 12px; background: #1e1f22; color: #dbdee1; font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+p { margin: 0; }
+.bar, .head, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar, .head { justify-content: space-between; }
+.bar { margin-bottom: 12px; }
+.tabs { display: flex; gap: 4px; padding: 4px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; }
+.card { background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+.head { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid #3f4147; }
+h2, label { margin: 0; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.hint { color: #a3a8b0; font-size: 12px; }
+input, select, textarea { width: 100%; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #35373c; }
+button.primary, .tabs [aria-selected=true] { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+button.primary:hover:not(:disabled) { background: #4338ca; }
+.tabs button { border-color: transparent; background: transparent; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.notice { padding: 10px 12px; margin-top: 8px; border-left: 3px solid; background: #1e1f22; border-radius: 4px; overflow-wrap: anywhere; }
+.notice.error { border-color: #f87171; }
+.notice.warning { border-color: #fbbf24; }
+.notice.good { border-color: #4ade80; }
+.setting + .setting { margin-top: 16px; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; cursor: pointer; }
+input[type=number] { max-width: 160px; }
+.setting label { display: block; margin-bottom: 4px; }
+.setting label.check { display: flex; }
+#settings-actions { margin-top: 16px; }
+#settings-offline { margin-bottom: 16px; }
+#message { position: sticky; bottom: 8px; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; font-weight: 600; text-align: center; }
+#message.error { border-color: #f87171; color: #fca5a5; }
+#message.success { border-color: #4ade80; color: #86efac; }
+#message.warning { border-color: #fbbf24; color: #fcd34d; }
+.status { margin-bottom: 12px; }
+.status b { color: #fff; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.tile { display: flex; gap: 10px; align-items: center; padding: 8px 10px; background: #1e1f22; border: 1px solid #3f4147; border-radius: 6px; color: #fff; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; cursor: pointer; }
+.tile:hover { background: #35373c; }
+.tile .name { flex: 1; min-width: 0; }
+.tile small { display: block; color: #a3a8b0; font-weight: 400; }
+.tile.off .logo { filter: grayscale(1); opacity: .5; }
+.logo { flex: none; width: 28px; height: 28px; border-radius: 6px; }
+.store { display: flex; gap: 8px; align-items: center; margin: 16px 0 6px; color: #fff; font-size: 15px; font-weight: 700; }
+.store:first-child { margin-top: 0; }
+.store .logo { width: 24px; height: 24px; }
+.game { padding: 8px 10px; border-radius: 6px; overflow-wrap: anywhere; }
+.game:hover { background: #35373c; }
+.game b { color: #fff; font-size: 14px; }
+.game s { color: #a3a8b0; margin-left: 6px; }
+.game small { display: block; color: #a3a8b0; font-size: 12px; }
+.tag { display: inline-block; margin-left: 6px; padding: 0 6px; background: #3f4147; border-radius: 4px; color: #dbdee1; font-size: 11px; font-weight: 600; }
+.tag.new { background: #166534; color: #fff; }
+.zone { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="tabs" role="tablist" aria-label="Free Games sections">
+    <button type="button" role="tab" id="tab-today" aria-controls="view-today" aria-selected="true">Free today</button>
+    <button type="button" role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1">Settings</button>
+  </div>
+  <button type="button" id="refresh">Refresh</button>
+</div>
+
+<div id="view-today" role="tabpanel" aria-labelledby="tab-today">
+  <p id="today-state" class="card">Looking for free games…</p>
+  <div id="overview" hidden>
+    <div id="trouble"></div>
+    <div class="card">
+      <div class="head"><h2>Daily message</h2><span id="last" class="hint"></span></div>
+      <p id="schedule" class="status"></p>
+      <div class="actions"><button type="button" id="post" class="primary">Post now</button>
+        <span class="hint">Posts today's list right away, without notifying anybody.</span></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Stores</h2><span id="chosen" class="hint"></span></div>
+      <div class="tiles" id="stores"></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Free right now</h2><span id="checked" class="hint"></span></div>
+      <div id="games"></div>
+      <p class="hint" style="margin-top: 12px">Epic Games and Steam are asked directly. The other stores come from GamerPower: https://www.gamerpower.com</p>
+    </div>
+  </div>
+</div>
+
+<div id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+  <p id="settings-state" class="card">Loading…</p>
+  <div class="card" id="settings-form" hidden>
+    <p id="settings-offline" class="hint" hidden>The bot is not connected to Discord, so channels and roles cannot be changed right now.</p>
+    <div id="settings-fields"></div>
+    <div class="actions" id="settings-actions">
+      <button type="button" id="settings-save" class="primary" data-off="1">Save settings</button>
+      <span id="settings-status" class="hint" role="status"></span>
+    </div>
+  </div>
+</div>
+
+<p id="message" role="status" aria-live="polite" hidden></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let busy = false;
+let view = 'today';
+let data = null;          // the server's last answer
+let logos = {};           // pictures of the stores, which never change
+let settings = [];        // the settings as the server last described them
+let savedSettings = {};   // their saved values, to spot unsaved changes
+
+// ------------------------------------------------------------------ helpers
+
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name === 'text') node.textContent = value;
+    else if (name === 'on') for (const [event, handler] of Object.entries(value)) node.addEventListener(event, handler);
+    else if (name in node) node[name] = value;
+    else node.setAttribute(name, value);
+  }
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+
+function button(text, handler, className = '') {
+  return el('button', { type: 'button', text, className, on: { click: handler } });
+}
+
+let messageTimer;
+function say(text, kind = 'success') {
+  clearTimeout(messageTimer);
+  $('message').hidden = !text;
+  $('message').textContent = text;
+  $('message').className = kind;
+  if (kind === 'success') messageTimer = setTimeout(() => { $('message').hidden = true; }, 6000);
+}
+
+// Buttons whose state depends on something other than a running request.
+function updateControls() {
+  document.querySelectorAll('button, select, input, textarea').forEach((control) => {
+    control.disabled = busy || control.dataset.off === '1';
+  });
+}
+
+function setOff(control, off) {
+  control.dataset.off = off ? '1' : '';
+  updateControls();
+}
+
+// One request at a time, with the controls off until it finishes.
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  const focused = document.activeElement;
+  updateControls();
+  try {
+    await task();
+  } catch (error) {
+    say(error.message, 'error');
+  } finally {
+    busy = false;
+    updateControls();
+    // A disabled button loses focus, which would strand keyboard users.
+    if (focused !== document.body && focused?.isConnected && document.activeElement === document.body) focused.focus();
+  }
+}
+
+// -------------------------------------------------------------------- today
+
+const shopOf = (id) => data.stores.find((store) => store.id === id);
+const clock = (seconds, options) => new Date(seconds * 1000).toLocaleString([], options);
+const moment = (seconds) => clock(seconds, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const logo = (id) => (logos[id] ? el('img', { className: 'logo', src: logos[id], alt: '' }) : null);
+
+async function loadToday(path = '/overview', method = 'GET') {
+  try {
+    if (!Object.keys(logos).length) ({ logos } = await doppler.call('GET', '/logos'));
+    data = await doppler.call(method, path);
+  } catch (error) {
+    data = null;
+    $('overview').hidden = true;
+    $('today-state').hidden = false;
+    $('today-state').textContent = 'The free games could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  drawToday();
+}
+
+function drawToday() {
+  $('today-state').hidden = true;
+  $('overview').hidden = false;
+  const notes = [...(data.connected ? [] : ['The bot is not connected to Discord yet. Use Refresh in a moment.']), ...data.trouble,
+    ...data.errors.map((text) => `Some games may be missing: ${text}`)];
+  $('trouble').replaceChildren(...notes.map((text) => el('p', { className: 'notice warning', style: 'margin: 0 0 12px', text })));
+  $('last').textContent = data.posted_at ? `Last posted ${moment(data.posted_at)}` : 'Nothing posted yet';
+  if (data.next_at && data.channel) {
+    const when = data.retrying ? 'Trying again within a few minutes' : `Next on ${moment(data.next_at)}`;
+    $('schedule').replaceChildren(el('b', { text: when }), `${data.retrying ? '' : ' your time'} in #${data.channel}.`);
+  } else $('schedule').textContent = 'Not planned yet.';
+  const on = data.stores.filter((store) => store.enabled).length;
+  $('chosen').textContent = `${on} of ${data.stores.length} on`;
+  $('stores').replaceChildren(...data.stores.map(tile));
+  $('checked').textContent = data.checked_at ? `Checked ${clock(data.checked_at, { hour: '2-digit', minute: '2-digit' })}` : '';
+  drawGames();
+  setOff($('post'), !data.connected || !data.channel || !data.games.length);
+}
+
+function tile(store) {
+  const box = el('input', { type: 'checkbox', id: `store-${store.id}`, checked: store.enabled, on: { change: () => turn(store, box.checked) } });
+  const count = store.count === 1 ? '1 free now' : store.count ? `${store.count} free now` : 'Nothing right now';
+  return el('label', { className: `tile${store.enabled ? '' : ' off'}`, htmlFor: box.id },
+    logo(store.id), el('span', { className: 'name' }, store.name, el('small', { text: count })), box);
+}
+
+function drawGames() {
+  const nodes = [];
+  let last = '';
+  for (const game of data.games) {
+    if (game.store !== last) nodes.push(el('div', { className: 'store' }, logo(game.store), shopOf(game.store).name));
+    last = game.store;
+    const about = [game.where, game.ends ? `Ends ${moment(game.ends)}` : 'No end date given'].filter(Boolean).join(' · ');
+    nodes.push(el('div', { className: 'game' }, el('b', { text: game.title }), game.worth ? el('s', { text: game.worth }) : null,
+      game.new ? el('span', { className: 'tag new', text: 'New' }) : null,
+      game.extra ? el('span', { className: 'tag', text: 'DLC or item' }) : null,
+      game.key ? el('span', { className: 'tag', text: 'Key' }) : null,
+      el('small', { text: about }), el('small', { text: game.url })));
+  }
+  $('games').replaceChildren(...(nodes.length ? nodes
+    : [el('p', { className: 'hint', text: 'No games are free in the chosen stores right now.' })]));
+}
+
+function turn(store, enabled) {
+  run(async () => {
+    try {
+      data = await doppler.call('POST', '/stores', { store: store.id, enabled });
+    } finally {
+      // Also puts the tick back if saving failed.
+      drawToday();
+      $(`store-${store.id}`).focus();
+    }
+    say(`${store.name} is ${enabled ? 'on' : 'off'}.`);
+  }).then(() => $(`store-${store.id}`)?.focus());
+}
+
+$('post').addEventListener('click', () => {
+  if (!confirm(`Post today's free games in #${data.channel} now?`)) return;
+  run(async () => {
+    const { channel } = await doppler.call('POST', '/post');
+    await loadToday();
+    say(`Posted in #${channel}.`);
+  });
+});
+
+// ----------------------------------------------------------------- settings
+
+function settingValue(field) {
+  const control = $(`setting-${field.key}`);
+  if (field.type === 'bool') return control.checked;
+  if (field.type === 'int') return control.value === '' ? null : Number(control.value);
+  return control.value;
+}
+
+// Only what was changed is sent, so a deleted channel does not get in the way of the rest.
+function changedSettings() {
+  return Object.fromEntries(settings.map((field) => [field.key, settingValue(field)])
+    .filter(([key, value]) => value !== savedSettings[key]));
+}
+
+const settingsDirty = () => Object.keys(changedSettings()).length > 0;
+
+function settingChoices(field) {
+  const options = field.choices.map((choice) => [choice.group || '', el('option', { value: choice.value, text: choice.label })]);
+  const nodes = [];
+  for (const [group, option] of options) {
+    const last = nodes.at(-1);
+    if (!group) nodes.push(option);
+    else if (last?.label === group && last.tagName === 'OPTGROUP') last.append(option);
+    else nodes.push(el('optgroup', { label: group }, option));
+  }
+  return nodes;
+}
+
+function drawSetting(field, connected) {
+  const id = `setting-${field.key}`;
+  const hint = el('p', { className: 'hint', id: `${id}-hint`, text: field.description });
+  const options = { id, 'aria-describedby': hint.id };
+  if (field.type === 'bool') {
+    const box = el('input', { ...options, type: 'checkbox', checked: field.value });
+    return el('div', { className: 'setting' }, el('label', { className: 'check' }, box, field.label), hint);
+  }
+  let control;
+  if (field.choices) {
+    control = el('select', options, ...settingChoices(field));
+    control.dataset.off = !connected && field.type !== 'select' ? '1' : '';
+  } else if (field.type === 'text') {
+    control = el('textarea', options);
+  } else {
+    control = el('input', { ...options, autocomplete: 'off', type: field.type === 'int' ? 'number' : 'text' });
+    if (field.type === 'int') for (const limit of ['min', 'max']) if (field[limit] !== null) control[limit] = field[limit];
+  }
+  control.value = field.value;
+  return el('div', { className: 'setting' }, el('label', { htmlFor: id, text: field.label }), control, hint,
+    field.key === 'timezone' ? ownZone(control) : null);
+}
+
+// Most people do not know how their time zone is written.
+function ownZone(control) {
+  const mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (!mine || mine === control.value) return null;
+  return el('div', { className: 'zone' }, button(`Use ${mine}`, () => { control.value = mine; drawSettingsStatus(); }));
+}
+
+function drawSettingsStatus() {
+  const dirty = settingsDirty();
+  $('settings-status').textContent = dirty ? 'Unsaved changes' : '';
+  setOff($('settings-save'), !dirty);
+}
+
+function useSettings(data) {
+  settings = data.fields;
+  $('settings-fields').replaceChildren(...settings.map((field) => drawSetting(field, data.connected)));
+  savedSettings = Object.fromEntries(settings.map((field) => [field.key, settingValue(field)]));
+  $('settings-offline').hidden = data.connected;
+  drawSettingsStatus();
+}
+
+async function loadSettings() {
+  let data;
+  try {
+    data = await doppler.call('GET', '/settings');
+  } catch (error) {
+    settings = [];
+    $('settings-form').hidden = true;
+    $('settings-state').hidden = false;
+    $('settings-state').textContent = 'The settings could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  $('settings-state').hidden = true;
+  $('settings-form').hidden = false;
+  useSettings(data);
+}
+
+function saveSettings() {
+  const values = changedSettings();
+  if (busy || !Object.keys(values).length) return;
+  run(async () => {
+    const data = await doppler.call('PUT', '/settings', { values });
+    useSettings(data);
+    say('Settings saved.');
+  });
+}
+
+$('settings-fields').addEventListener('input', drawSettingsStatus);
+$('settings-fields').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing && event.target.tagName === 'INPUT') saveSettings();
+});
+$('settings-save').addEventListener('click', saveSettings);
+
+// --------------------------------------------------------------------- page
+
+const LOADERS = { today: () => loadToday(), settings: loadSettings };
+const DIRTY = { today: () => false, settings: settingsDirty };
+
+const load = (name) => run(LOADERS[name]);
+
+function show(name) {
+  if (busy) return undefined;
+  view = name;
+  for (const other of Object.keys(LOADERS)) {
+    const selected = other === name;
+    $(`view-${other}`).hidden = !selected;
+    $(`tab-${other}`).setAttribute('aria-selected', String(selected));
+    $(`tab-${other}`).tabIndex = selected ? 0 : -1;
+  }
+  say('');
+  // Unsaved edits must stay.
+  return DIRTY[name]() ? undefined : load(name);
+}
+
+for (const name of Object.keys(LOADERS)) $(`tab-${name}`).addEventListener('click', () => show(name));
+document.querySelector('.tabs').addEventListener('keydown', (event) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!step || busy) return;
+  const names = Object.keys(LOADERS);
+  const name = names[(names.indexOf(view) + step + names.length) % names.length];
+  $(`tab-${name}`).focus();
+  show(name);
+});
+$('refresh').addEventListener('click', () => {
+  if (DIRTY[view]() && !confirm('Discard your unsaved changes?')) return;
+  say('');
+  if (view === 'today') run(() => loadToday('/check', 'POST'));
+  else load(view);
+});
+load('today');
+</script>
+</body>
+</html>

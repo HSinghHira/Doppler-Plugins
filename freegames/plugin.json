@@ -1,0 +1,18 @@
+{
+  "id": "freegames",
+  "name": "Free Games Alert",
+  "version": "1.0.0",
+  "api_version": "2.1",
+  "description": "Posts one message a day with the games that are free to keep on Epic Games, Steam, GOG, itch.io, PlayStation, Xbox and more, with the logo of each store.",
+  "author": "Hira",
+  "icon": "🎁",
+  "entrypoint": "plugin.py",
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "Free Games",
+    "entry": "page.html",
+    "icon": "🎁"
+  }
+}
