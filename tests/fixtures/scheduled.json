@@ -1,0 +1,431 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "server": "The Tavern",
+      "members": 1284,
+      "zone": "Europe/Berlin",
+      "soon": "2027-01-01T06:00",
+      "messages": [
+        {
+          "id": "1",
+          "spec": {
+            "channel_id": "1234567890123456702",
+            "mention": "1234567890123456802",
+            "style": "card",
+            "text": "Game night starts at **20:00** in the voice channels. Bring snacks!",
+            "title": "🎮 Game night tonight",
+            "colour": "#22c55e",
+            "image": "https://example.com/night.png",
+            "replace": true,
+            "quiet": false,
+            "silent": false,
+            "publish": false,
+            "name": "Weekly game night",
+            "schedule": {
+              "start": "2027-01-01",
+              "time": "18:00",
+              "repeat": "weeks",
+              "every": 1,
+              "weekdays": [
+                4
+              ],
+              "monthly": "day",
+              "until": ""
+            }
+          },
+          "enabled": true,
+          "status": "on",
+          "summary": "Every week on Friday at 18:00",
+          "next_at": 1798822800,
+          "last_at": 1798218000,
+          "times": 12,
+          "retrying": false,
+          "channel": "events",
+          "problem": null
+        },
+        {
+          "id": "2",
+          "spec": {
+            "channel_id": "1234567890123456703",
+            "mention": "none",
+            "style": "text",
+            "text": "Please keep {server} friendly. The rules are in #rules.",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "replace": false,
+            "quiet": true,
+            "silent": true,
+            "publish": false,
+            "name": "Chat rules reminder",
+            "schedule": {
+              "start": "2026-12-01",
+              "time": "09:00",
+              "repeat": "hours",
+              "every": 6,
+              "weekdays": [],
+              "monthly": "day",
+              "until": ""
+            }
+          },
+          "enabled": true,
+          "status": "on",
+          "summary": "Every 6 hours",
+          "next_at": 1798790400,
+          "last_at": 1798768800,
+          "times": 97,
+          "retrying": false,
+          "channel": "general",
+          "problem": null
+        },
+        {
+          "id": "3",
+          "spec": {
+            "channel_id": "1234567890123456701",
+            "mention": "everyone",
+            "style": "text",
+            "text": "The giveaway of the month is open until Sunday. We are {members} members now!",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "replace": false,
+            "quiet": false,
+            "silent": false,
+            "publish": true,
+            "name": "Monthly giveaway",
+            "schedule": {
+              "start": "2026-09-04",
+              "time": "17:30",
+              "repeat": "months",
+              "every": 1,
+              "weekdays": [],
+              "monthly": "weekday",
+              "until": ""
+            }
+          },
+          "enabled": true,
+          "status": "on",
+          "summary": "Every month on the first Friday at 17:30",
+          "next_at": 1798821000,
+          "last_at": 1796401800,
+          "times": 4,
+          "retrying": false,
+          "channel": "announcements",
+          "problem": null
+        },
+        {
+          "id": "4",
+          "spec": {
+            "channel_id": "1234567890123456701",
+            "mention": "none",
+            "style": "text",
+            "text": "Happy birthday, {server}! 🎂",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "replace": false,
+            "quiet": false,
+            "silent": false,
+            "publish": false,
+            "name": "Server birthday",
+            "schedule": {
+              "start": "2027-05-14",
+              "time": "12:00",
+              "repeat": "years",
+              "every": 1,
+              "weekdays": [],
+              "monthly": "day",
+              "until": ""
+            }
+          },
+          "enabled": true,
+          "status": "on",
+          "summary": "Every year on 14 May at 12:00",
+          "next_at": 1810288800,
+          "last_at": null,
+          "times": 0,
+          "retrying": false,
+          "channel": "announcements",
+          "problem": null
+        },
+        {
+          "id": "5",
+          "spec": {
+            "channel_id": "1234567890123456704",
+            "mention": "none",
+            "style": "text",
+            "text": "The staff meeting is in one hour.",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "replace": false,
+            "quiet": false,
+            "silent": false,
+            "publish": false,
+            "name": "Staff meeting",
+            "schedule": {
+              "start": "2026-11-02",
+              "time": "19:00",
+              "repeat": "weeks",
+              "every": 2,
+              "weekdays": [
+                0
+              ],
+              "monthly": "day",
+              "until": ""
+            }
+          },
+          "enabled": true,
+          "status": "on",
+          "summary": "Every 2 weeks on Monday at 19:00",
+          "next_at": 1799690400,
+          "last_at": 1798480800,
+          "times": 5,
+          "retrying": false,
+          "channel": "staff",
+          "problem": "The bot needs Send Messages in #staff."
+        },
+        {
+          "id": "6",
+          "spec": {
+            "channel_id": "1234567890123456703",
+            "mention": "none",
+            "style": "text",
+            "text": "We are back on Monday.",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "replace": false,
+            "quiet": false,
+            "silent": false,
+            "publish": false,
+            "name": "Summer break <img src=x onerror=alert(1)>",
+            "schedule": {
+              "start": "2026-07-01",
+              "time": "10:00",
+              "repeat": "days",
+              "every": 1,
+              "weekdays": [],
+              "monthly": "day",
+              "until": ""
+            }
+          },
+          "enabled": false,
+          "status": "paused",
+          "summary": "Every day at 10:00",
+          "next_at": null,
+          "last_at": 1786694400,
+          "times": 45,
+          "retrying": false,
+          "channel": "general",
+          "problem": null
+        },
+        {
+          "id": "7",
+          "spec": {
+            "channel_id": "1234567890123456701",
+            "mention": "none",
+            "style": "text",
+            "text": "Happy New Year! 🎉",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "replace": false,
+            "quiet": false,
+            "silent": false,
+            "publish": false,
+            "name": "New Year",
+            "schedule": {
+              "start": "2027-01-01",
+              "time": "00:00",
+              "repeat": "once",
+              "every": 1,
+              "weekdays": [],
+              "monthly": "day",
+              "until": ""
+            }
+          },
+          "enabled": false,
+          "status": "finished",
+          "summary": "Once, on 1 January 2027 at 00:00",
+          "next_at": null,
+          "last_at": 1798758000,
+          "times": 1,
+          "retrying": false,
+          "channel": "announcements",
+          "problem": null
+        }
+      ],
+      "limits": {
+        "messages": 100,
+        "name": 80,
+        "title": 256,
+        "address": 500,
+        "text": {
+          "text": 1900,
+          "card": 4000
+        },
+        "every": {
+          "minutes": 1440,
+          "hours": 720,
+          "days": 365,
+          "weeks": 52,
+          "months": 24,
+          "years": 10
+        }
+      }
+    },
+    "GET /options": {
+      "channels": [
+        {
+          "id": "1234567890123456701",
+          "name": "announcements",
+          "category": "Info",
+          "missing": [],
+          "news": true
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "events",
+          "category": "Info",
+          "missing": [],
+          "news": false
+        },
+        {
+          "id": "1234567890123456703",
+          "name": "general",
+          "category": "Chat",
+          "missing": [],
+          "news": false
+        },
+        {
+          "id": "1234567890123456704",
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "category": "Staff",
+          "missing": [
+            "Send Messages"
+          ],
+          "news": false
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456802",
+          "name": "Events",
+          "mentionable": true
+        },
+        {
+          "id": "1234567890123456801",
+          "name": "Gamers",
+          "mentionable": false
+        }
+      ],
+      "everyone": true
+    },
+    "POST /preview": {
+      "summary": "Every week on Friday at 18:00",
+      "times": [
+        1798822800,
+        1799427600,
+        1800032400,
+        1800637200,
+        1801242000
+      ]
+    },
+    "POST /messages/save": {
+      "id": "1",
+      "name": "Weekly game night",
+      "next_at": 1798822800
+    },
+    "POST /messages/turn": {
+      "name": "Weekly game night",
+      "next_at": null
+    },
+    "POST /messages/skip": {
+      "name": "Weekly game night",
+      "next_at": 1799427600
+    },
+    "POST /messages/post": {
+      "channel": "events"
+    },
+    "POST /messages/delete": {
+      "name": "Weekly game night"
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "timezone",
+          "type": "string",
+          "label": "Time zone",
+          "description": "Such as Europe/Berlin or America/New_York. All times of this plugin are in this time zone, so changing it moves every message.",
+          "value": "Europe/Berlin"
+        },
+        {
+          "key": "late_hours",
+          "type": "int",
+          "label": "Post late for up to (hours)",
+          "description": "If the bot was offline or could not post at the right time, it still posts within this many hours, and skips the message after that. With 0 it waits no longer than 10 minutes.",
+          "min": 0,
+          "max": 72,
+          "value": 6
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "timezone",
+          "type": "string",
+          "label": "Time zone",
+          "description": "Such as Europe/Berlin or America/New_York. All times of this plugin are in this time zone, so changing it moves every message.",
+          "value": "Europe/Berlin"
+        },
+        {
+          "key": "late_hours",
+          "type": "int",
+          "label": "Post late for up to (hours)",
+          "description": "If the bot was offline or could not post at the right time, it still posts within this many hours, and skips the message after that. With 0 it waits no longer than 10 minutes.",
+          "min": 0,
+          "max": 72,
+          "value": 6
+        }
+      ]
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "server": "The Tavern",
+      "members": 1284,
+      "zone": "UTC",
+      "soon": "2027-01-01T06:00",
+      "messages": [],
+      "limits": {
+        "messages": 100,
+        "name": 80,
+        "title": 256,
+        "address": 500,
+        "text": {
+          "text": 1900,
+          "card": 4000
+        },
+        "every": {
+          "minutes": 1440,
+          "hours": 720,
+          "days": 365,
+          "weeks": 52,
+          "months": 24,
+          "years": 10
+        }
+      }
+    }
+  }
+}

@@ -89,7 +89,7 @@ class Message:
         self.author = channel.guild.me
         self.created_at = discord.utils.utcnow()
         self.attachments, self.stickers = [], []
-        self.pinned = False
+        self.pinned = self.published = self.silent = False
 
     @property
     def embeds(self):
@@ -105,6 +105,11 @@ class Message:
     async def pin(self):
         self.pinned = True
 
+    async def publish(self):
+        if self.channel.send_error:
+            raise self.channel.send_error
+        self.published = True
+
 
 def _labels(view):
     """Labels of the buttons, or of the entries of a menu."""
@@ -113,12 +118,13 @@ def _labels(view):
 
 
 class _Sends:
-    async def send(self, content=None, *, embed=None, view=None, allowed_mentions=None, file=None):
+    async def send(self, content=None, *, embed=None, view=None, allowed_mentions=None, file=None, silent=False):
         # Give simultaneous actions a chance to interleave, as real requests do.
         await asyncio.sleep(0)
         if self.send_error:
             raise self.send_error
         message = Message(self, content, embed, view, allowed_mentions, file)
+        message.silent = silent
         if view and not view.is_finished():
             self.guild.bot._connection.store_view(view, message.id)
         self.messages.append(message)
@@ -159,6 +165,7 @@ class CategoryChannel(discord.CategoryChannel):
 
 class TextChannel(_Sends, discord.TextChannel):
     category = None
+    _type = discord.ChannelType.text.value
     overwrites = property(lambda self: {who: discord.PermissionOverwrite.from_pair(*overwrite.pair())
                                         for who, overwrite in self.permissions.items()})
 
