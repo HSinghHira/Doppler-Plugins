@@ -50,6 +50,7 @@ PAGES = {
     "giveaways": ("text=Discord Nitro for a year",),
     "events": ("text=Weekly game night",),
     "economy": ("#tab-shop",),
+    "reminders": (),
 }
 WITHOUT_PAGE = ("autorole", "serverlog")
 

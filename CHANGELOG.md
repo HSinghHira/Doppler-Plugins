@@ -2,6 +2,19 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Reminders
+
+### 1.0.0
+
+- `/remind` reminds members of something at a time they write in their own words, such as `20m`, `tomorrow 9:00` or `24 dec 6pm`. Discord shows how the bot understands it while they type.
+- In a direct message or in a channel, once or repeating.
+- Buttons under each reminder to get it again later, to finish it and to stop it from repeating.
+- **Remind me about this** in the menu of a message, with a link back to it.
+- `/reminders` to list, change and delete your own, and to set your time zone.
+- A channel for members who do not accept direct messages. Only they can open the reminder there.
+- Reminders in channels follow the member's own permissions and the filters of the Moderation plugin.
+- Dashboard page with everything that is waiting, the settings, **Auto Setup** and a permission check. Private reminders are shown without their text.
+
 ## Events
 
 ### 1.1.0

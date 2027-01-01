@@ -69,6 +69,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/scheduled.png"><img src="docs/screenshots/scheduled.png" width="440" alt="Scheduled Messages preview"></a></td>
 </tr>
 <tr>
+<td><h3>🔔 Reminders</h3><hr>Members ask the bot to remind them of something, in their own words: "20m", "tomorrow 9:00" or "friday 18:00". Once or repeating, in a direct message or in a channel, with buttons to put it off.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-reminders"><b>Set up Reminders →</b></a></td>
+<td><a href="docs/screenshots/reminders.png"><img src="docs/screenshots/reminders.png" width="440" alt="Reminders preview"></a></td>
+</tr>
+<tr>
 <td><h3>📌 Sticky Message</h3><hr>Keeps a message at the bottom of a channel, however much members write. One for each channel, as a normal message or a card with a picture.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-sticky-message"><b>Set up Sticky Message →</b></a></td>
 <td><a href="docs/screenshots/sticky.png"><img src="docs/screenshots/sticky.png" width="440" alt="Sticky Message preview"></a></td>
 </tr>
@@ -174,6 +178,7 @@ Auto Role and Server Log have no page. Run `/autorole setup` or `/serverlog setu
 | Custom Commands | #command-log and a Staff role | An introduction |
 | Giveaways | #giveaways and a role to notify | An introduction |
 | Events | #events and a role to notify | An introduction |
+| Reminders | #reminders, for members who do not accept direct messages | An introduction |
 | Suggestions | #suggestions and a Staff role | The button to send ideas |
 | GitHub Issues Writer | #report-a-bug, #report-review and a Staff role | The button to report. You then connect GitHub. |
 | Free Games Alert | #free-games and a role to notify | Today's free games |
@@ -808,6 +813,41 @@ All commands need Manage Server.
 - There can be 100 messages.
 
 Scheduled Messages stores the messages you plan and where it posted each of them last. It stores nothing about members.
+
+## Set up Reminders
+
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
+
+1. Members can use `/remind` right away. Nothing has to be set up for reminders in direct messages.
+2. On the **Reminders** page, open **Settings** and enter your **time zone**, such as `Europe/Berlin`. It counts for members who have not chosen their own.
+3. Choose a **channel for members without direct messages**, if you like. The bot needs View Channel, Send Messages and Embed Links there. It mentions the member without saying what the reminder is, and only they can open it with a button. Without a channel, members who do not accept direct messages from your server miss their reminders, and see that in `/reminders list`.
+
+| Command | Who can use it |
+|---|---|
+| `/remind` | Everyone. Asks when and what, and if you like how often and where. |
+| `/reminders list`, `change`, `delete`, `clear` | Everyone, for their own reminders |
+| `/reminders timezone` | Everyone. Sets their own time zone. |
+| **Apps > Remind me about this**, in the menu of a message | Everyone. The reminder has a link to the message. |
+
+**When** is written the way people say it. While typing, Discord shows how the bot understands it.
+
+- From now: `20m`, `in 2 hours`, `1h30m`, `in 3 days`, `in 2 weeks at 9:00`
+- A time: `18:00`, `6pm`, `tonight`, `tomorrow 9:00`, `tomorrow evening`, `friday 18:00`, `next week`
+- A date: `24 dec`, `dec 24 6pm`, `2027-12-24 18:00`, `24.12.2027`. A day without a time means 9:00. Dates with slashes are refused, because they mean different days in different countries.
+
+Reminders can be up to five years away, and repeat every day, from Monday to Friday, every week, 2 weeks, month or year. They keep their time on the clock when the clocks change.
+
+Under each reminder are buttons to get it again in 10 minutes, in an hour or tomorrow, to finish it, and to stop one that repeats. Only the member it belongs to can use them.
+
+**In channels:** with **where**, members can be reminded in the channel they are in. They must be allowed to write there, both when they ask and when it is due. Otherwise it arrives as a direct message. Nobody else is notified, whatever the text says, and while the [Moderation](#set-up-moderation) plugin is running, its filters apply to the text. You can turn these reminders off in the settings.
+
+- If the bot was offline, reminders arrive late and say so. Of one that repeats, only the last missed one is sent.
+- If Discord does not take a reminder, the bot tries again every 5 minutes for a day.
+- Each member can have 25 waiting reminders, which you can change.
+
+The page lists everything that is waiting and can delete it. It shows the text of reminders in channels only. Those in direct messages are marked as private, but are in the bot's database, which whoever runs the bot can read.
+
+Reminders stores the text, the time and the member's ID, and the time zones that members chose. A reminder is deleted when its member presses **Done**, or 30 days after it was sent. Those of members who left are deleted when they are due.
 
 ## Set up Sticky Message
 
