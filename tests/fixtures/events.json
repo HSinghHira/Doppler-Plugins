@@ -1,0 +1,729 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "events": [
+        {
+          "spec": {
+            "title": "Weekly game night",
+            "text": "We play **Among Us** and whatever you like after that. New players are welcome!",
+            "place": "",
+            "image": "",
+            "colour": "#22c55e",
+            "channel_id": "1234567890123456701",
+            "mention": "1234567890123456801",
+            "voice_id": "1234567890123456751",
+            "length": 150,
+            "places": 10,
+            "waitlist": true,
+            "repeat": 7,
+            "reminders": [
+              1440,
+              60,
+              0
+            ],
+            "closes": 0,
+            "roles": []
+          },
+          "status": "open",
+          "created_at": 1799344800,
+          "starts_at": 1800122400,
+          "closed_at": null,
+          "id": "1",
+          "phase": "open",
+          "ends_at": 1800131400,
+          "going": 10,
+          "waiting": 3,
+          "host": "Alex",
+          "channel": "events",
+          "posted": true,
+          "problem": null
+        },
+        {
+          "spec": {
+            "title": "Movie evening <img src=x onerror=alert(1)>",
+            "text": "",
+            "place": "watch.example.com/room",
+            "image": "https://example.com/movie.png",
+            "colour": "#5865f2",
+            "channel_id": "1234567890123456701",
+            "mention": "none",
+            "voice_id": "",
+            "length": 180,
+            "places": 0,
+            "waitlist": true,
+            "repeat": 0,
+            "reminders": [
+              1440,
+              60
+            ],
+            "closes": 60,
+            "roles": [
+              "1234567890123456801",
+              "1234567890123456802"
+            ]
+          },
+          "status": "open",
+          "created_at": 1799344800,
+          "starts_at": 1800295200,
+          "closed_at": null,
+          "id": "2",
+          "phase": "open",
+          "ends_at": 1800306000,
+          "going": 24,
+          "waiting": 0,
+          "host": "Dashboard",
+          "channel": "events",
+          "posted": true,
+          "problem": null
+        },
+        {
+          "spec": {
+            "title": "Drawing contest",
+            "text": "",
+            "place": "",
+            "image": "",
+            "colour": "#5865f2",
+            "channel_id": "1234567890123456701",
+            "mention": "none",
+            "voice_id": "",
+            "length": 1440,
+            "places": 20,
+            "waitlist": false,
+            "repeat": 0,
+            "reminders": [
+              1440,
+              60
+            ],
+            "closes": 0,
+            "roles": []
+          },
+          "status": "open",
+          "created_at": 1799344800,
+          "starts_at": 1800554400,
+          "closed_at": null,
+          "id": "3",
+          "phase": "open",
+          "ends_at": 1800640800,
+          "going": 6,
+          "waiting": 0,
+          "host": "Alex",
+          "channel": "events",
+          "posted": false,
+          "problem": "The message was deleted in Discord, so nobody can sign up. Post it again, or cancel the event."
+        },
+        {
+          "spec": {
+            "title": "New year's party",
+            "text": "Thanks for coming!",
+            "place": "",
+            "image": "",
+            "colour": "#5865f2",
+            "channel_id": "1234567890123456701",
+            "mention": "none",
+            "voice_id": "1234567890123456751",
+            "length": 120,
+            "places": 0,
+            "waitlist": true,
+            "repeat": 0,
+            "reminders": [
+              1440,
+              60
+            ],
+            "closes": 0,
+            "roles": []
+          },
+          "status": "ended",
+          "created_at": 1799344800,
+          "starts_at": 1798826400,
+          "closed_at": 1798833600,
+          "id": "4",
+          "phase": "ended",
+          "ends_at": 1798833600,
+          "going": 41,
+          "waiting": 0,
+          "host": "Alex",
+          "channel": "events",
+          "posted": true,
+          "problem": null
+        },
+        {
+          "spec": {
+            "title": "Chess tournament",
+            "text": "",
+            "place": "",
+            "image": "",
+            "colour": "#5865f2",
+            "channel_id": "1234567890123456701",
+            "mention": "none",
+            "voice_id": "",
+            "length": 120,
+            "places": 16,
+            "waitlist": true,
+            "repeat": 0,
+            "reminders": [
+              1440,
+              60
+            ],
+            "closes": 0,
+            "roles": []
+          },
+          "status": "cancelled",
+          "created_at": 1799344800,
+          "starts_at": 1799258400,
+          "closed_at": 1799085600,
+          "id": "5",
+          "phase": "cancelled",
+          "ends_at": 1799265600,
+          "going": 4,
+          "waiting": 0,
+          "host": "Alex",
+          "channel": "events",
+          "posted": true,
+          "problem": null
+        }
+      ],
+      "limits": {
+        "title": 200,
+        "text": 1500,
+        "place": 200,
+        "address": 500,
+        "roles": 10,
+        "reminders": 5,
+        "places": 1000,
+        "length": 20160,
+        "closes": 20160,
+        "open": 50
+      },
+      "hold_up": null,
+      "private": false,
+      "repeats": [
+        {
+          "days": 1,
+          "name": "Every day"
+        },
+        {
+          "days": 7,
+          "name": "Every week"
+        },
+        {
+          "days": 14,
+          "name": "Every 2 weeks"
+        },
+        {
+          "days": 28,
+          "name": "Every 4 weeks"
+        }
+      ],
+      "zone": "Europe/Berlin",
+      "zone_problem": null
+    },
+    "GET /options": {
+      "channels": [
+        {
+          "id": "1234567890123456701",
+          "name": "events",
+          "category": "Info",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "general",
+          "category": "Chat",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456704",
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "category": "Staff",
+          "missing": [
+            "Send Messages"
+          ]
+        }
+      ],
+      "voice": [
+        {
+          "id": "1234567890123456751",
+          "name": "Game Night",
+          "category": "Voice"
+        },
+        {
+          "id": "1234567890123456752",
+          "name": "Stage",
+          "category": "Voice"
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456803",
+          "name": "Staff",
+          "mentionable": false
+        },
+        {
+          "id": "1234567890123456801",
+          "name": "Gamers",
+          "mentionable": true
+        },
+        {
+          "id": "1234567890123456802",
+          "name": "Artists",
+          "mentionable": true
+        },
+        {
+          "id": "1234567890123456804",
+          "name": "Verified",
+          "mentionable": false
+        }
+      ],
+      "everyone": true
+    },
+    "GET /people": {
+      "total": 6,
+      "offset": 0,
+      "size": 50,
+      "people": [
+        {
+          "id": "1234567890123456900",
+          "name": "Robin",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456901",
+          "name": "Kim",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456902",
+          "name": "Sam",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456903",
+          "name": "Noor",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456904",
+          "name": "Charlie <img src=x onerror=alert(1)>",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456905",
+          "name": "Mika",
+          "present": true,
+          "state": "going"
+        }
+      ]
+    },
+    "GET /people?id=1&offset=0": {
+      "total": 13,
+      "offset": 0,
+      "size": 50,
+      "people": [
+        {
+          "id": "1234567890123456900",
+          "name": "Robin",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456901",
+          "name": "Kim",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456902",
+          "name": "Sam",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456903",
+          "name": "Noor",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456904",
+          "name": "Charlie <img src=x onerror=alert(1)>",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456905",
+          "name": "Mika",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456906",
+          "name": "Luca",
+          "present": false,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456907",
+          "name": "AVeryLongMemberNameWithoutAnySpacesAVeryLongMemberNameWithoutAnySpacesAVeryLongMemberNameWithoutAnySpaces",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456908",
+          "name": "Jules",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456909",
+          "name": "Toni",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456950",
+          "name": "Eli",
+          "present": true,
+          "state": "waiting"
+        },
+        {
+          "id": "1234567890123456951",
+          "name": "Juno",
+          "present": true,
+          "state": "waiting"
+        },
+        {
+          "id": "1234567890123456952",
+          "name": "Remy",
+          "present": true,
+          "state": "waiting"
+        }
+      ]
+    },
+    "GET /people?id=4&offset=0": {
+      "total": 64,
+      "offset": 0,
+      "size": 50,
+      "people": [
+        {
+          "id": "1234567890123456900",
+          "name": "Robin",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456901",
+          "name": "Kim",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456902",
+          "name": "Sam",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456903",
+          "name": "Noor",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456904",
+          "name": "Charlie <img src=x onerror=alert(1)>",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456905",
+          "name": "Mika",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456906",
+          "name": "Luca",
+          "present": false,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456907",
+          "name": "AVeryLongMemberNameWithoutAnySpacesAVeryLongMemberNameWithoutAnySpacesAVeryLongMemberNameWithoutAnySpaces",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456908",
+          "name": "Jules",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456909",
+          "name": "Toni",
+          "present": true,
+          "state": "going"
+        }
+      ]
+    },
+    "GET /people?id=4&offset=50": {
+      "total": 64,
+      "offset": 50,
+      "size": 50,
+      "people": [
+        {
+          "id": "1234567890123456950",
+          "name": "Eli",
+          "present": true,
+          "state": "going"
+        },
+        {
+          "id": "1234567890123456951",
+          "name": "Juno",
+          "present": true,
+          "state": "going"
+        }
+      ]
+    },
+    "POST /events/create": {
+      "id": "6",
+      "title": "Quiz",
+      "starts_at": 1800122400,
+      "channel": "events"
+    },
+    "POST /events/save": {
+      "id": "1",
+      "title": "Weekly game night",
+      "starts_at": 1800122400
+    },
+    "POST /events/cancel": {
+      "title": "Weekly game night"
+    },
+    "POST /events/post-again": {
+      "channel": "events"
+    },
+    "POST /events/remove": {
+      "title": "Weekly game night"
+    },
+    "POST /events/delete": {
+      "title": "Chess tournament"
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "notify_by",
+          "type": "select",
+          "label": "How to remind members",
+          "description": "Also used when somebody moves up from the waiting list, and when an event is moved or cancelled. Members who do not accept private messages are mentioned in the channel.",
+          "value": "channel",
+          "choices": [
+            {
+              "value": "channel",
+              "label": "Mention them in the event's channel"
+            },
+            {
+              "value": "private",
+              "label": "Send them a private message"
+            }
+          ]
+        },
+        {
+          "key": "timezone",
+          "type": "string",
+          "label": "Time zone",
+          "description": "Such as Europe/Berlin or America/New_York. Used for the times you write in /event create, and so that events that repeat keep their time when the clocks change. In Discord, everybody sees times in their own time zone.",
+          "value": "Europe/Berlin"
+        },
+        {
+          "key": "who",
+          "type": "select",
+          "label": "Who can sign up",
+          "description": "This is for all events. Each one can ask for a role as well. While the Verifier plugin is installed, nobody can sign up with the first choice, so that nobody gets in unverified by accident.",
+          "value": "everyone",
+          "choices": [
+            {
+              "value": "everyone",
+              "label": "Everyone on the server"
+            },
+            {
+              "value": "role",
+              "label": "Only members with the role below, for example after verification"
+            },
+            {
+              "value": "always",
+              "label": "Everyone on the server, also before verification"
+            }
+          ]
+        },
+        {
+          "key": "need_role_id",
+          "type": "role",
+          "label": "Role they need",
+          "description": "Only used with the second choice above. For Verifier, choose its verified role.",
+          "value": "0",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456804",
+              "label": "@Verified",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "keep_days",
+          "type": "int",
+          "label": "Keep past events for (days)",
+          "description": "After that, the event and the list of who signed up are deleted here. The messages in Discord stay.",
+          "value": 30,
+          "min": 1,
+          "max": 365
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "notify_by",
+          "type": "select",
+          "label": "How to remind members",
+          "description": "Also used when somebody moves up from the waiting list, and when an event is moved or cancelled. Members who do not accept private messages are mentioned in the channel.",
+          "value": "channel",
+          "choices": [
+            {
+              "value": "channel",
+              "label": "Mention them in the event's channel"
+            },
+            {
+              "value": "private",
+              "label": "Send them a private message"
+            }
+          ]
+        },
+        {
+          "key": "timezone",
+          "type": "string",
+          "label": "Time zone",
+          "description": "Such as Europe/Berlin or America/New_York. Used for the times you write in /event create, and so that events that repeat keep their time when the clocks change. In Discord, everybody sees times in their own time zone.",
+          "value": "Europe/Berlin"
+        },
+        {
+          "key": "who",
+          "type": "select",
+          "label": "Who can sign up",
+          "description": "This is for all events. Each one can ask for a role as well. While the Verifier plugin is installed, nobody can sign up with the first choice, so that nobody gets in unverified by accident.",
+          "value": "everyone",
+          "choices": [
+            {
+              "value": "everyone",
+              "label": "Everyone on the server"
+            },
+            {
+              "value": "role",
+              "label": "Only members with the role below, for example after verification"
+            },
+            {
+              "value": "always",
+              "label": "Everyone on the server, also before verification"
+            }
+          ]
+        },
+        {
+          "key": "need_role_id",
+          "type": "role",
+          "label": "Role they need",
+          "description": "Only used with the second choice above. For Verifier, choose its verified role.",
+          "value": "0",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456804",
+              "label": "@Verified",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "keep_days",
+          "type": "int",
+          "label": "Keep past events for (days)",
+          "description": "After that, the event and the list of who signed up are deleted here. The messages in Discord stay.",
+          "value": 30,
+          "min": 1,
+          "max": 365
+        }
+      ]
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "events": [],
+      "limits": {
+        "title": 200,
+        "text": 1500,
+        "place": 200,
+        "address": 500,
+        "roles": 10,
+        "reminders": 5,
+        "places": 1000,
+        "length": 20160,
+        "closes": 20160,
+        "open": 50
+      },
+      "hold_up": null,
+      "private": false,
+      "repeats": [
+        {
+          "days": 1,
+          "name": "Every day"
+        },
+        {
+          "days": 7,
+          "name": "Every week"
+        },
+        {
+          "days": 14,
+          "name": "Every 2 weeks"
+        },
+        {
+          "days": 28,
+          "name": "Every 4 weeks"
+        }
+      ],
+      "zone": "Europe/Berlin",
+      "zone_problem": null
+    },
+    "GET /options": {
+      "channels": [],
+      "voice": [],
+      "roles": [],
+      "everyone": false
+    },
+    "GET /people": {
+      "total": 0,
+      "offset": 0,
+      "size": 50,
+      "people": []
+    }
+  }
+}
