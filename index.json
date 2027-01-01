@@ -75,6 +75,18 @@
       "services": []
     },
     {
+      "id": "serverstats",
+      "name": "Server Stats",
+      "version": "1.0.0",
+      "api_version": "2.1",
+      "description": "Shows live numbers such as members, people online and boosts as voice channels that nobody can join.",
+      "author": "Hira",
+      "icon": "📊",
+      "requirements": [],
+      "path": "serverstats",
+      "services": []
+    },
+    {
       "id": "socialalerts",
       "name": "Social Alerts",
       "version": "1.0.0",

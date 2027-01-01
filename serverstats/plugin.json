@@ -1,0 +1,18 @@
+{
+  "id": "serverstats",
+  "name": "Server Stats",
+  "version": "1.0.0",
+  "api_version": "2.1",
+  "description": "Shows live numbers such as members, people online and boosts as voice channels that nobody can join.",
+  "author": "Hira",
+  "icon": "📊",
+  "entrypoint": "plugin.py",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "Server Stats",
+    "entry": "page.html",
+    "icon": "📊"
+  },
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins"
+}
