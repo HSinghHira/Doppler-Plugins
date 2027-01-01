@@ -60,6 +60,7 @@ These rules come from Doppler's source at the commit in `.doppler-commit` (plugi
 
 - Anything that gives members access must not let them around Verifier. `"verifier" in bot.plugins.manifests` tells whether it is installed, also while it is reloading or turned off. Let operators choose the role to wait for instead of reading Verifier's settings.
 - To use a number that another plugin counts, call a public method of its running service, as `giveaways/neighbours.py` does for levels and invites, and handle that it is not running. Changing `leaderboard()` in `levels/` or `invites/` affects it; a test covers both.
+- Before the bot posts a member's own text in a channel, ask Moderation's filters, as `reminders/neighbour.py` does. It calls `find()` in `automod/checker.py`, so keep that compatible.
 - To make a GitHub issue, hand it to GitHub Issues Writer, which has the token and sends again what got lost: `offer()`, `hand_over()` and `handed_over()` in `githubissues/service.py`, used by `suggestions/neighbour.py`. Keep those compatible.
 - Do not announce people in public before they are verified, as `welcome/` shows. Names are chosen by strangers: take links, mentions and formatting out of them.
 - Coins are Doppler's: use `ctx.economy` (plugin API 2.2), never a table of your own, and `ctx.economy.currency()` for their name. Taking coins and writing to `ctx.db` are two databases, so note each step of a purchase, as `economy/shop.py` does.
