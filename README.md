@@ -37,6 +37,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/counting.png"><img src="docs/screenshots/counting.png" width="440" alt="Counting Game preview"></a></td>
 </tr>
 <tr>
+<td><h3>💌 Invite Tracker</h3><hr>Shows who invited whom and gives roles to members who invite enough people. An invite only counts once the new member has stayed for as many days as you choose.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-invite-tracker"><b>Set up Invite Tracker →</b></a></td>
+<td><a href="docs/screenshots/invites.png"><img src="docs/screenshots/invites.png" width="440" alt="Invite Tracker preview"></a></td>
+</tr>
+<tr>
 <td><h3>🎨 Reaction Roles</h3><hr>Members react to a message to get a role. Make role questions and polls on its dashboard page, with emoji reactions, buttons or a dropdown menu.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-reaction-roles"><b>Set up Reaction Roles →</b></a></td>
 <td><a href="docs/screenshots/reactionroles.png"><img src="docs/screenshots/reactionroles.png" width="440" alt="Reaction Roles preview"></a></td>
 </tr>
@@ -295,6 +299,41 @@ A message counts when it is nothing but the next number, such as `43` or `1,043`
 - **Moderation** counts 6 messages within 5 seconds as spam, and **Levels** gives XP for counting. Leave the channel out of both if you do not want that.
 
 Counting Game stores the ID of everybody who counted, with how many numbers were right and wrong and the highest one, and the last 50 mistakes. **Reset statistics** on the page deletes that. It does not store messages.
+
+## Set up Invite Tracker
+
+1. Give the bot Manage Server, which Discord requires to see the invite links, and Manage Roles for the rewards. With Manage Channels, it also recognises links that are created and used up within moments.
+2. In **Server Settings > Roles**, put the bot's own role above the roles that members can earn.
+3. On the **Invites** page, open **Settings** and choose how many **days a new member has to stay**. The default is 7.
+4. Open **Rewards**, enter a number of invites, choose a role and press **Add**. Add as many steps as you like, such as 5, 20 and 50 invites.
+5. If you like, choose a **channel for rewards** and a **log channel for staff** in **Settings**. The bot needs View Channel and Send Messages there.
+
+Members invite people with their own links, made with Discord's **Invite People**. Only people who join after the plugin was installed are counted.
+
+**An invite counts when** the new member has stayed for the days you chose. It does not count if they leave earlier, if their account was younger than 7 days when they joined, if they were on the server before, or if they used their own link. You can change the age or turn it off. An invite that counted stays, even if the member leaves much later; turn **Keep counting people who leave later** off to change that.
+
+Whoever leaves and comes back belongs to their first inviter, and the days start again. Nobody counts twice.
+
+**With Verifier:** in **Settings**, set **Who counts** to "Only members with the role below" and choose Verifier's verified role as the **role they need**. Invites then count only for people who passed. While Verifier is installed, even if it is turned off, nothing counts with "Everyone on the server", so that nobody gets in unverified by accident. Invites are still noted, and count once you decide.
+
+| Command | Who can use it |
+|---|---|
+| `/invites` | Everyone. Shows your invites, or those of another member, and the next reward. |
+| `/invite-leaderboard` | Everyone. Shows who invited the most people. |
+| `/invite-reward add`, `remove`, `list` | Manage Server. The same rewards as on the page. `list` also shows problems. |
+| `/invite-admin who` | Manage Server. Shows who invited a member, and whether it counts. |
+| `/invite-admin assign` | Manage Server. Sets who invited a member, also for people who were here before the plugin. |
+| `/invite-admin bonus` | Manage Server. Adds invites to a member's number, or takes some off. |
+
+- Discord does not tell bots which link somebody used. Invite Tracker compares how often each link was used before and after. If people join in the same second with links of different members, it cannot tell who used which, and credits nobody. The same can happen with people who join while the bot is offline. Use `/invite-admin assign` for them.
+- The server's own address, Server Discovery and links made by bots have no inviter.
+- Roles are given within about a minute. Roles with staff permissions, such as Kick Members or Manage Messages, are never rewards. Permissions that a role has only in certain channels are not checked.
+- Only roles that Invite Tracker gave are ever taken away, and a role that staff took away is not given again. If you remove a reward, members keep the role.
+- On the **Joins** tab, **Don't count** takes a single invite out, for example for a second account. Invite Tracker cannot recognise older second accounts by itself.
+- **Reset all invites** starts a new contest. People who joined before then no longer count, also when they come back.
+- Without a trusted source there is no page. The settings are then in Doppler's own form, and rewards are set with commands.
+
+Invite Tracker stores the ID of each new member, when they joined and left, how old their account was, who invited them and with which link. It also stores bonuses, which roles it gave, and the server's invite links with how often they were used. It remembers members who left, so that nobody can count twice.
 
 ## Set up Reaction Roles
 

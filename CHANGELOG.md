@@ -2,6 +2,18 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Invite Tracker
+
+### 1.0.0
+
+- Finds out who invited each new member, also for links with a single use and for most joins while the bot was offline.
+- An invite counts once the new member has stayed for as many days as you choose. Whoever leaves earlier does not count.
+- Role rewards for a number of invites, which are taken back when invites are lost, if you like.
+- New accounts, people who were on the server before and people who invite themselves do not count.
+- Dashboard page with a leaderboard, everybody who joined and whether they count, rewards and settings.
+- Optional messages for rewards, and a log channel for staff.
+- `/invites`, `/invite-leaderboard`, `/invite-reward add`, `remove` and `list`, and `/invite-admin who`, `assign` and `bonus`.
+
 ## Counting Game
 
 ### 1.0.0
