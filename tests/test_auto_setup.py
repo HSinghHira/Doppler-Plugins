@@ -331,8 +331,8 @@ async def test_staff_channels_ignore_who_the_category_lets_in(server):
     assert not log.permissions_for(member).view_channel
 
 
-@pytest.mark.parametrize("name", ["levels", "invites", "birthdays", "giveaways", "economy", "events", "reactionroles",
-                                  "autorole"])
+@pytest.mark.parametrize("name", ["levels", "invites", "birthdays", "giveaways", "economy", "events", "polls",
+                                  "reactionroles", "autorole"])
 async def test_next_to_verifier(server, name):
     server.verifier = True
     await server.load(name)

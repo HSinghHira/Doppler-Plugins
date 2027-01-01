@@ -1,0 +1,1509 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "polls": [
+        {
+          "status": "open",
+          "starts_at": 1800036000,
+          "opened_at": 1800036000,
+          "ends_at": 1800295200,
+          "closed_at": null,
+          "id": "1",
+          "spec": {
+            "question": "What should we do on Saturday?",
+            "text": "The winner takes place at **20:00** in the voice channel.",
+            "image": "",
+            "colour": "#22c55e",
+            "channel_id": "1234567890123500000",
+            "mention": "1234567890123500001",
+            "repeat": 0,
+            "kind": "choice",
+            "thread": true,
+            "announce": true,
+            "privacy": "anonymous",
+            "results": "live",
+            "options": [
+              {
+                "id": 1,
+                "text": "🎮 Game night",
+                "by": ""
+              },
+              {
+                "id": 2,
+                "text": "🎬 Movie evening",
+                "by": ""
+              },
+              {
+                "id": 3,
+                "text": "🎤 Karaoke",
+                "by": ""
+              },
+              {
+                "id": 4,
+                "text": "🎨 Drawing contest",
+                "by": ""
+              },
+              {
+                "id": 5,
+                "text": "🎲 Board games <img src=x onerror=alert(1)>",
+                "by": "Charlie"
+              }
+            ],
+            "next": 6,
+            "most": 1,
+            "scale": 5,
+            "suggest": true,
+            "roles": [],
+            "weights": [],
+            "member_days": 0,
+            "quorum": 0,
+            "length": 4320
+          },
+          "voters": 46,
+          "author": "Alex",
+          "channel": "polls",
+          "posted": true,
+          "problem": null
+        },
+        {
+          "status": "open",
+          "starts_at": 1800036000,
+          "opened_at": 1800036000,
+          "ends_at": 1800640800,
+          "closed_at": null,
+          "id": "2",
+          "spec": {
+            "question": "Which game server comes next?",
+            "text": "",
+            "image": "",
+            "colour": "#5865f2",
+            "channel_id": "1234567890123500000",
+            "mention": "none",
+            "repeat": 0,
+            "kind": "rank",
+            "thread": false,
+            "announce": true,
+            "privacy": "public",
+            "results": "voted",
+            "options": [
+              {
+                "id": 1,
+                "text": "Minecraft",
+                "by": ""
+              },
+              {
+                "id": 2,
+                "text": "Terraria",
+                "by": ""
+              },
+              {
+                "id": 3,
+                "text": "Valheim",
+                "by": ""
+              },
+              {
+                "id": 4,
+                "text": "Stardew Valley",
+                "by": ""
+              }
+            ],
+            "next": 5,
+            "most": 0,
+            "scale": 5,
+            "suggest": false,
+            "roles": [],
+            "weights": [
+              {
+                "role_id": "1234567890123500002",
+                "votes": 2
+              }
+            ],
+            "member_days": 0,
+            "quorum": 10,
+            "length": 10080
+          },
+          "voters": 31,
+          "author": "Alex",
+          "channel": "polls",
+          "posted": true,
+          "problem": null
+        },
+        {
+          "status": "open",
+          "starts_at": 1800036000,
+          "opened_at": 1800036000,
+          "ends_at": 1800122400,
+          "closed_at": null,
+          "id": "3",
+          "spec": {
+            "question": "Should we allow memes in #general?",
+            "text": "",
+            "image": "",
+            "colour": "#5865f2",
+            "channel_id": "1234567890123500000",
+            "mention": "none",
+            "repeat": 0,
+            "kind": "choice",
+            "thread": false,
+            "announce": true,
+            "privacy": "staff",
+            "results": "end",
+            "options": [
+              {
+                "id": 1,
+                "text": "Yes",
+                "by": ""
+              },
+              {
+                "id": 2,
+                "text": "No",
+                "by": ""
+              }
+            ],
+            "next": 3,
+            "most": 1,
+            "scale": 5,
+            "suggest": false,
+            "roles": [
+              "1234567890123500001"
+            ],
+            "weights": [],
+            "member_days": 0,
+            "quorum": 0,
+            "length": 1440
+          },
+          "voters": 0,
+          "author": "Alex",
+          "channel": "polls",
+          "posted": false,
+          "problem": "The message was deleted in Discord, so nobody can vote. Post it again, or end the poll."
+        },
+        {
+          "status": "planned",
+          "starts_at": 1800295200,
+          "opened_at": null,
+          "ends_at": null,
+          "closed_at": null,
+          "id": "4",
+          "spec": {
+            "question": "How was your week?",
+            "text": "",
+            "image": "",
+            "colour": "#5865f2",
+            "channel_id": "1234567890123500000",
+            "mention": "none",
+            "repeat": 7,
+            "kind": "rate",
+            "thread": false,
+            "announce": true,
+            "privacy": "anonymous",
+            "results": "live",
+            "options": [],
+            "next": 1,
+            "most": 0,
+            "scale": 5,
+            "suggest": false,
+            "roles": [],
+            "weights": [],
+            "member_days": 0,
+            "quorum": 0,
+            "length": 2880
+          },
+          "voters": 0,
+          "author": "Dashboard",
+          "channel": "polls",
+          "posted": false,
+          "problem": null
+        },
+        {
+          "status": "ended",
+          "starts_at": 1798567200,
+          "opened_at": 1798567200,
+          "ends_at": 1798653600,
+          "closed_at": 1798653600,
+          "id": "5",
+          "spec": {
+            "question": "How did you like the tournament?",
+            "text": "",
+            "image": "",
+            "colour": "#5865f2",
+            "channel_id": "1234567890123500000",
+            "mention": "none",
+            "repeat": 0,
+            "kind": "rate",
+            "thread": false,
+            "announce": true,
+            "privacy": "anonymous",
+            "results": "live",
+            "options": [],
+            "next": 1,
+            "most": 0,
+            "scale": 5,
+            "suggest": false,
+            "roles": [],
+            "weights": [],
+            "member_days": 0,
+            "quorum": 0,
+            "length": 1440
+          },
+          "voters": 22,
+          "author": "Dashboard",
+          "channel": "polls",
+          "posted": true,
+          "problem": null
+        },
+        {
+          "status": "cancelled",
+          "starts_at": 1798567200,
+          "opened_at": 1798567200,
+          "ends_at": 1798653600,
+          "closed_at": 1798653600,
+          "id": "6",
+          "spec": {
+            "question": "New colour for the logo?",
+            "text": "",
+            "image": "",
+            "colour": "#5865f2",
+            "channel_id": "1234567890123500000",
+            "mention": "none",
+            "repeat": 0,
+            "kind": "choice",
+            "thread": false,
+            "announce": true,
+            "privacy": "public",
+            "results": "live",
+            "options": [
+              {
+                "id": 1,
+                "text": "Blue",
+                "by": ""
+              },
+              {
+                "id": 2,
+                "text": "Red",
+                "by": ""
+              }
+            ],
+            "next": 3,
+            "most": 1,
+            "scale": 5,
+            "suggest": false,
+            "roles": [],
+            "weights": [],
+            "member_days": 0,
+            "quorum": 0,
+            "length": 1440
+          },
+          "voters": 0,
+          "author": "Dashboard",
+          "channel": "polls",
+          "posted": true,
+          "problem": null
+        }
+      ],
+      "limits": {
+        "question": 200,
+        "text": 1000,
+        "answer": 80,
+        "address": 500,
+        "options": 20,
+        "roles": 10,
+        "weights": 5,
+        "votes": 10,
+        "member_days": 3650,
+        "quorum": 100000,
+        "length": 129600,
+        "shortest": 5,
+        "open": 50
+      },
+      "hold_up": null,
+      "repeats": [
+        {
+          "days": 1,
+          "name": "Every day"
+        },
+        {
+          "days": 7,
+          "name": "Every week"
+        },
+        {
+          "days": 14,
+          "name": "Every 2 weeks"
+        },
+        {
+          "days": 28,
+          "name": "Every 4 weeks"
+        }
+      ],
+      "zone_problem": null
+    },
+    "GET /options": {
+      "usual": {
+        "channel_id": "1234567890123500000",
+        "mention": "none"
+      },
+      "channels": [
+        {
+          "id": "1234567890123500000",
+          "name": "polls",
+          "category": "Community",
+          "missing": [],
+          "threads": true
+        },
+        {
+          "id": "1234567890123500003",
+          "name": "general",
+          "category": "Community",
+          "missing": [],
+          "threads": true
+        },
+        {
+          "id": "1234567890123500004",
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "category": "Community",
+          "missing": [
+            "Send Messages"
+          ],
+          "threads": false
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123500001",
+          "name": "Gamers",
+          "mentionable": true
+        },
+        {
+          "id": "1234567890123500002",
+          "name": "Booster",
+          "mentionable": true
+        },
+        {
+          "id": "1234567890123500036",
+          "name": "Staff",
+          "mentionable": false
+        }
+      ],
+      "everyone": false
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "who",
+          "type": "select",
+          "label": "Who can vote",
+          "description": "This is for all polls. Each one can ask for a role as well. While the Verifier plugin is installed, nobody can vote with the first choice, so that nobody gets in unverified by accident.",
+          "choices": [
+            {
+              "value": "everyone",
+              "label": "Everyone on the server"
+            },
+            {
+              "value": "role",
+              "label": "Only members with the role below, for example after verification"
+            },
+            {
+              "value": "always",
+              "label": "Everyone on the server, also before verification"
+            }
+          ],
+          "value": "everyone"
+        },
+        {
+          "key": "need_role_id",
+          "type": "role",
+          "label": "Role they need",
+          "description": "Only used with the second choice above. For Verifier, choose its verified role.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123500001",
+              "label": "@Gamers",
+              "group": ""
+            },
+            {
+              "value": "1234567890123500002",
+              "label": "@Booster",
+              "group": ""
+            },
+            {
+              "value": "1234567890123500036",
+              "label": "@Staff",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "timezone",
+          "type": "string",
+          "label": "Time zone",
+          "description": "Such as Europe/Berlin or America/New_York. Used for the times you write in /poll create, and so that polls that repeat keep their time when the clocks change. In Discord, everybody sees times in their own time zone.",
+          "value": "UTC"
+        },
+        {
+          "key": "keep_days",
+          "type": "int",
+          "label": "Keep past polls for (days)",
+          "description": "After that, the poll and its votes are deleted here. The messages in Discord stay.",
+          "min": 1,
+          "max": 365,
+          "value": 90
+        },
+        {
+          "key": "default_channel_id",
+          "type": "channel",
+          "label": "Usual channel",
+          "description": "Chosen for you when you add a poll on the page.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123500000",
+              "label": "#polls",
+              "group": ""
+            },
+            {
+              "value": "1234567890123500003",
+              "label": "#general",
+              "group": ""
+            },
+            {
+              "value": "1234567890123500004",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "default_role_id",
+          "type": "role",
+          "label": "Usual role to notify",
+          "description": "Chosen for you when you add a poll on the page.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123500001",
+              "label": "@Gamers",
+              "group": ""
+            },
+            {
+              "value": "1234567890123500002",
+              "label": "@Booster",
+              "group": ""
+            },
+            {
+              "value": "1234567890123500036",
+              "label": "@Staff",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        }
+      ]
+    },
+    "GET /results?id=1": {
+      "voters": 46,
+      "total": 46,
+      "average": null,
+      "outcome": "🏁 🎮 Game night is ahead with 37% of the votes.",
+      "rows": [
+        {
+          "id": 1,
+          "text": "🎮 Game night",
+          "points": 17,
+          "share": 0.3695652173913043,
+          "won": true
+        },
+        {
+          "id": 2,
+          "text": "🎬 Movie evening",
+          "points": 13,
+          "share": 0.2826086956521739,
+          "won": false
+        },
+        {
+          "id": 4,
+          "text": "🎨 Drawing contest",
+          "points": 7,
+          "share": 0.15217391304347827,
+          "won": false
+        },
+        {
+          "id": 5,
+          "text": "🎲 Board games <img src=x onerror=alert(1)>",
+          "points": 6,
+          "share": 0.13043478260869565,
+          "won": false
+        },
+        {
+          "id": 3,
+          "text": "🎤 Karaoke",
+          "points": 3,
+          "share": 0.06521739130434782,
+          "won": false
+        }
+      ],
+      "rounds": []
+    },
+    "GET /results?id=2": {
+      "voters": 31,
+      "total": 33,
+      "average": null,
+      "outcome": "🏁 Terraria is ahead with 52% of the votes after 3 rounds.",
+      "rows": [
+        {
+          "id": 2,
+          "text": "Terraria",
+          "points": 10,
+          "share": 0.30303030303030304,
+          "won": true
+        },
+        {
+          "id": 1,
+          "text": "Minecraft",
+          "points": 9,
+          "share": 0.2727272727272727,
+          "won": false
+        },
+        {
+          "id": 3,
+          "text": "Valheim",
+          "points": 8,
+          "share": 0.24242424242424243,
+          "won": false
+        },
+        {
+          "id": 4,
+          "text": "Stardew Valley",
+          "points": 6,
+          "share": 0.18181818181818182,
+          "won": false
+        }
+      ],
+      "rounds": [
+        {
+          "points": [
+            {
+              "text": "Terraria",
+              "points": 10
+            },
+            {
+              "text": "Minecraft",
+              "points": 9
+            },
+            {
+              "text": "Valheim",
+              "points": 8
+            },
+            {
+              "text": "Stardew Valley",
+              "points": 6
+            }
+          ],
+          "out": [
+            "Stardew Valley"
+          ]
+        },
+        {
+          "points": [
+            {
+              "text": "Minecraft",
+              "points": 12
+            },
+            {
+              "text": "Terraria",
+              "points": 11
+            },
+            {
+              "text": "Valheim",
+              "points": 10
+            }
+          ],
+          "out": [
+            "Valheim"
+          ]
+        },
+        {
+          "points": [
+            {
+              "text": "Terraria",
+              "points": 16
+            },
+            {
+              "text": "Minecraft",
+              "points": 15
+            }
+          ],
+          "out": []
+        }
+      ]
+    },
+    "GET /results?id=3": {
+      "voters": 0,
+      "total": 0,
+      "average": null,
+      "outcome": "Nobody has voted yet.",
+      "rows": [
+        {
+          "id": 1,
+          "text": "Yes",
+          "points": 0,
+          "share": 0.0,
+          "won": false
+        },
+        {
+          "id": 2,
+          "text": "No",
+          "points": 0,
+          "share": 0.0,
+          "won": false
+        }
+      ],
+      "rounds": []
+    },
+    "GET /results?id=5": {
+      "voters": 22,
+      "total": 22,
+      "average": 4.2272727272727275,
+      "outcome": "⭐ 4.2 of 5 on average, from 22 members.",
+      "rows": [
+        {
+          "id": 1,
+          "text": "1",
+          "points": 0,
+          "share": 0.0,
+          "won": false
+        },
+        {
+          "id": 2,
+          "text": "2",
+          "points": 0,
+          "share": 0.0,
+          "won": false
+        },
+        {
+          "id": 3,
+          "text": "3",
+          "points": 4,
+          "share": 0.18181818181818182,
+          "won": false
+        },
+        {
+          "id": 4,
+          "text": "4",
+          "points": 9,
+          "share": 0.4090909090909091,
+          "won": true
+        },
+        {
+          "id": 5,
+          "text": "5",
+          "points": 9,
+          "share": 0.4090909090909091,
+          "won": true
+        }
+      ],
+      "rounds": []
+    },
+    "GET /results?id=6": {
+      "voters": 0,
+      "total": 0,
+      "average": null,
+      "outcome": "Nobody voted.",
+      "rows": [
+        {
+          "id": 1,
+          "text": "Blue",
+          "points": 0,
+          "share": 0.0,
+          "won": false
+        },
+        {
+          "id": 2,
+          "text": "Red",
+          "points": 0,
+          "share": 0.0,
+          "won": false
+        }
+      ],
+      "rounds": []
+    },
+    "GET /people?id=2&offset=0": {
+      "total": 31,
+      "offset": 0,
+      "size": 50,
+      "people": [
+        {
+          "id": "1234567890123500005",
+          "name": "Robin",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Stardew Valley",
+            "Terraria",
+            "Valheim"
+          ]
+        },
+        {
+          "id": "1234567890123500006",
+          "name": "Kim",
+          "present": true,
+          "weight": 2,
+          "choices": [
+            "Valheim",
+            "Stardew Valley",
+            "Terraria"
+          ]
+        },
+        {
+          "id": "1234567890123500007",
+          "name": "Sam",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Terraria",
+            "Valheim",
+            "Minecraft",
+            "Stardew Valley"
+          ]
+        },
+        {
+          "id": "1234567890123500008",
+          "name": "Charlie",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Minecraft",
+            "Valheim",
+            "Terraria"
+          ]
+        },
+        {
+          "id": "1234567890123500009",
+          "name": "Mika",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Minecraft",
+            "Valheim",
+            "Terraria",
+            "Stardew Valley"
+          ]
+        },
+        {
+          "id": "1234567890123500010",
+          "name": "Noa",
+          "present": true,
+          "weight": 2,
+          "choices": [
+            "Valheim",
+            "Terraria",
+            "Minecraft",
+            "Stardew Valley"
+          ]
+        },
+        {
+          "id": "1234567890123500011",
+          "name": "Jamie",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Minecraft",
+            "Valheim"
+          ]
+        },
+        {
+          "id": "1234567890123500012",
+          "name": "Lou",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Minecraft",
+            "Stardew Valley"
+          ]
+        },
+        {
+          "id": "1234567890123500013",
+          "name": "Toni",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Valheim",
+            "Minecraft",
+            "Stardew Valley"
+          ]
+        },
+        {
+          "id": "1234567890123500014",
+          "name": "AVeryLongMemberNameWithoutAnySpacesAVeryLongMemberNameWithoutAnySpaces",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Minecraft",
+            "Valheim",
+            "Terraria",
+            "Stardew Valley"
+          ]
+        },
+        {
+          "id": "1234567890123500015",
+          "name": "Juno <img src=x onerror=alert(1)>",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Stardew Valley",
+            "Valheim"
+          ]
+        },
+        {
+          "id": "1234567890123500016",
+          "name": "Eli",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Stardew Valley",
+            "Minecraft",
+            "Valheim"
+          ]
+        },
+        {
+          "id": "1234567890123500017",
+          "name": "Member 0",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Minecraft",
+            "Valheim"
+          ]
+        },
+        {
+          "id": "1234567890123500018",
+          "name": "Member 1",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Terraria",
+            "Minecraft",
+            "Stardew Valley"
+          ]
+        },
+        {
+          "id": "1234567890123500019",
+          "name": "Member 2",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Minecraft",
+            "Terraria",
+            "Stardew Valley"
+          ]
+        },
+        {
+          "id": "1234567890123500020",
+          "name": "Member 3",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Valheim",
+            "Minecraft",
+            "Stardew Valley"
+          ]
+        },
+        {
+          "id": "1234567890123500021",
+          "name": "Member 4",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Terraria",
+            "Valheim",
+            "Minecraft"
+          ]
+        },
+        {
+          "id": "1234567890123500022",
+          "name": "Member 5",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Terraria",
+            "Valheim",
+            "Stardew Valley"
+          ]
+        },
+        {
+          "id": "1234567890123500023",
+          "name": "Member 6",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Minecraft",
+            "Terraria"
+          ]
+        },
+        {
+          "id": "1234567890123500024",
+          "name": "Member 7",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Stardew Valley",
+            "Minecraft",
+            "Terraria"
+          ]
+        },
+        {
+          "id": "1234567890123500025",
+          "name": "Member 8",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Valheim",
+            "Stardew Valley"
+          ]
+        },
+        {
+          "id": "1234567890123500026",
+          "name": "Member 9",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Terraria",
+            "Valheim"
+          ]
+        },
+        {
+          "id": "1234567890123500027",
+          "name": "Member 10",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Terraria",
+            "Minecraft"
+          ]
+        },
+        {
+          "id": "1234567890123500028",
+          "name": "Member 11",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Minecraft",
+            "Valheim",
+            "Stardew Valley"
+          ]
+        },
+        {
+          "id": "1234567890123500029",
+          "name": "Member 12",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Terraria",
+            "Valheim",
+            "Stardew Valley"
+          ]
+        },
+        {
+          "id": "1234567890123500030",
+          "name": "Member 13",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Terraria",
+            "Stardew Valley",
+            "Minecraft"
+          ]
+        },
+        {
+          "id": "1234567890123500031",
+          "name": "Member 14",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Terraria",
+            "Valheim",
+            "Stardew Valley"
+          ]
+        },
+        {
+          "id": "1234567890123500032",
+          "name": "Member 15",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Stardew Valley",
+            "Valheim",
+            "Terraria"
+          ]
+        },
+        {
+          "id": "1234567890123500033",
+          "name": "Member 16",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Terraria",
+            "Minecraft",
+            "Valheim"
+          ]
+        },
+        {
+          "id": "1234567890123500034",
+          "name": "Member 17",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Stardew Valley",
+            "Minecraft",
+            "Valheim"
+          ]
+        },
+        {
+          "id": "1234567890123500035",
+          "name": "Member 18",
+          "present": true,
+          "weight": 1,
+          "choices": [
+            "Valheim",
+            "Minecraft"
+          ]
+        }
+      ]
+    },
+    "GET /people": {
+      "total": 0,
+      "offset": 0,
+      "size": 50,
+      "people": []
+    },
+    "GET /results": {
+      "voters": 46,
+      "total": 46,
+      "average": null,
+      "outcome": "🏁 🎮 Game night is ahead with 37% of the votes.",
+      "rows": [
+        {
+          "id": 1,
+          "text": "🎮 Game night",
+          "points": 17,
+          "share": 0.3695652173913043,
+          "won": true
+        },
+        {
+          "id": 2,
+          "text": "🎬 Movie evening",
+          "points": 13,
+          "share": 0.2826086956521739,
+          "won": false
+        },
+        {
+          "id": 4,
+          "text": "🎨 Drawing contest",
+          "points": 7,
+          "share": 0.15217391304347827,
+          "won": false
+        },
+        {
+          "id": 5,
+          "text": "🎲 Board games <img src=x onerror=alert(1)>",
+          "points": 6,
+          "share": 0.13043478260869565,
+          "won": false
+        },
+        {
+          "id": 3,
+          "text": "🎤 Karaoke",
+          "points": 3,
+          "share": 0.06521739130434782,
+          "won": false
+        }
+      ],
+      "rounds": []
+    },
+    "POST /polls/create": {
+      "id": "9",
+      "question": "What should we do on Saturday?",
+      "channel": "polls",
+      "starts_at": null,
+      "ends_at": 1800122400
+    },
+    "POST /polls/save": {
+      "id": "1",
+      "question": "What should we do on Saturday?"
+    },
+    "POST /polls/post": {
+      "channel": "polls"
+    },
+    "POST /polls/end": {
+      "question": "What should we do on Saturday?",
+      "problem": null,
+      "result": "🏆 🎮 Game night won with 39% of the votes."
+    },
+    "POST /polls/cancel": {
+      "question": "What should we do on Saturday?"
+    },
+    "POST /polls/delete": {
+      "question": "What should we do on Saturday?"
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "who",
+          "type": "select",
+          "label": "Who can vote",
+          "description": "This is for all polls. Each one can ask for a role as well. While the Verifier plugin is installed, nobody can vote with the first choice, so that nobody gets in unverified by accident.",
+          "choices": [
+            {
+              "value": "everyone",
+              "label": "Everyone on the server"
+            },
+            {
+              "value": "role",
+              "label": "Only members with the role below, for example after verification"
+            },
+            {
+              "value": "always",
+              "label": "Everyone on the server, also before verification"
+            }
+          ],
+          "value": "everyone"
+        },
+        {
+          "key": "need_role_id",
+          "type": "role",
+          "label": "Role they need",
+          "description": "Only used with the second choice above. For Verifier, choose its verified role.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123500001",
+              "label": "@Gamers",
+              "group": ""
+            },
+            {
+              "value": "1234567890123500002",
+              "label": "@Booster",
+              "group": ""
+            },
+            {
+              "value": "1234567890123500036",
+              "label": "@Staff",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "timezone",
+          "type": "string",
+          "label": "Time zone",
+          "description": "Such as Europe/Berlin or America/New_York. Used for the times you write in /poll create, and so that polls that repeat keep their time when the clocks change. In Discord, everybody sees times in their own time zone.",
+          "value": "UTC"
+        },
+        {
+          "key": "keep_days",
+          "type": "int",
+          "label": "Keep past polls for (days)",
+          "description": "After that, the poll and its votes are deleted here. The messages in Discord stay.",
+          "min": 1,
+          "max": 365,
+          "value": 90
+        },
+        {
+          "key": "default_channel_id",
+          "type": "channel",
+          "label": "Usual channel",
+          "description": "Chosen for you when you add a poll on the page.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123500000",
+              "label": "#polls",
+              "group": ""
+            },
+            {
+              "value": "1234567890123500003",
+              "label": "#general",
+              "group": ""
+            },
+            {
+              "value": "1234567890123500004",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "default_role_id",
+          "type": "role",
+          "label": "Usual role to notify",
+          "description": "Chosen for you when you add a poll on the page.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123500001",
+              "label": "@Gamers",
+              "group": ""
+            },
+            {
+              "value": "1234567890123500002",
+              "label": "@Booster",
+              "group": ""
+            },
+            {
+              "value": "1234567890123500036",
+              "label": "@Staff",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        }
+      ]
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "@Polls",
+          "#polls"
+        ],
+        "settings": [
+          "Usual channel",
+          "Usual role to notify"
+        ]
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "channel",
+          "label": "Channel",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #polls"
+            },
+            {
+              "value": "1234567890123457301",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457302",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457303",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457304",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "role",
+          "label": "Role to notify",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Polls"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457297",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457305",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457306",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457307",
+              "label": "@Member",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457298",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457299",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457300",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #polls. Members can read it, but not write there.",
+        "Create the role @Polls, without any permissions.",
+        "Fill in these settings: Usual channel, Usual role to notify.",
+        "Post a short explanation in each new channel for members."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "359beed535cde77b40b97016e3f790a65a3732c2ea3b1488c1cae3e0394f0efd"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #polls."
+        },
+        {
+          "level": "good",
+          "text": "#polls is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "@Polls is set up properly."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "polls": [],
+      "limits": {
+        "question": 200,
+        "text": 1000,
+        "answer": 80,
+        "address": 500,
+        "options": 20,
+        "roles": 10,
+        "weights": 5,
+        "votes": 10,
+        "member_days": 3650,
+        "quorum": 100000,
+        "length": 129600,
+        "shortest": 5,
+        "open": 50
+      },
+      "hold_up": null,
+      "repeats": [
+        {
+          "days": 1,
+          "name": "Every day"
+        },
+        {
+          "days": 7,
+          "name": "Every week"
+        },
+        {
+          "days": 14,
+          "name": "Every 2 weeks"
+        },
+        {
+          "days": 28,
+          "name": "Every 4 weeks"
+        }
+      ],
+      "zone_problem": null
+    },
+    "GET /options": {
+      "usual": {
+        "channel_id": "",
+        "mention": "none"
+      },
+      "channels": [],
+      "roles": [],
+      "everyone": false
+    },
+    "GET /results": {
+      "voters": 0,
+      "total": 0,
+      "average": null,
+      "outcome": "Nobody voted.",
+      "rows": [],
+      "rounds": []
+    },
+    "GET /people": {
+      "total": 0,
+      "offset": 0,
+      "size": 50,
+      "people": []
+    }
+  }
+}
