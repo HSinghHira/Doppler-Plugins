@@ -35,6 +35,10 @@ Versions belong to each plugin, not to the repository.
 
 ## Server Backup
 
+### 1.0.1
+
+- Names the new lists of Economy when you have to look at them after a restore.
+
 ### 1.0.0
 
 - Saves roles, channels, categories and permissions, and who has which role, every day or as often as you choose. Nothing is saved twice when nothing has changed.
@@ -93,6 +97,20 @@ Versions belong to each plugin, not to the repository.
 - `/events` for everybody, and `/event create`, `cancel` and `remove` for staff.
 
 ## Economy
+
+### 2.0.0
+
+Your shop, purchases, coins and settings stay as they are. `/work` is on after the update, with built-in replies. You can turn it off under **Earning**. Everything else that is new starts turned off or empty. If you made a command called `/work`, `/buy` or one of the other new names with Custom Commands, rename it before you update.
+
+- **Items** of your own, with a price, a stock and a limit for each member. When used, an item can give or take a role, contain coins or another item, raise what the member earns, protect from robbery, or tell staff to deliver something. Each effect can have a chance.
+- Members see their items with `/inventory`, and use, sell, offer and give them away with `/item`. `/buy` buys roles and items by name.
+- **Earning:** `/work`, and up to ten activities of your own, with your own replies. `/crime` can fail and cost a fine.
+- **Role income** that members pick up with `/collect` or that is paid by itself, and **boosts** for roles that earn more.
+- A **bank** and `/rob`, both off until you turn them on.
+- Coins for new members, and a maximum for each member.
+- For staff: give coins to everybody with a role, give and take items, delete the coins of members who left, and a list of requests to deliver.
+- **Statistics** show where coins come from and where they go.
+- Optional channels for requests and for the history.
 
 ### 1.1.0
 
@@ -190,6 +208,10 @@ Versions belong to each plugin, not to the repository.
 - Dashboard page with the reports, forms, panel, connection and settings.
 
 ## Custom Commands
+
+### 1.1.4
+
+- `/buy`, `/work`, `/crime`, `/activity`, `/rob`, `/collect`, `/bank`, `/inventory`, `/item`, `/stats` and `/stats-admin` are no longer available as names of your own, because Economy and StatsBot use them.
 
 ### 1.1.3
 

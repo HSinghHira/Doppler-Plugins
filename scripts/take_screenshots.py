@@ -50,7 +50,7 @@ PAGES = {
     "customcommands": ("b:has-text('/hug')",),
     "giveaways": ("text=Discord Nitro for a year",),
     "events": ("text=Weekly game night",),
-    "economy": ("#tab-shop",),
+    "economy": ("#tab-items",),
     "reminders": (),
     "serverguard": (),
     "serverbackup": ("text=Before 10 channels",),
@@ -60,6 +60,7 @@ WITHOUT_PAGE = ("autorole", "serverlog")
 
 # The fixtures hold hostile and very long names on purpose. They only confuse in a picture.
 TIDY = ((" <img src=x onerror=alert(1)>", ""), ("AVeryLongMemberNameWithoutAnySpaces", "Charlie"),
+        ("<img src=x onerror=alert(1)>_AVeryLongItemName_AAAA", "Summer Shell"),
         ("staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>", "staff-chat"))
 
 

@@ -65,7 +65,7 @@
     {
       "id": "customcommands",
       "name": "Custom Commands",
-      "version": "1.1.3",
+      "version": "1.1.4",
       "api_version": "2.1",
       "description": "Make slash commands of your own, and use ready-made ones such as /clear, which empties a channel.",
       "author": "Hira",
@@ -77,9 +77,9 @@
     {
       "id": "economy",
       "name": "Economy",
-      "version": "1.1.0",
+      "version": "2.0.0",
       "api_version": "2.2",
-      "description": "Members earn coins by chatting, in voice channels and with a daily reward, pay each other, and buy roles in a shop, for good or for some days.",
+      "description": "Members earn coins by chatting, talking, working and with a daily reward, and spend them in a shop with roles and your own items. With role income, trading, and a bank and robberies if you want them.",
       "author": "Hira",
       "icon": "🪙",
       "requirements": [],
@@ -233,7 +233,7 @@
     {
       "id": "serverbackup",
       "name": "Server Backup",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "api_version": "2.1",
       "description": "Saves your roles, channels and permissions on a schedule, shows what has changed since, and brings back what was deleted.",
       "author": "Hira",
