@@ -35,6 +35,7 @@ PAGES = {
     "socialalerts": (),
     "fancychannels": ("[aria-label*='📢']",),
     "serverstats": (),
+    "statsbot": (),
     "freegames": (),
     "ruleswriter": ("text=Server Rules",),
     "counting": (),

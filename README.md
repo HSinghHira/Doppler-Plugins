@@ -113,6 +113,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/serverstats.png"><img src="docs/screenshots/serverstats.png" width="440" alt="Server Stats preview"></a></td>
 </tr>
 <tr>
+<td><h3>📈 StatsBot</h3><hr>Counts messages and voice time, and shows busy hours, active channels and quiet members in charts. Gives roles for activity and posts a report every week. Members can take their name off.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-statsbot"><b>Set up StatsBot →</b></a></td>
+<td><a href="docs/screenshots/statsbot.png"><img src="docs/screenshots/statsbot.png" width="440" alt="StatsBot preview"></a></td>
+</tr>
+<tr>
 <td><h3>📜 Server Log</h3><hr>Tells staff who joins and leaves, and which roles, names and channels change, with who did it.<br><br><sub>⚙️ Settings form and commands</sub><br><br><a href="#set-up-server-log"><b>Set up Server Log →</b></a></td>
 <td><a href="docs/screenshots/serverlog.png"><img src="docs/screenshots/serverlog.png" width="440" alt="Server Log preview"></a></td>
 </tr>
@@ -187,6 +191,7 @@ Auto Role and Server Log have no page. Run `/autorole setup` or `/serverlog setu
 | Social Alerts | #social-alerts and a role to notify | An introduction. You then add the first alert. |
 | Moderation | #mod-log and a Staff role | An introduction |
 | Server Guard | #guard-alerts, #do-not-write-here and a Staff role | An introduction, and the warning in the trap channel |
+| StatsBot | #server-activity. Turns on the weekly report. | An introduction |
 | Server Log | #server-log, which only administrators and the staff role you name can see | An introduction |
 | Custom Commands | #command-log and a Staff role | An introduction |
 | Giveaways | #giveaways and a role to notify | An introduction |
@@ -1303,6 +1308,40 @@ To change a counter's text, rename its channel in Discord or press **Edit** on t
 - New counters can be seen by whoever can see their category. To hide them from some members, change View Channel on the category before you add counters, or on each channel.
 
 Server Stats stores which channel shows which number, and its text. It stores nothing about members.
+
+## Set up StatsBot
+
+StatsBot counts from the moment you install it. Discord has no numbers of the time before.
+
+1. On the **StatsBot** page, open **Settings** and enter your **time zone**, such as `Asia/Kolkata`. It decides when a day begins and which hours are busy. What was counted before keeps its old hours, so do this first.
+2. For a report every Monday or on the first of the month, press **🪄 Auto Setup**, or choose the report and its channel in the settings. The bot needs View Channel, Send Messages, Embed Links and Attach Files there. See [Auto Setup](#auto-setup).
+3. Under **Channels that do not count** and **Roles that do not count**, leave out what you do not want to see, such as a channel for bot commands. A category leaves out everything in it.
+
+The page has four views besides the settings:
+
+- **Overview:** messages, voice time, active members, joins and leaves, compared with the time before. With charts, the busy hours of each weekday, and the top channels and members.
+- **Channels:** every channel with its messages, voice time and last use, so that you find those that nobody needs. **Details** shows one by itself.
+- **Members:** the most active members, and **Quiet members** who did nothing for 7 to 90 days. That list works once StatsBot has counted for as many days.
+- **Roles:** up to 20 roles for members who wrote enough messages or spent enough time in voice within the last 1 to 90 days, or who did nothing in that time. Checked every hour. Only roles that StatsBot gave are taken back. Give the bot Manage Roles, and put its own role above them. Roles with staff permissions cannot be used.
+
+| Command | Who can use it |
+|---|---|
+| `/stats server`, `/stats member`, `/stats channel` | Everyone. Shows the numbers with a chart, for 7 days up to 52 weeks. |
+| `/stats top` | Everyone. The most active members or channels, by messages or voice time. |
+| `/stats privacy` | Everyone. Takes your name off all statistics, or lets StatsBot count you again. |
+| `/stats-admin status` | Manage Server. Shows what is set up and any problems. |
+| `/stats-admin quiet` | Manage Server. Lists quiet members. |
+| `/stats-admin report` | Manage Server. Posts the report about the last full week or month now. |
+
+- Voice time is measured once a minute. Being alone, being deafened and the AFK channel do not count, but you can change the first two in the settings.
+- Messages in threads and forum posts count for their channel. Deleted messages stay counted. Bots never count, and nothing is counted while the bot is offline.
+- Public answers and the report leave out channels that not everybody there can see. The totals of the server include them.
+- With the Verifier plugin, choose its verified role as the **role they need for activity roles**. Until then, nobody gets one.
+- If members leave, their numbers stay in the totals, but they are no longer listed.
+
+StatsBot stores how many messages and seconds in voice each member had per day and channel, and the same per hour without names. It never stores what anybody wrote. Numbers are deleted after a year, or after the time you choose. **Delete their statistics** under a member's details takes the name off, and so does `/stats privacy`, which also stops counting that member by name.
+
+Server Stats, in contrast, shows live numbers as channel names, and Levels gives XP that never runs out.
 
 ## Set up Server Backup
 

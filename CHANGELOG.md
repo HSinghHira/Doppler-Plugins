@@ -2,6 +2,19 @@
 
 Versions belong to each plugin, not to the repository.
 
+## StatsBot
+
+### 1.0.0
+
+- Counts messages and voice time for each day, channel and member, joins and leaves, and the number of members.
+- Dashboard page with charts, the busy hours of each weekday, all channels and when they were last used, the most active and the quiet members, and details of each channel and member.
+- Roles for members who write or talk a lot, or who were quiet, which come and go by themselves.
+- A weekly or monthly report with a chart.
+- `/stats server`, `member`, `channel` and `top` show the numbers in Discord, without channels that others there cannot see.
+- `/stats privacy` lets members take their name off all statistics.
+- `/stats-admin status`, `quiet` and `report` for staff.
+- **Auto Setup** and **Check permissions** buttons.
+
 ## Server Guard
 
 ### 1.1.0
