@@ -61,7 +61,7 @@ LINES = {
     "higherlower": "Guess the next card", "rps": "Best hands win", "connect4": "Four in a row wins",
     "trivia": "Who knows the answer first?", "baccarat": "Player, banker or a tie", "videopoker": "Hold, draw and win from jacks",
     "tower": "How high do you dare to climb?", "keno": "Ten of 40 numbers are drawn", "scratch": "Three of the same win",
-    "lottery": "Three winners share the pot", "poker": "Texas Hold'em for two to six", "tictactoe": "Three in a row wins",
+    "lottery": "Up to three members win", "poker": "Texas Hold'em for two to six", "tictactoe": "Three in a row wins",
     "hangman": "Guess the word, save the balloons", "counting": "Count up, one number each",
     "lobby": "Pick a game and have fun",
 }
@@ -520,7 +520,7 @@ def felt() -> str:
             f'<rect x="9" y="9" width="{W - 18}" height="{H - 18}" rx="26" fill="url(#felt)" stroke="#d9a441" stroke-width="2"/>'
             '<path d="M70 151Q360 239 650 151" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="30"/>'
             '<text font-family="Poppins" font-size="16" font-weight="700" fill="#ffd166" letter-spacing="2.5" text-anchor="middle">'
-            '<textPath href="#arc" startOffset="50%">BLACKJACK PAYS 3 TO 2 · DEALER STANDS ON 17</textPath></text>')
+            '<textPath href="#arc" startOffset="50%">GET CLOSE TO 21 · DEALER STANDS ON 17</textPath></text>')
 
 
 def high_table() -> str:
