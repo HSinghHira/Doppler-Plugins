@@ -139,7 +139,51 @@ Marking a source as trusted also lets its plugins:
 
 Without trust, the plugins still work in Discord, but have no dashboard pages. Those that have one then show their settings under **Plugins** instead. Plugins without a page work the same either way. After changing the trust of a source, press **Reload** on its plugins.
 
+## Auto Setup
+
+Most plugins can set themselves up. Press **🪄 Auto Setup** at the top of a plugin's page. It shows which channels and roles it would create and what else it would do. Nothing changes until you press **Set up now**.
+
+- **Before you start:** the bot needs Manage Channels and Manage Roles, and the permissions listed for the plugin below.
+- **Use what you have:** choose an existing channel or role in the list, or leave out what you do not need. Existing channels keep their permissions, and **Check permissions** tells you if one is missing. A role with the same name is used instead of making a second one.
+- **Permissions:** members can read channels for announcements and panels, but not write there. Channels for staff are only visible to administrators and the staff role. New roles have no permissions of their own. Nobody gets the staff role by itself, so give it to your team.
+- **With Verifier:** its verified role is filled in where a plugin waits for that choice.
+- **If something fails**, it says what, keeps what is done, and continues from there when you press the button again.
+- **Undo setup** puts the settings back and removes what it posted. It only deletes the new channels and roles if you tick that.
+
+**Check permissions**, next to it, goes through the plugin's channels, roles, settings and message, and says what to fix. It changes nothing, and also works if you set the plugin up by hand.
+
+Auto Role and Server Log have no page. Run `/autorole setup` or `/serverlog setup` instead, which show the plan with the same buttons. There, undoing always deletes the new channels and roles too, and the message names them first.
+
+| Plugin | Creates | Posts |
+|---|---|---|
+| Tickets | #support, a Support role and #ticket-log | The panel with the button to open a ticket |
+| Staff Applications | #apply, #staff-applications, a Staff role and a Trial Moderator role. Opens the first position. | The panel with the buttons to apply |
+| Auto Role | A Member role and a Bots role, without any permissions |  |
+| Welcome | #welcome | An introduction |
+| Rules Writer | #rules | Your rules, or nine ready-made ones to change |
+| Levels | #level-ups | An introduction |
+| Economy | #economy | What the commands do |
+| Counting Game | #counting | The rules of the game |
+| Starboard | #starboard | An introduction |
+| Invite Tracker | #invite-rewards, #invite-log and a Staff role | An introduction in each |
+| Birthdays | #birthdays and a Birthday role | How to enter a birthday |
+| Reaction Roles | #roles, and roles for Announcements, Events, Giveaways and Free Games | A message with a button for each role |
+| Social Alerts | #social-alerts and a role to notify | An introduction. You then add the first alert. |
+| Moderation | #mod-log and a Staff role | An introduction |
+| Server Log | #server-log, which only administrators and the staff role you name can see | An introduction |
+| Custom Commands | #command-log and a Staff role | An introduction |
+| Giveaways | #giveaways and a role to notify | An introduction |
+| Events | #events and a role to notify | An introduction |
+| Suggestions | #suggestions and a Staff role | The button to send ideas |
+| GitHub Issues Writer | #report-a-bug, #report-review and a Staff role | The button to report. You then connect GitHub. |
+| Free Games Alert | #free-games and a role to notify | Today's free games |
+| Temp Voice Channels | A category, the voice channel to join and #voice-controls | A message with the control buttons |
+
+Verifier and Server Stats have a one-click setup of their own, described below. Fancy Channels creates channels anyway. Scheduled Messages and Sticky Message need your own text first.
+
 ## Set up Tickets
+
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
 
 1. On the **Tickets** page, open **Settings** and choose a **support role**. Make the role mentionable, or give the bot Mention Everyone, so that staff are notified.
 2. Decide where tickets open. You can choose this for each panel:
@@ -167,6 +211,8 @@ There can be ten panels with ten ticket types each, as buttons or in a dropdown 
 Tickets stores who opened, claimed, closed and deleted each ticket, its subject and its type. It does not store the form's description or any messages; transcripts exist only in your channel. Actions from the dashboard are recorded as "Dashboard", because Doppler does not tell plugins who is signed in.
 
 ## Set up Staff Applications
+
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
 
 1. In **Server Settings > Roles**, put the bot's own role above the roles it should give, and give the bot Manage Roles.
 2. On the **Applications** page, open **Settings**. Choose a private **channel for new applications** and the **role that decides**. The bot needs View Channel, Send Messages and Embed Links in the channel. Make the role mentionable, or give the bot Mention Everyone, so that it is notified.
@@ -240,6 +286,8 @@ Verifier stores each new member's ID, name, status, warnings and join time, and 
 
 ## Set up Auto Role
 
+**Quick way:** run `/autorole setup`, which shows a plan first. See [Auto Setup](#auto-setup). By hand:
+
 1. In **Server Settings > Roles**, put the bot's own role above the roles it should give, and give the bot Manage Roles.
 2. In the plugin's settings, choose up to three **roles for new members** and, if you like, a **role for new bots**.
 3. Choose when members get them, and save.
@@ -249,6 +297,7 @@ Verifier stores each new member's ID, name, status, warnings and join time, and 
 
 | Command | Who can use it |
 |---|---|
+| `/autorole setup` | Manage Server, with Manage Roles and Manage Channels. Creates the roles, checks the permissions, or undoes the last setup. |
 | `/autorole status` | Manage Server. Shows the setup, problems and progress. |
 | `/autorole give-all` | Manage Server. Gives the roles to members who are already here. It first says how many; run it again with `confirm` to go ahead. |
 
@@ -261,6 +310,8 @@ Verifier stores each new member's ID, name, status, warnings and join time, and 
 Auto Role stores the ID and join time of members who joined since it was installed or got the role to wait for, and which roles it gave them. It forgets them when they leave.
 
 ## Set up Welcome
+
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
 
 1. On the **Welcome** page, open **Settings** and choose a **welcome channel**, a **goodbye channel** or both. They must be normal text channels, and can be the same one. The bot needs View Channel, Send Messages and, for image cards, Attach Files there. Simple cards need Embed Links instead.
 2. Write the messages. These are filled in for you: `{mention}`, `{name}`, `{username}`, `{server}` and `{count}` (the number of members). To link a channel, write `<#ID>` with the channel's ID. A **private welcome message** is sent as a direct message as well, if you write one.
@@ -291,6 +342,8 @@ Welcome stores the ID and join time of members who joined since it was installed
 
 ## Set up Rules Writer
 
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
+
 1. Give the bot View Channel, Send Messages and Embed Links in the channel for the rules. For uploaded pictures it also needs Attach Files.
 2. Open the **Rules Writer** page and pick an example, such as Community, Gaming or Learning, or start empty.
 3. Under **Rules**, press **Write a rule**, or open **Ready-made rules** and pick what fits. Select a rule to change it, and drag it to another place. The buttons above a text format it, or link a channel or role.
@@ -318,6 +371,8 @@ Saving posted rules later changes the same message, so links to it keep working.
 Rules Writer stores the rules, uploaded pictures and where they are posted. It stores nothing about members.
 
 ## Set up Levels
+
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
 
 It works as soon as it is installed: members earn 15 to 25 XP for a message, once per minute at most, and level-ups are announced in the channel where they happen. The bot needs View Channel and Send Messages there, Send Messages in Threads for threads, and Attach Files for the image.
 
@@ -349,6 +404,8 @@ The **Leaderboard** tab shows everybody's level, XP and messages. **Edit XP** gi
 Levels stores each member's ID, XP, number of messages, when they last earned XP and which roles it gave them. It never stores what they write. Members who leave are remembered until you press **Forget members who left**. It also stores the card designs and the backgrounds you upload.
 
 ## Set up Economy
+
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
 
 It works as soon as it is installed: members earn coins by writing and talking, and get more with `/daily`. To sell roles:
 
@@ -392,6 +449,8 @@ Economy stores the shop, each member's last daily reward and days in a row, what
 
 ## Set up Counting Game
 
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
+
 1. Create a text channel for the game. Give the bot View Channel, Send Messages, Read Message History, Add Reactions and, to post the rules, Embed Links in it.
 2. On the **Counting** page, open **Settings**, choose the **counting channel** and save.
 3. Decide what a wrong number costs, then press **Post in the channel** under **Game** to post the rules. Somebody writes `1`, and the game is on.
@@ -425,6 +484,8 @@ A message counts when it is nothing but the next number, such as `43` or `1,043`
 Counting Game stores the ID of everybody who counted, with how many numbers were right and wrong and the highest one, and the last 50 mistakes. **Reset statistics** on the page deletes that. It does not store messages.
 
 ## Set up Starboard
+
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
 
 1. Create a text channel for the highlights, where members can read but not write. Give the bot View Channel, Send Messages, Embed Links and Read Message History in it.
 2. On the **Starboard** page, open **Settings**, choose the **highlights channel** and save.
@@ -468,6 +529,8 @@ Starboard stores the IDs of reposted messages, their authors and channels, the n
 
 ## Set up Invite Tracker
 
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
+
 1. Give the bot Manage Server, which Discord requires to see the invite links, and Manage Roles for the rewards. With Manage Channels, it also recognises links that are created and used up within moments.
 2. In **Server Settings > Roles**, put the bot's own role above the roles that members can earn.
 3. On the **Invites** page, open **Settings** and choose how many **days a new member has to stay**. The default is 7.
@@ -503,6 +566,8 @@ Invite Tracker stores the ID of each new member, when they joined and left, how 
 
 ## Set up Birthdays
 
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
+
 1. On the **Birthdays** page, open **Settings** and choose a **channel**. The bot needs View Channel, Send Messages and, for the card, Embed Links there.
 2. Enter your **time zone**, such as `Europe/Berlin`, and choose the **time of day** for the message.
 3. For a **role for the day**, give the bot Manage Roles and put its own role above that role in **Server Settings > Roles**.
@@ -533,6 +598,8 @@ In the message, `{members}` mentions whoever it is about, `{names}` writes their
 Birthdays stores the ID, day, month and, if entered, year of everybody who entered a birthday, and deletes them 30 days after the member leaves. It also keeps when each member was last celebrated, for 300 days, and who has the role right now.
 
 ## Set up Reaction Roles
+
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
 
 1. In **Server Settings > Roles**, put the bot's own role above the roles members may choose, and give the bot Manage Roles.
 2. In the channel for the message, the bot needs View Channel, Send Messages and Embed Links. For emoji reactions it also needs Add Reactions, Read Message History and Manage Messages.
@@ -570,9 +637,13 @@ Pictures, footers and combined ways to answer can only be set on the page. React
 
 ## Set up Social Alerts
 
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
+
 1. Give the bot View Channel, Send Messages and Embed Links in the channels for the announcements. To notify @everyone, @here or a role that is not mentionable, it also needs Mention Everyone.
 2. On the **Social Alerts** page, open **Connections** and add keys for the platforms that need one. Each card there says where to get it.
 3. Open **Alerts**, choose a platform, paste the address of the account and choose a channel. The preview shows the message, which you can change.
+
+The **usual channel** and **usual role to notify** in **Settings** are chosen for you in every new alert.
 
 | Platform | Announces | Needs |
 |---|---|---|
@@ -611,6 +682,8 @@ Without a trusted source there is no page. The commands still work, and the keys
 Social Alerts stores what you follow and the IDs of posts it has dealt with, which it forgets a month after they disappear from the platform. Keys are kept in Doppler's settings database; the page never shows them.
 
 ## Set up Moderation
+
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
 
 This plugin was called AutoMod before version 2.0.0. Updating keeps your settings; its ID is still `automod`.
 
@@ -672,6 +745,8 @@ Moderation stores the ID, name, reason, time and staff member of every warning a
 
 ## Set up Server Log
 
+**Quick way:** run `/serverlog setup`, which shows a plan first. See [Auto Setup](#auto-setup). By hand:
+
 1. Create a text channel that only staff can see. Give the bot View Channel, Send Messages and Embed Links in it.
 2. In **Server Settings > Roles**, give the bot View Audit Log. Without it, the log cannot say who made a change, and kicks and bans look like members leaving.
 3. In the plugin's settings, choose the **log channel**, turn off what you do not need, and save.
@@ -688,6 +763,7 @@ Moderation stores the ID, name, reason, time and staff member of every warning a
 
 | Command | Who can use it |
 |---|---|
+| `/serverlog setup` | Manage Server, with Manage Roles and Manage Channels. Creates the log channel, checks the permissions, or undoes the last setup. Add `staff_role` to let a role see the log. |
 | `/serverlog status` | Manage Server. Shows what is logged and any problems. |
 | `/serverlog test` | Manage Server. Sends a test entry to the log channel. |
 
@@ -766,6 +842,8 @@ Sticky Message stores the messages you write and where each was posted last. It 
 
 ## Set up Custom Commands
 
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
+
 The ready-made commands work as soon as the plugin is installed. Give the bot Manage Messages and Read Message History for `/clear`, Manage Roles for `/lock`, and Connect and Move Members for `/move-all`.
 
 | Ready-made command | Who can use it |
@@ -808,6 +886,8 @@ Custom Commands stores your commands, how often each was used, and the earlier p
 
 ## Set up Giveaways
 
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
+
 1. Give the bot View Channel, Send Messages, Embed Links and Read Message History in the channel for giveaways. To notify @everyone, @here or a role that is not mentionable, it also needs Mention Everyone.
 2. On the **Giveaways** page, press **+ New giveaway**. Enter the prize, when it ends, the channel and how many members win. The preview shows the message.
 3. If you like, choose who can enter, then press **Start giveaway**. It is posted right away.
@@ -844,11 +924,14 @@ Requirements are checked when somebody enters and again in the draw. Whoever lef
 - If somebody deletes the message, nobody can enter any more. **Post the message again** brings it back with all entries.
 - The number of entries in the message is updated every 10 seconds at most.
 - There can be 50 giveaways at the same time, with up to 20 winners each.
+- The **usual channel** and **usual role to notify** in **Settings** are chosen for you in a new giveaway on the page.
 - In **Settings** you can change the message to the winners and also send them a private message.
 
 Giveaways stores your giveaways, the IDs of who entered and when, and who won. All of that is deleted 30 days after the end, which you can change. Drawing again is possible until then.
 
 ## Set up Events
+
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
 
 1. Give the bot View Channel, Send Messages, Embed Links and Read Message History in the channel for events. To notify @everyone, @here or a role that is not mentionable, it also needs Mention Everyone.
 2. On the **Events** page, open **Settings** and enter your **time zone**, such as `Europe/Berlin`.
@@ -880,11 +963,14 @@ Members press **Sign up** below the message, and **Leave** if they cannot come. 
 - If somebody deletes the message, **Post the message again** brings it back with everybody who signed up.
 - The names in the message are updated every 10 seconds at most. It shows the first 30; the page shows all.
 - There can be 50 events at the same time, with up to 1,000 places each or no limit.
+- The **usual channel** and **usual role to notify** in **Settings** are chosen for you in a new event on the page.
 - These are messages by the bot. They do not appear in Discord's own list of server events.
 
 Events stores your events, and the IDs of who signed up and when. All of that is deleted 30 days after the event, which you can change.
 
 ## Set up Suggestions
+
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
 
 1. On the **Suggestions** page, open **Settings** and choose a **channel for ideas**. The bot needs View Channel, Send Messages, Embed Links and, for the threads, Create Public Threads there. Members only need to see the channel. Take away their Send Messages, so that it holds nothing but ideas.
 2. Choose a **staff role**. People with Manage Server can always decide.
@@ -913,6 +999,8 @@ Events stores your events, and the IDs of who signed up and when. All of that is
 Suggestions stores each idea with its author, and who voted for or against it, until the idea is deleted.
 
 ## Set up GitHub Issues Writer
+
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
 
 1. On GitHub, create a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new). Let it use only the repositories you need, and give it **Issues: Read and write**. Issues appear as written by the token's account.
 2. On the **GitHub Issues** page, open **Connection**, paste the token, enter the repository as `owner/name` and press **Check and save**.
@@ -944,6 +1032,8 @@ Approved ideas from [Suggestions](#set-up-suggestions) can become issues, too. T
 GitHub Issues Writer stores who sent each report, its title and what became of it. The text is deleted once the issue exists or the report is rejected. The token is stored in Doppler's settings and never shown on the page.
 
 ## Set up Free Games Alert
+
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
 
 1. On the **Free Games** page, open **Settings** and choose a **channel**. The bot needs View Channel, Send Messages and Embed Links there.
 2. Choose the **time of day** and your **time zone**. To notify a role, make it mentionable or give the bot Mention Everyone.
@@ -998,6 +1088,8 @@ Fancy Channels stores only its settings.
 
 ## Set up Temp Voice Channels
 
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
+
 1. In **Server Settings > Roles**, give the bot View Channel, Connect, Manage Channels, Manage Roles, Move Members, Send Messages, Embed Links and Read Message History. With Set Voice Channel Status, owners can also set a status.
 2. Open the **Temp Voice** page and press **New creator channel**, or run `/voice-admin setup`. The bot creates a voice channel called "➕ Create a channel". You can also choose a voice channel that you have.
 3. Join it. The bot creates a channel for you, moves you there and posts a control panel in its chat.
@@ -1015,6 +1107,8 @@ The owner has these buttons, and a command for each:
 | Kick | `/voice kick` | Removes somebody from the channel. |
 | Transfer, Claim | `/voice transfer`, `claim` | Gives the channel to somebody in it, or takes it over when the owner has been away for 5 minutes. |
 | Delete | `/voice delete` | Deletes the channel. |
+
+**Buttons in one place:** Auto Setup can also post the buttons in a text channel, such as #voice-controls. They work on the temporary channel the member is in, or else on the one they own.
 
 `/voice info` shows who owns a channel, `/voice panel` posts the control panel again, and `/voice forget` deletes what is saved for your next channel.
 
@@ -1092,6 +1186,12 @@ The answers come from `tests/fixtures/<id>.json`. The bar at the top simulates s
 ```sh
 pip install playwright && playwright install chromium
 python scripts/take_screenshots.py tickets
+```
+
+**Auto Setup** of a plugin is described in its `recipe.py`. The rest is the same in every plugin: change it in `template/shared/`, then copy it with:
+
+```sh
+python scripts/sync_shared.py
 ```
 
 **Test**:

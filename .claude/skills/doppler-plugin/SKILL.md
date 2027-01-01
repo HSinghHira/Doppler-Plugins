@@ -33,6 +33,15 @@ These rules come from Doppler's source at the commit in `.doppler-commit` (plugi
 - Sending a message with a view registers that view for the message, outside `ctx`. Call `view.stop()` after sending a persistent one, so that the view given to `ctx.add_view` answers. Otherwise old code keeps answering after a reload.
 - Stop views and forms that are still waiting when the plugin unloads.
 
+## Auto Setup
+
+- A plugin that needs channels, roles or a posted message gets a `recipe.py`: a `Recipe` with its `pieces`, and `steps`, `finish`, `undo`, `message` and `problems` for what only this plugin does. Skip it when only the operator can supply the content.
+- `auto_setup.py`, `auto_setup_command.py` (plugins without a page) and the "Auto Setup" block in `page.html` are copies. Change them in `template/shared/`, then run `python scripts/sync_shared.py`; a test compares them.
+- Wire it up in `setup()` as `tickets/plugin.py` does: the hidden `MEMORY` setting, `add_endpoints()`, and `stop()` in `teardown()`.
+- `steps()` must name everything `finish()` does, and leave out what is done already. `finish()` notes in `done` what it did as soon as it has done it, so that undo also works after a failure.
+- Never change the permissions of a channel the operator chose; report them in the check instead.
+- `tests/test_auto_setup.py` runs plan, setup, check and undo for every plugin with a recipe. Sample answers for the preview go in the plugin's fixture.
+
 ## Settings and data
 
 - Declare simple options in `SETTINGS`; lists, editors, live state and actions go on the page. Use `hidden=True` for state that persists but is not shown.
