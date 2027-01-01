@@ -28,7 +28,7 @@ RESERVED = frozenset("""
     counting-admin invites invite-leaderboard invite-admin invite-reward voice voice-admin birthday birthday-admin
     schedule starboard starboard-admin custom-command sticky sticky-message giveaway issue issue-panel
     suggest suggestion suggestion-panel
-    balance daily pay richest shop economy-admin
+    balance daily pay richest shop economy-admin buy work crime activity rob collect bank inventory item
     apply application application-admin
     event events
     remind reminders

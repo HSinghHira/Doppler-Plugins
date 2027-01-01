@@ -19,7 +19,7 @@ ID = re.compile(r"(?<!\d)\d{17,20}(?!\d)")
 LISTS = {
     "applications": "the positions and the message to apply",
     "customcommands": "commands that use a channel or role",
-    "economy": "the shop and places without coins",
+    "economy": "the shop, items, role income, boosts and places without coins",
     "events": "the events and their messages",
     "githubissues": "the message to report",
     "giveaways": "running giveaways",

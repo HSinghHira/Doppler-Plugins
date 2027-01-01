@@ -1,7 +1,7 @@
 {
   "id": "serverbackup",
   "name": "Server Backup",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "api_version": "2.1",
   "description": "Saves your roles, channels and permissions on a schedule, shows what has changed since, and brings back what was deleted.",
   "author": "Hira",
