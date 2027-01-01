@@ -2,6 +2,19 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Starboard
+
+### 1.0.0
+
+- Messages that enough members star are reposted to a highlights channel, with their pictures, the author and a button to the original. The number of stars stays up to date.
+- Up to 5 emojis, standard ones or the server's own. Every member counts once, bots never, and authors only if you like.
+- Messages from channels that some readers of the highlights channel cannot see are left out, as are private threads and age-restricted channels. The page lists the channels that are left out, and why.
+- Edited messages are updated. Deleted ones disappear, unless you keep them.
+- What staff take down does not come back. Ignored channels, and a role for members who do not want to appear.
+- Stars given while the bot was away are counted when it is back, and a search finds messages that were popular before.
+- Dashboard page with the highlights, the members with the most stars, and the settings.
+- `/starboard top` and `random`, and `/starboard-admin add`, `remove` and `ignore`.
+
 ## Scheduled Messages
 
 ### 1.0.0

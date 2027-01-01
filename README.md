@@ -37,6 +37,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/counting.png"><img src="docs/screenshots/counting.png" width="440" alt="Counting Game preview"></a></td>
 </tr>
 <tr>
+<td><h3>⭐ Starboard</h3><hr>Members react with ⭐ to the best messages, and those with enough stars are reposted to a highlights channel. Messages from private channels stay private.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-starboard"><b>Set up Starboard →</b></a></td>
+<td><a href="docs/screenshots/starboard.png"><img src="docs/screenshots/starboard.png" width="440" alt="Starboard preview"></a></td>
+</tr>
+<tr>
 <td><h3>💌 Invite Tracker</h3><hr>Shows who invited whom and gives roles to members who invite enough people. An invite only counts once the new member has stayed for as many days as you choose.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-invite-tracker"><b>Set up Invite Tracker →</b></a></td>
 <td><a href="docs/screenshots/invites.png"><img src="docs/screenshots/invites.png" width="440" alt="Invite Tracker preview"></a></td>
 </tr>
@@ -311,6 +315,48 @@ A message counts when it is nothing but the next number, such as `43` or `1,043`
 - **Moderation** counts 6 messages within 5 seconds as spam, and **Levels** gives XP for counting. Leave the channel out of both if you do not want that.
 
 Counting Game stores the ID of everybody who counted, with how many numbers were right and wrong and the highest one, and the last 50 mistakes. **Reset statistics** on the page deletes that. It does not store messages.
+
+## Set up Starboard
+
+1. Create a text channel for the highlights, where members can read but not write. Give the bot View Channel, Send Messages, Embed Links and Read Message History in it.
+2. On the **Starboard** page, open **Settings**, choose the **highlights channel** and save.
+3. Choose how many **stars a message needs**. The default is 3.
+4. If you like, press **Search these days** under **Highlights** to find messages that have enough stars already. They are all posted at once, so do this before you announce the channel.
+
+Members react to a message with ⭐. Once enough different members did, the bot reposts it with its pictures and a button that leads to the original, and keeps the number of stars up to date. Stars on the repost count, too.
+
+| Setting | At first |
+|---|---|
+| Stars a message needs | 3 |
+| Emojis that count | ⭐. Up to 5, also the server's own. Each member counts once, however many they use. |
+| Count members who star their own message | Off |
+| Oldest message | 30 days. 0 allows any age. |
+| Take messages down when they have too few stars again | Off. They stay until nobody stars them any more. |
+| Keep messages whose original is deleted | Off. The repost is deleted as well. |
+| Repost messages written by bots | Off |
+| Include channels that not everybody here can see | Off. Read below before you turn it on. |
+| Role that is never reposted | None. For members who do not want to appear. |
+
+**Private channels:** a message is only reposted if every role that sees the highlights channel can also see where the message comes from. Otherwise the highlights channel would show what is said in staff channels. Messages from age-restricted channels only go to an age-restricted highlights channel, and those from private threads never do. **Settings** lists the channels that are left out, with the reason, and you can ignore more channels or whole categories there.
+
+**With Verifier:** let only the verified role see the highlights channel. Messages from channels that the same role can see are then reposted.
+
+| Command | Who can use it |
+|---|---|
+| `/starboard top` | Everyone. Shows the messages and members with the most stars. |
+| `/starboard random` | Everyone. Shows one of the highlights. |
+| `/starboard-admin add` | Manage Server. Reposts a message whatever its stars, its age and who wrote it, except from private channels. |
+| `/starboard-admin remove` | Manage Server. Takes a message down for good. |
+| `/starboard-admin ignore` | Manage Server. Ignores a channel or category, or includes it again. |
+
+- Deleting a repost in Discord also takes the message down for good. **Allow again** on the page undoes that.
+- The commands only show highlights to members who can see the highlights channel, and answer in private where others could read along.
+- After a restart, the bot looks through the newest 200 messages of each channel, as far back as a day before it stopped. Stars on older messages count with the next star.
+- **Search these days** reads up to 1,000 messages in each channel and open thread.
+- Spoiler pictures, videos and other files appear as links. Discord only shows pictures as long as the original exists.
+- If a channel is deleted, its highlights stay. If you choose another highlights channel, earlier reposts stay in the old one.
+
+Starboard stores the IDs of reposted messages, their authors and channels, the number of stars and the first 200 characters, which the page and the commands show. That is deleted together with the repost. Of messages that staff took down, it only keeps the IDs. It does not store who gave a star.
 
 ## Set up Invite Tracker
 

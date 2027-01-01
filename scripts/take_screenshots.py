@@ -41,6 +41,7 @@ PAGES = {
     "tempvoice": (),
     "scheduled": ("text=Weekly game night",),
     "birthdays": (),
+    "starboard": (),
 }
 WITHOUT_PAGE = ("autorole", "serverlog")
 
