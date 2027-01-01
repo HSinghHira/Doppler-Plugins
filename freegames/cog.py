@@ -8,11 +8,13 @@ from .errors import GamesError
 from .service import GamesService
 
 
-async def reply(interaction: discord.Interaction, content: str | None = None, **options):
+async def reply(interaction: discord.Interaction, content: str = "", **options):
     """Answer privately, whether or not the interaction was answered before."""
     send = interaction.followup.send if interaction.response.is_done() else interaction.response.send_message
+    if content:   # A layout cannot have any.
+        options["content"] = content
     try:
-        await send(content, ephemeral=True, allowed_mentions=discord.AllowedMentions.none(), **options)
+        await send(ephemeral=True, allowed_mentions=discord.AllowedMentions.none(), **options)
     except discord.HTTPException:
         pass  # The interaction expired, so there is nobody left to tell.
 
@@ -35,7 +37,7 @@ class GamesCog(commands.Cog):
     @app_commands.guild_only()
     async def show(self, interaction: discord.Interaction):
         await interaction.response.defer(ephemeral=True, thinking=True)
-        await reply(interaction, embed=await self.service.busy(self.service.show()))
+        await reply(interaction, view=await self.service.busy(self.service.show()))
 
     @app_commands.command(name="free-games-post", description="Post today's free games in the chosen channel now")
     @app_commands.guild_only()

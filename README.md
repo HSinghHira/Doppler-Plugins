@@ -432,7 +432,7 @@ Server Log stores nothing itself. Everything it notes is in the log channel, whe
 2. Choose the **time of day** and your **time zone**. To notify a role, make it mentionable or give the bot Mention Everyone.
 3. Under **Free today**, turn off the stores you do not want. **Post now** posts the list right away, without notifying anybody.
 
-Once a day, the bot posts one message with every game that is free that day: its usual price, when the offer ends and a link. Games that were not in an earlier message are marked 🆕. Nothing is posted when no game is free.
+Once a day, the bot posts one message with the date and every game that is free that day, numbered under each store: its usual price, when the offer ends and a link. New games come first, and the page marks them. Nothing is posted when no game is free.
 
 | Where it looks | Stores |
 |---|---|

@@ -5,6 +5,7 @@ import importlib
 import json
 import time
 from datetime import UTC, datetime
+from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 import discord
@@ -52,6 +53,17 @@ def power(title, platforms="PC, Steam", number=1, **more):
         "open_giveaway_url": f"https://www.gamerpower.com/open/{number}", "type": "Game", "platforms": platforms,
         "end_date": "N/A", "status": "Active", "gamerpower_url": "https://www.gamerpower.com/a",
     } | more
+
+
+def words(message):
+    """All text of a message."""
+    view = getattr(message, "view", message)
+    assert view.content_length() <= 4000 and view.to_components()
+    return "\n".join(item.content for item in view.walk_children() if isinstance(item, discord.ui.TextDisplay))
+
+
+def parts(message, kind):
+    return [item for item in message.view.walk_children() if isinstance(item, kind)]
 
 
 class Harness:
@@ -116,10 +128,11 @@ class Harness:
 
     async def command(self, name, user=None):
         interaction = fakes.Interaction(user or self.staff, self.channel)
-        embeds = []
+        views = []
 
-        async def send(content=None, *, embed=None, **options):
-            embeds.append(embed)
+        async def send(content=None, *, view=None, **options):
+            assert not (content and view)
+            views.append(view)
             interaction.answers.append(content)
 
         interaction.followup.send = send
@@ -131,7 +144,7 @@ class Harness:
             await command.callback(cog, interaction)
         except Exception as error:
             await cog.cog_app_command_error(interaction, error)
-        return interaction.last, embeds[-1] if embeds else None
+        return interaction.last, views[-1] if views else None
 
     def forget(self):
         """Ask the websites again."""
@@ -285,37 +298,40 @@ async def test_daily_message(ready):
     await ready.service.tick(due + 5)
     await ready.service.tick(due + 30)
     (message,) = ready.channel.messages
-    assert message.content == ready.role.mention and message.allowed_mentions.roles == [ready.role]
-    text = message.embed.description
+    assert message.content is None and message.embed is None and message.allowed_mentions.roles == [ready.role]
+    text = words(message)
+    today = datetime.now(UTC)
+    assert text.startswith(f"{ready.role.mention}\n# {today:%A}, {today.day} {today:%B %Y}\n### ")
+    assert len(parts(message, discord.ui.Separator)) == 4   # Before every store and after the last one.
     logos = {emoji.name.removeprefix("freegames_v1_"): str(emoji) for emoji in ready.emojis}
     assert set(logos) == {"epic", "steam", "indiegala"}
-    assert f"### {logos['epic']} Epic Games Store\n**[Lantern](https://store.epicgames.com/en-US/p/lantern)**" in text
-    assert f"### {logos['steam']} Steam\n**[Moss & Co]" in text and "~~$9.99~~" in text
+    assert f"### {logos['epic']} Epic Games Store\n1️⃣ **[Lantern](https://store.epicgames.com/en-US/p/lantern)**" in text
+    assert f"### {logos['steam']} Steam\n1️⃣ **[Moss & Co]" in text and "~~$9.99~~" in text
     assert f"### {logos['indiegala']} IndieGala" in text and "https://www.gamerpower.com)" in text
-    assert "Moss Hats" not in text and "🆕" not in text
-    assert message.embed.footer.text == "3 offers in 3 stores"
-    assert message.embed.image.url == "https://cdn1.epicgames.com/wide.jpg"
+    assert "Moss Hats" not in text
+    assert "-# 3 offers in 3 stores" in text
+    assert parts(message, discord.ui.MediaGallery)[0].items[0].media.url == "https://cdn1.epicgames.com/wide.jpg"
     assert await ready.due() > due + 80000
 
-    # The next day repeats what is still free, marks what is new and uploads no logo twice.
+    # The next day repeats what is still free and uploads no logo twice.
     ready.answers["gamerpower"].append(power("Fresh (GOG) Giveaway", number=6))
     ready.forget()
     await ready.service.tick(await ready.due())
     assert len(ready.channel.messages) == 2 and len(ready.emojis) == 4
-    assert ready.channel.messages[1].embed.description.count("🆕") == 1
+    assert "Fresh" in words(ready.channel.messages[1]) and "Lantern" in words(ready.channel.messages[1])
 
 
 async def test_only_new_games(ready):
     await ready.set(only_new=True, extras=True, replace=True)
     await ready.service.tick(await ready.due())
-    assert "Moss Hats" in ready.channel.messages[0].embed.description
+    assert "Moss Hats" in words(ready.channel.messages[0])
     await ready.service.tick(await ready.due())
     assert len(ready.channel.messages) == 1
     ready.answers["998"] = steam_answer(steam_row(10, "Moss &amp; Co"), steam_row(12, "Second"))
     ready.forget()
     await ready.service.tick(await ready.due())
     (message,) = ready.channel.messages   # The previous one is deleted.
-    assert "Second" in message.embed.description and "Moss" not in message.embed.description
+    assert "Second" in words(message) and "Moss" not in words(message)
 
 
 async def test_failed_websites_are_tried_again(ready):
@@ -329,7 +345,7 @@ async def test_failed_websites_are_tried_again(ready):
         ready.forget()
         await ready.service.tick(due + minutes * 60)
     (message,) = ready.channel.messages   # With what the others gave.
-    assert "Lantern" in message.embed.description and "GamerPower" not in message.embed.description
+    assert "Lantern" in words(message) and "GamerPower" not in words(message)
     assert await ready.due() > due + 80000 and ready.service.problem == ""
 
 
@@ -366,7 +382,7 @@ async def test_database_trouble_after_sending_does_not_post_twice(ready, monkeyp
 async def test_logos_are_optional(ready):
     ready.emoji_error = fakes.http_error(discord.HTTPException, 500)
     await ready.service.tick(await ready.due())
-    assert "### Epic Games Store\n" in ready.channel.messages[0].embed.description
+    assert "### Epic Games Store\n" in words(ready.channel.messages[0])
 
 
 async def test_changed_plan_and_restart(ready):
@@ -399,25 +415,32 @@ async def test_message_never_gets_too_long(games):
                          "https://www.gamerpower.com/open/" + "a" * 150, "$9.99", NOW, key=True)
             for store in stores for index in range(20)]
     logos = dict.fromkeys(stores, "<:freegames_v1_playstation:1234567890123456789>")
-    embed = compose(many, {game.id for game in many}, logos,
+    role = SimpleNamespace(mention="<@&1234567890123456789>")
+    view = compose(many, {game.id for game in many}, logos, role=role, today=datetime(2027, 9, 29, tzinfo=UTC).date(),
                     most=20, picture=True, credit=True)
-    text = embed.description
-    assert len(text) <= 4096 and len(embed) <= 6000
+    text = words(view)   # Also checks the length.
+    assert "# Wednesday, 29 September 2027" in text
     assert all(f"> {shop.name}\n" in text for shop in stores.values())
     assert "@everyone" not in text and "http://evil" not in text and "[x]" not in text and "more" in text
+
+
+async def test_numbers(games):
+    number = games.module("messages").number
+    assert [number(value) for value in (1, 9, 10, 12)] == ["1️⃣", "9️⃣", "🔟", "1️⃣2️⃣"]
 
 
 # -------------------------------------------------------- commands, endpoints
 
 
 async def test_commands(ready):
-    _, embed = await ready.command("free-games", fakes.Member(ready.guild, "Kim"))
-    assert "Lantern" in embed.description and ready.channel.messages == []
+    _, view = await ready.command("free-games", fakes.Member(ready.guild, "Kim"))
+    assert "Lantern" in words(view) and ready.channel.messages == []
     answer, _ = await ready.command("free-games-post", fakes.Member(ready.guild, "Kim"))
     assert "Manage Server" in answer and ready.channel.messages == []
     await ready.set(role_id=ready.role.id)
     answer, _ = await ready.command("free-games-post")
-    assert answer == "✅ Posted in #free-games." and ready.channel.messages[0].content is None
+    assert answer == "✅ Posted in #free-games."
+    assert "<@&" not in words(ready.channel.messages[0])
     await ready.set(**{f"store_{store}": False for store in ready.module("stores").STORES})
     assert "No games are free" in (await ready.command("free-games"))[0]
 
@@ -433,7 +456,7 @@ async def test_page(ready):
     assert epic_store == {"id": "epic", "name": "Epic Games Store", "enabled": False, "count": 1}
     assert [game["title"] for game in body["games"]] == ["Moss & Co", "Burrow"]
     assert await ready.call("POST", "/post") == (200, {"channel": "free-games"})
-    assert "Lantern" not in ready.channel.messages[0].embed.description
+    assert "Lantern" not in words(ready.channel.messages[0])
     for bad in ({"store": "x", "enabled": True}, {"store": "epic", "enabled": 1}, {"store": []}, []):
         assert (await ready.call("POST", "/stores", bad))[0] == 400
     logos = (await ready.call("GET", "/logos"))[1]["logos"]

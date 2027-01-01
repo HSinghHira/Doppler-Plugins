@@ -14,6 +14,12 @@ Versions belong to each plugin, not to the repository.
 
 ## Free Games Alert
 
+### 1.1.0
+
+- The daily message starts with the date in large letters, in your time zone, instead of "Free games today".
+- Lines between the stores.
+- Games are numbered with 1️⃣ 2️⃣ 3️⃣ instead of marked with 🆕. New ones still come first.
+
 ### 1.0.0
 
 - One message a day with the games that are free to keep, grouped by store with each store's logo, usual price, end date and link.

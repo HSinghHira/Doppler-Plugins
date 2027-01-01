@@ -83,6 +83,7 @@ class Message:
         self.content = content
         self.embed = embed
         self.file = file
+        self.view = view
         self.buttons = _labels(view)
         self.allowed_mentions = allowed_mentions
         self.author = channel.guild.me
@@ -107,7 +108,7 @@ class Message:
 
 def _labels(view):
     """Labels of the buttons, or of the entries of a menu."""
-    items = view.children if view else []
+    items = view.children if view and not isinstance(view, discord.ui.LayoutView) else []
     return [option.label if option else item.label for item in items for option in getattr(item, "options", [None])]
 
 
@@ -118,7 +119,7 @@ class _Sends:
         if self.send_error:
             raise self.send_error
         message = Message(self, content, embed, view, allowed_mentions, file)
-        if view:
+        if view and not view.is_finished():
             self.guild.bot._connection.store_view(view, message.id)
         self.messages.append(message)
         return message

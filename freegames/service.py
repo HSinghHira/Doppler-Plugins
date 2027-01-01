@@ -217,22 +217,21 @@ class GamesService:
 
     # ---------------------------------------------------------------- posting
 
-    async def embed(self, games: list[Game], posted: set[str]) -> discord.Embed:
-        # Before the first message everything would be new, which says nothing.
-        new = {game.id for game in games} - posted if posted else set()
+    async def message(self, games: list[Game], posted: set[str], role=None) -> discord.ui.LayoutView:
         return compose(
-            games, new, await self.logos.get({game.store for game in games}),
+            games, {game.id for game in games} - posted, await self.logos.get({game.store for game in games}),
+            today=datetime.now(zone(await self.settings.get("timezone")) or UTC).date(), role=role,
             most=min(max(await self.settings.get("per_store"), 1), 20), picture=await self.settings.get("picture"),
             credit=any("gamerpower.com/" in game.url for game in games),
         )
 
     async def _send(self, channel, games: list[Game], posted: set[str], now: float, *, notify: bool):
-        embed = await self.embed(games, posted)
         role_id = await self.settings.get("role_id") if notify else 0
         role = channel.guild.get_role(role_id) if role_id else None
+        view = await self.message(games, posted, role)
         try:
             message = await channel.send(
-                content=role.mention if role else None, embed=embed,
+                view=view,
                 allowed_mentions=discord.AllowedMentions(everyone=False, users=False, roles=[role] if role else False),
             )
         except discord.Forbidden:
@@ -273,12 +272,12 @@ class GamesService:
             return " ".join(self._errors.values())
         return "No games are free in the chosen stores right now."
 
-    async def show(self) -> discord.Embed:
+    async def show(self) -> discord.ui.LayoutView:
         """Today's games for somebody who asks."""
         games = await self.wanted(await self.collect())
         if not games:
             raise GamesError(self._nothing(), 404)
-        return await self.embed(games, await self.store.posted())
+        return await self.message(games, await self.store.posted())
 
     # ---------------------------------------------------------------- Discord
 

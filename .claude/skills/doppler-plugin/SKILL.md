@@ -93,6 +93,7 @@ A page is one HTML file in an iframe with `sandbox="allow-scripts allow-modals"`
 - `channel.edit()` does not change the cached channel; Discord's event does, a moment later. Until then `channel.name` is the old name, which `serverstats/service.py` allows for.
 - There is no presence, but `bot.fetch_guild(id, with_counts=True)` gives an estimate of who is online.
 - For pictures inside a message's text, upload them as the bot's own emojis, as `freegames/logos.py` does. They work in descriptions, but not in an embed's author or footer.
+- An embed has no lines between its parts. `freegames/messages.py` shows a `LayoutView` with a `Container` and `Separator`s, which looks the same. Such a message takes no `content` or `embed`, 4,000 characters and 40 parts in all.
 - Set `allowed_mentions` wherever user text is sent.
 - Handle `Forbidden`, `NotFound` and `HTTPException`, and name the missing permission.
 - Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `history`, `purge`, `slowmode`, `user-info`, `role-info`, `server-info`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`, `automod`, `welcome`, `role-panel`, `serverlog`, `alerts`, `rank`, `levels`, `give-xp`, `remove-xp`, `level-reward`, `fancy-channel`, `server-stats`, `free-games`, `free-games-post`, `rules`, `rule`.
