@@ -13,7 +13,8 @@
       },
       "problems": [
         "Move the bot's own role above @Legend in Server Settings > Roles."
-      ]
+      ],
+      "bank": true
     },
     "GET /members": {
       "total": 31,
@@ -27,7 +28,9 @@
           "name": "Robin",
           "username": "robin",
           "rank": 1,
-          "balance": 18450
+          "wallet": 6450,
+          "bank": 12000,
+          "total": 18450
         },
         {
           "id": "1234567890123456702",
@@ -35,7 +38,9 @@
           "name": "Kim <img src=x onerror=alert(1)>",
           "username": "kim",
           "rank": 2,
-          "balance": 9320
+          "wallet": 5120,
+          "bank": 4200,
+          "total": 9320
         },
         {
           "id": "1234567890123456703",
@@ -43,7 +48,9 @@
           "name": "AVeryLongMemberNameWithoutAnySpaces",
           "username": "long.name",
           "rank": 3,
-          "balance": 7105
+          "wallet": 105,
+          "bank": 7000,
+          "total": 7105
         },
         {
           "id": "1234567890123456704",
@@ -51,7 +58,9 @@
           "name": "Sam",
           "username": "sam",
           "rank": 4,
-          "balance": 2480
+          "wallet": 2480,
+          "bank": 0,
+          "total": 2480
         },
         {
           "id": "1234567890123456705",
@@ -59,7 +68,9 @@
           "name": "Alex",
           "username": "alex",
           "rank": 5,
-          "balance": 615
+          "wallet": 315,
+          "bank": 300,
+          "total": 615
         },
         {
           "id": "1234567890123456706",
@@ -67,7 +78,27 @@
           "name": "Jo",
           "username": "jo",
           "rank": 6,
-          "balance": 1
+          "wallet": 1,
+          "bank": 0,
+          "total": 1
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        },
+        {
+          "id": "1234567890123456821",
+          "name": "Verified"
+        },
+        {
+          "id": "1234567890123456700",
+          "name": "everyone"
         }
       ]
     },
@@ -76,7 +107,25 @@
       "coins": 52318,
       "per_page": 25,
       "max_coins": 1000000000,
-      "members": []
+      "members": [],
+      "roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        },
+        {
+          "id": "1234567890123456821",
+          "name": "Verified"
+        },
+        {
+          "id": "1234567890123456700",
+          "name": "everyone"
+        }
+      ]
     },
     "POST /coins": {
       "balance": 18500
@@ -335,136 +384,99 @@
           "at": 1798700000,
           "kind": "buy",
           "amount": -1500,
-          "note": "Spotlight",
-          "user": {
-            "id": "1234567890123456701",
-            "present": true,
-            "name": "Robin",
-            "username": "robin"
-          },
-          "other": null
+          "two_sided": false,
+          "text": "Robin bought @Spotlight"
         },
         {
           "at": 1798694600,
           "kind": "pay",
           "amount": 250,
-          "note": "",
-          "user": {
-            "id": "1234567890123456701",
-            "present": true,
-            "name": "Robin",
-            "username": "robin"
-          },
-          "other": {
-            "id": "1234567890123456704",
-            "present": true,
-            "name": "Sam",
-            "username": "sam"
-          }
+          "two_sided": true,
+          "text": "Robin paid Sam"
         },
         {
           "at": 1798689200,
-          "kind": "daily",
-          "amount": 140,
-          "note": "5 days in a row",
-          "user": {
-            "id": "1234567890123456702",
-            "present": true,
-            "name": "Kim <img src=x onerror=alert(1)>",
-            "username": "kim"
-          },
-          "other": null
+          "kind": "rob",
+          "amount": 320,
+          "two_sided": true,
+          "text": "Jo robbed Alex"
         },
         {
           "at": 1798683800,
-          "kind": "staff",
-          "amount": 1000,
-          "note": "give",
-          "user": {
-            "id": "1234567890123456703",
-            "present": true,
-            "name": "AVeryLongMemberNameWithoutAnySpaces",
-            "username": "long.name"
-          },
-          "other": {
-            "id": "1234567890123456705",
-            "present": true,
-            "name": "Alex",
-            "username": "alex"
-          }
+          "kind": "item_buy",
+          "amount": -250,
+          "two_sided": false,
+          "text": "Sam bought 1 × Mystery Box"
         },
         {
           "at": 1798678400,
-          "kind": "staff",
-          "amount": -50,
-          "note": "take",
-          "user": {
-            "id": "1234567890123456706",
-            "present": true,
-            "name": "Jo",
-            "username": "jo"
-          },
-          "other": null
+          "kind": "use",
+          "amount": 0,
+          "two_sided": false,
+          "text": "Sam used 1 × Mystery Box"
         },
         {
           "at": 1798673000,
-          "kind": "expired",
-          "amount": 0,
-          "note": "Movie Club",
-          "user": {
-            "id": "1234567890123456704",
-            "present": true,
-            "name": "Sam",
-            "username": "sam"
-          },
-          "other": null
+          "kind": "daily",
+          "amount": 140,
+          "two_sided": false,
+          "text": "Kim <img src=x onerror=alert(1)> took the daily reward (5 days in a row)"
         },
         {
           "at": 1798667600,
-          "kind": "refund",
-          "amount": 500,
-          "note": "Night Owl",
-          "user": {
-            "id": "1234567890123456705",
-            "present": true,
-            "name": "Alex",
-            "username": "alex"
-          },
-          "other": null
+          "kind": "staff",
+          "amount": 1000,
+          "two_sided": false,
+          "text": "Alex gave coins to AVeryLongMemberNameWithoutAnySpaces"
         },
         {
           "at": 1798662200,
-          "kind": "interrupted",
-          "amount": 500,
-          "note": "Night Owl",
-          "user": {
-            "id": "1234567890123456706",
-            "present": true,
-            "name": "Jo",
-            "username": "jo"
-          },
-          "other": null
+          "kind": "staff",
+          "amount": -50,
+          "two_sided": false,
+          "text": "The dashboard took coins from Jo"
         },
         {
           "at": 1798656800,
-          "kind": "ended",
+          "kind": "expired",
           "amount": 0,
-          "note": "Legend",
-          "user": {
-            "id": "1234567890123456702",
-            "present": true,
-            "name": "Kim <img src=x onerror=alert(1)>",
-            "username": "kim"
-          },
-          "other": null
+          "two_sided": false,
+          "text": "The time of Sam with @Movie Club was over"
         },
         {
           "at": 1798651400,
+          "kind": "refund",
+          "amount": 500,
+          "two_sided": false,
+          "text": "Alex got the coins for @Night Owl back"
+        },
+        {
+          "at": 1798646000,
+          "kind": "trade",
+          "amount": 90,
+          "two_sided": true,
+          "text": "Kim <img src=x onerror=alert(1)> sold 1 × Padlock to Robin"
+        },
+        {
+          "at": 1798640600,
+          "kind": "interrupted",
+          "amount": 0,
+          "two_sided": false,
+          "text": "The bot stopped while 300 coins of Robin were on the way (buying @Night Owl). Ask whether anything is missing, and give it back if so"
+        },
+        {
+          "at": 1798635200,
+          "kind": "staff_role",
+          "amount": 100,
+          "two_sided": false,
+          "text": "Alex changed the coins of everybody with @Gold"
+        },
+        {
+          "at": 1798629800,
           "kind": "reset",
           "amount": 0,
-          "note": "",
-          "user": null,
-          "other": null
+          "two_sided": false,
+          "text": "The dashboard emptied all wallets and bank accounts"
         }
       ]
     },
@@ -572,77 +584,238 @@
           "type": "int",
           "label": "Fewest coins for a message",
           "description": "Each message earns a random number of coins.",
-          "value": "5",
           "min": 0,
-          "max": 10000
+          "max": 10000,
+          "value": 5
         },
         {
           "key": "chat_max",
           "type": "int",
           "label": "Most coins for a message",
           "description": "Set both to 0 to give no coins for messages.",
-          "value": "15",
           "min": 0,
-          "max": 10000
+          "max": 10000,
+          "value": 15
         },
         {
           "key": "chat_wait",
           "type": "int",
           "label": "Seconds between messages that count",
           "description": "Messages in between earn nothing.",
-          "value": "60",
           "min": 10,
-          "max": 3600
+          "max": 3600,
+          "value": 60
         },
         {
           "key": "voice_coins",
           "type": "int",
           "label": "Coins for 10 minutes in a voice channel",
           "description": "For members who are with at least one other person and not deafened. 0 turns it off.",
-          "value": "10",
           "min": 0,
-          "max": 10000
+          "max": 10000,
+          "value": 10
         },
         {
           "key": "daily_coins",
           "type": "int",
           "label": "Daily reward",
           "description": "Coins for /daily, once every 20 hours. 0 turns it off.",
-          "value": "100",
           "min": 0,
-          "max": 1000000
+          "max": 1000000,
+          "value": 100
         },
         {
           "key": "streak_bonus",
           "type": "int",
           "label": "Extra coins for each day in a row",
           "description": "Added to the daily reward from the second day on. Two days without /daily start over.",
-          "value": "10",
           "min": 0,
-          "max": 100000
+          "max": 100000,
+          "value": 10
         },
         {
           "key": "streak_days",
           "type": "int",
           "label": "Days until the daily reward stops growing",
           "description": "After that it stays the same.",
-          "value": "7",
           "min": 1,
-          "max": 365
+          "max": 365,
+          "value": 7
         },
         {
           "key": "allow_pay",
           "type": "bool",
           "label": "Members can pay each other",
           "description": "With /pay.",
-          "value": "true"
+          "value": true
+        },
+        {
+          "key": "start_coins",
+          "type": "int",
+          "label": "Coins for new members",
+          "description": "Once for everybody who joins after you set this, as soon as they take part. 0 turns it off.",
+          "min": 0,
+          "max": 1000000,
+          "value": 0
+        },
+        {
+          "key": "max_coins",
+          "type": "int",
+          "label": "Most coins a member can have",
+          "description": "Wallet and bank together. Whoever has as much earns nothing more. 0 means no limit.",
+          "min": 0,
+          "max": 1000000000,
+          "value": 0
+        },
+        {
+          "key": "income_auto",
+          "type": "bool",
+          "label": "Pay role income by itself",
+          "description": "Otherwise, members pick it up with /collect, which keeps them coming back.",
+          "value": false
+        },
+        {
+          "key": "bank",
+          "type": "bool",
+          "label": "Members have a bank account",
+          "description": "With /bank. Coins in the bank cannot be stolen or spent until they are withdrawn.",
+          "value": true
+        },
+        {
+          "key": "rob",
+          "type": "bool",
+          "label": "Members can rob each other",
+          "description": "With /rob. Turn the bank on as well, so that members can protect their coins.",
+          "value": true
+        },
+        {
+          "key": "rob_wait",
+          "type": "int",
+          "label": "Hours between robberies",
+          "description": "How long a member waits before the next attempt.",
+          "min": 1,
+          "max": 720,
+          "value": 12
+        },
+        {
+          "key": "rob_fail",
+          "type": "int",
+          "label": "How often a robbery fails, in percent",
+          "description": "Whoever is caught pays a fine.",
+          "min": 0,
+          "max": 100,
+          "value": 50
+        },
+        {
+          "key": "rob_share",
+          "type": "int",
+          "label": "Most that can be stolen, in percent",
+          "description": "Of the victim's wallet. The least is 1%.",
+          "min": 1,
+          "max": 100,
+          "value": 30
+        },
+        {
+          "key": "rob_fine",
+          "type": "int",
+          "label": "Fine for being caught, in percent",
+          "description": "Of everything the robber has.",
+          "min": 0,
+          "max": 100,
+          "value": 20
+        },
+        {
+          "key": "rob_safe",
+          "type": "int",
+          "label": "Hours a victim is safe afterwards",
+          "description": "0 lets others rob them right away.",
+          "min": 0,
+          "max": 720,
+          "value": 12
+        },
+        {
+          "key": "rob_least",
+          "type": "int",
+          "label": "Coins both need for a robbery",
+          "description": "Nobody robs members who have less, and nobody without something to lose can rob.",
+          "min": 1,
+          "max": 1000000,
+          "value": 100
+        },
+        {
+          "key": "rob_immune_role_id",
+          "type": "role",
+          "label": "Role that stays out of robbing",
+          "description": "Members with it can neither rob nor be robbed.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456821",
+              "label": "@Verified",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456811",
+              "label": "@Gold",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "request_channel_id",
+          "type": "channel",
+          "label": "Channel for requests to staff",
+          "description": "For items that staff deliver, such as a custom emoji. Without one, requests are only listed on the page.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456831",
+              "label": "#shop-requests",
+              "group": "Staff"
+            },
+            {
+              "value": "1234567890123456832",
+              "label": "#economy-log",
+              "group": "Staff"
+            }
+          ],
+          "value": "1234567890123456831"
+        },
+        {
+          "key": "log_channel_id",
+          "type": "channel",
+          "label": "Channel for the history",
+          "description": "Posts payments, purchases, robberies and what staff change, about once a minute. Choose a channel for staff.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456831",
+              "label": "#shop-requests",
+              "group": "Staff"
+            },
+            {
+              "value": "1234567890123456832",
+              "label": "#economy-log",
+              "group": "Staff"
+            }
+          ],
+          "value": "0"
         },
         {
           "key": "who",
           "type": "select",
           "label": "Who takes part",
           "description": "While the Verifier plugin is installed, the shop stays closed with the first choice, so that nobody gets in unverified by accident.",
-          "value": "everyone",
           "choices": [
             {
               "value": "everyone",
@@ -656,25 +829,31 @@
               "value": "always",
               "label": "Everyone on the server, also before verification"
             }
-          ]
+          ],
+          "value": "everyone"
         },
         {
           "key": "need_role_id",
           "type": "role",
           "label": "Role they need",
           "description": "Only used with the second choice above. For Verifier, choose its verified role.",
-          "value": "0",
           "choices": [
             {
               "value": "0",
               "label": "Not set"
             },
             {
-              "value": "1234567890123456811",
+              "value": "1234567890123456821",
               "label": "@Verified",
               "group": ""
+            },
+            {
+              "value": "1234567890123456811",
+              "label": "@Gold",
+              "group": ""
             }
-          ]
+          ],
+          "value": "0"
         }
       ]
     },
@@ -686,77 +865,238 @@
           "type": "int",
           "label": "Fewest coins for a message",
           "description": "Each message earns a random number of coins.",
-          "value": "5",
           "min": 0,
-          "max": 10000
+          "max": 10000,
+          "value": 5
         },
         {
           "key": "chat_max",
           "type": "int",
           "label": "Most coins for a message",
           "description": "Set both to 0 to give no coins for messages.",
-          "value": "15",
           "min": 0,
-          "max": 10000
+          "max": 10000,
+          "value": 15
         },
         {
           "key": "chat_wait",
           "type": "int",
           "label": "Seconds between messages that count",
           "description": "Messages in between earn nothing.",
-          "value": "60",
           "min": 10,
-          "max": 3600
+          "max": 3600,
+          "value": 60
         },
         {
           "key": "voice_coins",
           "type": "int",
           "label": "Coins for 10 minutes in a voice channel",
           "description": "For members who are with at least one other person and not deafened. 0 turns it off.",
-          "value": "10",
           "min": 0,
-          "max": 10000
+          "max": 10000,
+          "value": 10
         },
         {
           "key": "daily_coins",
           "type": "int",
           "label": "Daily reward",
           "description": "Coins for /daily, once every 20 hours. 0 turns it off.",
-          "value": "100",
           "min": 0,
-          "max": 1000000
+          "max": 1000000,
+          "value": 100
         },
         {
           "key": "streak_bonus",
           "type": "int",
           "label": "Extra coins for each day in a row",
           "description": "Added to the daily reward from the second day on. Two days without /daily start over.",
-          "value": "10",
           "min": 0,
-          "max": 100000
+          "max": 100000,
+          "value": 10
         },
         {
           "key": "streak_days",
           "type": "int",
           "label": "Days until the daily reward stops growing",
           "description": "After that it stays the same.",
-          "value": "7",
           "min": 1,
-          "max": 365
+          "max": 365,
+          "value": 7
         },
         {
           "key": "allow_pay",
           "type": "bool",
           "label": "Members can pay each other",
           "description": "With /pay.",
-          "value": "true"
+          "value": true
+        },
+        {
+          "key": "start_coins",
+          "type": "int",
+          "label": "Coins for new members",
+          "description": "Once for everybody who joins after you set this, as soon as they take part. 0 turns it off.",
+          "min": 0,
+          "max": 1000000,
+          "value": 0
+        },
+        {
+          "key": "max_coins",
+          "type": "int",
+          "label": "Most coins a member can have",
+          "description": "Wallet and bank together. Whoever has as much earns nothing more. 0 means no limit.",
+          "min": 0,
+          "max": 1000000000,
+          "value": 0
+        },
+        {
+          "key": "income_auto",
+          "type": "bool",
+          "label": "Pay role income by itself",
+          "description": "Otherwise, members pick it up with /collect, which keeps them coming back.",
+          "value": false
+        },
+        {
+          "key": "bank",
+          "type": "bool",
+          "label": "Members have a bank account",
+          "description": "With /bank. Coins in the bank cannot be stolen or spent until they are withdrawn.",
+          "value": true
+        },
+        {
+          "key": "rob",
+          "type": "bool",
+          "label": "Members can rob each other",
+          "description": "With /rob. Turn the bank on as well, so that members can protect their coins.",
+          "value": true
+        },
+        {
+          "key": "rob_wait",
+          "type": "int",
+          "label": "Hours between robberies",
+          "description": "How long a member waits before the next attempt.",
+          "min": 1,
+          "max": 720,
+          "value": 12
+        },
+        {
+          "key": "rob_fail",
+          "type": "int",
+          "label": "How often a robbery fails, in percent",
+          "description": "Whoever is caught pays a fine.",
+          "min": 0,
+          "max": 100,
+          "value": 50
+        },
+        {
+          "key": "rob_share",
+          "type": "int",
+          "label": "Most that can be stolen, in percent",
+          "description": "Of the victim's wallet. The least is 1%.",
+          "min": 1,
+          "max": 100,
+          "value": 30
+        },
+        {
+          "key": "rob_fine",
+          "type": "int",
+          "label": "Fine for being caught, in percent",
+          "description": "Of everything the robber has.",
+          "min": 0,
+          "max": 100,
+          "value": 20
+        },
+        {
+          "key": "rob_safe",
+          "type": "int",
+          "label": "Hours a victim is safe afterwards",
+          "description": "0 lets others rob them right away.",
+          "min": 0,
+          "max": 720,
+          "value": 12
+        },
+        {
+          "key": "rob_least",
+          "type": "int",
+          "label": "Coins both need for a robbery",
+          "description": "Nobody robs members who have less, and nobody without something to lose can rob.",
+          "min": 1,
+          "max": 1000000,
+          "value": 100
+        },
+        {
+          "key": "rob_immune_role_id",
+          "type": "role",
+          "label": "Role that stays out of robbing",
+          "description": "Members with it can neither rob nor be robbed.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456821",
+              "label": "@Verified",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456811",
+              "label": "@Gold",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "request_channel_id",
+          "type": "channel",
+          "label": "Channel for requests to staff",
+          "description": "For items that staff deliver, such as a custom emoji. Without one, requests are only listed on the page.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456831",
+              "label": "#shop-requests",
+              "group": "Staff"
+            },
+            {
+              "value": "1234567890123456832",
+              "label": "#economy-log",
+              "group": "Staff"
+            }
+          ],
+          "value": "1234567890123456831"
+        },
+        {
+          "key": "log_channel_id",
+          "type": "channel",
+          "label": "Channel for the history",
+          "description": "Posts payments, purchases, robberies and what staff change, about once a minute. Choose a channel for staff.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456831",
+              "label": "#shop-requests",
+              "group": "Staff"
+            },
+            {
+              "value": "1234567890123456832",
+              "label": "#economy-log",
+              "group": "Staff"
+            }
+          ],
+          "value": "0"
         },
         {
           "key": "who",
           "type": "select",
           "label": "Who takes part",
           "description": "While the Verifier plugin is installed, the shop stays closed with the first choice, so that nobody gets in unverified by accident.",
-          "value": "everyone",
           "choices": [
             {
               "value": "everyone",
@@ -770,25 +1110,1700 @@
               "value": "always",
               "label": "Everyone on the server, also before verification"
             }
-          ]
+          ],
+          "value": "everyone"
         },
         {
           "key": "need_role_id",
           "type": "role",
           "label": "Role they need",
           "description": "Only used with the second choice above. For Verifier, choose its verified role.",
-          "value": "0",
           "choices": [
             {
               "value": "0",
               "label": "Not set"
             },
             {
-              "value": "1234567890123456811",
+              "value": "1234567890123456821",
               "label": "@Verified",
               "group": ""
+            },
+            {
+              "value": "1234567890123456811",
+              "label": "@Gold",
+              "group": ""
             }
+          ],
+          "value": "0"
+        }
+      ]
+    },
+    "POST /coins/role": {
+      "members": 12,
+      "coins": 1200
+    },
+    "POST /forget": {
+      "forgotten": 3
+    },
+    "GET /inventory": {
+      "items": [
+        {
+          "id": 1,
+          "name": "Fishing Rod",
+          "icon": "🎣",
+          "number": 1
+        },
+        {
+          "id": 3,
+          "name": "Mystery Box",
+          "icon": "🎁",
+          "number": 4
+        }
+      ],
+      "choices": [
+        {
+          "id": 1,
+          "name": "Fishing Rod"
+        },
+        {
+          "id": 2,
+          "name": "Custom Emoji"
+        },
+        {
+          "id": 3,
+          "name": "Mystery Box"
+        },
+        {
+          "id": 4,
+          "name": "Lucky Charm"
+        },
+        {
+          "id": 5,
+          "name": "Padlock"
+        }
+      ],
+      "max_number": 100000
+    },
+    "POST /inventory": {
+      "items": [
+        {
+          "id": 1,
+          "name": "Fishing Rod",
+          "icon": "🎣",
+          "number": 1
+        },
+        {
+          "id": 3,
+          "name": "Mystery Box",
+          "icon": "🎁",
+          "number": 4
+        }
+      ],
+      "choices": [
+        {
+          "id": 1,
+          "name": "Fishing Rod"
+        },
+        {
+          "id": 2,
+          "name": "Custom Emoji"
+        },
+        {
+          "id": 3,
+          "name": "Mystery Box"
+        },
+        {
+          "id": 4,
+          "name": "Lucky Charm"
+        },
+        {
+          "id": 5,
+          "name": "Padlock"
+        }
+      ],
+      "max_number": 100000
+    },
+    "GET /items": {
+      "connected": true,
+      "goods": [
+        {
+          "id": 1,
+          "name": "Fishing Rod",
+          "icon": "🎣",
+          "description": "Catch something every few hours. It never breaks.",
+          "price": 400,
+          "sell_price": 150,
+          "stock": -1,
+          "most": 1,
+          "use_wait": 180,
+          "need_role_id": "0",
+          "reply": "{name} throws the line.",
+          "listed": true,
+          "instant": false,
+          "tradable": true,
+          "reusable": true,
+          "effects": [
+            {
+              "kind": "coins",
+              "chance": 80,
+              "low": 5,
+              "high": 60
+            }
+          ],
+          "owners": 23
+        },
+        {
+          "id": 2,
+          "name": "Custom Emoji",
+          "icon": "🖼️",
+          "description": "Staff adds an emoji of your choice to the server",
+          "price": 5000,
+          "sell_price": 0,
+          "stock": 3,
+          "most": 0,
+          "use_wait": 0,
+          "need_role_id": "0",
+          "reply": "",
+          "listed": true,
+          "instant": false,
+          "tradable": true,
+          "reusable": false,
+          "effects": [
+            {
+              "kind": "request",
+              "chance": 100
+            }
+          ],
+          "owners": 2
+        },
+        {
+          "id": 3,
+          "name": "Mystery Box",
+          "icon": "🎁",
+          "description": "Nobody knows what is inside",
+          "price": 250,
+          "sell_price": 0,
+          "stock": -1,
+          "most": 0,
+          "use_wait": 0,
+          "need_role_id": "0",
+          "reply": "",
+          "listed": true,
+          "instant": false,
+          "tradable": true,
+          "reusable": false,
+          "effects": [
+            {
+              "kind": "coins",
+              "chance": 50,
+              "low": 10,
+              "high": 500
+            },
+            {
+              "kind": "item",
+              "chance": 10,
+              "item_id": 4,
+              "number": 1
+            },
+            {
+              "kind": "role",
+              "chance": 1,
+              "role_id": "1234567890123456811",
+              "days": 7
+            }
+          ],
+          "owners": 31
+        },
+        {
+          "id": 4,
+          "name": "Lucky Charm",
+          "icon": "🍀",
+          "description": "Earn double for a day",
+          "price": 1200,
+          "sell_price": 0,
+          "stock": -1,
+          "most": 0,
+          "use_wait": 0,
+          "need_role_id": "1234567890123456821",
+          "reply": "",
+          "listed": true,
+          "instant": false,
+          "tradable": true,
+          "reusable": false,
+          "effects": [
+            {
+              "kind": "boost",
+              "chance": 100,
+              "percent": 200,
+              "hours": 24
+            }
+          ],
+          "owners": 5
+        },
+        {
+          "id": 5,
+          "name": "Padlock",
+          "icon": "🔒",
+          "description": "",
+          "price": 300,
+          "sell_price": 0,
+          "stock": -1,
+          "most": 0,
+          "use_wait": 0,
+          "need_role_id": "0",
+          "reply": "",
+          "listed": true,
+          "instant": true,
+          "tradable": false,
+          "reusable": false,
+          "effects": [
+            {
+              "kind": "shield",
+              "chance": 100,
+              "hours": 12
+            }
+          ],
+          "owners": 9
+        },
+        {
+          "id": 6,
+          "name": "<img src=x onerror=alert(1)>_AVeryLongItemName_AAAA",
+          "icon": "<:old:1234567890123456789>",
+          "description": "A collectible from the first summer",
+          "price": 1,
+          "sell_price": 0,
+          "stock": -1,
+          "most": 0,
+          "use_wait": 0,
+          "need_role_id": "0",
+          "reply": "",
+          "listed": false,
+          "instant": false,
+          "tradable": true,
+          "reusable": false,
+          "effects": [],
+          "owners": 0
+        }
+      ],
+      "max_goods": 100,
+      "max_effects": 10,
+      "max_price": 1000000000,
+      "max_number": 100000,
+      "roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        }
+      ],
+      "need_roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        },
+        {
+          "id": "1234567890123456821",
+          "name": "Verified"
+        }
+      ],
+      "effects": {
+        "role": {
+          "role": true,
+          "numbers": {
+            "days": [
+              0,
+              365
+            ]
+          }
+        },
+        "take_role": {
+          "role": true,
+          "numbers": {}
+        },
+        "coins": {
+          "role": false,
+          "numbers": {
+            "low": [
+              0,
+              1000000000
+            ],
+            "high": [
+              1,
+              1000000000
+            ]
+          }
+        },
+        "item": {
+          "role": false,
+          "numbers": {
+            "item_id": [
+              1,
+              9007199254740992
+            ],
+            "number": [
+              1,
+              100
+            ]
+          }
+        },
+        "boost": {
+          "role": false,
+          "numbers": {
+            "percent": [
+              110,
+              1000
+            ],
+            "hours": [
+              1,
+              720
+            ]
+          }
+        },
+        "shield": {
+          "role": false,
+          "numbers": {
+            "hours": [
+              1,
+              720
+            ]
+          }
+        },
+        "request": {
+          "role": false,
+          "numbers": {}
+        }
+      }
+    },
+    "POST /items": {
+      "connected": true,
+      "goods": [
+        {
+          "id": 1,
+          "name": "Fishing Rod",
+          "icon": "🎣",
+          "description": "Catch something every few hours. It never breaks.",
+          "price": 400,
+          "sell_price": 150,
+          "stock": -1,
+          "most": 1,
+          "use_wait": 180,
+          "need_role_id": "0",
+          "reply": "{name} throws the line.",
+          "listed": true,
+          "instant": false,
+          "tradable": true,
+          "reusable": true,
+          "effects": [
+            {
+              "kind": "coins",
+              "chance": 80,
+              "low": 5,
+              "high": 60
+            }
+          ],
+          "owners": 23
+        },
+        {
+          "id": 2,
+          "name": "Custom Emoji",
+          "icon": "🖼️",
+          "description": "Staff adds an emoji of your choice to the server",
+          "price": 5000,
+          "sell_price": 0,
+          "stock": 3,
+          "most": 0,
+          "use_wait": 0,
+          "need_role_id": "0",
+          "reply": "",
+          "listed": true,
+          "instant": false,
+          "tradable": true,
+          "reusable": false,
+          "effects": [
+            {
+              "kind": "request",
+              "chance": 100
+            }
+          ],
+          "owners": 2
+        },
+        {
+          "id": 3,
+          "name": "Mystery Box",
+          "icon": "🎁",
+          "description": "Nobody knows what is inside",
+          "price": 250,
+          "sell_price": 0,
+          "stock": -1,
+          "most": 0,
+          "use_wait": 0,
+          "need_role_id": "0",
+          "reply": "",
+          "listed": true,
+          "instant": false,
+          "tradable": true,
+          "reusable": false,
+          "effects": [
+            {
+              "kind": "coins",
+              "chance": 50,
+              "low": 10,
+              "high": 500
+            },
+            {
+              "kind": "item",
+              "chance": 10,
+              "item_id": 4,
+              "number": 1
+            },
+            {
+              "kind": "role",
+              "chance": 1,
+              "role_id": "1234567890123456811",
+              "days": 7
+            }
+          ],
+          "owners": 31
+        },
+        {
+          "id": 4,
+          "name": "Lucky Charm",
+          "icon": "🍀",
+          "description": "Earn double for a day",
+          "price": 1200,
+          "sell_price": 0,
+          "stock": -1,
+          "most": 0,
+          "use_wait": 0,
+          "need_role_id": "1234567890123456821",
+          "reply": "",
+          "listed": true,
+          "instant": false,
+          "tradable": true,
+          "reusable": false,
+          "effects": [
+            {
+              "kind": "boost",
+              "chance": 100,
+              "percent": 200,
+              "hours": 24
+            }
+          ],
+          "owners": 5
+        },
+        {
+          "id": 5,
+          "name": "Padlock",
+          "icon": "🔒",
+          "description": "",
+          "price": 300,
+          "sell_price": 0,
+          "stock": -1,
+          "most": 0,
+          "use_wait": 0,
+          "need_role_id": "0",
+          "reply": "",
+          "listed": true,
+          "instant": true,
+          "tradable": false,
+          "reusable": false,
+          "effects": [
+            {
+              "kind": "shield",
+              "chance": 100,
+              "hours": 12
+            }
+          ],
+          "owners": 9
+        },
+        {
+          "id": 6,
+          "name": "<img src=x onerror=alert(1)>_AVeryLongItemName_AAAA",
+          "icon": "<:old:1234567890123456789>",
+          "description": "A collectible from the first summer",
+          "price": 1,
+          "sell_price": 0,
+          "stock": -1,
+          "most": 0,
+          "use_wait": 0,
+          "need_role_id": "0",
+          "reply": "",
+          "listed": false,
+          "instant": false,
+          "tradable": true,
+          "reusable": false,
+          "effects": [],
+          "owners": 0
+        }
+      ],
+      "max_goods": 100,
+      "max_effects": 10,
+      "max_price": 1000000000,
+      "max_number": 100000,
+      "roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        }
+      ],
+      "need_roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        },
+        {
+          "id": "1234567890123456821",
+          "name": "Verified"
+        }
+      ],
+      "effects": {
+        "role": {
+          "role": true,
+          "numbers": {
+            "days": [
+              0,
+              365
+            ]
+          }
+        },
+        "take_role": {
+          "role": true,
+          "numbers": {}
+        },
+        "coins": {
+          "role": false,
+          "numbers": {
+            "low": [
+              0,
+              1000000000
+            ],
+            "high": [
+              1,
+              1000000000
+            ]
+          }
+        },
+        "item": {
+          "role": false,
+          "numbers": {
+            "item_id": [
+              1,
+              9007199254740992
+            ],
+            "number": [
+              1,
+              100
+            ]
+          }
+        },
+        "boost": {
+          "role": false,
+          "numbers": {
+            "percent": [
+              110,
+              1000
+            ],
+            "hours": [
+              1,
+              720
+            ]
+          }
+        },
+        "shield": {
+          "role": false,
+          "numbers": {
+            "hours": [
+              1,
+              720
+            ]
+          }
+        },
+        "request": {
+          "role": false,
+          "numbers": {}
+        }
+      }
+    },
+    "POST /items/delete": {
+      "connected": true,
+      "goods": [
+        {
+          "id": 1,
+          "name": "Fishing Rod",
+          "icon": "🎣",
+          "description": "Catch something every few hours. It never breaks.",
+          "price": 400,
+          "sell_price": 150,
+          "stock": -1,
+          "most": 1,
+          "use_wait": 180,
+          "need_role_id": "0",
+          "reply": "{name} throws the line.",
+          "listed": true,
+          "instant": false,
+          "tradable": true,
+          "reusable": true,
+          "effects": [
+            {
+              "kind": "coins",
+              "chance": 80,
+              "low": 5,
+              "high": 60
+            }
+          ],
+          "owners": 23
+        },
+        {
+          "id": 2,
+          "name": "Custom Emoji",
+          "icon": "🖼️",
+          "description": "Staff adds an emoji of your choice to the server",
+          "price": 5000,
+          "sell_price": 0,
+          "stock": 3,
+          "most": 0,
+          "use_wait": 0,
+          "need_role_id": "0",
+          "reply": "",
+          "listed": true,
+          "instant": false,
+          "tradable": true,
+          "reusable": false,
+          "effects": [
+            {
+              "kind": "request",
+              "chance": 100
+            }
+          ],
+          "owners": 2
+        },
+        {
+          "id": 3,
+          "name": "Mystery Box",
+          "icon": "🎁",
+          "description": "Nobody knows what is inside",
+          "price": 250,
+          "sell_price": 0,
+          "stock": -1,
+          "most": 0,
+          "use_wait": 0,
+          "need_role_id": "0",
+          "reply": "",
+          "listed": true,
+          "instant": false,
+          "tradable": true,
+          "reusable": false,
+          "effects": [
+            {
+              "kind": "coins",
+              "chance": 50,
+              "low": 10,
+              "high": 500
+            },
+            {
+              "kind": "item",
+              "chance": 10,
+              "item_id": 4,
+              "number": 1
+            },
+            {
+              "kind": "role",
+              "chance": 1,
+              "role_id": "1234567890123456811",
+              "days": 7
+            }
+          ],
+          "owners": 31
+        },
+        {
+          "id": 4,
+          "name": "Lucky Charm",
+          "icon": "🍀",
+          "description": "Earn double for a day",
+          "price": 1200,
+          "sell_price": 0,
+          "stock": -1,
+          "most": 0,
+          "use_wait": 0,
+          "need_role_id": "1234567890123456821",
+          "reply": "",
+          "listed": true,
+          "instant": false,
+          "tradable": true,
+          "reusable": false,
+          "effects": [
+            {
+              "kind": "boost",
+              "chance": 100,
+              "percent": 200,
+              "hours": 24
+            }
+          ],
+          "owners": 5
+        },
+        {
+          "id": 5,
+          "name": "Padlock",
+          "icon": "🔒",
+          "description": "",
+          "price": 300,
+          "sell_price": 0,
+          "stock": -1,
+          "most": 0,
+          "use_wait": 0,
+          "need_role_id": "0",
+          "reply": "",
+          "listed": true,
+          "instant": true,
+          "tradable": false,
+          "reusable": false,
+          "effects": [
+            {
+              "kind": "shield",
+              "chance": 100,
+              "hours": 12
+            }
+          ],
+          "owners": 9
+        }
+      ],
+      "max_goods": 100,
+      "max_effects": 10,
+      "max_price": 1000000000,
+      "max_number": 100000,
+      "roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        }
+      ],
+      "need_roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        },
+        {
+          "id": "1234567890123456821",
+          "name": "Verified"
+        }
+      ],
+      "effects": {
+        "role": {
+          "role": true,
+          "numbers": {
+            "days": [
+              0,
+              365
+            ]
+          }
+        },
+        "take_role": {
+          "role": true,
+          "numbers": {}
+        },
+        "coins": {
+          "role": false,
+          "numbers": {
+            "low": [
+              0,
+              1000000000
+            ],
+            "high": [
+              1,
+              1000000000
+            ]
+          }
+        },
+        "item": {
+          "role": false,
+          "numbers": {
+            "item_id": [
+              1,
+              9007199254740992
+            ],
+            "number": [
+              1,
+              100
+            ]
+          }
+        },
+        "boost": {
+          "role": false,
+          "numbers": {
+            "percent": [
+              110,
+              1000
+            ],
+            "hours": [
+              1,
+              720
+            ]
+          }
+        },
+        "shield": {
+          "role": false,
+          "numbers": {
+            "hours": [
+              1,
+              720
+            ]
+          }
+        },
+        "request": {
+          "role": false,
+          "numbers": {}
+        }
+      }
+    },
+    "GET /requests": {
+      "total": 3,
+      "per_page": 25,
+      "requests": [
+        {
+          "id": 7,
+          "member": {
+            "id": "1234567890123456701",
+            "present": true,
+            "name": "Robin",
+            "username": "robin"
+          },
+          "name": "Custom Emoji",
+          "note": "A dancing cat, please. https://example.com/cat.gif",
+          "at": 1798690000,
+          "done_at": 0
+        },
+        {
+          "id": 8,
+          "member": {
+            "id": "1234567890123456702",
+            "present": true,
+            "name": "Kim <img src=x onerror=alert(1)>",
+            "username": "kim"
+          },
+          "name": "Custom Emoji",
+          "note": "<script>alert(1)</script>",
+          "at": 1798695000,
+          "done_at": 0
+        },
+        {
+          "id": 9,
+          "member": {
+            "id": "1234567890123456709",
+            "present": false,
+            "name": "Member 1234567890123456709",
+            "username": ""
+          },
+          "name": "Custom Emoji",
+          "note": "",
+          "at": 1798699000,
+          "done_at": 0
+        }
+      ]
+    },
+    "GET /requests?done=1&page=1": {
+      "total": 1,
+      "per_page": 25,
+      "requests": [
+        {
+          "id": 3,
+          "member": {
+            "id": "1234567890123456704",
+            "present": true,
+            "name": "Sam",
+            "username": "sam"
+          },
+          "name": "Custom Emoji",
+          "note": "The server logo",
+          "at": 1798600000,
+          "done_at": 1798610000
+        }
+      ]
+    },
+    "POST /requests/close": {},
+    "GET /earning": {
+      "connected": true,
+      "activities": [
+        {
+          "id": 1,
+          "key": "work",
+          "name": "Work",
+          "active": true,
+          "wait": 60,
+          "low": 50,
+          "high": 150,
+          "fail": 0,
+          "fine_low": 0,
+          "fine_high": 0,
+          "fine_percent": false,
+          "defaults": true,
+          "wins": [],
+          "losses": []
+        },
+        {
+          "id": 2,
+          "key": "crime",
+          "name": "Crime",
+          "active": true,
+          "wait": 240,
+          "low": 150,
+          "high": 400,
+          "fail": 50,
+          "fine_low": 10,
+          "fine_high": 25,
+          "fine_percent": true,
+          "defaults": true,
+          "wins": [],
+          "losses": []
+        },
+        {
+          "id": 3,
+          "key": "",
+          "name": "Dig",
+          "active": true,
+          "wait": 1440,
+          "low": 20,
+          "high": 200,
+          "fail": 15,
+          "fine_low": 5,
+          "fine_high": 20,
+          "fine_percent": false,
+          "defaults": false,
+          "wins": [
+            "{name} digs up an old coin purse with {amount}."
+          ],
+          "losses": [
+            "The shovel breaks. A new one costs {amount}."
           ]
+        }
+      ],
+      "incomes": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold",
+          "missing": false,
+          "amount": 250,
+          "hours": 24
+        },
+        {
+          "id": "1234567890123456899",
+          "name": "Role 1234567890123456899",
+          "missing": true,
+          "amount": 50,
+          "hours": 168
+        }
+      ],
+      "boosts": [
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird",
+          "missing": false,
+          "percent": 150
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        },
+        {
+          "id": "1234567890123456821",
+          "name": "Verified"
+        }
+      ],
+      "max_activities": 12,
+      "max_roles": 25,
+      "max_coins": 1000000000,
+      "max_hours": 720,
+      "boost": [
+        10,
+        1000
+      ],
+      "max_replies": 50,
+      "max_length": 300,
+      "automatic": false
+    },
+    "POST /activities": {
+      "connected": true,
+      "activities": [
+        {
+          "id": 1,
+          "key": "work",
+          "name": "Work",
+          "active": true,
+          "wait": 60,
+          "low": 50,
+          "high": 150,
+          "fail": 0,
+          "fine_low": 0,
+          "fine_high": 0,
+          "fine_percent": false,
+          "defaults": true,
+          "wins": [],
+          "losses": []
+        },
+        {
+          "id": 2,
+          "key": "crime",
+          "name": "Crime",
+          "active": true,
+          "wait": 240,
+          "low": 150,
+          "high": 400,
+          "fail": 50,
+          "fine_low": 10,
+          "fine_high": 25,
+          "fine_percent": true,
+          "defaults": true,
+          "wins": [],
+          "losses": []
+        },
+        {
+          "id": 3,
+          "key": "",
+          "name": "Dig",
+          "active": true,
+          "wait": 1440,
+          "low": 20,
+          "high": 200,
+          "fail": 15,
+          "fine_low": 5,
+          "fine_high": 20,
+          "fine_percent": false,
+          "defaults": false,
+          "wins": [
+            "{name} digs up an old coin purse with {amount}."
+          ],
+          "losses": [
+            "The shovel breaks. A new one costs {amount}."
+          ]
+        }
+      ],
+      "incomes": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold",
+          "missing": false,
+          "amount": 250,
+          "hours": 24
+        },
+        {
+          "id": "1234567890123456899",
+          "name": "Role 1234567890123456899",
+          "missing": true,
+          "amount": 50,
+          "hours": 168
+        }
+      ],
+      "boosts": [
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird",
+          "missing": false,
+          "percent": 150
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        },
+        {
+          "id": "1234567890123456821",
+          "name": "Verified"
+        }
+      ],
+      "max_activities": 12,
+      "max_roles": 25,
+      "max_coins": 1000000000,
+      "max_hours": 720,
+      "boost": [
+        10,
+        1000
+      ],
+      "max_replies": 50,
+      "max_length": 300,
+      "automatic": false
+    },
+    "POST /incomes": {
+      "connected": true,
+      "activities": [
+        {
+          "id": 1,
+          "key": "work",
+          "name": "Work",
+          "active": true,
+          "wait": 60,
+          "low": 50,
+          "high": 150,
+          "fail": 0,
+          "fine_low": 0,
+          "fine_high": 0,
+          "fine_percent": false,
+          "defaults": true,
+          "wins": [],
+          "losses": []
+        },
+        {
+          "id": 2,
+          "key": "crime",
+          "name": "Crime",
+          "active": true,
+          "wait": 240,
+          "low": 150,
+          "high": 400,
+          "fail": 50,
+          "fine_low": 10,
+          "fine_high": 25,
+          "fine_percent": true,
+          "defaults": true,
+          "wins": [],
+          "losses": []
+        },
+        {
+          "id": 3,
+          "key": "",
+          "name": "Dig",
+          "active": true,
+          "wait": 1440,
+          "low": 20,
+          "high": 200,
+          "fail": 15,
+          "fine_low": 5,
+          "fine_high": 20,
+          "fine_percent": false,
+          "defaults": false,
+          "wins": [
+            "{name} digs up an old coin purse with {amount}."
+          ],
+          "losses": [
+            "The shovel breaks. A new one costs {amount}."
+          ]
+        }
+      ],
+      "incomes": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold",
+          "missing": false,
+          "amount": 250,
+          "hours": 24
+        },
+        {
+          "id": "1234567890123456899",
+          "name": "Role 1234567890123456899",
+          "missing": true,
+          "amount": 50,
+          "hours": 168
+        }
+      ],
+      "boosts": [
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird",
+          "missing": false,
+          "percent": 150
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        },
+        {
+          "id": "1234567890123456821",
+          "name": "Verified"
+        }
+      ],
+      "max_activities": 12,
+      "max_roles": 25,
+      "max_coins": 1000000000,
+      "max_hours": 720,
+      "boost": [
+        10,
+        1000
+      ],
+      "max_replies": 50,
+      "max_length": 300,
+      "automatic": false
+    },
+    "POST /boosts": {
+      "connected": true,
+      "activities": [
+        {
+          "id": 1,
+          "key": "work",
+          "name": "Work",
+          "active": true,
+          "wait": 60,
+          "low": 50,
+          "high": 150,
+          "fail": 0,
+          "fine_low": 0,
+          "fine_high": 0,
+          "fine_percent": false,
+          "defaults": true,
+          "wins": [],
+          "losses": []
+        },
+        {
+          "id": 2,
+          "key": "crime",
+          "name": "Crime",
+          "active": true,
+          "wait": 240,
+          "low": 150,
+          "high": 400,
+          "fail": 50,
+          "fine_low": 10,
+          "fine_high": 25,
+          "fine_percent": true,
+          "defaults": true,
+          "wins": [],
+          "losses": []
+        },
+        {
+          "id": 3,
+          "key": "",
+          "name": "Dig",
+          "active": true,
+          "wait": 1440,
+          "low": 20,
+          "high": 200,
+          "fail": 15,
+          "fine_low": 5,
+          "fine_high": 20,
+          "fine_percent": false,
+          "defaults": false,
+          "wins": [
+            "{name} digs up an old coin purse with {amount}."
+          ],
+          "losses": [
+            "The shovel breaks. A new one costs {amount}."
+          ]
+        }
+      ],
+      "incomes": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold",
+          "missing": false,
+          "amount": 250,
+          "hours": 24
+        },
+        {
+          "id": "1234567890123456899",
+          "name": "Role 1234567890123456899",
+          "missing": true,
+          "amount": 50,
+          "hours": 168
+        }
+      ],
+      "boosts": [
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird",
+          "missing": false,
+          "percent": 150
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        },
+        {
+          "id": "1234567890123456821",
+          "name": "Verified"
+        }
+      ],
+      "max_activities": 12,
+      "max_roles": 25,
+      "max_coins": 1000000000,
+      "max_hours": 720,
+      "boost": [
+        10,
+        1000
+      ],
+      "max_replies": 50,
+      "max_length": 300,
+      "automatic": false
+    },
+    "POST /activities/delete": {
+      "connected": true,
+      "activities": [
+        {
+          "id": 1,
+          "key": "work",
+          "name": "Work",
+          "active": true,
+          "wait": 60,
+          "low": 50,
+          "high": 150,
+          "fail": 0,
+          "fine_low": 0,
+          "fine_high": 0,
+          "fine_percent": false,
+          "defaults": true,
+          "wins": [],
+          "losses": []
+        },
+        {
+          "id": 2,
+          "key": "crime",
+          "name": "Crime",
+          "active": true,
+          "wait": 240,
+          "low": 150,
+          "high": 400,
+          "fail": 50,
+          "fine_low": 10,
+          "fine_high": 25,
+          "fine_percent": true,
+          "defaults": true,
+          "wins": [],
+          "losses": []
+        }
+      ],
+      "incomes": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold",
+          "missing": false,
+          "amount": 250,
+          "hours": 24
+        },
+        {
+          "id": "1234567890123456899",
+          "name": "Role 1234567890123456899",
+          "missing": true,
+          "amount": 50,
+          "hours": 168
+        }
+      ],
+      "boosts": [
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird",
+          "missing": false,
+          "percent": 150
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        },
+        {
+          "id": "1234567890123456821",
+          "name": "Verified"
+        }
+      ],
+      "max_activities": 12,
+      "max_roles": 25,
+      "max_coins": 1000000000,
+      "max_hours": 720,
+      "boost": [
+        10,
+        1000
+      ],
+      "max_replies": 50,
+      "max_length": 300,
+      "automatic": false
+    },
+    "POST /incomes/delete": {
+      "connected": true,
+      "activities": [
+        {
+          "id": 1,
+          "key": "work",
+          "name": "Work",
+          "active": true,
+          "wait": 60,
+          "low": 50,
+          "high": 150,
+          "fail": 0,
+          "fine_low": 0,
+          "fine_high": 0,
+          "fine_percent": false,
+          "defaults": true,
+          "wins": [],
+          "losses": []
+        },
+        {
+          "id": 2,
+          "key": "crime",
+          "name": "Crime",
+          "active": true,
+          "wait": 240,
+          "low": 150,
+          "high": 400,
+          "fail": 50,
+          "fine_low": 10,
+          "fine_high": 25,
+          "fine_percent": true,
+          "defaults": true,
+          "wins": [],
+          "losses": []
+        },
+        {
+          "id": 3,
+          "key": "",
+          "name": "Dig",
+          "active": true,
+          "wait": 1440,
+          "low": 20,
+          "high": 200,
+          "fail": 15,
+          "fine_low": 5,
+          "fine_high": 20,
+          "fine_percent": false,
+          "defaults": false,
+          "wins": [
+            "{name} digs up an old coin purse with {amount}."
+          ],
+          "losses": [
+            "The shovel breaks. A new one costs {amount}."
+          ]
+        }
+      ],
+      "incomes": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold",
+          "missing": false,
+          "amount": 250,
+          "hours": 24
+        }
+      ],
+      "boosts": [
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird",
+          "missing": false,
+          "percent": 150
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        },
+        {
+          "id": "1234567890123456821",
+          "name": "Verified"
+        }
+      ],
+      "max_activities": 12,
+      "max_roles": 25,
+      "max_coins": 1000000000,
+      "max_hours": 720,
+      "boost": [
+        10,
+        1000
+      ],
+      "max_replies": 50,
+      "max_length": 300,
+      "automatic": false
+    },
+    "POST /boosts/delete": {
+      "connected": true,
+      "activities": [
+        {
+          "id": 1,
+          "key": "work",
+          "name": "Work",
+          "active": true,
+          "wait": 60,
+          "low": 50,
+          "high": 150,
+          "fail": 0,
+          "fine_low": 0,
+          "fine_high": 0,
+          "fine_percent": false,
+          "defaults": true,
+          "wins": [],
+          "losses": []
+        },
+        {
+          "id": 2,
+          "key": "crime",
+          "name": "Crime",
+          "active": true,
+          "wait": 240,
+          "low": 150,
+          "high": 400,
+          "fail": 50,
+          "fine_low": 10,
+          "fine_high": 25,
+          "fine_percent": true,
+          "defaults": true,
+          "wins": [],
+          "losses": []
+        },
+        {
+          "id": 3,
+          "key": "",
+          "name": "Dig",
+          "active": true,
+          "wait": 1440,
+          "low": 20,
+          "high": 200,
+          "fail": 15,
+          "fine_low": 5,
+          "fine_high": 20,
+          "fine_percent": false,
+          "defaults": false,
+          "wins": [
+            "{name} digs up an old coin purse with {amount}."
+          ],
+          "losses": [
+            "The shovel breaks. A new one costs {amount}."
+          ]
+        }
+      ],
+      "incomes": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold",
+          "missing": false,
+          "amount": 250,
+          "hours": 24
+        },
+        {
+          "id": "1234567890123456899",
+          "name": "Role 1234567890123456899",
+          "missing": true,
+          "amount": 50,
+          "hours": 168
+        }
+      ],
+      "boosts": [],
+      "roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        },
+        {
+          "id": "1234567890123456821",
+          "name": "Verified"
+        }
+      ],
+      "max_activities": 12,
+      "max_roles": 25,
+      "max_coins": 1000000000,
+      "max_hours": 720,
+      "boost": [
+        10,
+        1000
+      ],
+      "max_replies": 50,
+      "max_length": 300,
+      "automatic": false
+    },
+    "GET /statistics": {
+      "days": 30,
+      "members": 31,
+      "wallets": 28818,
+      "bank": 23500,
+      "gone_members": 3,
+      "gone_coins": 740,
+      "middle": 410,
+      "flows": [
+        {
+          "kind": "chat",
+          "plus": 21840,
+          "minus": 0
+        },
+        {
+          "kind": "activities",
+          "plus": 9310,
+          "minus": 1275
+        },
+        {
+          "kind": "shop",
+          "plus": 500,
+          "minus": 8500
+        },
+        {
+          "kind": "daily",
+          "plus": 7120,
+          "minus": 0
+        },
+        {
+          "kind": "items",
+          "plus": 1630,
+          "minus": 4400
+        },
+        {
+          "kind": "voice",
+          "plus": 3080,
+          "minus": 0
+        },
+        {
+          "kind": "income",
+          "plus": 2500,
+          "minus": 0
+        },
+        {
+          "kind": "staff",
+          "plus": 1200,
+          "minus": 50
+        },
+        {
+          "kind": "rob",
+          "plus": 0,
+          "minus": 640
         }
       ]
     },
@@ -907,14 +2922,33 @@
         "name": "coins",
         "symbol": "🪙"
       },
-      "problems": []
+      "problems": [],
+      "bank": false
     },
     "GET /members": {
       "total": 0,
       "per_page": 25,
       "coins": 0,
       "max_coins": 1000000000,
-      "members": []
+      "members": [],
+      "roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        },
+        {
+          "id": "1234567890123456821",
+          "name": "Verified"
+        },
+        {
+          "id": "1234567890123456700",
+          "name": "everyone"
+        }
+      ]
     },
     "GET /shop": {
       "connected": true,
@@ -942,6 +2976,189 @@
       "excluded": [],
       "channels": [],
       "roles": []
+    },
+    "GET /inventory": {
+      "items": [],
+      "choices": [],
+      "max_number": 100000
+    },
+    "GET /items": {
+      "connected": true,
+      "goods": [],
+      "max_goods": 100,
+      "max_effects": 10,
+      "max_price": 1000000000,
+      "max_number": 100000,
+      "roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        }
+      ],
+      "need_roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        },
+        {
+          "id": "1234567890123456821",
+          "name": "Verified"
+        }
+      ],
+      "effects": {
+        "role": {
+          "role": true,
+          "numbers": {
+            "days": [
+              0,
+              365
+            ]
+          }
+        },
+        "take_role": {
+          "role": true,
+          "numbers": {}
+        },
+        "coins": {
+          "role": false,
+          "numbers": {
+            "low": [
+              0,
+              1000000000
+            ],
+            "high": [
+              1,
+              1000000000
+            ]
+          }
+        },
+        "item": {
+          "role": false,
+          "numbers": {
+            "item_id": [
+              1,
+              9007199254740992
+            ],
+            "number": [
+              1,
+              100
+            ]
+          }
+        },
+        "boost": {
+          "role": false,
+          "numbers": {
+            "percent": [
+              110,
+              1000
+            ],
+            "hours": [
+              1,
+              720
+            ]
+          }
+        },
+        "shield": {
+          "role": false,
+          "numbers": {
+            "hours": [
+              1,
+              720
+            ]
+          }
+        },
+        "request": {
+          "role": false,
+          "numbers": {}
+        }
+      }
+    },
+    "GET /requests": {
+      "total": 0,
+      "per_page": 25,
+      "requests": []
+    },
+    "GET /earning": {
+      "connected": true,
+      "activities": [
+        {
+          "id": 1,
+          "key": "work",
+          "name": "Work",
+          "active": true,
+          "wait": 60,
+          "low": 50,
+          "high": 150,
+          "fail": 0,
+          "fine_low": 0,
+          "fine_high": 0,
+          "fine_percent": false,
+          "defaults": true,
+          "wins": [],
+          "losses": []
+        },
+        {
+          "id": 2,
+          "key": "crime",
+          "name": "Crime",
+          "active": false,
+          "wait": 240,
+          "low": 150,
+          "high": 400,
+          "fail": 50,
+          "fine_low": 10,
+          "fine_high": 25,
+          "fine_percent": true,
+          "defaults": true,
+          "wins": [],
+          "losses": []
+        }
+      ],
+      "incomes": [],
+      "boosts": [],
+      "roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        },
+        {
+          "id": "1234567890123456821",
+          "name": "Verified"
+        }
+      ],
+      "max_activities": 12,
+      "max_roles": 25,
+      "max_coins": 1000000000,
+      "max_hours": 720,
+      "boost": [
+        10,
+        1000
+      ],
+      "max_replies": 50,
+      "max_length": 300,
+      "automatic": false
+    },
+    "GET /statistics": {
+      "days": 30,
+      "members": 0,
+      "wallets": 0,
+      "bank": 0,
+      "gone_members": 0,
+      "gone_coins": 0,
+      "middle": 0,
+      "flows": []
     }
   }
 }

@@ -18,10 +18,14 @@ DAY = 86_400
 
 class Member(fakes.Member):
     voice = None
+    display_avatar = SimpleNamespace(url="https://cdn.example/a.png")
 
     def __init__(self, guild, name, **options):
         super().__init__(guild, name, **options)
-        self.name = name.lower()
+        self.name, self.letters = name.lower(), []
+
+    async def send(self, content, **options):
+        self.letters.append(content)
 
     async def remove_roles(self, role, *, reason):
         await asyncio.sleep(0)
@@ -87,7 +91,7 @@ class Harness:
             assert response.status == status, answer
             return answer
 
-    async def command(self, name, user, **arguments):
+    async def command(self, name, user, /, **arguments):
         cog = self.bot.get_cog("EconomyCog")
         command = {c.qualified_name: c for c in cog.walk_app_commands()}[name]
         interaction = Interaction(user, self.general)
@@ -110,10 +114,10 @@ class Harness:
         return interaction
 
     async def sell(self, role=None, price=100, **options):
-        await self.service.put_item(role or self.gold, price, **options)
+        await self.service.shop.put(role or self.gold, price, **options)
 
     async def buy(self, member, role=None, price=100, days=0):
-        return await self.service.buy(member, (role or self.gold).id, price, days)
+        return await self.service.shop.buy(member, (role or self.gold).id, price, days)
 
     async def later(self, days):
         """Let time pass for purchases and daily rewards."""
@@ -257,7 +261,8 @@ async def test_currency_follows_doppler(eco):
     await database.set_settings("currency_symbol", "<:gem:123>", category="Main")
     await database.set_settings("currency_name", "gems", category="Main")
     await eco.wallets.add(eco.robin, 1234)
-    assert "<:gem:123> **1,234** gems" in (await eco.command("balance", eco.kim, member=eco.robin)).last
+    shown = (await eco.command("balance", eco.kim, member=eco.robin)).embed
+    assert shown.fields[0].value == "<:gem:123> **1,234** gems" and len(shown.fields) == 1
     # The page cannot draw the server's emoji.
     assert (await eco.call("GET", "/overview"))["currency"] == {"name": "gems", "symbol": ""}
     assert Currency("", "coins").text(1) == "**1** coin" and Currency("🪙", "red gems").text(2) == "🪙 **2** red gems"
@@ -273,10 +278,10 @@ async def test_buying_with_the_menu(eco):
     shop = await eco.command("shop", eco.robin)
     assert "Shiny" in shop.embed.description and "for 7 days" in shop.embed.description
     view = shop.view
-    assert [option.label for option in view.choose.options] == ["Gold", "VIP"]
+    assert [option.label for option in view.choose.options] == ["@Gold", "@VIP"]
     assert "yourself" in (await eco.press(view, view.choose, eco.kim)).last
 
-    view.choose._values = [str(eco.gold.id)]
+    view.choose._values = [f"role:{eco.gold.id}"]
     assert "costs **100** coins" in (await eco.press(view, view.choose, eco.robin)).embed.description
     await eco.press(view, view.back, eco.robin)
     assert view.children == [view.choose]
@@ -287,10 +292,11 @@ async def test_buying_with_the_menu(eco):
     assert view not in eco.service.views
 
     shop = await eco.command("shop", eco.robin)
-    assert "yours" in shop.embed.description and [o.label for o in shop.view.choose.options] == ["VIP"]
-    shop.view.choose._values = [str(eco.vip.id)]
+    assert "yours" in shop.embed.description and [o.label for o in shop.view.choose.options] == ["@VIP"]
+    shop.view.choose._values = [f"role:{eco.vip.id}"]
     await eco.press(shop.view, shop.view.choose, eco.robin)
-    assert "You need **4,950** coins more" in (await eco.press(shop.view, shop.view.confirm, eco.robin)).last
+    refused = await eco.press(shop.view, shop.view.confirm, eco.robin)
+    assert "You need **4,950** coins more in your wallet" in refused.last
     assert await eco.has(eco.robin) == 50 and len(await eco.store.purchases()) == 1
 
 
@@ -322,7 +328,7 @@ async def test_an_offer_that_changed_is_not_bought(eco):
     for changes in ({}, {"price": 900, "days": 7}):
         with pytest.raises(Exception, match="just changed"):
             await eco.buy(eco.robin, **changes)
-    await eco.service.remove_item(eco.gold.id)
+    await eco.service.shop.remove(eco.gold.id)
     with pytest.raises(Exception, match="no longer for sale"):
         await eco.buy(eco.robin, price=900)
     assert await eco.has(eco.robin) == 1000
@@ -490,8 +496,8 @@ async def test_staff_commands(eco):
     await eco.command("economy-admin set", eco.admin, member=eco.robin, amount=7)
     assert "Bots" in (await eco.command("economy-admin give", eco.admin, member=eco.guild.me, amount=1)).last
     entries = (await eco.call("GET", f"/history?show=staff&member={eco.robin.id}"))["entries"]
-    assert [(entry["note"], entry["amount"]) for entry in entries] == [("set", -13), ("take", -30), ("give", 50)]
-    assert entries[0]["other"]["name"] == "Sam"
+    assert [(entry["text"], entry["amount"]) for entry in entries] == [
+        ("Sam set the coins of Robin", -13), ("Sam took coins from Robin", -30), ("Sam gave coins to Robin", 50)]
 
     high = eco.guild.role("Above", position=9)
     assert "below your own" in (await eco.command("economy-admin sell", eco.admin, role=high, price=5)).last
@@ -513,8 +519,8 @@ async def test_richest(eco):
     turned = await eco.press(board.view, board.view.next, eco.robin)
     assert "#12" in turned.embed.description and "**1** coin" in turned.embed.description
     board.view.stop()
-    assert "place #1 " in (await eco.command("balance", eco.robin, member=people[-1])).last
-    assert "place" not in (await eco.command("balance", eco.robin)).last
+    assert "Place #1 " in (await eco.command("balance", eco.robin, member=people[-1])).embed.description
+    assert not (await eco.command("balance", eco.robin)).embed.description
 
 
 async def test_members_on_the_page(eco):
@@ -522,7 +528,7 @@ async def test_members_on_the_page(eco):
     data = await eco.call("GET", "/members")
     assert data["total"] == 1 and data["coins"] == 40 and data["members"][0]["id"] == str(eco.robin.id)
     (kim,) = (await eco.call("GET", "/members?q=KI"))["members"]
-    assert kim["rank"] is None and kim["balance"] == 0
+    assert kim["rank"] is None and kim["total"] == 0
     assert (await eco.call("POST", "/coins", {"id": kim["id"], "action": "give", "amount": 5})) == {"balance": 5}
     for bad in ({"action": "give", "amount": 0}, {"action": "give", "amount": True},
                 {"action": "give", "amount": 2**40}, {"action": "steal", "amount": 1},
@@ -533,7 +539,7 @@ async def test_members_on_the_page(eco):
     await eco.call("POST", "/reset", {"confirm": True})
     assert await eco.wallets.top() == []
     entry = (await eco.call("GET", "/history"))["entries"][0]
-    assert entry["kind"] == "reset" and entry["user"] is None and entry["other"] is None
+    assert entry["text"] == "The dashboard emptied all wallets"
     for path in ("/members?page=0", "/members?page=x", f"/members?q={'a' * 101}", "/history?show=x",
                  "/history?member=x"):
         await eco.call("GET", path, status=400)
@@ -554,7 +560,11 @@ async def test_shop_on_the_page(eco):
     for number in range(25):
         await eco.sell(eco.guild.role(f"R{number}"), description="d" * 80)
     assert "up to 25" in (await eco.call("POST", "/shop", body, 400))["message"]
-    assert len((await eco.command("shop", eco.robin)).view.choose.options) == 25
+    shop = await eco.command("shop", eco.robin)
+    assert len(shop.view.choose.options) == 10 and shop.view.pages == 3
+    await eco.press(shop.view, shop.view.next, eco.robin)
+    last = await eco.press(shop.view, shop.view.next, eco.robin)
+    assert len(shop.view.choose.options) == 5 and shop.view.next.disabled and "R24" not in last.embed.title
 
 
 async def test_old_history_is_deleted(eco):
@@ -570,7 +580,7 @@ async def test_old_history_is_deleted(eco):
 
 async def test_settings_on_the_page(eco):
     fields = {field["key"]: field for field in (await eco.call("GET", "/settings"))["fields"]}
-    assert fields["chat_min"]["min"] == 0 and len(fields) == 10
+    assert fields["chat_min"]["min"] == 0 and len(fields) == 24
     await eco.call("PUT", "/settings", {"values": {"daily_coins": 5}})
     await eco.call("PUT", "/settings", {"values": {"daily_coins": -5}}, 400)
     assert (await eco.service.claim_daily(eco.robin))["amount"] == 5
@@ -621,7 +631,7 @@ async def test_untrusted_source(doppler, http):
     doppler.set_trusted(False)
     await eco.load()
     (entry,) = await doppler.registry.describe()
-    assert len(entry["settings_schema"]) == 10
+    assert len(entry["settings_schema"]) == 24
     assert "You got" in (await eco.command("daily", eco.robin)).last
 
 
@@ -637,8 +647,18 @@ async def test_sample_answers_match_the_endpoints(eco):
     await eco.buy(eco.robin)
     await eco.service.claim_daily(eco.robin)
     samples = json.loads(FIXTURE.read_text(encoding="utf-8"))["endpoints"]
-    for path in ("/overview", "/members", "/shop", "/purchases", "/history", "/excluded", "/settings"):
-        answer, sample = await eco.call("GET", path), samples[f"GET {path}"]
+    ring = {"name": "Ring", "price": 5, "need_role_id": "0", "effects": [{"kind": "request", "chance": 100}],
+            "sell_price": 0, "stock": -1, "most": 0, "use_wait": 0, "listed": True, "instant": False,
+            "tradable": True, "reusable": False}
+    item_id = await eco.service.items.put(ring)
+    await eco.service.items.hand_out(eco.robin, item_id, 2)
+    await eco.service.items.use(eco.robin, item_id)
+    await eco.service.income.set_income(eco.gold.id, 5, 24)
+    await eco.service.income.set_boost(eco.gold.id, 150)
+    for path in ("/overview", "/members", "/shop", "/items", "/requests", "/earning", "/statistics", "/inventory",
+                 "/purchases", "/history", "/excluded", "/settings"):
+        query = f"?id={eco.robin.id}" if path == "/inventory" else ""
+        answer, sample = await eco.call("GET", path + query), samples[f"GET {path}"]
         assert set(answer) == set(sample), path
         for key, value in answer.items():
             if isinstance(value, list) and value and isinstance(value[0], dict):
