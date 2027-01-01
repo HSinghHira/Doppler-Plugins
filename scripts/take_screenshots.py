@@ -33,6 +33,7 @@ PAGES = {
     "reactionroles": ("text=What is your gender?",),
     "socialalerts": (),
     "fancychannels": ("[aria-label*='📢']",),
+    "serverstats": (),
 }
 WITHOUT_PAGE = ("autorole", "serverlog")
 

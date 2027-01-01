@@ -41,6 +41,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/fancychannels.png"><img src="docs/screenshots/fancychannels.png" width="440" alt="Fancy Channels preview"></a></td>
 </tr>
 <tr>
+<td><h3>📊 Server Stats</h3><hr>Shows live numbers such as members, people online and boosts as voice channels that nobody can join. Start with a template, or make counters of your own.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-server-stats"><b>Set up Server Stats →</b></a></td>
+<td><a href="docs/screenshots/serverstats.png"><img src="docs/screenshots/serverstats.png" width="440" alt="Server Stats preview"></a></td>
+</tr>
+<tr>
 <td><h3>📜 Server Log</h3><hr>Tells staff who joins and leaves, and which roles, names and channels change, with who did it.<br><br><sub>⚙️ Settings form and commands</sub><br><br><a href="#set-up-server-log"><b>Set up Server Log →</b></a></td>
 <td><a href="docs/screenshots/serverlog.png"><img src="docs/screenshots/serverlog.png" width="440" alt="Server Log preview"></a></td>
 </tr>
@@ -412,6 +416,32 @@ Existing channels can be dragged and renamed in the same way. Nothing changes in
 - The plan is only kept while the page is open. The plugin never deletes channels.
 
 Fancy Channels stores only its settings.
+
+## Set up Server Stats
+
+1. Give the bot View Channel, Manage Channels and Connect in **Server Settings > Roles**.
+2. Open the **Server Stats** page and pick a template, or run `/server-stats setup`. The bot creates a category at the top of your server with a voice channel for each number. Nobody can join them, except administrators, whom Discord lets in everywhere.
+3. Under **New counter**, add anything else you want to show. Write the channel's name as you like, with `{count}` where the number should be.
+
+These can be counted: all members, people, bots, members online, people in voice, members with a role, the next member goal, boosts, the boost level, all channels, text channels, voice channels, roles, emojis and stickers.
+
+To change a counter's text, rename its channel in Discord or press **Edit** on the page. The number stays in it. To get rid of a counter, delete its channel. You can move the channels and the category, and rename the category.
+
+| Command | Who can use it |
+|---|---|
+| `/server-stats setup` | Manage Channels. Creates the counters of a template. |
+| `/server-stats add` | Manage Channels. Creates one counter. |
+| `/server-stats remove` | Manage Channels. Deletes a counter and its channel. |
+| `/server-stats remove-all` | Manage Channels. Deletes all of them. Run it again with `confirm` to go ahead. |
+| `/server-stats status` | Manage Channels. Shows all counters and any problems. |
+
+- Numbers are updated every 10 minutes. Discord allows only two new names for a channel in 10 minutes, so they cannot follow every join. You can choose a longer time in **Settings**, or 5 minutes at the least.
+- Under **Settings**, you can also write numbers as 1,234, 1.234, 1 234, 1234 or 1.2K, and choose from 10 kinds of digits.
+- **Online now** is Discord's own estimate. It includes bots and lags a few minutes behind.
+- There can be 20 counters. Each statistic has one; **Members with a role** has one for each role.
+- New counters can be seen by whoever can see their category. To hide them from some members, change View Channel on the category before you add counters, or on each channel.
+
+Server Stats stores which channel shows which number, and its text. It stores nothing about members.
 
 ## Development
 

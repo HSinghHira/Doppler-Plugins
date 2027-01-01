@@ -2,6 +2,17 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Server Stats
+
+### 1.0.0
+
+- Voice channels that nobody can join and whose names show numbers about the server. There are 15 statistics, such as members, online, in voice, members with a role, the next member goal and boosts.
+- Three templates that create a set of counters at once, on the dashboard page or with `/server-stats setup`.
+- The text of a counter can be changed on the page or by renaming its channel in Discord.
+- Five ways to write numbers and 10 kinds of digits.
+- Updates every 10 minutes, or as often as you choose, and stays within Discord's limit for new names.
+- `/server-stats setup`, `add`, `remove`, `remove-all` and `status`.
+
 ## Fancy Channels
 
 ### 1.0.0

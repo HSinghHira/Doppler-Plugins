@@ -90,9 +90,11 @@ A page is one HTML file in an iframe with `sandbox="allow-scripts allow-modals"`
 - A command name can exist once. Registering a taken one raises, and leaves the other plugin's listeners behind on a normal start. `automod/clash.py` lets the official Moderation Essentials go first.
 - The Moderation plugin lives in `automod/`, its ID from before 2.0.0: Doppler ties settings and data to the ID.
 - Renaming a channel more than twice in ten minutes makes discord.py wait for minutes. Put a time limit around it, as `fancychannels/service.py` does.
+- `channel.edit()` does not change the cached channel; Discord's event does, a moment later. Until then `channel.name` is the old name, which `serverstats/service.py` allows for.
+- There is no presence, but `bot.fetch_guild(id, with_counts=True)` gives an estimate of who is online.
 - Set `allowed_mentions` wherever user text is sent.
 - Handle `Forbidden`, `NotFound` and `HTTPException`, and name the missing permission.
-- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `history`, `purge`, `slowmode`, `user-info`, `role-info`, `server-info`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`, `automod`, `welcome`, `role-panel`, `serverlog`, `alerts`, `rank`, `levels`, `give-xp`, `remove-xp`, `level-reward`, `fancy-channel`.
+- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `history`, `purge`, `slowmode`, `user-info`, `role-info`, `server-info`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`, `automod`, `welcome`, `role-panel`, `serverlog`, `alerts`, `rank`, `levels`, `give-xp`, `remove-xp`, `level-reward`, `fancy-channel`, `server-stats`.
 
 ## Other websites
 
