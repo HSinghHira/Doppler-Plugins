@@ -280,7 +280,7 @@ async def table(games, *members, bet="500"):  # noqa: F811
 async def step(session):
     """What the clock does when a turn or a pause is over."""
     async with session.lock:
-        await session._time_up()
+        await session.time_up()
 
 
 async def test_poker_for_coins(games):  # noqa: F811
@@ -395,8 +395,9 @@ async def test_poker_with_bots_and_by_itself(games, monkeypatch):  # noqa: F811
     for _ in range(3):
         await games.press(robin, "nobot")
     module = __import__("sys").modules[type(session).__module__]
-    for name in ("BOT", "PAUSE", "THINK"):
-        monkeypatch.setattr(module, name, 0.01)
+    monkeypatch.setattr(module, "PAUSE", 0.01)
+    monkeypatch.setattr(type(session), "bot_takes", 0.01)
+    monkeypatch.setattr(__import__("sys").modules[type(session).__mro__[1].__module__], "THINK", 0.01)
     await games.press(robin, "start")
     assert await games.coins(robin) == 1000
     # Robin does nothing, so the clock plays for them and then lets them stand up.
