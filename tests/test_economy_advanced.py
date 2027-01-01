@@ -12,6 +12,8 @@ import pytest
 from conftest import ROOT
 from test_economy import DAY, Harness, Interaction, Member
 
+from dopplerbot.plugins import api
+
 PLAIN = {
     "name": "Ring", "icon": "💍", "description": "", "reply": "", "price": 50, "sell_price": 0, "stock": -1, "most": 0,
     "use_wait": 0, "need_role_id": "0", "listed": True, "instant": False, "tradable": True, "reusable": False,
@@ -47,8 +49,11 @@ class Advanced(Harness):
         await self.store.db.execute("UPDATE inventory SET used_at = used_at - ?", (by,))
 
 
-@pytest.fixture
-async def eco(doppler, http):
+@pytest.fixture(params=["doppler", "own"])
+async def eco(doppler, http, request):
+    """With Doppler's wallets, and with our own."""
+    if request.param == "own":
+        request.getfixturevalue("without_coins")
     harness = Advanced(doppler, http)
     doppler.install(ROOT / "economy")
     await harness.load()
@@ -693,3 +698,43 @@ async def test_items_wait_for_verifier_like_the_shop(eco):
         assert "not open yet" in (await eco.command(name, eco.robin, **arguments)).last
     assert eco.robin.roles == []
     del eco.registry.manifests["verifier"]
+
+
+# ------------------------------------------------------------------- wallets
+
+
+async def test_coins_move_when_doppler_gets_wallets(doppler, http):
+    if not hasattr(api, "EconomyAccess"):
+        pytest.skip("This Doppler has no wallets.")
+    eco = Advanced(doppler, http)
+    doppler.install(ROOT / "economy")
+    await eco.load()
+    # What the plugin had kept while Doppler had none.
+    await eco.store.db.execute("INSERT INTO wallets VALUES (?, 70), (?, 0), (?, 5)",
+                               (eco.robin.id, eco.kim.id, eco.guild.me.id))
+    await eco.wallets.add(eco.robin, 30)
+    for _ in range(2):
+        await eco.registry.unload("economy")
+        await eco.load()
+        assert await eco.has(eco.robin) == 100 and await eco.has(eco.kim) == 0
+        assert not await eco.store.left_wallets() and not await eco.store.pending()
+
+
+async def test_own_wallets_refuse_what_makes_no_sense(doppler, http, without_coins):
+    eco = Advanced(doppler, http)
+    doppler.install(ROOT / "economy")
+    await eco.load()
+    await eco.wallets.add(eco.robin, 50)
+    for action in (eco.wallets.add, eco.wallets.take):
+        for amount in (0, -5):
+            with pytest.raises(ValueError):
+                await action(eco.robin, amount)
+    with pytest.raises(ValueError):
+        await eco.wallets.transfer(eco.robin, eco.robin, 5)
+    with pytest.raises(Exception, match="Bots"):
+        await eco.wallets.add(eco.guild.me, 5)
+    # Two at once cannot spend the same coins.
+    results = await asyncio.gather(*(eco.wallets.take(eco.robin, 30) for _ in range(5)), return_exceptions=True)
+    assert [result for result in results if not isinstance(result, Exception)] == [20]
+    await eco.wallets.transfer(eco.robin.id, eco.kim, 20)
+    assert await eco.wallets.top() == [{"user_id": eco.kim.id, "balance": 20}]

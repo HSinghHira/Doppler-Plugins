@@ -6,11 +6,10 @@ import time
 import aiohttp
 import discord
 
-from dopplerbot.plugins.api import InsufficientFunds
-
 from .access import has_role, out_of_reach
 from .errors import ShopError
 from .guard import operation
+from .wallets import InsufficientFunds
 
 MAX_ITEMS = 25  # As many as fit into a menu in Discord.
 MAX_DESCRIPTION = 80

@@ -1,4 +1,4 @@
-"""Everything Economy remembers, except wallets: those are Doppler's own, shared by all plugins."""
+"""Everything Economy remembers. Wallets are only here where Doppler has none of its own."""
 
 import json
 import time
@@ -146,6 +146,12 @@ MIGRATIONS = (
         value INTEGER NOT NULL
     );
     """,
+    """
+    CREATE TABLE wallets (
+        user_id INTEGER PRIMARY KEY,
+        balance INTEGER NOT NULL
+    );
+    """,
 )
 
 ITEM = ("role_id", "price", "description", "days", "places")
@@ -205,6 +211,20 @@ class Store:
             f"INSERT INTO {table} ({', '.join(columns[1:])}) VALUES ({places})",  # noqa: S608
             tuple(row[column] for column in columns[1:]),
         )
+
+    # ---------------------------------------------------------------- wallets
+
+    async def left_wallets(self) -> list[tuple[int, int]]:
+        return await self.db.fetchall("SELECT user_id, balance FROM wallets")
+
+    async def take_wallet(self, user_id: int, balance: int) -> int:
+        """Its coins are on the way until the note with this ID is gone."""
+        await self.atomic(
+            ("INSERT INTO pending (user_id, amount) VALUES (?, ?)", user_id, balance),
+            ("DELETE FROM wallets WHERE user_id = ?", user_id),
+        )
+        (note,) = await self.db.fetchone("SELECT MAX(id) FROM pending")
+        return note
 
     # ------------------------------------------------------------------ daily
 

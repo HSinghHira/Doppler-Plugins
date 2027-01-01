@@ -6,14 +6,13 @@ import time
 
 import discord
 
-from dopplerbot.plugins.api import InsufficientFunds
-
 from .access import has_role, out_of_reach
 from .errors import ShopError
 from .guard import operation
 from .item_form import MAX_NUMBER, check, explain
 from .money import plain
 from .shop import UNREACHABLE
+from .wallets import InsufficientFunds
 
 MAX_GOODS = 100
 PREFIX = "economy:request:"

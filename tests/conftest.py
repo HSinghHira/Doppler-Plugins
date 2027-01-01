@@ -60,6 +60,23 @@ async def doppler(tmp_path, monkeypatch):
 
 
 @pytest.fixture
+def without_coins(monkeypatch):
+    """A Doppler like the versions that never had wallets. Ask for this before plugins are loaded."""
+    if hasattr(api, "EconomyAccess"):
+        load = api.PluginContext.__init__
+
+        def plain(ctx, *args, **kwargs):
+            with pytest.MonkeyPatch.context() as patch:
+                patch.setattr(api, "EconomyAccess", lambda *_: None, raising=False)
+                load(ctx, *args, **kwargs)
+            del ctx.economy
+
+        for name in ("EconomyAccess", "EconomyError", "InsufficientFunds"):
+            monkeypatch.delattr(api, name)
+        monkeypatch.setattr(api.PluginContext, "__init__", plain)
+
+
+@pytest.fixture
 async def http(doppler):
     """Requests that reach plugin endpoints the way the bot's internal API does."""
     async def dispatch(request):

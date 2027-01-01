@@ -326,7 +326,7 @@ tfoot th, tfoot td { color: #fff; font-weight: 700; }
     <div class="card">
       <div class="head"><h2>Settings</h2></div>
       <p id="settings-offline" class="hint" hidden>The bot is not connected to Discord, so roles and channels cannot be changed right now.</p>
-      <p class="hint" style="margin-bottom: 16px">To rename the coins or give them an emoji, use <b>Settings &gt; Main &gt; Currency</b> in Doppler. It applies to all plugins.</p>
+      <p id="settings-currency" class="hint" style="margin-bottom: 16px" hidden>To rename the coins or give them an emoji, use <b>Settings &gt; Main &gt; Currency</b> in Doppler. It applies to all plugins.</p>
       <div id="settings-fields"></div>
       <div class="actions" id="settings-actions">
         <button type="button" id="settings-save" class="primary" data-off="1">Save settings</button>
@@ -452,6 +452,7 @@ const when = (seconds) => new Date(seconds * 1000).toLocaleString([], { dateStyl
 async function loadOverview() {
   const data = await doppler.call('GET', '/overview');
   currency = data.currency;
+  $('settings-currency').hidden = currency.own;
   banking = data.bank;
   const notes = data.connected ? data.problems : ['The bot is not connected to Discord yet. Use Refresh in a moment.'];
   $('trouble').replaceChildren(...notes.map((text) => el('p', { className: 'notice warning', style: 'margin: 0 0 12px', text })));
@@ -1385,6 +1386,7 @@ function settingChoices(field) {
 
 // The setting that each group starts with.
 const GROUPS = {
+  currency_name: 'Coins',
   chat_min: 'Messages and talking', daily_coins: 'Daily reward', allow_pay: 'Coins of members', income_auto: 'Role income', bank: 'Bank', rob: 'Robbing',
   request_channel_id: 'Channels for staff', who: 'Who takes part',
 };

@@ -10,6 +10,7 @@ import pytest
 from conftest import ROOT
 
 from dopplerbot import database
+from dopplerbot.plugins import api
 from economy.money import Currency
 
 FIXTURE = ROOT / "tests" / "fixtures" / "economy.json"
@@ -63,7 +64,7 @@ class Harness:
     plugin = property(lambda self: self.registry.loaded["economy"].instance)
     service = property(lambda self: self.plugin.service)
     store = property(lambda self: self.service.store)
-    wallets = property(lambda self: self.plugin.ctx.economy)
+    wallets = property(lambda self: self.plugin.wallets)
 
     async def load(self):
         assert await self.registry.load("economy"), self.registry.errors
@@ -129,8 +130,11 @@ class Harness:
             )
 
 
-@pytest.fixture
-async def eco(doppler, http):
+@pytest.fixture(params=["doppler", "own"])
+async def eco(doppler, http, request):
+    """With Doppler's wallets, and with our own."""
+    if request.param == "own":
+        request.getfixturevalue("without_coins")
     harness = Harness(doppler, http)
     doppler.install(ROOT / "economy")
     await harness.load()
@@ -257,14 +261,19 @@ async def test_paying(eco):
     assert await eco.has(eco.robin) == 70
 
 
-async def test_currency_follows_doppler(eco):
-    await database.set_settings("currency_symbol", "<:gem:123>", category="Main")
-    await database.set_settings("currency_name", "gems", category="Main")
+async def test_name_and_emoji_of_the_coins(eco):
+    own = not hasattr(eco.plugin.ctx, "economy")
+    assert ("currency_name" in {field["key"] for field in (await eco.call("GET", "/settings"))["fields"]}) is own
+    if own:
+        await eco.call("PUT", "/settings", {"values": {"currency_symbol": "<:gem:123>", "currency_name": "gems"}})
+    else:
+        await database.set_settings("currency_symbol", "<:gem:123>", category="Main")
+        await database.set_settings("currency_name", "gems", category="Main")
     await eco.wallets.add(eco.robin, 1234)
     shown = (await eco.command("balance", eco.kim, member=eco.robin)).embed
     assert shown.fields[0].value == "<:gem:123> **1,234** gems" and len(shown.fields) == 1
     # The page cannot draw the server's emoji.
-    assert (await eco.call("GET", "/overview"))["currency"] == {"name": "gems", "symbol": ""}
+    assert (await eco.call("GET", "/overview"))["currency"] == {"name": "gems", "symbol": "", "own": own}
     assert Currency("", "coins").text(1) == "**1** coin" and Currency("🪙", "red gems").text(2) == "🪙 **2** red gems"
 
 
@@ -580,7 +589,7 @@ async def test_old_history_is_deleted(eco):
 
 async def test_settings_on_the_page(eco):
     fields = {field["key"]: field for field in (await eco.call("GET", "/settings"))["fields"]}
-    assert fields["chat_min"]["min"] == 0 and len(fields) == 24
+    assert fields["chat_min"]["min"] == 0 and len(fields) == (24 if hasattr(eco.plugin.ctx, "economy") else 26)
     await eco.call("PUT", "/settings", {"values": {"daily_coins": 5}})
     await eco.call("PUT", "/settings", {"values": {"daily_coins": -5}}, 400)
     assert (await eco.service.claim_daily(eco.robin))["amount"] == 5
@@ -631,7 +640,7 @@ async def test_untrusted_source(doppler, http):
     doppler.set_trusted(False)
     await eco.load()
     (entry,) = await doppler.registry.describe()
-    assert len(entry["settings_schema"]) == 24
+    assert len(entry["settings_schema"]) == (24 if hasattr(api, "EconomyAccess") else 26)
     assert "You got" in (await eco.command("daily", eco.robin)).last
 
 
@@ -661,7 +670,9 @@ async def test_sample_answers_match_the_endpoints(eco):
         answer, sample = await eco.call("GET", path + query), samples[f"GET {path}"]
         assert set(answer) == set(sample), path
         for key, value in answer.items():
+            if path == "/settings" and key == "fields":
+                value = [field for field in value if field["type"] == "int"]
             if isinstance(value, list) and value and isinstance(value[0], dict):
                 assert set(value[0]) == set(sample[key][0]), (path, key)
     assert [field["key"] for field in samples["GET /settings"]["fields"]] == [
-        key for key in eco.plugin.settings._schema if key != "auto_setup"]
+        key for key in eco.plugin.settings._schema if key not in ("auto_setup", "currency_name", "currency_symbol")]

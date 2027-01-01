@@ -1,13 +1,12 @@
-"""A member's coins: the wallet, which Doppler keeps, and the bank, which this plugin keeps.
+"""A member's coins: the wallet, which Doppler keeps if it can, and the bank, which this plugin keeps.
 
 Whoever changes a bank balance holds the member's lock. Moving coins between
-the two touches two databases, so it is written down first.
+the two can touch two databases, so it is written down first.
 """
-
-from dopplerbot.plugins.api import InsufficientFunds
 
 from .errors import ShopError
 from .guard import operation
+from .wallets import InsufficientFunds
 
 
 class Purse:

@@ -3,12 +3,11 @@
 import random
 import time
 
-from dopplerbot.plugins.api import InsufficientFunds
-
 from .access import MAX_COINS, has_role
 from .errors import ShopError
 from .guard import operation
 from .replies import MAX_LENGTH, MAX_REPLIES, choose, fill_in
+from .wallets import InsufficientFunds
 
 MAX_ACTIVITIES = 12          # Work and crime included.
 MAX_ROLES = 25

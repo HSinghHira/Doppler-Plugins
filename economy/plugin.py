@@ -8,6 +8,7 @@ from .cog import EconomyCog
 from .endpoints import register
 from .recipe import EconomySetup
 from .service import EconomyService
+from .wallets import OWN, wallets
 
 
 def _number(key: str, default: int, label: str, description: str) -> PluginSetting:
@@ -17,8 +18,18 @@ def _number(key: str, default: int, label: str, description: str) -> PluginSetti
     )
 
 
+# Where Doppler has coins, it also has settings for these, which count for all plugins.
+NAMES = (
+    PluginSetting("currency_name", SettingType.STRING, default="coins", label="Name of the coins",
+                  description="What members read after an amount, such as coins or gems."),
+    PluginSetting("currency_symbol", SettingType.STRING, default="", label="Emoji of the coins",
+                  description="Shown before an amount. For an emoji of your server, write it as <:name:id>."),
+)
+
+
 class EconomyPlugin(Plugin):
     SETTINGS = (
+        *(NAMES if OWN else ()),
         _number("chat_min", 5, "Fewest coins for a message", "Each message earns a random number of coins."),
         _number("chat_max", 15, "Most coins for a message", "Set both to 0 to give no coins for messages."),
         _number("chat_wait", 60, "Seconds between messages that count", "Messages in between earn nothing."),
@@ -91,6 +102,7 @@ class EconomyPlugin(Plugin):
     )
 
     async def setup(self):
+        self.wallets = wallets(self.ctx)
         self.service = EconomyService(self)
         try:
             await self.service.start()

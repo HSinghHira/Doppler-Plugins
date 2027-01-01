@@ -1,8 +1,8 @@
 {
   "id": "economy",
   "name": "Economy",
-  "version": "2.0.0",
-  "api_version": "2.2",
+  "version": "2.1.0",
+  "api_version": "2.1",
   "description": "Members earn coins by chatting, talking, working and with a daily reward, and spend them in a shop with roles and your own items. With role income, trading, and a bank and robberies if you want them.",
   "author": "Hira",
   "icon": "🪙",

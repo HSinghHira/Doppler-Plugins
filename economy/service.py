@@ -1,7 +1,7 @@
 """Earning, spending and looking up coins. Events, commands and the dashboard all end up here.
 
-The wallets themselves belong to Doppler and are shared with other plugins, so
-a balance can change at any time without this plugin.
+The wallets are shared with other plugins, see wallets.py, so a balance
+can change at any time without this plugin.
 """
 
 import asyncio
@@ -11,8 +11,6 @@ import time
 from weakref import WeakValueDictionary
 
 import discord
-
-from dopplerbot.plugins.api import EconomyError, InsufficientFunds
 
 from .access import Config, has_role
 from .errors import ShopError
@@ -24,6 +22,7 @@ from .money import Currency, count
 from .purse import Purse
 from .shop import Shop
 from .store import Store
+from .wallets import OWN, EconomyError, InsufficientFunds, move_to_doppler
 
 MAX_EXCLUDED = 100
 VOICE_SECONDS = 600
@@ -51,7 +50,7 @@ STATISTICS_DAYS = 30
 class EconomyService:
     def __init__(self, plugin):
         self.bot, self.log, self.settings = plugin.bot, plugin.log, plugin.settings
-        self.economy = plugin.ctx.economy
+        self.economy = plugin.wallets
         self.store = Store(plugin.ctx.db)
         self.purse, self.shop = Purse(self), Shop(self)
         self.income, self.items = Income(self), Items(self)
@@ -76,6 +75,8 @@ class EconomyService:
         self._started = await self.store.started()
         for part in (self.purse, self.shop, self.income, self.items):
             await part.start()
+        if not OWN:
+            await move_to_doppler(self.store, self.economy, self.log)
         self._task = asyncio.create_task(self._run(), name="economy")
 
     async def stop(self, patience: float = 8.0):
@@ -224,7 +225,7 @@ class EconomyService:
             ]
         return {
             "connected": guild is not None,
-            "currency": (await self.currency()).describe(),
+            "currency": {**(await self.currency()).describe(), "own": OWN},
             "bank": config.bank or bool(await self.store.bank()),
             "problems": list(dict.fromkeys(problem for problem in problems if problem)),
         }
