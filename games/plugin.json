@@ -1,9 +1,9 @@
 {
   "id": "games",
   "name": "Games",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "api_version": "2.2",
-  "description": "19 games with their own pictures and animations: Poker, Blackjack, Slots, Roulette, Crash, Mines, Plinko, Tower, Keno, Baccarat, Video Poker, Scratch Cards, Lottery, Higher or Lower, Rock Paper Scissors, Connect 4, Tic-Tac-Toe, Hangman and Trivia. Turn on the ones you want, with bets in your server's coins and limits for losses.",
+  "description": "20 games with their own pictures and animations: Poker, Blackjack, Slots, Roulette, Crash, Mines, Plinko, Tower, Keno, Baccarat, Video Poker, Scratch Cards, Lottery, Higher or Lower, Rock Paper Scissors, Connect 4, Tic-Tac-Toe, Hangman, Counting and Trivia. Turn on the ones you want, with bets in your server's coins and limits for losses.",
   "author": "Hira",
   "icon": "🎮",
   "entrypoint": "plugin.py",

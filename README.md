@@ -45,7 +45,7 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/economy.png"><img src="docs/screenshots/economy.png" width="440" alt="Economy preview"></a></td>
 </tr>
 <tr>
-<td><h3>🎮 Games</h3><hr>19 games with their own pictures and animations: Poker, Blackjack, Slots, Roulette, Crash, Mines, Plinko, Tower, Keno, Baccarat, Video Poker, Scratch Cards, a Lottery, Higher or Lower, Rock Paper Scissors, Connect 4, Tic-Tac-Toe, Hangman and Trivia. Turn on the ones you want. Members bet your server's coins, with limits for bets and losses.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-games"><b>Set up Games →</b></a></td>
+<td><h3>🎮 Games</h3><hr>20 games with their own pictures and animations: Poker, Blackjack, Slots, Roulette, Crash, Mines, Plinko, Tower, Keno, Baccarat, Video Poker, Scratch Cards, a Lottery, Higher or Lower, Rock Paper Scissors, Connect 4, Tic-Tac-Toe, Hangman, Counting with a podium every 100 numbers, and Trivia. Turn on the ones you want. Members bet your server's coins, with limits for bets and losses.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-games"><b>Set up Games →</b></a></td>
 <td><a href="docs/screenshots/games.png"><img src="docs/screenshots/games.png" width="440" alt="Games preview"></a></td>
 </tr>
 <tr>
@@ -191,7 +191,7 @@ Auto Role and Server Log have no page. Run `/autorole setup` or `/serverlog setu
 | Rules Writer | #rules | Your rules, or nine ready-made ones to change |
 | Levels | #level-ups | An introduction |
 | Economy | #economy | What the commands do |
-| Games | #games. Channels for large wins and lottery results if you want them. | The lobby, where members pick a game |
+| Games | #games. Channels for large wins, lottery results and Counting if you want them. | The lobby, where members pick a game |
 | Counting Game | #counting | The rules of the game |
 | Starboard | #starboard | An introduction |
 | Invite Tracker | #invite-rewards, #invite-log and a Staff role | An introduction in each |
@@ -513,7 +513,7 @@ Economy stores the shop, each member's bank account and items, when they last di
 
 **Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
 
-1. Trivia, Hangman, Poker, Tic-Tac-Toe, Rock Paper Scissors and Connect 4 are on from the start. On the **Games** page, turn on the others you want. They are played for coins, so they start turned off. For the lottery, also choose a **channel for lottery results** under **Settings**.
+1. Trivia, Hangman, Poker, Tic-Tac-Toe, Rock Paper Scissors and Connect 4 are on from the start. On the **Games** page, turn on the others you want. They are played for coins, so they start turned off. For the lottery, also choose a **channel for lottery results** under **Settings**. For Counting, choose a **counting channel** there.
 2. Members need coins for those. Install [Economy](#set-up-economy), where they earn them. Games uses the same coins, and they have no value outside your server.
 3. Open **Lobby**, choose a channel and press **Post the lobby**. The bot needs View Channel, Send Messages, Embed Links and Attach Files there. Under **Where members can play** you can allow only some channels.
 4. Look at the limits under **Settings**.
@@ -540,6 +540,7 @@ Economy stores the shop, each member's bank account and items, when they last di
 | Rock Paper Scissors | Against a member or the bot, up to several wins. | |
 | Connect 4 | Against a member, or the bot on three levels. | |
 | Hangman | 240 words in eight categories, for everybody in the channel or alone. Each mistake pops a balloon. | |
+| Counting | Everybody counts up together in a channel. Every 100 numbers, the three who counted the most stand on the podium. | |
 | Trivia | Everybody in the channel answers. 270 questions in nine categories, and your own. | |
 
 For Crash, Mines, Tower and Higher or Lower, you choose the share that the house keeps in the settings.
@@ -555,19 +556,32 @@ For Crash, Mines, Tower and Higher or Lower, you choose the share that the house
 
 **Lottery:** the draw is 24 hours after the first ticket. A ticket costs 50 coins, and each member can have up to 50. 95% of what the tickets cost go into the pot, and you can add coins of your own. The first prize is 70% of it, the second 20% and the third 10%, and nobody wins two of them. The winners are mentioned in the channel for lottery results. If only one member took part, they get their coins back. Tickets stay valid when the bot restarts or you turn the lottery off.
 
+**Counting:** turn it on, choose its channel under **Settings**, and the bot posts a banner with the rules there. It needs View Channel, Send Messages, Attach Files, Read Message History and Add Reactions. Members then write the next number, taking turns.
+
+![Counting in Discord, with its banner, the podium and a restart](docs/screenshots/games-counting.png)
+
+- Every 100 numbers, a picture shows the three members with the most right numbers since the last one, with their profile pictures. They share 100 coins: 50% for the first, 30% for the second and 20% for the third. Somebody who counts alone gets no coins. When two have as many, fewer mistakes count, and then who was done first. You can change the number and the coins.
+- A wrong number starts the count again from 1, with a banner that says how far you got. Or let it go back to the last full hundred or ten, cost nothing, or forgive up to 10 mistakes first. What members counted for the next podium stays.
+- Sums such as `6*7+1` count as their result, and a wrong one costs nothing. Everything else in the channel is chat, which the bot can delete for you.
+- The bot says so when somebody deletes or edits the last number. Numbers written while it was offline are counted when it is back.
+- **Best counters**, **My numbers** and **Next number and rules** are buttons below each picture, and in `/game`. Members with Manage Server can also change the next number there.
+- The **Counting** tab shows the best counters, the last podium and the last mistakes. The newest mistake that cost something has an **Undo** button.
+- [Counting Game](#set-up-counting-game) is the smaller plugin for servers that only want to count. If you use it already, press **Take over** in the **Counting** tab to bring its count, record, members and settings here, and then turn it off. Both never count in the same channel.
+
 **Your own questions:** open **Questions**, and add them one by one or many at once. They form a category of their own.
 
 - Members play each other only without coins, until you allow it in the settings. Then all put in the same.
-- Each right answer in Trivia gives 10 coins, and each word in Hangman gives 20 to everybody who helped to find it. Members get up to 200 a day from each of the two. Set them to 0 to give none.
+- Each right answer in Trivia gives 10 coins, and each word in Hangman gives 20 to everybody who helped to find it. Members get up to 200 a day from each of the two, and from Counting. Set them to 0 to give none.
 - Games with coins that are started in the lobby are private. Those started with `/game` can be seen by all, unless you change it.
 - After three minutes without a press, a game ends. Blackjack stands, Mines, Tower and Higher or Lower cash out what was won so far, Video Poker keeps the best cards, and whoever does not move in a game for two loses. If nothing has happened yet, the bet goes back.
 - If the bot stops during a round, the bets go back when it starts again. In Poker, everybody gets what they had before the hand. In the rare case that it stops in the moment in which coins are on their way, the round is listed first under **History** as undecided, and you choose whether to give them.
 - The logos appear as emojis that belong to your bot. The plugin adds them when it starts.
-- For a counting channel, see [Counting Game](#set-up-counting-game).
 
-Games stores each member's results, the rounds of the last 90 days, lottery tickets, the last lottery winners, and the limits that members give themselves. **Forget** under **Members** deletes the results and rounds of a member. It stores no messages.
+Games stores each member's results, the rounds of the last 90 days, lottery tickets, the last lottery winners, and the limits that members give themselves. **Forget** under **Members** deletes the results and rounds of a member. For Counting, it stores how many numbers each member had right and wrong, the last podium and the last 50 mistakes. **Forget** and **Reset Counting** delete that. It stores no messages.
 
 ## Set up Counting Game
+
+[Games](#set-up-games) has Counting, too, with podium pictures every 100 numbers and coins. This plugin is for servers that want nothing but the counting channel.
 
 **Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
 

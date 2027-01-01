@@ -4,6 +4,15 @@ Versions belong to each plugin, not to the repository.
 
 ## Games
 
+### 1.2.0
+
+- New game: **Counting**. Members count up together in a channel of its own, with sums, second chances, a record and a choice of what a mistake costs.
+- Every 100 numbers, a podium picture shows the three members with the most right numbers, with their profile pictures. They share coins, if the server wants.
+- A banner picture with the rules when Counting is new in a channel or turned on again, and one that shows how far everybody got when the count starts again from 1.
+- Counting tab on the page: the next number, the best counters, the last podium, and the last mistakes with **Undo**.
+- Take over the count, record, members and settings from the separate Counting Game plugin.
+- **Auto Setup** can create the counting channel.
+
 ### 1.1.0
 
 - Nine more games, each with a switch, logo, pictures and odds of its own: Poker, Baccarat, Video Poker, Tower, Keno, Scratch Cards, Lottery, Tic-Tac-Toe and Hangman.
