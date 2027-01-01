@@ -84,7 +84,7 @@ def create(root: Path, bot: Path, plugin_id: str, name: str, icon: str, page: bo
 
     try:
         target.mkdir()
-        for source in sorted((REPO_ROOT / "template").iterdir()):
+        for source in sorted((REPO_ROOT / "template").glob("*.tmpl")):
             if source.name == "fixture.json.tmpl":
                 destination = fixture
             else:
