@@ -1,0 +1,454 @@
+<!-- Runs in a sandboxed frame. It reaches the plugin only through window.doppler. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sticky Message</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 12px; background: #1e1f22; color: #dbdee1; font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+p { margin: 0; }
+.bar, .head, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar, .head { justify-content: space-between; }
+.bar { margin-bottom: 12px; }
+.card { background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+.head { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid #3f4147; }
+h2, label { margin: 0; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.hint { color: #a3a8b0; font-size: 12px; }
+input, select, textarea { width: 100%; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+textarea { min-height: 90px; resize: vertical; }
+input[type=color] { width: 56px; height: 36px; padding: 3px; }
+button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #35373c; }
+button.primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+button.primary:hover:not(:disabled) { background: #4338ca; }
+button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+button.danger:hover:not(:disabled) { background: #991b1b; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.notice { padding: 10px 12px; margin-top: 8px; border-left: 3px solid; background: #1e1f22; border-radius: 4px; overflow-wrap: anywhere; }
+.notice.warning { border-color: #fbbf24; }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.field { margin-bottom: 12px; }
+.message { display: flex; gap: 12px; padding: 12px; background: #313338; border-radius: 6px; }
+.avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #4f46e5; color: #fff; display: grid; place-items: center; font-weight: 700; object-fit: cover; }
+.message > div:last-child { min-width: 0; flex: 1; }
+.app { padding: 1px 5px; margin-left: 4px; border-radius: 3px; background: #4f46e5; color: #fff; font-size: 10px; font-weight: 700; }
+.embed { padding: 10px 14px; margin-top: 4px; background: #2b2d31; border-left: 4px solid; border-radius: 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.embed strong { display: block; color: #fff; }
+.embed > strong { font-size: 15px; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; cursor: pointer; }
+#message { position: sticky; bottom: 8px; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; font-weight: 600; text-align: center; }
+#message.error { border-color: #f87171; color: #fca5a5; }
+#message.success { border-color: #4ade80; color: #86efac; }
+#message.warning { border-color: #fbbf24; color: #fcd34d; }
+.row { display: flex; justify-content: space-between; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; margin-bottom: 8px; text-align: left; font-weight: 400; }
+.row .what { min-width: 0; overflow-wrap: anywhere; }
+.row b { color: #fff; }
+.row small { display: block; color: #a3a8b0; font-size: 12px; }
+.row small.trouble { color: #fde68a; }
+.badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #3f4147; color: #dbdee1; }
+.badge.good { background: #14532d; color: #bbf7d0; }
+.badge.bad { background: #713f12; color: #fef08a; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.sticky { position: sticky; top: 12px; }
+.content { white-space: pre-wrap; overflow-wrap: anywhere; }
+.embed .picture { display: grid; place-items: center; height: 110px; margin-top: 8px; background: #1e1f22; border-radius: 4px; color: #a3a8b0; font-size: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { padding: 3px 8px; font-size: 12px; font-weight: 400; }
+@media (max-width: 700px) {
+  .editor { grid-template-columns: minmax(0, 1fr); }
+  .sticky { position: static; }
+}
+.options label.check { margin-top: 12px; color: #dbdee1; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+#refresh { margin-left: auto; }
+.options .pair { align-items: end; }
+.chat { margin-bottom: 12px; color: #a3a8b0; font-size: 12px; }
+.chat div { height: 10px; margin: 8px 0 8px 52px; background: #313338; border-radius: 5px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button type="button" id="back" hidden>← All sticky messages</button>
+  <span id="status" class="hint" role="status"></span>
+  <button type="button" id="refresh">Refresh</button>
+</div>
+
+<p id="state" class="card">Loading…</p>
+<p id="offline" class="notice warning" style="margin: 0 0 12px" hidden>The bot is not connected to Discord yet, so nothing can be added or changed. Use Refresh in a moment.</p>
+
+<div id="overview" class="card" hidden>
+  <div class="head"><h2>Sticky messages <span id="count" class="hint"></span></h2><button type="button" id="new" class="primary">+ New sticky message</button></div>
+  <div id="list"></div>
+  <p class="hint">A sticky message moves down when members write below it, so it is always the last one in its channel.</p>
+</div>
+
+<div id="editor" hidden>
+  <p id="problem" class="notice warning" style="margin: 0 0 12px" hidden></p>
+  <div class="editor">
+    <div>
+      <div class="card">
+        <div class="head"><h2>Message</h2></div>
+        <div class="field"><label for="channel">Channel</label><select id="channel" aria-describedby="channel-hint"></select>
+          <p id="channel-hint" class="hint">Each channel can have one. To use this one elsewhere too, duplicate it.</p></div>
+        <div class="field"><label for="style">Look</label><select id="style">
+          <option value="text">Normal message</option><option value="card">Card with a title, colour and picture</option></select></div>
+        <div class="field card-only"><label for="title">Title</label><input id="title" autocomplete="off"></div>
+        <div class="field"><label for="text">Text</label><textarea id="text" aria-describedby="text-hint"></textarea>
+          <div class="chips" id="placeholders" style="margin-top: 6px"></div>
+          <p id="text-hint" class="hint" style="margin-top: 4px"></p></div>
+        <div class="field card-only"><label for="image">Picture (optional)</label><input id="image" autocomplete="off" placeholder="https://…" aria-describedby="image-hint">
+          <p id="image-hint" class="hint">The address of a picture on the internet.</p></div>
+        <div class="card-only"><label for="colour">Colour</label><br><input type="color" id="colour"></div>
+      </div>
+      <div class="card options">
+        <div class="head"><h2>When it moves down</h2></div>
+        <div class="pair">
+          <div><label for="after">After new messages</label><input type="number" id="after" min="1" step="1"></div>
+          <div><label for="wait">At most every (seconds)</label><input type="number" id="wait" step="1"></div>
+        </div>
+        <p id="moves" class="hint" style="margin-top: 8px"></p>
+        <label class="check"><input type="checkbox" id="bots" aria-describedby="bots-hint">Count messages from other bots, too</label>
+        <p id="bots-hint" class="hint">Leave this off if another bot also keeps a message at the bottom of this channel. They would chase each other.</p>
+      </div>
+    </div>
+    <div class="sticky">
+      <div class="card">
+        <div class="head"><h2>Preview</h2></div>
+        <div class="chat" aria-hidden="true"><div style="width: 55%"></div><div style="width: 35%"></div><div style="width: 48%"></div></div>
+        <div class="message">
+          <div id="avatar" class="avatar" aria-hidden="true">D</div>
+          <div>
+            <b id="bot-name">Doppler</b><span class="app">APP</span>
+            <div class="content" id="preview"></div>
+            <div class="embed" id="embed"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="actions">
+          <button type="button" id="save" class="primary"></button>
+          <button type="button" id="turn"></button>
+          <button type="button" id="copy">Duplicate</button>
+          <button type="button" id="delete" class="danger">Delete</button>
+        </div>
+        <p id="save-hint" class="hint" style="margin-top: 8px"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p id="message" role="status" aria-live="polite" hidden></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const TEXTS = ['style', 'title', 'text', 'image', 'colour'];
+const NUMBERS = ['after', 'wait'];
+let busy = false;
+let bot = { name: 'Doppler', avatar: null };
+let data = null;          // the server's last answer: sticky messages, channels and limits
+let draft = null;         // { channel_id, isNew, spec } while the editor is open, or null while the list is shown
+let savedDraft = '';      // JSON of its last saved version, to spot unsaved changes
+
+// ------------------------------------------------------------------ helpers
+
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name === 'text') node.textContent = value;
+    else if (name === 'on') for (const [event, handler] of Object.entries(value)) node.addEventListener(event, handler);
+    else if (name in node) node[name] = value;
+    else node.setAttribute(name, value);
+  }
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+function button(text, handler, className = '') {
+  return el('button', { type: 'button', text, className, on: { click: handler } });
+}
+let messageTimer;
+function say(text, kind = 'success') {
+  clearTimeout(messageTimer);
+  $('message').hidden = !text;
+  $('message').textContent = text;
+  $('message').className = kind;
+  if (kind === 'success') messageTimer = setTimeout(() => { $('message').hidden = true; }, 6000);
+}
+// Buttons whose state depends on something other than a running request.
+function updateControls() {
+  document.querySelectorAll('button, select, input, textarea').forEach((control) => {
+    control.disabled = busy || control.dataset.off === '1';
+  });
+}
+function setOff(control, off) {
+  control.dataset.off = off ? '1' : '';
+  updateControls();
+}
+// One request at a time, with the controls off until it finishes.
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  const focused = document.activeElement;
+  updateControls();
+  try {
+    await task();
+  } catch (error) {
+    say(error.message, 'error');
+  } finally {
+    busy = false;
+    updateControls();
+    // A disabled button loses focus, which would strand keyboard users.
+    if (focused !== document.body && focused?.isConnected && document.activeElement === document.body) focused.focus();
+  }
+}
+// --------------------------------------------------------------------- list
+
+const isDirty = () => draft !== null && JSON.stringify(draft) !== savedDraft;
+const stored = () => (draft?.isNew ? undefined : data?.stickies.find((sticky) => sticky.channel_id === draft?.channel_id));
+const leave = () => !isDirty() || confirm('Discard your unsaved changes?');
+const placeOf = (sticky) => (sticky.channel ? `#${sticky.channel}` : 'A deleted or hidden channel');
+
+async function load() {
+  const [overview, identity] = await Promise.allSettled([doppler.call('GET', '/overview'), doppler.bot()]);
+  if (identity.status === 'fulfilled') {
+    bot = { name: identity.value.global_name || identity.value.username || 'Doppler', avatar: identity.value.avatar_url };
+  }
+  drawBot();
+  if (overview.status === 'rejected') {
+    data = draft = null;
+    for (const id of ['overview', 'editor', 'offline', 'back']) $(id).hidden = true;
+    $('status').textContent = '';
+    $('state').hidden = false;
+    $('state').textContent = 'The sticky messages could not be loaded. Use Refresh to try again.';
+    throw overview.reason;
+  }
+  data = overview.value;
+  $('state').hidden = true;
+  $('offline').hidden = data.connected;
+  const current = stored();
+  if (current && data.connected) edit(current);
+  else showList();
+}
+function showList() {
+  draft = null;
+  $('editor').hidden = $('back').hidden = true;
+  $('overview').hidden = false;
+  $('status').textContent = '';
+  const { stickies, limits } = data;
+  $('count').textContent = stickies.length ? `${stickies.length} of ${limits.stickies}` : '';
+  $('list').replaceChildren(...(stickies.length ? stickies.map(listRow)
+    : [el('p', { className: 'hint', text: 'There are none yet. Press “New sticky message” to write the first one.' })]));
+  setOff($('new'), !data.connected || stickies.length >= limits.stickies);
+}
+function pace({ after, wait }) {
+  const messages = after === 1 ? 'every new message' : `${after} new messages`;
+  const time = wait % 60 ? `${wait} seconds` : wait === 60 ? 'minute' : `${wait / 60} minutes`;
+  return `Moves down after ${messages}, but at most once every ${time}.`;
+}
+function listRow(sticky) {
+  const [text, kind] = sticky.problem ? ['Needs attention', 'bad'] : sticky.enabled ? ['On', 'good'] : ['Off', ''];
+  const node = el('button', { type: 'button', className: 'row', on: { click: () => { say(''); edit(sticky); } } },
+    el('span', { className: 'what' }, el('b', { text: placeOf(sticky) }), el('small', { text: sticky.excerpt }),
+      sticky.problem ? el('small', { className: 'trouble', text: sticky.problem }) : null),
+    el('span', { className: `badge ${kind}`, text }));
+  node.dataset.off = data.connected ? '' : '1';
+  return node;
+}
+// ------------------------------------------------------------------- editor
+
+function open(next) {
+  draft = next;
+  savedDraft = JSON.stringify(draft);
+  drawEditor();
+}
+const edit = (sticky) => open({ channel_id: sticky.channel_id, isNew: false, spec: { ...sticky.spec } });
+
+$('new').addEventListener('click', () => {
+  say('');
+  open({ channel_id: '', isNew: true,
+    spec: { style: 'text', text: '', title: '', colour: '#5865f2', image: '', after: 1, wait: 10, bots: false } });
+});
+
+function drawEditor() {
+  const { spec } = draft;
+  const current = stored();
+  $('overview').hidden = true;
+  $('editor').hidden = $('back').hidden = false;
+  $('problem').hidden = !current?.problem;
+  $('problem').textContent = current?.problem || '';
+  for (const key of [...TEXTS, ...NUMBERS]) $(key).value = spec[key];
+  $('bots').checked = spec.bots;
+  $('title').maxLength = data.limits.title;
+  $('image').maxLength = data.limits.address;
+  $('after').max = data.limits.after;
+  $('wait').min = data.limits.least_wait;
+  $('wait').max = data.limits.wait;
+  for (const id of ['turn', 'copy', 'delete']) $(id).hidden = !current;
+  $('turn').textContent = current?.enabled ? 'Turn off' : 'Turn on';
+  $('save').textContent = current ? 'Save' : 'Save and post';
+  drawChannels();
+  draw();
+}
+function drawChannels() {
+  const taken = new Set(data.stickies.map((sticky) => sticky.channel_id));
+  const choices = data.channels.map((channel) => {
+    const missing = channel.missing.filter((name) => draft.spec.style === 'card' || name !== 'Embed Links');
+    const why = !draft.isNew ? '' : taken.has(channel.id) ? ' – has one already'
+      : missing.length ? ` – the bot needs ${missing.join(', ')}` : '';
+    return el('option', { value: channel.id, disabled: Boolean(why),
+      text: `#${channel.name}${channel.category ? ` (${channel.category})` : ''}${why}` });
+  });
+  if (draft.channel_id && !data.channels.some((channel) => channel.id === draft.channel_id)) {
+    choices.unshift(el('option', { value: draft.channel_id, text: 'A deleted or hidden channel' }));
+  }
+  $('channel').replaceChildren(
+    el('option', { value: '', text: data.channels.length ? 'Choose a channel' : 'No text channels available' }), ...choices);
+  $('channel').value = draft.channel_id;
+  setOff($('channel'), !draft.isNew);
+}
+// Placeholders are filled in and **bold** is shown. Other formatting stays as typed.
+function filled(text) {
+  const values = { server: data.server || 'Your server', members: (data.members || 0).toLocaleString('en-US') };
+  return text.split(/(\*\*.+?\*\*)/s).map((part) => {
+    const bold = /^\*\*(.+)\*\*$/s.exec(part);
+    return el(bold ? 'b' : 'span', {
+      text: (bold ? bold[1] : part).replace(/\{(server|members)\}/g, (whole, key) => values[key]),
+    });
+  });
+}
+// What is wrong with the draft, in the order of the fields.
+function missing() {
+  const { spec } = draft;
+  const { limits } = data;
+  const long = spec.text.length - limits.text[spec.style];
+  if (!draft.channel_id) return 'Choose a channel.';
+  if (long > 0) return `The text is ${long} characters too long.`;
+  if (!spec.text.trim() && !(spec.style === 'card' && (spec.title.trim() || spec.image.trim()))) return 'Write a message.';
+  const fits = (value, least, most) => Number.isInteger(value) && value >= least && value <= most;
+  if (!fits(spec.after, 1, limits.after)) return `The number of messages must be from 1 to ${limits.after}.`;
+  if (!fits(spec.wait, limits.least_wait, limits.wait)) return `The seconds must be from ${limits.least_wait} to ${limits.wait}.`;
+  return '';
+}
+function draw() {
+  const { spec } = draft;
+  const current = stored();
+  const card = spec.style === 'card';
+  const empty = el('span', { className: 'hint', text: 'Your message appears here.' });
+  document.querySelectorAll('.card-only').forEach((node) => { node.hidden = !card; });
+  $('preview').hidden = card;
+  $('preview').replaceChildren(...(spec.text.trim() ? filled(spec.text.trim()) : [empty]));
+  $('embed').hidden = !card;
+  $('embed').style.borderColor = spec.colour;
+  $('embed').replaceChildren(...(spec.title.trim() ? [el('strong', {}, ...filled(spec.title.trim()))] : []),
+    ...(spec.text.trim() ? filled(spec.text.trim()) : spec.title.trim() || spec.image.trim() ? [] : [empty.cloneNode(true)]),
+    // Pictures from elsewhere are not loaded here: the page would tell that website who is looking.
+    ...(spec.image.trim() ? [el('div', { className: 'picture', text: 'Your picture' })] : []));
+  $('text-hint').textContent = `${spec.text.length} of ${data.limits.text[spec.style]} characters. It is posted without a sound, and mentions notify nobody.`;
+
+  const dirty = isDirty();
+  const wrong = missing();
+  $('moves').textContent = Number.isInteger(spec.after) && Number.isInteger(spec.wait) ? pace(spec) : '';
+  $('status').textContent = !current ? 'Not saved yet' : dirty ? 'Unsaved changes' : 'Saved';
+  $('save-hint').textContent = wrong || (!current ? 'It appears in the channel right away.'
+    : !current.enabled ? 'It is off, so it is not in the channel. Its text is kept.'
+      : dirty ? 'Save before using the other buttons.' : 'Turning it off takes it out of the channel and keeps its text.');
+  $('save').dataset.off = wrong || (current && !dirty) ? '1' : '';
+  $('turn').dataset.off = dirty ? '1' : '';
+  $('copy').dataset.off = dirty || data.stickies.length >= data.limits.stickies ? '1' : '';
+  updateControls();
+}
+
+function drawBot() {
+  const initial = el('div', { id: 'avatar', className: 'avatar', text: [...bot.name][0] || 'D', 'aria-hidden': 'true' });
+  $('bot-name').textContent = bot.name;
+  if (!bot.avatar) {
+    $('avatar').replaceWith(initial);
+    return;
+  }
+  $('avatar').replaceWith(el('img', {
+    id: 'avatar', className: 'avatar', alt: '', src: bot.avatar, on: { error: () => $('avatar').replaceWith(initial) },
+  }));
+}
+
+$('channel').addEventListener('input', () => { draft.channel_id = $('channel').value; draw(); });
+for (const key of TEXTS) {
+  $(key).addEventListener('input', () => {
+    draft.spec[key] = $(key).value;
+    if (key === 'style') drawChannels();
+    draw();
+  });
+}
+for (const key of NUMBERS) {
+  $(key).addEventListener('input', () => { draft.spec[key] = $(key).value === '' ? null : Number($(key).value); draw(); });
+}
+$('bots').addEventListener('input', () => { draft.spec.bots = $('bots').checked; draw(); });
+$('placeholders').replaceChildren(...[['server', 'server name'], ['members', 'number of members']]
+  .map(([key, name]) => button(`+ ${name}`, () => {
+    const box = $('text');
+    box.setRangeText(`{${key}}`, box.selectionStart, box.selectionEnd, 'end');
+    box.focus();
+    draft.spec.text = box.value;
+    draw();
+  })));
+
+// ------------------------------------------------------------------ actions
+
+$('back').addEventListener('click', () => {
+  if (busy || !leave()) return;
+  draft = null;
+  say('');
+  run(load);
+});
+
+$('refresh').addEventListener('click', () => {
+  if (!leave()) return;
+  if (draft?.isNew) draft = null;
+  say('');
+  run(load);
+});
+
+function report(result, done) {
+  if (result.problem) say(`Saved, but it could not be posted: ${result.problem}`, 'warning');
+  else say(done);
+}
+$('save').addEventListener('click', () => run(async () => {
+  const result = await doppler.call('POST', '/save', { channel_id: draft.channel_id, sticky: draft.spec, new: draft.isNew });
+  draft = null;
+  await load();
+  const place = result.channel ? `#${result.channel}` : 'the channel';
+  report(result, result.enabled ? `Saved. It stays at the bottom of ${place}.` : 'Saved. It is still turned off.');
+}));
+
+$('turn').addEventListener('click', () => {
+  const { enabled } = stored();
+  run(async () => {
+    const result = await doppler.call('POST', '/turn', { channel_id: draft.channel_id, enabled: !enabled });
+    await load();
+    report(result, enabled ? 'Turned off. The message is out of the channel.' : 'Turned on. The message is in the channel.');
+  });
+});
+
+$('copy').addEventListener('click', () => {
+  open({ channel_id: '', isNew: true, spec: { ...draft.spec } });
+  // Leaving now would lose the copy.
+  savedDraft = '';
+  say('This is a copy. Choose a channel for it, then save it.', 'warning');
+});
+
+$('delete').addEventListener('click', () => {
+  if (!confirm(`Delete the sticky message of ${placeOf(stored())}? It also disappears from Discord.`)) return;
+  run(async () => {
+    await doppler.call('POST', '/delete', { channel_id: draft.channel_id });
+    draft = null;
+    await load();
+    say('Deleted.');
+  });
+});
+
+run(load);
+</script>
+</body>
+</html>

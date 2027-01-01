@@ -1,0 +1,18 @@
+{
+  "id": "sticky",
+  "name": "Sticky Message",
+  "version": "1.0.0",
+  "api_version": "2.1",
+  "description": "Keeps a message at the bottom of a channel, however much members write. One for each channel, as a normal message or a card.",
+  "author": "Hira",
+  "icon": "📌",
+  "entrypoint": "plugin.py",
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "Sticky",
+    "entry": "page.html",
+    "icon": "📌"
+  }
+}
