@@ -1,0 +1,2290 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "messages": [
+        {
+          "id": "1",
+          "name": "Getting help",
+          "layout": "classic",
+          "live": false,
+          "changed_at": 1798828709,
+          "posts": 0,
+          "outdated": 0,
+          "trouble": false,
+          "excerpt": "Getting help"
+        },
+        {
+          "id": "4",
+          "name": "Partner <img src=x onerror=alert(1)>",
+          "layout": "classic",
+          "live": false,
+          "changed_at": 1798828710,
+          "posts": 0,
+          "outdated": 0,
+          "trouble": false,
+          "excerpt": "<img src=x onerror=alert(1)> AVeryLongMemberNameWithoutAnySpaces"
+        },
+        {
+          "id": "2",
+          "name": "Server guide",
+          "layout": "cards",
+          "live": true,
+          "changed_at": 1798828709,
+          "posts": 2,
+          "outdated": 0,
+          "trouble": false,
+          "excerpt": "# Welcome to {server} We are **{members}** members. Pick what you want to hear about, and find your way around."
+        },
+        {
+          "id": "3",
+          "name": "Update 1.4",
+          "layout": "classic",
+          "live": false,
+          "changed_at": 1798828710,
+          "posts": 1,
+          "outdated": 1,
+          "trouble": true,
+          "excerpt": "Hello again <@&1234567890123457528>"
+        }
+      ],
+      "limits": {
+        "name": 80,
+        "content": 2000,
+        "embeds": 10,
+        "fields": 25,
+        "embed_total": 6000,
+        "rows": 5,
+        "buttons": 5,
+        "options": 25,
+        "parts": 40,
+        "card_text": 4000,
+        "gallery": 10,
+        "roles": 10,
+        "answer": 2000,
+        "address": 2000,
+        "sender": 80,
+        "title": 256,
+        "description": 4096,
+        "author": 256,
+        "footer": 2048,
+        "field_name": 256,
+        "field_value": 1024,
+        "label": 80,
+        "option_label": 100,
+        "option_text": 100,
+        "placeholder": 150,
+        "alt": 1024,
+        "messages": 200,
+        "posts": 25,
+        "post_title": 100,
+        "upload": 2097152,
+        "versions": 25
+      },
+      "templates": [
+        {
+          "title": "Announcement",
+          "icon": "📢",
+          "about": "An embed with a title, a text and the time it was posted.",
+          "message": {
+            "name": "",
+            "layout": "classic",
+            "sender": {
+              "name": "",
+              "avatar": ""
+            },
+            "ping": {
+              "everyone": false,
+              "roles": false,
+              "users": false
+            },
+            "live": false,
+            "content": "",
+            "embeds": [
+              {
+                "title": "📢 Something new on {server}",
+                "description": "Write here what is new, and why it matters to your members.\n\n**What changes**\n- The first change\n- The second change",
+                "author": "",
+                "footer": "{server}",
+                "url": "",
+                "author_url": "",
+                "author_icon": "",
+                "thumbnail": "",
+                "image": "",
+                "footer_icon": "{server_icon}",
+                "colour": "#5865f2",
+                "timestamp": "now",
+                "fields": []
+              }
+            ],
+            "rows": []
+          }
+        },
+        {
+          "title": "Server guide",
+          "icon": "🧭",
+          "about": "A card with a menu. Each choice answers only the member.",
+          "message": {
+            "name": "",
+            "layout": "cards",
+            "sender": {
+              "name": "",
+              "avatar": ""
+            },
+            "ping": {
+              "everyone": false,
+              "roles": false,
+              "users": false
+            },
+            "live": false,
+            "blocks": [
+              {
+                "type": "group",
+                "colour": "#57f287",
+                "spoiler": false,
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": "# Welcome to {server}\nWe are {members} members. Choose below what you would like to know.",
+                    "beside": "picture",
+                    "picture": "{server_icon}",
+                    "alt": ""
+                  },
+                  {
+                    "type": "line",
+                    "visible": true,
+                    "large": false
+                  },
+                  {
+                    "type": "menu",
+                    "key": "7403c814",
+                    "options": [
+                      {
+                        "key": "6df26619",
+                        "label": "How do I start?",
+                        "emoji": "🚀",
+                        "description": "Your first steps here",
+                        "answer": "Hi {user}! Read the rules first, then say hello in the chat.",
+                        "show": "",
+                        "needs": "",
+                        "give": [],
+                        "take": [],
+                        "switch": []
+                      },
+                      {
+                        "key": "14571d1d",
+                        "label": "Who can help me?",
+                        "emoji": "🙋",
+                        "description": "How to reach the team",
+                        "answer": "Mention somebody from the team, or open a ticket.",
+                        "show": "",
+                        "needs": "",
+                        "give": [],
+                        "take": [],
+                        "switch": []
+                      },
+                      {
+                        "key": "4ff0c7e9",
+                        "label": "What happens here?",
+                        "emoji": "🎉",
+                        "description": "Events and giveaways",
+                        "answer": "We play together every weekend. Look at the events to take part.",
+                        "show": "",
+                        "needs": "",
+                        "give": [],
+                        "take": [],
+                        "switch": []
+                      }
+                    ],
+                    "placeholder": "What would you like to know?"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "title": "Questions and answers",
+          "icon": "❓",
+          "about": "Buttons with questions. The answers are private.",
+          "message": {
+            "name": "",
+            "layout": "classic",
+            "sender": {
+              "name": "",
+              "avatar": ""
+            },
+            "ping": {
+              "everyone": false,
+              "roles": false,
+              "users": false
+            },
+            "live": false,
+            "content": "",
+            "embeds": [
+              {
+                "title": "❓ Frequently asked questions",
+                "description": "Press a question. Only you can see the answer.",
+                "author": "",
+                "footer": "",
+                "url": "",
+                "author_url": "",
+                "author_icon": "",
+                "thumbnail": "",
+                "image": "",
+                "footer_icon": "",
+                "colour": "#fee75c",
+                "timestamp": "",
+                "fields": []
+              }
+            ],
+            "rows": [
+              {
+                "type": "buttons",
+                "buttons": [
+                  {
+                    "kind": "press",
+                    "key": "5c506de3",
+                    "label": "How do I get roles?",
+                    "emoji": "",
+                    "disabled": false,
+                    "style": "secondary",
+                    "answer": "Choose them in the channel for roles.",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": []
+                  },
+                  {
+                    "kind": "press",
+                    "key": "bead2cfc",
+                    "label": "Can I invite friends?",
+                    "emoji": "",
+                    "disabled": false,
+                    "style": "secondary",
+                    "answer": "Yes, please do! Everybody who follows the rules is welcome.",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": []
+                  },
+                  {
+                    "kind": "press",
+                    "key": "4495253f",
+                    "label": "How do I report somebody?",
+                    "emoji": "",
+                    "disabled": false,
+                    "style": "danger",
+                    "answer": "Write to the team, and add a screenshot if you can.",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": []
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "title": "Live server numbers",
+          "icon": "📊",
+          "about": "Counts members and boosts, and stays up to date.",
+          "message": {
+            "name": "",
+            "layout": "cards",
+            "sender": {
+              "name": "",
+              "avatar": ""
+            },
+            "ping": {
+              "everyone": false,
+              "roles": false,
+              "users": false
+            },
+            "live": true,
+            "blocks": [
+              {
+                "type": "group",
+                "colour": "#eb459e",
+                "spoiler": false,
+                "blocks": [
+                  {
+                    "type": "text",
+                    "text": "## 📊 {server} in numbers"
+                  },
+                  {
+                    "type": "line",
+                    "visible": true,
+                    "large": false
+                  },
+                  {
+                    "type": "text",
+                    "text": "👥 **{members}** members\n🚀 **{boosts}** boosts\n💬 **{channels}** channels"
+                  },
+                  {
+                    "type": "line",
+                    "visible": true,
+                    "large": false
+                  },
+                  {
+                    "type": "text",
+                    "text": "-# Last change: {updated}"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "title": "Changelog",
+          "icon": "🛠️",
+          "about": "What was added, changed and fixed, each in its own part.",
+          "message": {
+            "name": "",
+            "layout": "cards",
+            "sender": {
+              "name": "",
+              "avatar": ""
+            },
+            "ping": {
+              "everyone": false,
+              "roles": false,
+              "users": false
+            },
+            "live": false,
+            "blocks": [
+              {
+                "type": "group",
+                "colour": "#5865f2",
+                "spoiler": false,
+                "blocks": [
+                  {
+                    "type": "text",
+                    "text": "# Version 1.1\n-# Released on {today}"
+                  },
+                  {
+                    "type": "line",
+                    "visible": true,
+                    "large": false
+                  },
+                  {
+                    "type": "text",
+                    "text": "### ✨ Added\n- Something new"
+                  },
+                  {
+                    "type": "text",
+                    "text": "### 🔧 Changed\n- Something that works better now"
+                  },
+                  {
+                    "type": "text",
+                    "text": "### 🐛 Fixed\n- Something that did not work"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "title": "Partner or project",
+          "icon": "🤝",
+          "about": "Shows a project with a picture and a link.",
+          "message": {
+            "name": "",
+            "layout": "cards",
+            "sender": {
+              "name": "",
+              "avatar": ""
+            },
+            "ping": {
+              "everyone": false,
+              "roles": false,
+              "users": false
+            },
+            "live": false,
+            "blocks": [
+              {
+                "type": "group",
+                "colour": "#3498db",
+                "spoiler": false,
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": "## Name of the project\nOne or two sentences about what makes it special.",
+                    "beside": "picture",
+                    "picture": "{server_icon}",
+                    "alt": ""
+                  },
+                  {
+                    "type": "line",
+                    "visible": true,
+                    "large": false
+                  },
+                  {
+                    "type": "buttons",
+                    "buttons": [
+                      {
+                        "kind": "link",
+                        "key": "e1099931",
+                        "label": "Website",
+                        "emoji": "🌐",
+                        "disabled": false,
+                        "url": "https://example.com"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "title": "Notification roles",
+          "icon": "🔔",
+          "about": "Buttons that give a role and take it back.",
+          "message": {
+            "name": "",
+            "layout": "classic",
+            "sender": {
+              "name": "",
+              "avatar": ""
+            },
+            "ping": {
+              "everyone": false,
+              "roles": false,
+              "users": false
+            },
+            "live": false,
+            "content": "",
+            "embeds": [
+              {
+                "title": "🔔 What would you like to hear about?",
+                "description": "Press a button to get the role, and again to give it back.",
+                "author": "",
+                "footer": "",
+                "url": "",
+                "author_url": "",
+                "author_icon": "",
+                "thumbnail": "",
+                "image": "",
+                "footer_icon": "",
+                "colour": "#f1c40f",
+                "timestamp": "",
+                "fields": []
+              }
+            ],
+            "rows": [
+              {
+                "type": "buttons",
+                "buttons": [
+                  {
+                    "kind": "press",
+                    "key": "9bbfacf9",
+                    "label": "News",
+                    "emoji": "📰",
+                    "disabled": false,
+                    "style": "secondary",
+                    "answer": "",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": []
+                  },
+                  {
+                    "kind": "press",
+                    "key": "74d56a2f",
+                    "label": "Events",
+                    "emoji": "📅",
+                    "disabled": false,
+                    "style": "secondary",
+                    "answer": "",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": []
+                  },
+                  {
+                    "kind": "press",
+                    "key": "97f80a6a",
+                    "label": "Giveaways",
+                    "emoji": "🎁",
+                    "disabled": false,
+                    "style": "secondary",
+                    "answer": "",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": []
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "placeholders": [
+        {
+          "word": "{server}",
+          "about": "The server's name"
+        },
+        {
+          "word": "{members}",
+          "about": "How many members the server has"
+        },
+        {
+          "word": "{count:ROLE_ID}",
+          "about": "How many members have a role"
+        },
+        {
+          "word": "{boosts}",
+          "about": "How many boosts the server has"
+        },
+        {
+          "word": "{channels}",
+          "about": "How many channels the server has"
+        },
+        {
+          "word": "{roles}",
+          "about": "How many roles the server has"
+        },
+        {
+          "word": "{now}",
+          "about": "Date and time of posting"
+        },
+        {
+          "word": "{today}",
+          "about": "Date of posting"
+        },
+        {
+          "word": "{updated}",
+          "about": "When a live message was last changed"
+        },
+        {
+          "word": "{user}",
+          "about": "Who pressed the button, only in private answers"
+        },
+        {
+          "word": "{user_name}",
+          "about": "Their name, only in private answers"
+        }
+      ],
+      "server": {
+        "name": "The Tavern",
+        "icon": null,
+        "members": 1284,
+        "boosts": 7,
+        "roles": 6,
+        "channels": 5
+      }
+    },
+    "GET /options": {
+      "channels": [
+        {
+          "id": "1234567890123457522",
+          "name": "announcements",
+          "category": "",
+          "missing": [],
+          "webhook": true,
+          "news": false,
+          "forum": false,
+          "needs_tag": false,
+          "tags": []
+        },
+        {
+          "id": "1234567890123457523",
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "category": "",
+          "missing": [],
+          "webhook": true,
+          "news": false,
+          "forum": false,
+          "needs_tag": false,
+          "tags": []
+        },
+        {
+          "id": "1234567890123457531",
+          "name": "start-here",
+          "category": "",
+          "missing": [],
+          "webhook": true,
+          "news": false,
+          "forum": false,
+          "needs_tag": false,
+          "tags": []
+        },
+        {
+          "id": "1234567890123457532",
+          "name": "rules",
+          "category": "",
+          "missing": [
+            "Send Messages"
+          ],
+          "webhook": false,
+          "news": false,
+          "forum": false,
+          "needs_tag": false,
+          "tags": []
+        },
+        {
+          "id": "1234567890123457533",
+          "name": "guides",
+          "category": "",
+          "missing": [],
+          "webhook": true,
+          "news": false,
+          "forum": true,
+          "needs_tag": false,
+          "tags": [
+            {
+              "id": "1234567890123457534",
+              "name": "News"
+            }
+          ]
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123457521",
+          "name": "Doppler",
+          "colour": "#000000",
+          "members": 0,
+          "problem": "Move the bot's own role above @Doppler in Server Settings > Roles."
+        },
+        {
+          "id": "1234567890123457524",
+          "name": "Gamers",
+          "colour": "#000000",
+          "members": 0,
+          "problem": null
+        },
+        {
+          "id": "1234567890123457525",
+          "name": "Artists",
+          "colour": "#000000",
+          "members": 0,
+          "problem": null
+        },
+        {
+          "id": "1234567890123457528",
+          "name": "News",
+          "colour": "#000000",
+          "members": 0,
+          "problem": null
+        },
+        {
+          "id": "1234567890123457529",
+          "name": "Events",
+          "colour": "#000000",
+          "members": 0,
+          "problem": null
+        },
+        {
+          "id": "1234567890123457530",
+          "name": "Giveaways",
+          "colour": "#000000",
+          "members": 0,
+          "problem": null
+        }
+      ],
+      "emojis": []
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "who",
+          "type": "select",
+          "label": "Who gets roles from buttons",
+          "description": "With the Verifier plugin installed, \"Everyone on the server\" gives nobody a role, so that nobody gets in unverified. Choose one of the other two. Buttons that only answer always work.",
+          "choices": [
+            {
+              "value": "everyone",
+              "label": "Everyone on the server"
+            },
+            {
+              "value": "role",
+              "label": "Only members with the role below, for example after verification"
+            },
+            {
+              "value": "always",
+              "label": "Everyone on the server, also before verification"
+            }
+          ],
+          "value": "everyone"
+        },
+        {
+          "key": "required_role_id",
+          "type": "role",
+          "label": "Role they need",
+          "description": "Used with the second choice above. For Verifier, choose its verified role. No button ever hands this role out, whichever choice you make.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457521",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457524",
+              "label": "@Gamers",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457525",
+              "label": "@Artists",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457528",
+              "label": "@News",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457529",
+              "label": "@Events",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457530",
+              "label": "@Giveaways",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "live_minutes",
+          "type": "int",
+          "label": "Update live messages every (minutes)",
+          "description": "How often the numbers in live messages are brought up to date. A message is only changed when a number is different.",
+          "min": 10,
+          "max": 1440,
+          "value": 15
+        }
+      ]
+    },
+    "GET /picture?name=c37e5f78ab514dfeb68a880e03a0f1f8.png": {
+      "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABuCAIAAADZI10PAAA8EElEQVR4nOzThU0sCgAAQcrB3eWwgzvc3d3d3d3doR3K+smSLeInL5kWJiIy9/dPlKIRo1jFIV4JSkSSkpWCVKUpHRnKVBaylaNc5CmgfBSoUEUoVlAlKFVIYZSpXBWoVJWqUaNa1aFeDWpEk5rVgla1qR0d6lQXutWjXvSpXwMY1JCGMaJRjWFcE5rElKY1g1nNaR4LWtQSlrWiVaxpXRvY1Ja2saNd7WFfBzrEkY51glOd6RwXutQVrnWjW9zpXg941JOe8aJXveFdH/rEl771g4h/gf8F/hf4/xw47/dPlKIRo1jFIV4JSkSSkpWCVKUpHRnKVBaylaNc5CmgfBSoUEUoVlAlKFVIYZSpXBWoVJWqUaNa1aFeDWpEk5rVgla1qR0d6lQXutWjXvSpXwMY1JCGMaJRjWFcE5rElKY1g1nNaR4LWtQSlrWiVaxpXRvY1Ja2saNd7WFfBzrEkY51glOd6RwXutQVrnWjW9zpXg941JOe8aJXveFdH/rEl771g4jIwO+fKEUjRrGKQ7wSlIgkJSsFqUpTOjKUqSxkK0e5yFNA+ShQoYpQrKBKUKqQwihTuSpQqSpVo0a1qkO9GtSIJjWrBa1qUzs61KkudKtHvehTvwYwqCENY0SjGsO4JjSJKU1rBrOa0zwWtKglLGtFq1jTujawqS1tY0e72sO+DnSIIx3rBKc60zkudKkrXOtGt7jTvR7wqCc940WvesO7PvSJL33rBxGR+b9/ohSNGMUqDvFKUCKSlKwUpCpN6chQprKQrRzlIk8B5aNAhSpCsYIqQalCCqNM5apApapUjRrVqg71alAjmtSsFrSqTe3oUKe60K0e9aJP/RrAoIY0jBGNagzjmtAkpjStGcxqTvNY0KKWsKwVrWJN69rApra0jR3tag/7OtAhjnSsE5zqTOe40KWucK0b3eJO93rAo570jBe96g3v+tAnvvStH0REFvz+iVI0YhSrOMQrQYlIUrJSkKo0pSNDmcpCtnKUizwFlI8CFaoIxQqqBKUKKYwylasClapSNWpUqzrUq0GNaFKzWtCqNrWjQ53qQrd61Is+9WsAgxrSMEY0qjGMa0KTmNK0ZjCrOc1jQYtawrJWtIo1rWsDm9rSNna0qz3s60CHONKxTnCqM53jQpe6wrVudIs73esBj3rSM170qje860Of+NK3fvAv8L/A/wL/rwMX/v6JUjRiFKs4xCtBiUhSslKQqjSlI0OZykK2cpSLPAWUjwIVqgjFCqoEpQopjDKVqwKVqlI1alSrOtSrQY1oUrNa0Ko2taNDnepCt3rUiz71awCDGtIwRjSqMYxrQpOY0rRmMKs5zWNBi1rCsla0ijWtawOb2tI2drSrPezrQIc40rFOcKozneNCl7rCtW50izvd6wGPetIzXvSqN7zrQ5/40rd+EBFZ9PsnStGIUaziEK8EJSJJyUpBqtKUjgxlKgvZylEu8hRQPgpUqCIUK6gSlCqkMMpUrgpUqkrVqFGt6lCvBjWiSc1qQava1I4OdaoL3epRL/rUrwEMakjDGNGoxjCuCU1iStOawazmNI8FLWoJy1rRKta0rg1sakvb2NGu9rCvAx3iSMc6wanOdI4LXeoK17rRLe50rwc86knPeNGr3vCuD33iS9/6QURk8e+fKEUjRrGKQ7wSlIgkJSsFqUpTOjKUqSxkK0e5yFNA+ShQoYpQrKBKUKqQwihTuSpQqSpVo0a1qkO9GtSIJjWrBa1qUzs61KkudKtHvehTvwYwqCENY0SjGsO4JjSJKU1rBrOa0zwWtKglLGtFq1jTujawqS1tY0e72sO+DnSIIx3rBKc60zkudKkrXOtGt7jTvR7wqCc940WvesO7PvSJL33rBxGRwd8/UYpGjGIVh3glKBFJSlYKUpWmdGQoU1nIVo5ykaeA8lGgQhWhWEGVoFQhhVGmclWgUlWqRo1qVYd6NagRTWpWC1rVpnZ0qFNd6FaPetGnfg1gUEMaxohGNYZxTWgSU5rWDGY1p3ksaFFLWNaKVrGmdW1gU1vaxo52tYd9HegQRzrWCU51pnNc6FJXuNaNbnGnez3gUU96xote9YZ3fegTX/rWDyIiS37/RCkaMYpVHOKVoEQkKVkpSFWa0pGhTGUhWznKRZ4CykeBClWEYgVVglKFFEaZylWBSlWpGjWqVR3q1aBGNKlZLWhVm9rRoU51oVs96kWf+jWAQQ1pGCMa1RjGNaFJTGlaM5jVnOaxoEUtYVkrWsWa1rWBTW1pGzva1R72daBDHOlYJzjVmc5xoUtd4Vo3usWd7vWARz3pGS961Rve9aFPfOlbP/gX+F/gf4H/14FLf/9EKRoxilUc4pWgRCQpWSlIVZrSkaFMZSFbOcpFngLKR4EKVYRiBVWCUoUURpnKVYFKVakaNapVHerVoEY0qVktaFWb2tGhTnWhWz3qRZ/6NYBBDWkYIxrVGMY1oUlMaVozmNWc5rGgRS1hWStaxZrWtYFNbWkbO9rVHvZ1oEMc6VgnONWZznGhS13hWje6xZ3u9YBHPekZL3rVG971oU986Vs/iIgM/f6JUjRiFKs4xCtBiUhSslKQqjSlI0OZykK2cpSLPAWUjwIVqgjFCqoEpQopjDKVqwKVqlI1alSrOtSrQY1oUrNa0Ko2taNDnepCt3rUiz71awCDGtIwRjSqMYxrQpOY0rRmMKs5zWNBi1rCsla0ijWtawOb2tI2drSrPezrQIc40rFOcKozneNCl7rCtW50izvd6wGPetIzXvSqN7zrQ5/40rd+EBEZ/v0TpWjEKFZxiFeCEpGkZKUgVWlKR4YylYVs5SgXeQooHwUqVBGKFVQJShVSGGUqVwUqVaVq1KhWdahXgxrRpGa1oFVtakeHOtWFbvWoF33q1wAGNaRhjGhUYxjXhCYxpWnNYFZzmseCFrWEZa1oFWta1wY2taVt7GhXe9jXgQ5xpGOd4FRnOseFLnWFa93oFne61wMe9aRnvOhVb3jXhz7xpW/9ICKy7PdPlKIRo1jFIV4JSkSSkpWCVKUpHRnKVBaylaNc5CmgfBSoUEUoVlAlKFVIYZSpXBWoVJWqUaNa1aFeDWpEk5rVgla1qR0d6lQXutWjXvSpXwMY1JCGMaJRjWFcE5rElKY1g1nNaR4LWtQSlrWiVaxpXRvY1Ja2saNd7WFfBzrEkY51glOd6RwXutQVrnWjW9zpXg941JOe8aJXveFdH/rEl771g3+B/wX+F/h/Hbj890+UohGjWMUhXglKRJKSlYJUpSkdGcpUFrKVo1zkKaB8FKhQRShWUCUoVUhhlKlcFahUlapRo1rVoV4NakSTmtWCVrWpHR3qVBe61aNe9KlfAxjUkIYxolGNYVwTmsSUpjWDWc1pHgta1BKWtaJVrGldG9jUlraxo13tYV8HOsSRjnWCU53pHBe61BWudaNb3OleD3jUk57xole94V0f+sSXvvWDiMiK3z9RikaMYhWHeCUoEUlKVgpSlaZ0ZChTWchWjnKRp4DyUaBCFaFYQZWgVCGFUaZyVaBSVapGjWpVh3o1qBFNalYLWtWmdnSoU13oVo960ad+DWBQQxrGiEY1hnFNaBJTmtYMZjWneSxoUUtY1opWsaZ1bWBTW9rGjna1h30d6BBHOtYJTnWmc1zoUle41o1ucad7PeBRT3rGi171hnd96BNf+tYPIiIrf/9EKRoxilUc4pWgRCQpWSlIVZrSkaFMZSFbOcpFngLKR4EKVYRiBVWCUoUURpnKVYFKVakaNapVHerVoEY0qVktaFWb2tGhTnWhWz3qRZ/6NYBBDWkYIxrVGMY1oUlMaVozmNWc5rGgRS1hWStaxZrWtYFNbWkbO9rVHvZ1oEMc6VgnONWZznGhS13hWje6xZ3u9YBHPekZL3rVG971oU986Vs/iIis+v0TpWjEKFZxiFeCEpGkZKUgVWlKR4YylYVs5SgXeQooHwUqVBGKFVQJShVSGGUqVwUqVaVq1KhWdahXgxrRpGa1oFVtakeHOtWFbvWoF33q1wAGNaRhjGhUYxjXhCYxpWnNYFZzmseCFrWEZa1oFWta1wY2taVt7GhXe9jXgQ5xpGOd4FRnOseFLnWFa93oFne61wMe9aRnvOhVb3jXhz7xpW/9ICKy+vdPlKIRo1jFIV4JSkSSkpWCVKUpHRnKVBaylaNc5CmgfBSoUEUoVlAlKFVIYZSpXBWoVJWqUaNa1aFeDWpEk5rVgla1qR0d6lQXutWjXvSpXwMY1JCGMaJRjWFcE5rElKY1g1nNaR4LWtQSlrWiVaxpXRvY1Ja2saNd7WFfBzrEkY51glOd6RwXutQVrnWjW9zpXg941JOe8aJXveFdH/rEl771g3+B/wX+F/h/Hbjm90+UohGjWMUhXglKRJKSlYJUpSkdGcpUFrKVo1zkKaB8FKhQRShWUCUoVUhhlKlcFahUlapRo1rVoV4NakSTmtWCVrWpHR3qVBe61aNe9KlfAxjUkIYxolGNYVwTmsSUpjWDWc1pHgta1BKWtaJVrGldG9jUlraxo13tYV8HOsSRjnWCU53pHBe61BWudaNb3OleD3jUk57xole94V0f+sSXvvWDiMja3z9RikaMYhWHeCUoEUlKVgpSlaZ0ZChTWchWjnKRp4DyUaBCFaFYQZWgVCGFUaZyVaBSVapGjWpVh3o1qBFNalYLWtWmdnSoU13oVo960ad+DWBQQxrGiEY1hnFNaBJTmtYMZjWneSxoUUtY1opWsaZ1bWBTW9rGjna1h30d6BBHOtYJTnWmc1zoUle41o1ucad7PeBRT3rGi171hnd96BNf+tYPIiLrfv9EKRoxilUc4pWgRCQpWSlIVZrSkaFMZSFbOcpFngLKR4EKVYRiBVWCUoUURpnKVYFKVakaNapVHerVoEY0qVktaFWb2tGhTnWhWz3qRZ/6NYBBDWkYIxrVGMY1oUlMaVozmNWc5rGgRS1hWStaxZrWtYFNbWkbO9rVHvZ1oEMc6VgnONWZznGhS13hWje6xZ3u9YBHPekZL3rVG971oU986Vs/iIis//0TpWjEKFZxiFeCEpGkZKUgVWlKR4YylYVs5SgXeQooHwUqVBGKFVQJShVSGGUqVwUqVaVq1KhWdahXgxrRpGa1oFVtakeHOtWFbvWoF33q1wAGNaRhjGhUYxjXhCYxpWnNYFZzmseCFrWEZa1oFWta1wY2taVt7GhXe9jXgQ5xpGOd4FRnOseFLnWFa93oFne61wMe9aRnvOhVb3jXhz7xpW/94F/gf4H/Bf5fB274/ROlaMQoVnGIV4ISkaRkpSBVaUpHhjKVhWzlKBd5CigfBSpUEYoVVAlKFVIYZSpXBSpVpWrUqFZ1qFeDGtGkZrWgVW1qR4c61YVu9agXferXAAY1pGGMaFRjGNeEJjGlac1gVnOax4IWtYRlrWgVa1rXBja1pW3saFd72NeBDnGkY53gVGc6x4UudYVr3egWd7rXAx71pGe86FVveNeHPvGlb/0gIrLx90+UohGjWMUhXglKRJKSlYJUpSkdGcpUFrKVo1zkKaB8FKhQRShWUCUoVUhhlKlcFahUlapRo1rVoV4NakSTmtWCVrWpHR3qVBe61aNe9KlfAxjUkIYxolGNYVwTmsSUpjWDWc1pHgta1BKWtaJVrGldG9jUlraxo13tYV8HOsSRjnWCU53pHBe61BWudaNb3OleD3jUk57xole94V0f+sSXvvWDiMim3z9RikaMYhWHeCUoEUlKVgpSlaZ0ZChTWchWjnKRp4DyUaBCFaFYQZWgVCGFUaZyVaBSVapGjWpVh3o1qBFNalYLWtWmdnSoU13oVo960ad+DWBQQxrGiEY1hnFNaBJTmtYMZjWneSxoUUtY1opWsaZ1bWBTW9rGjna1h30d6BBHOtYJTnWmc1zoUle41o1ucad7PeBRT3rGi171hnd96BNf+tYPIiKbf/9EKRoxilUc4pWgRCQpWSlIVZrSkaFMZSFbOcpFngLKR4EKVYRiBVWCUoUURpnKVYFKVakaNapVHerVoEY0qVktaFWb2tGhTnWhWz3qRZ/6NYBBDWkYIxrVGMY1oUlMaVozmNWc5rGgRS1hWStaxZrWtYFNbWkbO9rVHvZ1oEMc6VgnONWZznGhS13hWje6xZ3u9YBHPekZL3rVG971oU986Vs/iIhs+f0TpWjEKFZxiFeCEpGkZKUgVWlKR4YylYVs5SgXeQooHwUqVBGKFVQJShVSGGUqVwUqVaVq1KhWdahXgxrRpGa1oFVtakeHOtWFbvWoF33q1wAGNaRhjGhUYxjXhCYxpWnNYFZzmseCFrWEZa1oFWta1wY2taVt7GhXe9jXgQ5xpGOd4FRnOseFLnWFa93oFne61wMe9aRnvOhVb3jXhz7xpW/94F/gf4H/Bf5fB279/ROlaMQoVnGIV4ISkaRkpSBVaUpHhjKVhWzlKBd5CigfBSpUEYoVVAlKFVIYZSpXBSpVpWrUqFZ1qFeDGtGkZrWgVW1qR4c61YVu9agXferXAAY1pGGMaFRjGNeEJjGlac1gVnOax4IWtYRlrWgVa1rXBja1pW3saFd72NeBDnGkY53gVGc6x4UudYVr3egWd7rXAx71pGe86FVveNeHPvGlb/0gIrLt90+UohGjWMUhXglKRJKSlYJUpSkdGcpUFrKVo1zkKaB8FKhQRShWUCUoVUhhlKlcFahUlapRo1rVoV4NakSTmtWCVrWpHR3qVBe61aNe9KlfAxjUkIYxolGNYVwTmsSUpjWDWc1pHgta1BKWtaJVrGldG9jUlraxo13tYV8HOsSRjnWCU53pHBe61BWudaNb3OleD3jUk57xole94V0f+sSXvvWDiMj23z9RikaMYhWHeCUoEUlKVgpSlaZ0ZChTWchWjnKRp4DyUaBCFaFYQZWgVCGFUaZyVaBSVapGjWpVh3o1qBFNalYLWtWmdnSoU13oVo960ad+DWBQQxrGiEY1hnFNaBJTmtYMZjWneSxoUUtY1opWsaZ1bWBTW9rGjna1h30d6BBHOtYJTnWmc1zoUle41o1ucad7PeBRT3rGi171hnd96BNf+tYPIiI7fv9EKRoxilUc4pWgRCQpWSlIVZrSkaFMZSFbOcpFngLKR4EKVYRiBVWCUoUURpnKVYFKVakaNapVHerVoEY0qVktaFWb2tGhTnWhWz3qRZ/6NYBBDWkYIxrVGMY1oUlMaVozmNWc5rGgRS1hWStaxZrWtYFNbWkbO9rVHvZ1oEMc6VgnONWZznGhS13hWje6xZ3u9YBHPekZL3rVG971oU986Vs/+Bf4X+B/gf/XgTt//0QpGjGKVRzilaBEJClZKUhVmtKRoUxlIVs5ykWeAspHgQpVhGIFVYJShRRGmcpVgUpVqRo1qlUd6tWgRjSpWS1oVZva0aFOdaFbPepFn/o1gEENaRgjGtUYxjWhSUxpWjOY1ZzmsaBFLWFZK1rFmta1gU1taRs72tUe9nWgQxzpWCc41ZnOcaFLXeFaN7rFne71gEc96RkvetUb3vWhT3zpWz+IiOz6/ROlaMQoVnGIV4ISkaRkpSBVaUpHhjKVhWzlKBd5CigfBSpUEYoVVAlKFVIYZSpXBSpVpWrUqFZ1qFeDGtGkZrWgVW1qR4c61YVu9agXferXAAY1pGGMaFRjGNeEJjGlac1gVnOax4IWtYRlrWgVa1rXBja1pW3saFd72NeBDnGkY53gVGc6x4UudYVr3egWd7rXAx71pGe86FVveNeHPvGlb/0gIrL790+UohGjWMUhXglKRJKSlYJUpSkdGcpUFrKVo1zkKaB8FKhQRShWUCUoVUhhlKlcFahUlapRo1rVoV4NakSTmtWCVrWpHR3qVBe61aNe9KlfAxjUkIYxolGNYVwTmsSUpjWDWc1pHgta1BKWtaJVrGldG9jUlraxo13tYV8HOsSRjnWCU53pHBe61BWudaNb3OleD3jUk57xole94V0f+sSXvvWDiMie3z9RikaMYhWHeCUoEUlKVgpSlaZ0ZChTWchWjnKRp4DyUaBCFaFYQZWgVCGFUaZyVaBSVapGjWpVh3o1qBFNalYLWtWmdnSoU13oVo960ad+DWBQQxrGiEY1hnFNaBJTmtYMZjWneSxoUUtY1opWsaZ1bWBTW9rGjna1h30d6BBHOtYJTnWmc1zoUle41o1ucad7PeBRT3rGi171hnd96BNf+tYPIiJ7f/9EKRoxilUc4pWgRCQpWSlIVZrSkaFMZSFbOcpFngLKR4EKVYRiBVWCUoUURpnKVYFKVakaNapVHerVoEY0qVktaFWb2tGhTnWhWz3qRZ/6NYBBDWkYIxrVGMY1oUlMaVozmNWc5rGgRS1hWStaxZrWtYFNbWkbO9rVHvZ1oEMc6VgnONWZznGhS13hWje6xZ3u9YBHPekZL3rVG971oU986Vs/+Bf4X+B/gf/Xgft+/0QpGjGKVRzilaBEJClZKUhVmtKRoUxlIVs5ykWeAspHgQpVhGIFVYJShRRGmcpVgUpVqRo1qlUd6tWgRjSpWS1oVZva0aFOdaFbPepFn/o1gEENaRgjGtUYxjWhSUxpWjOY1ZzmsaBFLWFZK1rFmta1gU1taRs72tUe9nWgQxzpWCc41ZnOcaFLXeFaN7rFne71gEc96RkvetUb3vWhT3zpWz+IiOz//ROlaMQoVnGIV4ISkaRkpSBVaUpHhjKVhWzlKBd5CigfBSpUEYoVVAlKFVIYZSpXBSpVpWrUqFZ1qFeDGtGkZrWgVW1qR4c61YVu9agXferXAAY1pGGMaFRjGNeEJjGlac1gVnOax4IWtYRlrWgVa1rXBja1pW3saFd72NeBDnGkY53gVGc6x4UudYVr3egWd7rXAx71pGe86FVveNeHPvGlb/0gInLg90+UohGjWMUhXglKRJKSlYJUpSkdGcpUFrKVo1zkKaB8FKhQRShWUCUoVUhhlKlcFahUlapRo1rVoV4NakSTmtWCVrWpHR3qVBe61aNe9KlfAxjUkIYxolGNYVwTmsSUpjWDWc1pHgta1BKWtaJVrGldG9jUlraxo13tYV8HOsSRjnWCU53pHBe61BWudaNb3OleD3jUk57xole94V0f+sSXvvWDiMjB3z9RikaMYhWHeCUoEUlKVgpSlaZ0ZChTWchWjnKRp4DyUaBCFaFYQZWgVCGFUaZyVaBSVapGjWpVh3o1qBFNalYLWtWmdnSoU13oVo960ad+DWBQQxrGiEY1hnFNaBJTmtYMZjWneSxoUUtY1opWsaZ1bWBTW9rGjna1h30d6BBHOtYJTnWmc1zoUle41o1ucad7PeBRT3rGi171hnd96BNf+tYP/gX+F/hf4P914KHfP1GKRoxiFYd4JSgRSUpWClKVpnRkKFNZyFaOcpGngPJRoEIVoVhBlaBUIYVRpnJVoFJVqkaNalWHejWoEU1qVgta1aZ2dKhTXehWj3rRp34NYFBDGsaIRjWGcU1oElOa1gxmNad5LGhRS1jWilaxpnVtYFNb2saOdrWHfR3oEEc61glOdaZzXOhSV7jWjW5xp3s94FFPesaLXvWGd33oE1/61g8iIod//0QpGjGKVRzilaBEJClZKUhVmtKRoUxlIVs5ykWeAspHgQpVhGIFVYJShRRGmcpVgUpVqRo1qlUd6tWgRjSpWS1oVZva0aFOdaFbPepFn/o1gEENaRgjGtUYxjWhSUxpWjOY1ZzmsaBFLWFZK1rFmta1gU1taRs72tUe9nWgQxzpWCc41ZnOcaFLXeFaN7rFne71gEc96RkvetUb3vWhT3zpWz+IiBz5/ROlaMQoVnGIV4ISkaRkpSBVaUpHhjKVhWzlKBd5CigfBSpUEYoVVAlKFVIYZSpXBSpVpWrUqFZ1qFeDGtGkZrWgVW1qR4c61YVu9agXferXAAY1pGGMaFRjGNeEJjGlac1gVnOax4IWtYRlrWgVa1rXBja1pW3saFd72NeBDnGkY53gVGc6x4UudYVr3egWd7rXAx71pGe86FVveNeHPvGlb/0gInL090+UohGjWMUhXglKRJKSlYJUpSkdGcpUFrKVo1zkKaB8FKhQRShWUCUoVUhhlKlcFahUlapRo1rVoV4NakSTmtWCVrWpHR3qVBe61aNe9KlfAxjUkIYxolGNYVwTmsSUpjWDWc1pHgta1BKWtaJVrGldG9jUlraxo13tYV8HOsSRjnWCU53pHBe61BWudaNb3OleD3jUk57xole94V0f+sSXvvWDiMix3z9RikaMYhWHeCUoEUlKVgpSlaZ0ZChTWchWjnKRp4DyUaBCFaFYQZWgVCGFUaZyVaBSVapGjWpVh3o1qBFNalYLWtWmdnSoU13oVo960ad+DWBQQxrGiEY1hnFNaBJTmtYMZjWneSxoUUtY1opWsaZ1bWBTW9rGjna1h30d6BBHOtYJTnWmc1zoUle41o1ucad7PeBRT3rGi171hnd96BNf+tYP/gX+F/hf4P914PHfP1GKRoxiFYd4JSgRSUpWClKVpnRkKFNZyFaOcpGngPJRoEIVoVhBlaBUIYVRpnJVoFJVqkaNalWHejWoEU1qVgta1aZ2dKhTXehWj3rRp34NYFBDGsaIRjWGcU1oElOa1gxmNad5LGhRS1jWilaxpnVtYFNb2saOdrWHfR3oEEc61glOdaZzXOhSV7jWjW5xp3s94FFPesaLXvWGd33oE1/61g8iIid+/0QpGjGKVRzilaBEJClZKUhVmtKRoUxlIVs5ykWeAspHgQpVhGIFVYJShRRGmcpVgUpVqRo1qlUd6tWgRjSpWS1oVZva0aFOdaFbPepFn/o1gEENaRgjGtUYxjWhSUxpWjOY1ZzmsaBFLWFZK1rFmta1gU1taRs72tUe9nWgQxzpWCc41ZnOcaFLXeFaN7rFne71gEc96RkvetUb3vWhT3zpWz+IiJz8/ROlaMQoVnGIV4ISkaRkpSBVaUpHhjKVhWzlKBd5CigfBSpUEYoVVAlKFVIYZSpXBSpVpWrUqFZ1qFeDGtGkZrWgVW1qR4c61YVu9agXferXAAY1pGGMaFRjGNeEJjGlac1gVnOax4IWtYRlrWgVa1rXBja1pW3saFd72NeBDnGkY53gVGc6x4UudYVr3egWd7rXAx71pGe86FVveNeHPvGlb/0gInLq90+UohGjWMUhXglKRJKSlYJUpSkdGcpUFrKVo1zkKaB8FKhQRShWUCUoVUhhlKlcFahUlapRo1rVoV4NakSTmtWCVrWpHR3qVBe61aNe9KlfAxjUkIYxolGNYVwTmsSUpjWDWc1pHgta1BKWtaJVrGldG9jUlraxo13tYV8HOsSRjnWCU53pHBe61BWudaNb3OleD3jUk57xole94V0f+sSXvvWDf4H/Bf4X+H8dePr3T5SiEaNYxSFeCUpEkpKVglSlKR0ZylQWspWjXOQpoHwUqFBFKFZQJShVSGGUqVwVqFSVqlGjWtWhXg1qRJOa1YJWtakdHepUF7rVo170qV8DGNSQhjGiUY1hXBOaxJSmNYNZzWkeC1rUEpa1olWsaV0b2NSWtrGjXe1hXwc6xJGOdYJTnekcF7rUFa51o1vc6V4PeNSTnvGiV73hXR/6xJe+9YOIyJnfP1GKRoxiFYd4JSgRSUpWClKVpnRkKFNZyFaOcpGngPJRoEIVoVhBlaBUIYVRpnJVoFJVqkaNalWHejWoEU1qVgta1aZ2dKhTXehWj3rRp34NYFBDGsaIRjWGcU1oElOa1gxmNad5LGhRS1jWilaxpnVtYFNb2saOdrWHfR3oEEc61glOdaZzXOhSV7jWjW5xp3s94FFPesaLXvWGd33oE1/61g8iImd//0QpGjGKVRzilaBEJClZKUhVmtKRoUxlIVs5ykWeAspHgQpVhGIFVYJShRRGmcpVgUpVqRo1qlUd6tWgRjSpWS1oVZva0aFOdaFbPepFn/o1gEENaRgjGtUYxjWhSUxpWjOY1ZzmsaBFLWFZK1rFmta1gU1taRs72tUe9nWgQxzpWCc41ZnOcaFLXeFaN7rFne71gEc96RkvetUb3vWhT3zpWz+IiJz7/ROlaMQoVnGIV4ISkaRkpSBVaUpHhjKVhWzlKBd5CigfBSpUEYoVVAlKFVIYZSpXBSpVpWrUqFZ1qFeDGtGkZrWgVW1qR4c61YVu9agXferXAAY1pGGMaFRjGNeEJjGlac1gVnOax4IWtYRlrWgVa1rXBja1pW3saFd72NeBDnGkY53gVGc6x4UudYVr3egWd7rXAx71pGe86FVveNeHPvGlb/0gInL+90+UohGjWMUhXglKRJKSlYJUpSkdGcpUFrKVo1zkKaB8FKhQRShWUCUoVUhhlKlcFahUlapRo1rVoV4NakSTmtWCVrWpHR3qVBe61aNe9KlfAxjUkIYxolGNYVwTmsSUpjWDWc1pHgta1BKWtaJVrGldG9jUlraxo13tYV8HOsSRjnWCU53pHBe61BWudaNb3OleD3jUk57xole94V0f+sSXvvWDf4H/Bf4X+H8deOH3T5SiEaNYxSFeCUpEkpKVglSlKR0ZylQWspWjXOQpoHwUqFBFKFZQJShVSGGUqVwVqFSVqlGjWtWhXg1qRJOa1YJWtakdHepUF7rVo170qV8DGNSQhjGiUY1hXBOaxJSmNYNZzWkeC1rUEpa1olWsaV0b2NSWtrGjXe1hXwc6xJGOdYJTnekcF7rUFa51o1vc6V4PeNSTnvGiV73hXR/6xJe+9YOIyMXfP1GKRoxiFYd4JSgRSUpWClKVpnRkKFNZyFaOcpGngPJRoEIVoVhBlaBUIYVRpnJVoFJVqkaNalWHejWoEU1qVgta1aZ2dKhTXehWj3rRp34NYFBDGsaIRjWGcU1oElOa1gxmNad5LGhRS1jWilaxpnVtYFNb2saOdrWHfR3oEEc61glOdaZzXOhSV7jWjW5xp3s94FFPesaLXvWGd33oE1/61g8iIpd+/0QpGjGKVRzilaBEJClZKUhVmtKRoUxlIVs5ykWeAspHgQpVhGIFVYJShRRGmcpVgUpVqRo1qlUd6tWgRjSpWS1oVZva0aFOdaFbPepFn/o1gEENaRgjGtUYxjWhSUxpWjOY1ZzmsaBFLWFZK1rFmta1gU1taRs72tUe9nWgQxzpWCc41ZnOcaFLXeFaN7rFne71gEc96RkvetUb3vWhT3zpWz+IiFz+/ROlaMQoVnGIV4ISkaRkpSBVaUpHhjKVhWzlKBd5CigfBSpUEYoVVAlKFVIYZSpXBSpVpWrUqFZ1qFeDGtGkZrWgVW1qR4c61YVu9agXferXAAY1pGGMaFRjGNeEJjGlac1gVnOax4IWtYRlrWgVa1rXBja1pW3saFd72NeBDnGkY53gVGc6x4UudYVr3egWd7rXAx71pGe86FVveNeHPvGlb/3gX+B/gf8F/l8HXvn9E6VoxChWcYhXghKRpGSlIFVpSkeGMpWFbOUoF3kKKB8FKlQRihVUCUoVUhhlKlcFKlWlatSoVnWoV4Ma0aRmtaBVbWpHhzrVhW71qBd96tcABjWkYYxoVGMY14QmMaVpzWBWc5rHgha1hGWtaBVrWtcGNrWlbexoV3vY14EOcaRjneBUZzrHhS51hWvd6BZ3utcDHvWkZ7zoVW9414c+8aVv/SAicvX3T5SiEaNYxSFeCUpEkpKVglSlKR0ZylQWspWjXOQpoHwUqFBFKFZQJShVSGGUqVwVqFSVqlGjWtWhXg1qRJOa1YJWtakdHepUF7rVo170qV8DGNSQhjGiUY1hXBOaxJSmNYNZzWkeC1rUEpa1olWsaV0b2NSWtrGjXe1hXwc6xJGOdYJTnekcF7rUFa51o1vc6V4PeNSTnvGiV73hXR/6xJe+9YOIyLXfP1GKRoxiFYd4JSgRSUpWClKVpnRkKFNZyFaOcpGngPJRoEIVoVhBlaBUIYVRpnJVoFJVqkaNalWHejWoEU1qVgta1aZ2dKhTXehWj3rRp34NYFBDGsaIRjWGcU1oElOa1gxmNad5LGhRS1jWilaxpnVtYFNb2saOdrWHfR3oEEc61glOdaZzXOhSV7jWjW5xp3s94FFPesaLXvWGd33oE1/61g8iItd//0QpGjGKVRzilaBEJClZKUhVmtKRoUxlIVs5ykWeAspHgQpVhGIFVYJShRRGmcpVgUpVqRo1qlUd6tWgRjSpWS1oVZva0aFOdaFbPepFn/o1gEENaRgjGtUYxjWhSUxpWjOY1ZzmsaBFLWFZK1rFmta1gU1taRs72tUe9nWgQxzpWCc41ZnOcaFLXeFaN7rFne71gEc96RkvetUb3vWhT3zpWz+IiNz4/ROlaMQoVnGIV4ISkaRkpSBVaUpHhjKVhWzlKBd5CigfBSpUEYoVVAlKFVIYZSpXBSpVpWrUqFZ1qFeDGtGkZrWgVW1qR4c61YVu9agXferXAAY1pGGMaFRjGNeEJjGlac1gVnOax4IWtYRlrWgVa1rXBja1pW3saFd72NeBDnGkY53gVGc6x4UudYVr3egWd7rXAx71pGe86FVveNeHPvGlb/3gX+B/gf8F/l8H3vz9E6VoxChWcYhXghKRpGSlIFVpSkeGMpWFbOUoF3kKKB8FKlQRihVUCUoVUhhlKlcFKlWlatSoVnWoV4Ma0aRmtaBVbWpHhzrVhW71qBd96tcABjWkYYxoVGMY14QmMaVpzWBWc5rHgha1hGWtaBVrWtcGNrWlbexoV3vY14EOcaRjneBUZzrHhS51hWvd6BZ3utcDHvWkZ7zoVW9414c+8aVv/SAicuv3T5SiEaNYxSFeCUpEkpKVglSlKR0ZylQWspWjXOQpoHwUqFBFKFZQJShVSGGUqVwVqFSVqlGjWtWhXg1qRJOa1YJWtakdHepUF7rVo170qV8DGNSQhjGiUY1hXBOaxJSmNYNZzWkeC1rUEpa1olWsaV0b2NSWtrGjXe1hXwc6xJGOdYJTnekcF7rUFa51o1vc6V4PeNSTnvGiV73hXR/6xJe+9YOIyO3fP1GKRoxiFYd4JSgRSUpWClKVpnRkKFNZyFaOcpGngPJRoEIVoVhBlaBUIYVRpnJVoFJVqkaNalWHejWoEU1qVgta1aZ2dKhTXehWj3rRp34NYFBDGsaIRjWGcU1oElOa1gxmNad5LGhRS1jWilaxpnVtYFNb2saOdrWHfR3oEEc61glOdaZzXOhSV7jWjW5xp3s94FFPesaLXvWGd33oE1/61g8iInd+/0QpGjGKVRzilaBEJClZKUhVmtKRoUxlIVs5ykWeAspHgQpVhGIFVYJShRRGmf5rnx5wY1EAAIp2ObVt27ZtWzNTu1N7O13WT25zF/GTl5wtnGrVoFZ1qkeDGtWEZrWoFW1qVwc61aVu9KhXfejXgAYxpGGNYFRjGseEJjWFac1oFnOa1wIWtaRlrGhVa1jXhjaxpW3tYFd72seBDhVAUCEd4VgnOsWZznWBS13pGje61R3uFdYDHvWkZ7zoVW9414c+8aVv/eBf4H+B/wX+Xwc+/P0TpWjEKFZxiFeCEpGkZKUgVWlKR4YylYVs5SgXecpXAQpVpGKUqFRlKFeFKlGlatWgVnWqR4Ma1YRmtagVbWpXBzrVpW70qFd96NeABjGkYY1gVGMax4QmNYVpzWgWc5rXAha1pGWsaFVrWNeGNrGlbe1gV3vax4EOFUBQIR3hWCc6xZnOdYFLXekaN7rVHe4V1gMe9aRnvOhVb3jXhz7xpW/9ICIy8PsnStGIUaziEK8EJSJJyUpBqtKUjgxlKgvZylEu8pSvAhSqSMUoUanKUK4KVaJK1apBrepUjwY1qgnNalEr2tSuDnSqS93oUa/60K8BDWJIwxrBqMY0jglNagrTmtEs5jSvBSxqSctY0arWsK4NbWJL29rBrva0jwMdKoCgQjrCsU50ijOd6wKXutI1bnSrO9wrrAc86knPeNGr3vCuD33iS9/6QURk8PdPlKIRo1jFIV4JSkSSkpWCVKUpHRnKVBaylaNc5ClfBShUkYpRolKVoVwVqkSVqlWDWtWpHg1qVBOa1aJWtKldHehUl7rRo171oV8DGsSQhjWCUY1pHBOa1BSmNaNZzGleC1jUkpaxolWtYV0b2sSWtrWDXe1pHwc6VABBhXSEY53oFGc61wUudaVr3OhWd7hXWA941JOe8aJXveFdH/rEl771g4jI0O+fKEUjRrGKQ7wSlIgkJSsFqUpTOjKUqSxkK0e5yFO+ClCoIhWjRKUqQ7kqVIkqVasGtapTPRrUqCY0q0WtaFO7OtCpLnWjR73qQ78GNIghDWsEoxrTOCY0qSlMa0azmNO8FrCoJS1jRataw7o2tIktbWsHu9rTPg50qACCCukIxzrRKc50rgtc6krXuNGt7nCvsB7wqCc940WvesO7PvSJL33rBxGRR79/ohSNGMUqDvFKUCKSlKwUpCpN6chQprKQrRzlIk/5KkChilSMEpWqDOWqUCWqVK0a1KpO9WhQo5rQrBa1ok3t6kCnutSNHvWqD/0a0CCGNKwRjGpM45jQpKYwrRnNYk7zWsCilrSMFa1qDeva0Ca2tK0d7GpP+zjQoQIIKqQjHOtEpzjTuS5wqStd40a3usO9wnrAo570jBe96g3v+tAnvvStH/wL/C/wv8D/68DHv3+iFI0YxSoO8UpQIpKUrBSkKk3pyFCmspCtHOUiT/kqQKGKVIwSlaoM5apQJapUrRrUqk71aFCjmtCsFrWiTe3qQKe61I0e9aoP/RrQIIY0rBGMakzjmNCkpjCtGc1iTvNawKKWtIwVrWoN69rQJra0rR3sak/7ONChAggqpCMc60SnONO5LnCpK13jRre6w73CesCjnvSMF73qDe/60Ce+9K0fRESe/P6JUjRiFKs4xCtBiUhSslKQqjSlI0OZykK2cpSLPOWrAIUqUjFKVKoylKtClahStWpQqzrVo0GNakKzWtSKNrWrA53qUjd61Ks+9GtAgxjSsEYwqjGNY0KTmsK0ZjSLOc1rAYta0jJWtKo1rGtDm9jStnawqz3t40CHCiCokI5wrBOd4kznusClrnSNG93qDvcK6wGPetIzXvSqN7zrQ5/40rd+EBF5+vsnStGIUaziEK8EJSJJyUpBqtKUjgxlKgvZylEu8pSvAhSqSMUoUanKUK4KVaJK1apBrepUjwY1qgnNalEr2tSuDnSqS93oUa/60K8BDWJIwxrBqMY0jglNagrTmtEs5jSvBSxqSctY0arWsK4NbWJL29rBrva0jwMdKoCgQjrCsU50ijOd6wKXutI1bnSrO9wrrAc86knPeNGr3vCuD33iS9/6QUTk2e+fKEUjRrGKQ7wSlIgkJSsFqUpTOjKUqSxkK0e5yFO+ClCoIhWjRKUqQ7kqVIkqVasGtapTPRrUqCY0q0WtaFO7OtCpLnWjR73qQ78GNIghDWsEoxrTOCY0qSlMa0azmNO8FrCoJS1jRataw7o2tIktbWsHu9rTPg50qACCCukIxzrRKc50rgtc6krXuNGt7nCvsB7wqCc940WvesO7PvSJL33rB/8C/wv8L/D/OvD5758oRSNGsYpDvBKUiCQlKwWpSlM6MpSpLGQrR7nIU74KUKgiFaNEpSpDuSpUiSpVqwa1qlM9GtSoJjSrRa1oU7s60KkudaNHvepDvwY0iCENawSjGtM4JjSpKUxrRrOY07wWsKglLWNFq1rDuja0iS1tawe72tM+DnSoAIIK6QjHOtEpznSuC1zqSte40a3ucK+wHvCoJz3jRa96w7s+9IkvfesHEZEXv3+iFI0YxSoO8UpQIpKUrBSkKk3pyFCmspCtHOUiT/kqQKGKVIwSlaoM5apQJapUrRrUqk71aFCjmtCsFrWiTe3qQKe61I0e9aoP/RrQIIY0rBGMakzjmNCkpjCtGc1iTvNawKKWtIwVrWoN69rQJra0rR3sak/7ONChAggqpCMc60SnONO5LnCpK13jRre6w73CesCjnvSMF73qDe/60Ce+9K0fRERe/v6JUjRiFKs4xCtBiUhSslKQqjSlI0OZykK2cpSLPOWrAIUqUjFKVKoylKtClahStWpQqzrVo0GNakKzWtSKNrWrA53qUjd61Ks+9GtAgxjSsEYwqjGNY0KTmsK0ZjSLOc1rAYta0jJWtKo1rGtDm9jStnawqz3t40CHCiCokI5wrBOd4kznusClrnSNG93qDvcK6wGPetIzXvSqN7zrQ5/40rd+EBF59fsnStGIUaziEK8EJSJJyUpBqtKUjgxlKgvZylEu8pSvAhSqSMUoUanKUK4KVaJK1apBrepUjwY1qgnNalEr2tSuDnSqS93oUa/60K8BDWJIwxrBqMY0jglNagrTmtEs5jSvBSxqSctY0arWsK4NbWJL29rBrva0jwMdKoCgQjrCsU50ijOd6wKXutI1bnSrO9wrrAc86knPeNGr3vCuD33iS9/6QUTk9e+fKEUjRrGKQ7wSlIgkJSsFqUpTOjKUqSxkK0e5yFO+ClCoIhWjRKUqQ7kqVIkqVasGtapTPRrUqCY0q0WtaFO7OtCpLnWjR73qQ78GNIghDWsEoxrTOCY0qSlMa0azmNO8FrCoJS1jRataw7o2tIktbWsHu9rTPg50qACCCukIxzrRKc50rgtc6krXuNGt7nCvsB7wqCc940WvesO7PvSJL33rB/8C/wv8L/D/OvDN758oRSNGsYpDvBKUiCQlKwWpSlM6MpSpLGQrR7nIU74KUKgiFaNEpSpDuSpUiSpVqwa1qlM9GtSoJjSrRa1oU7s60KkudaNHvepDvwY0iCENawSjGtM4JjSpKUxrRrOY07wWsKglLWNFq1rDuja0iS1tawe72tM+DnSoAIIK6QjHOtEpznSuC1zqSte40a3ucK+wHvCoJz3jRa96w7s+9IkvfesHEZG3v3+iFI0YxSoO8UpQIpKUrBSkKk3pyFCmspCtHOUiT/kqQKGKVIwSlaoM5apQJapUrRrUqk71aFCjmtCsFrWiTe3qQKe61I0e9aoP/RrQIIY0rBGMakzjmNCkpjCtGc1iTvNawKKWtIwVrWoN69rQJra0rR3sak/7ONChAggqpCMc60SnONO5LnCpK13jRre6w73CesCjnvSMF73qDe/60Ce+9K0fRETe/f6JUjRiFKs4xCtBiUhSslKQqjSlI0OZykK2cpSLPOWrAIUqUjFKVKoylKtClahStWpQqzrVo0GNakKzWtSKNrWrA53qUjd61Ks+9GtAgxjSsEYwqjGNY0KTmsK0ZjSLOc1rAYta0jJWtKo1rGtDm9jStnawqz3t40CHCiCokI5wrBOd4kznusClrnSNG93qDvcK6wGPetIzXvSqN7zrQ5/40rd+EBF5//snStGIUaziEK8EJSJJyUpBqtKUjgxlKgvZylEu8pSvAhSqSMUoUanKUK4KVaJK1apBrepUjwY1qgnNalEr2tSuDnSqS93oUa/60K8BDWJIwxrBqMY0jglNagrTmtEs5jSvBSxqSctY0arWsK4NbWJL29rBrva0jwMdKoCgQjrCsU50ijOd6wKXutI1bnSrO9wrrAc86knPeNGr3vCuD33iS9/6wb/A/wL/C/y/Dhz+/ROlaMQoVnGIV4ISkaRkpSBVaUpHhjKVhWzlKBd5ylcBClWkYpSoVGUoV4UqUaVq1aBWdapHgxrVhGa1qBVtalcHOtWlbvSoV33o14AGMaRhjWBUYxrHhCY1hWnNaBZzmtcCFrWkZaxoVWtY14Y2saVt7WBXe9rHgQ4VQFAhHeFYJzrFmc51gUtd6Ro3utUd7hXWAx71pGe86FVveNeHPvGlb/0gIvLh90+UohGjWMUhXglKRJKSlYJUpSkdGcpUFrKVo1zkKV8FKFSRilGiUpWhXBWqRJWqVYNa1akeDWpUE5rVola0qV0d6FSXutGjXvWhXwMaxJCGNYJRjWkcE5rUFKY1o1nMaV4LWNSSlrGiVa1hXRvaxJa2tYNd7WkfBzpUAEGFdIRjnegUZzrXBS51pWvc6FZ3uFdYD3jUk57xole94V0f+sSXvvWDiMjH3z9RikaMYhWHeCUoEUlKVgpSlaZ0ZChTWchWjnKRp3wVoFBFKkaJSlWGclWoElWqVg1qVad6NKhRTWhWi1rRpnZ1oFNd6kaPetWHfg1oEEMa1ghGNaZxTGhSU5jWjGYxp3ktYFFLWsaKVrWGdW1oE1va1g52tad9HOhQAQQV0hGOdaJTnOlcF7jUla5xo1vd4V5hPeBRT3rGi171hnd96BNf+tYPIiKffv9EKRoxilUc4pWgRCQpWSlIVZrSkaFMZSFbOcpFnvJVgEIVqRglKlUZylWhSlSpWjWoVZ3q0aBGNaFZLWpFm9rVgU51qRs96lUf+jWgQQxpWCMY1ZjGMaFJTWFaM5rFnOa1gEUtaRkrWtUa1rWhTWxpWzvY1Z72caBDBRBUSEc41olOcaZzXeBSV7rGjW51h3uF9YBHPekZL3rVG971oU986Vs/+A9QF8d5d7K9uAAAAABJRU5ErkJggg=="
+    },
+    "GET /message?id=1": {
+      "id": "1",
+      "revision": 1,
+      "spec": {
+        "name": "Getting help",
+        "layout": "classic",
+        "sender": {
+          "name": "",
+          "avatar": ""
+        },
+        "ping": {
+          "everyone": false,
+          "roles": false,
+          "users": false
+        },
+        "live": false,
+        "content": "",
+        "embeds": [
+          {
+            "title": "Getting help",
+            "description": "Hi {user}! Open a ticket and somebody from the team answers.",
+            "author": "",
+            "footer": "",
+            "url": "",
+            "author_url": "",
+            "author_icon": "",
+            "thumbnail": "",
+            "image": "",
+            "footer_icon": "",
+            "colour": "#57f287",
+            "timestamp": "",
+            "fields": []
+          }
+        ],
+        "rows": []
+      },
+      "problems": [],
+      "posts": [],
+      "presses": {},
+      "versions": [
+        {
+          "revision": 1,
+          "saved_at": 1798828709
+        }
+      ]
+    },
+    "GET /export?id=1": {
+      "own": "{\n  \"doppler_embed_builder\": 1,\n  \"message\": {\n    \"name\": \"Getting help\",\n    \"layout\": \"classic\",\n    \"sender\": {\n      \"name\": \"\",\n      \"avatar\": \"\"\n    },\n    \"ping\": {\n      \"everyone\": false,\n      \"roles\": false,\n      \"users\": false\n    },\n    \"live\": false,\n    \"content\": \"\",\n    \"embeds\": [\n      {\n        \"title\": \"Getting help\",\n        \"description\": \"Hi {user}! Open a ticket and somebody from the team answers.\",\n        \"author\": \"\",\n        \"footer\": \"\",\n        \"url\": \"\",\n        \"author_url\": \"\",\n        \"author_icon\": \"\",\n        \"thumbnail\": \"\",\n        \"image\": \"\",\n        \"footer_icon\": \"\",\n        \"colour\": \"#57f287\",\n        \"timestamp\": \"\",\n        \"fields\": []\n      }\n    ],\n    \"rows\": []\n  }\n}",
+      "discord": "{\n  \"embeds\": [\n    {\n      \"flags\": 0,\n      \"color\": 5763719,\n      \"type\": \"rich\",\n      \"description\": \"Hi {user}! Open a ticket and somebody from the team answers.\",\n      \"title\": \"Getting help\"\n    }\n  ]\n}",
+      "uploads": 0
+    },
+    "GET /message?id=4": {
+      "id": "4",
+      "revision": 1,
+      "spec": {
+        "name": "Partner <img src=x onerror=alert(1)>",
+        "layout": "classic",
+        "sender": {
+          "name": "",
+          "avatar": ""
+        },
+        "ping": {
+          "everyone": false,
+          "roles": false,
+          "users": false
+        },
+        "live": false,
+        "content": "<img src=x onerror=alert(1)> AVeryLongMemberNameWithoutAnySpaces",
+        "embeds": [],
+        "rows": []
+      },
+      "problems": [],
+      "posts": [],
+      "presses": {},
+      "versions": [
+        {
+          "revision": 1,
+          "saved_at": 1798828710
+        }
+      ]
+    },
+    "GET /export?id=4": {
+      "own": "{\n  \"doppler_embed_builder\": 1,\n  \"message\": {\n    \"name\": \"Partner <img src=x onerror=alert(1)>\",\n    \"layout\": \"classic\",\n    \"sender\": {\n      \"name\": \"\",\n      \"avatar\": \"\"\n    },\n    \"ping\": {\n      \"everyone\": false,\n      \"roles\": false,\n      \"users\": false\n    },\n    \"live\": false,\n    \"content\": \"<img src=x onerror=alert(1)> AVeryLongMemberNameWithoutAnySpaces\",\n    \"embeds\": [],\n    \"rows\": []\n  }\n}",
+      "discord": "{\n  \"content\": \"<img src=x onerror=alert(1)> AVeryLongMemberNameWithoutAnySpaces\"\n}",
+      "uploads": 0
+    },
+    "GET /message?id=2": {
+      "id": "2",
+      "revision": 1,
+      "spec": {
+        "name": "Server guide",
+        "layout": "cards",
+        "sender": {
+          "name": "",
+          "avatar": ""
+        },
+        "ping": {
+          "everyone": false,
+          "roles": false,
+          "users": false
+        },
+        "live": true,
+        "blocks": [
+          {
+            "type": "group",
+            "colour": "#5865f2",
+            "spoiler": false,
+            "blocks": [
+              {
+                "type": "gallery",
+                "pictures": [
+                  {
+                    "url": "upload:c37e5f78ab514dfeb68a880e03a0f1f8.png",
+                    "alt": "A blue banner",
+                    "spoiler": false
+                  }
+                ]
+              },
+              {
+                "type": "section",
+                "text": "# Welcome to {server}\nWe are **{members}** members. Pick what you want to hear about, and find your way around.",
+                "beside": "button",
+                "button": {
+                  "kind": "press",
+                  "key": "441b24ab",
+                  "label": "Get help",
+                  "emoji": "🙋",
+                  "disabled": false,
+                  "style": "success",
+                  "answer": "",
+                  "show": "1",
+                  "needs": "",
+                  "give": [],
+                  "take": [],
+                  "switch": []
+                }
+              },
+              {
+                "type": "line",
+                "visible": true,
+                "large": false
+              },
+              {
+                "type": "buttons",
+                "buttons": [
+                  {
+                    "kind": "press",
+                    "key": "cba2a824",
+                    "label": "News",
+                    "emoji": "📰",
+                    "disabled": false,
+                    "style": "primary",
+                    "answer": "",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": [
+                      "1234567890123457528"
+                    ]
+                  },
+                  {
+                    "kind": "press",
+                    "key": "7590540d",
+                    "label": "Events",
+                    "emoji": "📅",
+                    "disabled": false,
+                    "style": "secondary",
+                    "answer": "You hear about every event now.",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": [
+                      "1234567890123457529"
+                    ]
+                  },
+                  {
+                    "kind": "link",
+                    "key": "9f71378a",
+                    "label": "Website",
+                    "emoji": "",
+                    "disabled": false,
+                    "url": "https://example.com"
+                  }
+                ]
+              },
+              {
+                "type": "menu",
+                "key": "0e27132e",
+                "options": [
+                  {
+                    "key": "ccf0dd5b",
+                    "label": "How do I get roles?",
+                    "emoji": "🎭",
+                    "description": "And which ones there are",
+                    "answer": "Press **News** or **Events** above, {user}.",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": []
+                  },
+                  {
+                    "key": "99ff8e93",
+                    "label": "Who runs this place?",
+                    "emoji": "",
+                    "description": "",
+                    "answer": "Nobody knows.",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": []
+                  }
+                ],
+                "placeholder": "What would you like to know?"
+              },
+              {
+                "type": "text",
+                "text": "-# Last change: {updated}"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [],
+      "posts": [
+        {
+          "id": "1",
+          "channel": "announcements",
+          "url": "https://discord.com/channels/1234567890123457519/1234567890123457522/1234567890123457535",
+          "posted_at": 1798828709,
+          "outdated": false,
+          "problem": ""
+        },
+        {
+          "id": "2",
+          "channel": "start-here",
+          "url": "https://discord.com/channels/1234567890123457519/1234567890123457531/1234567890123457536",
+          "posted_at": 1798828709,
+          "outdated": false,
+          "problem": ""
+        }
+      ],
+      "presses": {
+        "cba2a824": 3
+      },
+      "versions": [
+        {
+          "revision": 1,
+          "saved_at": 1798828709
+        }
+      ]
+    },
+    "GET /export?id=2": {
+      "own": "{\n  \"doppler_embed_builder\": 1,\n  \"message\": {\n    \"name\": \"Server guide\",\n    \"layout\": \"cards\",\n    \"sender\": {\n      \"name\": \"\",\n      \"avatar\": \"\"\n    },\n    \"ping\": {\n      \"everyone\": false,\n      \"roles\": false,\n      \"users\": false\n    },\n    \"live\": true,\n    \"blocks\": [\n      {\n        \"type\": \"group\",\n        \"colour\": \"#5865f2\",\n        \"spoiler\": false,\n        \"blocks\": [\n          {\n            \"type\": \"gallery\",\n            \"pictures\": [\n              {\n                \"url\": \"upload:c37e5f78ab514dfeb68a880e03a0f1f8.png\",\n                \"alt\": \"A blue banner\",\n                \"spoiler\": false\n              }\n            ]\n          },\n          {\n            \"type\": \"section\",\n            \"text\": \"# Welcome to {server}\\nWe are **{members}** members. Pick what you want to hear about, and find your way around.\",\n            \"beside\": \"button\",\n            \"button\": {\n              \"kind\": \"press\",\n              \"key\": \"441b24ab\",\n              \"label\": \"Get help\",\n              \"emoji\": \"🙋\",\n              \"disabled\": false,\n              \"style\": \"success\",\n              \"answer\": \"\",\n              \"show\": \"1\",\n              \"needs\": \"\",\n              \"give\": [],\n              \"take\": [],\n              \"switch\": []\n            }\n          },\n          {\n            \"type\": \"line\",\n            \"visible\": true,\n            \"large\": false\n          },\n          {\n            \"type\": \"buttons\",\n            \"buttons\": [\n              {\n                \"kind\": \"press\",\n                \"key\": \"cba2a824\",\n                \"label\": \"News\",\n                \"emoji\": \"📰\",\n                \"disabled\": false,\n                \"style\": \"primary\",\n                \"answer\": \"\",\n                \"show\": \"\",\n                \"needs\": \"\",\n                \"give\": [],\n                \"take\": [],\n                \"switch\": [\n                  \"1234567890123457528\"\n                ]\n              },\n              {\n                \"kind\": \"press\",\n                \"key\": \"7590540d\",\n                \"label\": \"Events\",\n                \"emoji\": \"📅\",\n                \"disabled\": false,\n                \"style\": \"secondary\",\n                \"answer\": \"You hear about every event now.\",\n                \"show\": \"\",\n                \"needs\": \"\",\n                \"give\": [],\n                \"take\": [],\n                \"switch\": [\n                  \"1234567890123457529\"\n                ]\n              },\n              {\n                \"kind\": \"link\",\n                \"key\": \"9f71378a\",\n                \"label\": \"Website\",\n                \"emoji\": \"\",\n                \"disabled\": false,\n                \"url\": \"https://example.com\"\n              }\n            ]\n          },\n          {\n            \"type\": \"menu\",\n            \"key\": \"0e27132e\",\n            \"options\": [\n              {\n                \"key\": \"ccf0dd5b\",\n                \"label\": \"How do I get roles?\",\n                \"emoji\": \"🎭\",\n                \"description\": \"And which ones there are\",\n                \"answer\": \"Press **News** or **Events** above, {user}.\",\n                \"show\": \"\",\n                \"needs\": \"\",\n                \"give\": [],\n                \"take\": [],\n                \"switch\": []\n              },\n              {\n                \"key\": \"99ff8e93\",\n                \"label\": \"Who runs this place?\",\n                \"emoji\": \"\",\n                \"description\": \"\",\n                \"answer\": \"Nobody knows.\",\n                \"show\": \"\",\n                \"needs\": \"\",\n                \"give\": [],\n                \"take\": [],\n                \"switch\": []\n              }\n            ],\n            \"placeholder\": \"What would you like to know?\"\n          },\n          {\n            \"type\": \"text\",\n            \"text\": \"-# Last change: {updated}\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+      "discord": "{\n  \"components\": [\n    {\n      \"type\": 17,\n      \"accent_color\": 5793266,\n      \"spoiler\": false,\n      \"components\": [\n        {\n          \"type\": 12,\n          \"items\": [\n            {\n              \"media\": {\n                \"url\": \"attachment://c37e5f78ab514dfeb68a880e03a0f1f8.png\"\n              },\n              \"spoiler\": false,\n              \"description\": \"A blue banner\"\n            }\n          ]\n        },\n        {\n          \"type\": 9,\n          \"components\": [\n            {\n              \"type\": 10,\n              \"content\": \"# Welcome to The Tavern\\nWe are **1,284** members. Pick what you want to hear about, and find your way around.\"\n            }\n          ],\n          \"accessory\": {\n            \"type\": 2,\n            \"style\": 3,\n            \"disabled\": false,\n            \"label\": \"Get help\",\n            \"custom_id\": \"embedbuilder:b:2:441b24ab\",\n            \"emoji\": {\n              \"id\": null,\n              \"name\": \"🙋\"\n            }\n          }\n        },\n        {\n          \"type\": 14,\n          \"divider\": true,\n          \"spacing\": 1\n        },\n        {\n          \"type\": 1,\n          \"components\": [\n            {\n              \"type\": 2,\n              \"style\": 1,\n              \"disabled\": false,\n              \"label\": \"News\",\n              \"custom_id\": \"embedbuilder:b:2:cba2a824\",\n              \"emoji\": {\n                \"id\": null,\n                \"name\": \"📰\"\n              }\n            },\n            {\n              \"type\": 2,\n              \"style\": 2,\n              \"disabled\": false,\n              \"label\": \"Events\",\n              \"custom_id\": \"embedbuilder:b:2:7590540d\",\n              \"emoji\": {\n                \"id\": null,\n                \"name\": \"📅\"\n              }\n            },\n            {\n              \"type\": 2,\n              \"style\": 5,\n              \"disabled\": false,\n              \"label\": \"Website\",\n              \"url\": \"https://example.com\"\n            }\n          ]\n        },\n        {\n          \"type\": 1,\n          \"components\": [\n            {\n              \"type\": 3,\n              \"custom_id\": \"embedbuilder:m:2:0e27132e\",\n              \"min_values\": 1,\n              \"max_values\": 1,\n              \"disabled\": false,\n              \"required\": true,\n              \"placeholder\": \"What would you like to know?\",\n              \"options\": [\n                {\n                  \"label\": \"How do I get roles?\",\n                  \"value\": \"ccf0dd5b\",\n                  \"default\": false,\n                  \"description\": \"And which ones there are\",\n                  \"emoji\": {\n                    \"id\": null,\n                    \"name\": \"🎭\"\n                  }\n                },\n                {\n                  \"label\": \"Who runs this place?\",\n                  \"value\": \"99ff8e93\",\n                  \"default\": false\n                }\n              ]\n            }\n          ]\n        },\n        {\n          \"type\": 10,\n          \"content\": \"-# Last change: <t:1798828710:f>\"\n        }\n      ]\n    }\n  ],\n  \"flags\": 32768\n}",
+      "uploads": 1
+    },
+    "GET /message?id=3": {
+      "id": "3",
+      "revision": 2,
+      "spec": {
+        "name": "Update 1.4",
+        "layout": "classic",
+        "sender": {
+          "name": "",
+          "avatar": ""
+        },
+        "ping": {
+          "everyone": false,
+          "roles": true,
+          "users": false
+        },
+        "live": false,
+        "content": "Hello again <@&1234567890123457528>",
+        "embeds": [
+          {
+            "title": "Update 1.4 is here",
+            "description": "## What is new\n- **Dark mode** on every page\n- Faster search, ~~finally~~ *really*\n> Thank you for testing!\n`v1.4.0` ||secret||",
+            "author": "The team",
+            "footer": "{server}",
+            "url": "https://example.com",
+            "author_url": "",
+            "author_icon": "",
+            "thumbnail": "https://example.com/logo.png",
+            "image": "",
+            "footer_icon": "",
+            "colour": "#eb459e",
+            "timestamp": "now",
+            "fields": [
+              {
+                "name": "Platform",
+                "value": "Web",
+                "inline": true
+              },
+              {
+                "name": "Size",
+                "value": "12 MB",
+                "inline": true
+              },
+              {
+                "name": "Players",
+                "value": "{count:1234567890123457524}",
+                "inline": true
+              }
+            ]
+          }
+        ],
+        "rows": [
+          {
+            "type": "buttons",
+            "buttons": [
+              {
+                "kind": "link",
+                "key": "a8656780",
+                "label": "Download",
+                "emoji": "⬇️",
+                "disabled": false,
+                "url": "https://example.com/get"
+              },
+              {
+                "kind": "press",
+                "key": "42899c66",
+                "label": "Does nothing",
+                "emoji": "",
+                "disabled": false,
+                "style": "secondary",
+                "answer": "",
+                "show": "",
+                "needs": "",
+                "give": [],
+                "take": [],
+                "switch": []
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [
+        "“Does nothing” does nothing yet. Choose what happens when somebody presses it."
+      ],
+      "posts": [
+        {
+          "id": "3",
+          "channel": "announcements",
+          "url": "https://discord.com/channels/1234567890123457519/1234567890123457522/1234567890123457537",
+          "posted_at": 1798828710,
+          "outdated": true,
+          "problem": ""
+        }
+      ],
+      "presses": {},
+      "versions": [
+        {
+          "revision": 2,
+          "saved_at": 1798828710
+        },
+        {
+          "revision": 1,
+          "saved_at": 1798828710
+        }
+      ]
+    },
+    "GET /export?id=3": {
+      "own": "{\n  \"doppler_embed_builder\": 1,\n  \"message\": {\n    \"name\": \"Update 1.4\",\n    \"layout\": \"classic\",\n    \"sender\": {\n      \"name\": \"\",\n      \"avatar\": \"\"\n    },\n    \"ping\": {\n      \"everyone\": false,\n      \"roles\": true,\n      \"users\": false\n    },\n    \"live\": false,\n    \"content\": \"Hello again <@&1234567890123457528>\",\n    \"embeds\": [\n      {\n        \"title\": \"Update 1.4 is here\",\n        \"description\": \"## What is new\\n- **Dark mode** on every page\\n- Faster search, ~~finally~~ *really*\\n> Thank you for testing!\\n`v1.4.0` ||secret||\",\n        \"author\": \"The team\",\n        \"footer\": \"{server}\",\n        \"url\": \"https://example.com\",\n        \"author_url\": \"\",\n        \"author_icon\": \"\",\n        \"thumbnail\": \"https://example.com/logo.png\",\n        \"image\": \"\",\n        \"footer_icon\": \"\",\n        \"colour\": \"#eb459e\",\n        \"timestamp\": \"now\",\n        \"fields\": [\n          {\n            \"name\": \"Platform\",\n            \"value\": \"Web\",\n            \"inline\": true\n          },\n          {\n            \"name\": \"Size\",\n            \"value\": \"12 MB\",\n            \"inline\": true\n          },\n          {\n            \"name\": \"Players\",\n            \"value\": \"{count:1234567890123457524}\",\n            \"inline\": true\n          }\n        ]\n      }\n    ],\n    \"rows\": [\n      {\n        \"type\": \"buttons\",\n        \"buttons\": [\n          {\n            \"kind\": \"link\",\n            \"key\": \"a8656780\",\n            \"label\": \"Download\",\n            \"emoji\": \"⬇️\",\n            \"disabled\": false,\n            \"url\": \"https://example.com/get\"\n          },\n          {\n            \"kind\": \"press\",\n            \"key\": \"42899c66\",\n            \"label\": \"Does nothing\",\n            \"emoji\": \"\",\n            \"disabled\": false,\n            \"style\": \"secondary\",\n            \"answer\": \"\",\n            \"show\": \"\",\n            \"needs\": \"\",\n            \"give\": [],\n            \"take\": [],\n            \"switch\": []\n          }\n        ]\n      }\n    ]\n  }\n}",
+      "discord": "{\n  \"content\": \"Hello again <@&1234567890123457528>\",\n  \"embeds\": [\n    {\n      \"footer\": {\n        \"text\": \"The Tavern\"\n      },\n      \"thumbnail\": {\n        \"url\": \"https://example.com/logo.png\"\n      },\n      \"author\": {\n        \"name\": \"The team\"\n      },\n      \"fields\": [\n        {\n          \"inline\": true,\n          \"name\": \"Platform\",\n          \"value\": \"Web\"\n        },\n        {\n          \"inline\": true,\n          \"name\": \"Size\",\n          \"value\": \"12 MB\"\n        },\n        {\n          \"inline\": true,\n          \"name\": \"Players\",\n          \"value\": \"0\"\n        }\n      ],\n      \"flags\": 0,\n      \"color\": 15418782,\n      \"timestamp\": \"2027-01-01T18:38:30+00:00\",\n      \"type\": \"rich\",\n      \"description\": \"## What is new\\n- **Dark mode** on every page\\n- Faster search, ~~finally~~ *really*\\n> Thank you for testing!\\n`v1.4.0` ||secret||\",\n      \"url\": \"https://example.com\",\n      \"title\": \"Update 1.4 is here\"\n    }\n  ],\n  \"components\": [\n    {\n      \"type\": 1,\n      \"components\": [\n        {\n          \"type\": 2,\n          \"style\": 5,\n          \"disabled\": false,\n          \"label\": \"Download\",\n          \"url\": \"https://example.com/get\",\n          \"emoji\": {\n            \"id\": null,\n            \"name\": \"⬇️\"\n          }\n        },\n        {\n          \"type\": 2,\n          \"style\": 2,\n          \"disabled\": false,\n          \"label\": \"Does nothing\",\n          \"custom_id\": \"embedbuilder:b:3:42899c66\"\n        }\n      ]\n    }\n  ]\n}",
+      "uploads": 0
+    },
+    "GET /version?id=3&revision=1": {
+      "spec": {
+        "name": "Update 1.4",
+        "layout": "classic",
+        "sender": {
+          "name": "",
+          "avatar": ""
+        },
+        "ping": {
+          "everyone": false,
+          "roles": true,
+          "users": false
+        },
+        "live": false,
+        "content": "Hello <@&1234567890123457528>",
+        "embeds": [
+          {
+            "title": "Update 1.4 is here",
+            "description": "## What is new\n- **Dark mode** on every page\n- Faster search, ~~finally~~ *really*\n> Thank you for testing!\n`v1.4.0` ||secret||",
+            "author": "The team",
+            "footer": "{server}",
+            "url": "https://example.com",
+            "author_url": "",
+            "author_icon": "",
+            "thumbnail": "https://example.com/logo.png",
+            "image": "",
+            "footer_icon": "",
+            "colour": "#eb459e",
+            "timestamp": "now",
+            "fields": [
+              {
+                "name": "Platform",
+                "value": "Web",
+                "inline": true
+              },
+              {
+                "name": "Size",
+                "value": "12 MB",
+                "inline": true
+              },
+              {
+                "name": "Players",
+                "value": "{count:1234567890123457524}",
+                "inline": true
+              }
+            ]
+          }
+        ],
+        "rows": [
+          {
+            "type": "buttons",
+            "buttons": [
+              {
+                "kind": "link",
+                "key": "a8656780",
+                "label": "Download",
+                "emoji": "⬇️",
+                "disabled": false,
+                "url": "https://example.com/get"
+              },
+              {
+                "kind": "press",
+                "key": "42899c66",
+                "label": "Does nothing",
+                "emoji": "",
+                "disabled": false,
+                "style": "secondary",
+                "answer": "",
+                "show": "",
+                "needs": "",
+                "give": [],
+                "take": [],
+                "switch": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "POST /messages/save": {
+      "message": {
+        "id": "2",
+        "revision": 1,
+        "spec": {
+          "name": "Server guide",
+          "layout": "cards",
+          "sender": {
+            "name": "",
+            "avatar": ""
+          },
+          "ping": {
+            "everyone": false,
+            "roles": false,
+            "users": false
+          },
+          "live": true,
+          "blocks": [
+            {
+              "type": "group",
+              "colour": "#5865f2",
+              "spoiler": false,
+              "blocks": [
+                {
+                  "type": "gallery",
+                  "pictures": [
+                    {
+                      "url": "upload:c37e5f78ab514dfeb68a880e03a0f1f8.png",
+                      "alt": "A blue banner",
+                      "spoiler": false
+                    }
+                  ]
+                },
+                {
+                  "type": "section",
+                  "text": "# Welcome to {server}\nWe are **{members}** members. Pick what you want to hear about, and find your way around.",
+                  "beside": "button",
+                  "button": {
+                    "kind": "press",
+                    "key": "441b24ab",
+                    "label": "Get help",
+                    "emoji": "🙋",
+                    "disabled": false,
+                    "style": "success",
+                    "answer": "",
+                    "show": "1",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": []
+                  }
+                },
+                {
+                  "type": "line",
+                  "visible": true,
+                  "large": false
+                },
+                {
+                  "type": "buttons",
+                  "buttons": [
+                    {
+                      "kind": "press",
+                      "key": "cba2a824",
+                      "label": "News",
+                      "emoji": "📰",
+                      "disabled": false,
+                      "style": "primary",
+                      "answer": "",
+                      "show": "",
+                      "needs": "",
+                      "give": [],
+                      "take": [],
+                      "switch": [
+                        "1234567890123457528"
+                      ]
+                    },
+                    {
+                      "kind": "press",
+                      "key": "7590540d",
+                      "label": "Events",
+                      "emoji": "📅",
+                      "disabled": false,
+                      "style": "secondary",
+                      "answer": "You hear about every event now.",
+                      "show": "",
+                      "needs": "",
+                      "give": [],
+                      "take": [],
+                      "switch": [
+                        "1234567890123457529"
+                      ]
+                    },
+                    {
+                      "kind": "link",
+                      "key": "9f71378a",
+                      "label": "Website",
+                      "emoji": "",
+                      "disabled": false,
+                      "url": "https://example.com"
+                    }
+                  ]
+                },
+                {
+                  "type": "menu",
+                  "key": "0e27132e",
+                  "options": [
+                    {
+                      "key": "ccf0dd5b",
+                      "label": "How do I get roles?",
+                      "emoji": "🎭",
+                      "description": "And which ones there are",
+                      "answer": "Press **News** or **Events** above, {user}.",
+                      "show": "",
+                      "needs": "",
+                      "give": [],
+                      "take": [],
+                      "switch": []
+                    },
+                    {
+                      "key": "99ff8e93",
+                      "label": "Who runs this place?",
+                      "emoji": "",
+                      "description": "",
+                      "answer": "Nobody knows.",
+                      "show": "",
+                      "needs": "",
+                      "give": [],
+                      "take": [],
+                      "switch": []
+                    }
+                  ],
+                  "placeholder": "What would you like to know?"
+                },
+                {
+                  "type": "text",
+                  "text": "-# Last change: {updated}"
+                }
+              ]
+            }
+          ]
+        },
+        "problems": [],
+        "posts": [
+          {
+            "id": "1",
+            "channel": "announcements",
+            "url": "https://discord.com/channels/1234567890123457519/1234567890123457522/1234567890123457535",
+            "posted_at": 1798828709,
+            "outdated": false,
+            "problem": ""
+          },
+          {
+            "id": "2",
+            "channel": "start-here",
+            "url": "https://discord.com/channels/1234567890123457519/1234567890123457531/1234567890123457536",
+            "posted_at": 1798828709,
+            "outdated": false,
+            "problem": ""
+          }
+        ],
+        "presses": {
+          "cba2a824": 3
+        },
+        "versions": [
+          {
+            "revision": 1,
+            "saved_at": 1798828709
+          }
+        ]
+      },
+      "kept": 1
+    },
+    "POST /messages/post": {
+      "channel": "announcements",
+      "warnings": [],
+      "url": "https://discord.com/channels/1/2/3"
+    },
+    "POST /messages/update": {
+      "changed": 1,
+      "failed": [
+        "A copy was deleted in Discord, so it is no longer listed."
+      ],
+      "left": 0
+    },
+    "POST /messages/delete": {
+      "name": "Server guide"
+    },
+    "POST /posts/delete": {
+      "id": "2",
+      "revision": 1,
+      "spec": {
+        "name": "Server guide",
+        "layout": "cards",
+        "sender": {
+          "name": "",
+          "avatar": ""
+        },
+        "ping": {
+          "everyone": false,
+          "roles": false,
+          "users": false
+        },
+        "live": true,
+        "blocks": [
+          {
+            "type": "group",
+            "colour": "#5865f2",
+            "spoiler": false,
+            "blocks": [
+              {
+                "type": "gallery",
+                "pictures": [
+                  {
+                    "url": "upload:c37e5f78ab514dfeb68a880e03a0f1f8.png",
+                    "alt": "A blue banner",
+                    "spoiler": false
+                  }
+                ]
+              },
+              {
+                "type": "section",
+                "text": "# Welcome to {server}\nWe are **{members}** members. Pick what you want to hear about, and find your way around.",
+                "beside": "button",
+                "button": {
+                  "kind": "press",
+                  "key": "441b24ab",
+                  "label": "Get help",
+                  "emoji": "🙋",
+                  "disabled": false,
+                  "style": "success",
+                  "answer": "",
+                  "show": "1",
+                  "needs": "",
+                  "give": [],
+                  "take": [],
+                  "switch": []
+                }
+              },
+              {
+                "type": "line",
+                "visible": true,
+                "large": false
+              },
+              {
+                "type": "buttons",
+                "buttons": [
+                  {
+                    "kind": "press",
+                    "key": "cba2a824",
+                    "label": "News",
+                    "emoji": "📰",
+                    "disabled": false,
+                    "style": "primary",
+                    "answer": "",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": [
+                      "1234567890123457528"
+                    ]
+                  },
+                  {
+                    "kind": "press",
+                    "key": "7590540d",
+                    "label": "Events",
+                    "emoji": "📅",
+                    "disabled": false,
+                    "style": "secondary",
+                    "answer": "You hear about every event now.",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": [
+                      "1234567890123457529"
+                    ]
+                  },
+                  {
+                    "kind": "link",
+                    "key": "9f71378a",
+                    "label": "Website",
+                    "emoji": "",
+                    "disabled": false,
+                    "url": "https://example.com"
+                  }
+                ]
+              },
+              {
+                "type": "menu",
+                "key": "0e27132e",
+                "options": [
+                  {
+                    "key": "ccf0dd5b",
+                    "label": "How do I get roles?",
+                    "emoji": "🎭",
+                    "description": "And which ones there are",
+                    "answer": "Press **News** or **Events** above, {user}.",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": []
+                  },
+                  {
+                    "key": "99ff8e93",
+                    "label": "Who runs this place?",
+                    "emoji": "",
+                    "description": "",
+                    "answer": "Nobody knows.",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": []
+                  }
+                ],
+                "placeholder": "What would you like to know?"
+              },
+              {
+                "type": "text",
+                "text": "-# Last change: {updated}"
+              }
+            ]
+          }
+        ]
+      },
+      "problems": [],
+      "posts": [
+        {
+          "id": "1",
+          "channel": "announcements",
+          "url": "https://discord.com/channels/1234567890123457519/1234567890123457522/1234567890123457535",
+          "posted_at": 1798828709,
+          "outdated": false,
+          "problem": ""
+        },
+        {
+          "id": "2",
+          "channel": "start-here",
+          "url": "https://discord.com/channels/1234567890123457519/1234567890123457531/1234567890123457536",
+          "posted_at": 1798828709,
+          "outdated": false,
+          "problem": ""
+        }
+      ],
+      "presses": {
+        "cba2a824": 3
+      },
+      "versions": [
+        {
+          "revision": 1,
+          "saved_at": 1798828709
+        }
+      ]
+    },
+    "POST /pictures": {
+      "name": "c37e5f78ab514dfeb68a880e03a0f1f8.png"
+    },
+    "POST /import": {
+      "spec": {
+        "name": "Old hook",
+        "layout": "classic",
+        "sender": {
+          "name": "Herald",
+          "avatar": ""
+        },
+        "ping": {
+          "everyone": false,
+          "roles": false,
+          "users": false
+        },
+        "live": false,
+        "content": "Hi",
+        "embeds": [
+          {
+            "title": "T",
+            "description": "",
+            "author": "",
+            "footer": "F",
+            "url": "",
+            "author_url": "",
+            "author_icon": "",
+            "thumbnail": "",
+            "image": "",
+            "footer_icon": "",
+            "colour": "#00ff00",
+            "timestamp": "2026-01-01T00:00:00+00:00",
+            "fields": [
+              {
+                "name": "a",
+                "value": "b",
+                "inline": false
+              }
+            ]
+          }
+        ],
+        "rows": [
+          {
+            "type": "buttons",
+            "buttons": [
+              {
+                "kind": "link",
+                "key": "0847c63e",
+                "label": "Web",
+                "emoji": "🌐",
+                "disabled": false,
+                "url": "https://example.com"
+              },
+              {
+                "kind": "press",
+                "key": "98e5f0e0",
+                "label": "Do",
+                "emoji": "<:ee:123456789012345678>",
+                "disabled": false,
+                "style": "success",
+                "answer": "",
+                "show": "",
+                "needs": "",
+                "give": [],
+                "take": [],
+                "switch": []
+              }
+            ]
+          }
+        ]
+      },
+      "lost": [
+        "1 more messages. Only the first one was read.",
+        "Pictures or links that only worked in the other message.",
+        "What its buttons do. Choose it again in the editor."
+      ],
+      "adopt": null
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "who",
+          "type": "select",
+          "label": "Who gets roles from buttons",
+          "description": "With the Verifier plugin installed, \"Everyone on the server\" gives nobody a role, so that nobody gets in unverified. Choose one of the other two. Buttons that only answer always work.",
+          "choices": [
+            {
+              "value": "everyone",
+              "label": "Everyone on the server"
+            },
+            {
+              "value": "role",
+              "label": "Only members with the role below, for example after verification"
+            },
+            {
+              "value": "always",
+              "label": "Everyone on the server, also before verification"
+            }
+          ],
+          "value": "everyone"
+        },
+        {
+          "key": "required_role_id",
+          "type": "role",
+          "label": "Role they need",
+          "description": "Used with the second choice above. For Verifier, choose its verified role. No button ever hands this role out, whichever choice you make.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457521",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457524",
+              "label": "@Gamers",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457525",
+              "label": "@Artists",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457528",
+              "label": "@News",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457529",
+              "label": "@Events",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457530",
+              "label": "@Giveaways",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "live_minutes",
+          "type": "int",
+          "label": "Update live messages every (minutes)",
+          "description": "How often the numbers in live messages are brought up to date. A message is only changed when a number is different.",
+          "min": 10,
+          "max": 1440,
+          "value": 15
+        }
+      ]
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "messages": [],
+      "limits": {
+        "name": 80,
+        "content": 2000,
+        "embeds": 10,
+        "fields": 25,
+        "embed_total": 6000,
+        "rows": 5,
+        "buttons": 5,
+        "options": 25,
+        "parts": 40,
+        "card_text": 4000,
+        "gallery": 10,
+        "roles": 10,
+        "answer": 2000,
+        "address": 2000,
+        "sender": 80,
+        "title": 256,
+        "description": 4096,
+        "author": 256,
+        "footer": 2048,
+        "field_name": 256,
+        "field_value": 1024,
+        "label": 80,
+        "option_label": 100,
+        "option_text": 100,
+        "placeholder": 150,
+        "alt": 1024,
+        "messages": 200,
+        "posts": 25,
+        "post_title": 100,
+        "upload": 2097152,
+        "versions": 25
+      },
+      "templates": [
+        {
+          "title": "Announcement",
+          "icon": "📢",
+          "about": "An embed with a title, a text and the time it was posted.",
+          "message": {
+            "name": "",
+            "layout": "classic",
+            "sender": {
+              "name": "",
+              "avatar": ""
+            },
+            "ping": {
+              "everyone": false,
+              "roles": false,
+              "users": false
+            },
+            "live": false,
+            "content": "",
+            "embeds": [
+              {
+                "title": "📢 Something new on {server}",
+                "description": "Write here what is new, and why it matters to your members.\n\n**What changes**\n- The first change\n- The second change",
+                "author": "",
+                "footer": "{server}",
+                "url": "",
+                "author_url": "",
+                "author_icon": "",
+                "thumbnail": "",
+                "image": "",
+                "footer_icon": "{server_icon}",
+                "colour": "#5865f2",
+                "timestamp": "now",
+                "fields": []
+              }
+            ],
+            "rows": []
+          }
+        },
+        {
+          "title": "Server guide",
+          "icon": "🧭",
+          "about": "A card with a menu. Each choice answers only the member.",
+          "message": {
+            "name": "",
+            "layout": "cards",
+            "sender": {
+              "name": "",
+              "avatar": ""
+            },
+            "ping": {
+              "everyone": false,
+              "roles": false,
+              "users": false
+            },
+            "live": false,
+            "blocks": [
+              {
+                "type": "group",
+                "colour": "#57f287",
+                "spoiler": false,
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": "# Welcome to {server}\nWe are {members} members. Choose below what you would like to know.",
+                    "beside": "picture",
+                    "picture": "{server_icon}",
+                    "alt": ""
+                  },
+                  {
+                    "type": "line",
+                    "visible": true,
+                    "large": false
+                  },
+                  {
+                    "type": "menu",
+                    "key": "7403c814",
+                    "options": [
+                      {
+                        "key": "6df26619",
+                        "label": "How do I start?",
+                        "emoji": "🚀",
+                        "description": "Your first steps here",
+                        "answer": "Hi {user}! Read the rules first, then say hello in the chat.",
+                        "show": "",
+                        "needs": "",
+                        "give": [],
+                        "take": [],
+                        "switch": []
+                      },
+                      {
+                        "key": "14571d1d",
+                        "label": "Who can help me?",
+                        "emoji": "🙋",
+                        "description": "How to reach the team",
+                        "answer": "Mention somebody from the team, or open a ticket.",
+                        "show": "",
+                        "needs": "",
+                        "give": [],
+                        "take": [],
+                        "switch": []
+                      },
+                      {
+                        "key": "4ff0c7e9",
+                        "label": "What happens here?",
+                        "emoji": "🎉",
+                        "description": "Events and giveaways",
+                        "answer": "We play together every weekend. Look at the events to take part.",
+                        "show": "",
+                        "needs": "",
+                        "give": [],
+                        "take": [],
+                        "switch": []
+                      }
+                    ],
+                    "placeholder": "What would you like to know?"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "title": "Questions and answers",
+          "icon": "❓",
+          "about": "Buttons with questions. The answers are private.",
+          "message": {
+            "name": "",
+            "layout": "classic",
+            "sender": {
+              "name": "",
+              "avatar": ""
+            },
+            "ping": {
+              "everyone": false,
+              "roles": false,
+              "users": false
+            },
+            "live": false,
+            "content": "",
+            "embeds": [
+              {
+                "title": "❓ Frequently asked questions",
+                "description": "Press a question. Only you can see the answer.",
+                "author": "",
+                "footer": "",
+                "url": "",
+                "author_url": "",
+                "author_icon": "",
+                "thumbnail": "",
+                "image": "",
+                "footer_icon": "",
+                "colour": "#fee75c",
+                "timestamp": "",
+                "fields": []
+              }
+            ],
+            "rows": [
+              {
+                "type": "buttons",
+                "buttons": [
+                  {
+                    "kind": "press",
+                    "key": "5c506de3",
+                    "label": "How do I get roles?",
+                    "emoji": "",
+                    "disabled": false,
+                    "style": "secondary",
+                    "answer": "Choose them in the channel for roles.",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": []
+                  },
+                  {
+                    "kind": "press",
+                    "key": "bead2cfc",
+                    "label": "Can I invite friends?",
+                    "emoji": "",
+                    "disabled": false,
+                    "style": "secondary",
+                    "answer": "Yes, please do! Everybody who follows the rules is welcome.",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": []
+                  },
+                  {
+                    "kind": "press",
+                    "key": "4495253f",
+                    "label": "How do I report somebody?",
+                    "emoji": "",
+                    "disabled": false,
+                    "style": "danger",
+                    "answer": "Write to the team, and add a screenshot if you can.",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": []
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "title": "Live server numbers",
+          "icon": "📊",
+          "about": "Counts members and boosts, and stays up to date.",
+          "message": {
+            "name": "",
+            "layout": "cards",
+            "sender": {
+              "name": "",
+              "avatar": ""
+            },
+            "ping": {
+              "everyone": false,
+              "roles": false,
+              "users": false
+            },
+            "live": true,
+            "blocks": [
+              {
+                "type": "group",
+                "colour": "#eb459e",
+                "spoiler": false,
+                "blocks": [
+                  {
+                    "type": "text",
+                    "text": "## 📊 {server} in numbers"
+                  },
+                  {
+                    "type": "line",
+                    "visible": true,
+                    "large": false
+                  },
+                  {
+                    "type": "text",
+                    "text": "👥 **{members}** members\n🚀 **{boosts}** boosts\n💬 **{channels}** channels"
+                  },
+                  {
+                    "type": "line",
+                    "visible": true,
+                    "large": false
+                  },
+                  {
+                    "type": "text",
+                    "text": "-# Last change: {updated}"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "title": "Changelog",
+          "icon": "🛠️",
+          "about": "What was added, changed and fixed, each in its own part.",
+          "message": {
+            "name": "",
+            "layout": "cards",
+            "sender": {
+              "name": "",
+              "avatar": ""
+            },
+            "ping": {
+              "everyone": false,
+              "roles": false,
+              "users": false
+            },
+            "live": false,
+            "blocks": [
+              {
+                "type": "group",
+                "colour": "#5865f2",
+                "spoiler": false,
+                "blocks": [
+                  {
+                    "type": "text",
+                    "text": "# Version 1.1\n-# Released on {today}"
+                  },
+                  {
+                    "type": "line",
+                    "visible": true,
+                    "large": false
+                  },
+                  {
+                    "type": "text",
+                    "text": "### ✨ Added\n- Something new"
+                  },
+                  {
+                    "type": "text",
+                    "text": "### 🔧 Changed\n- Something that works better now"
+                  },
+                  {
+                    "type": "text",
+                    "text": "### 🐛 Fixed\n- Something that did not work"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "title": "Partner or project",
+          "icon": "🤝",
+          "about": "Shows a project with a picture and a link.",
+          "message": {
+            "name": "",
+            "layout": "cards",
+            "sender": {
+              "name": "",
+              "avatar": ""
+            },
+            "ping": {
+              "everyone": false,
+              "roles": false,
+              "users": false
+            },
+            "live": false,
+            "blocks": [
+              {
+                "type": "group",
+                "colour": "#3498db",
+                "spoiler": false,
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": "## Name of the project\nOne or two sentences about what makes it special.",
+                    "beside": "picture",
+                    "picture": "{server_icon}",
+                    "alt": ""
+                  },
+                  {
+                    "type": "line",
+                    "visible": true,
+                    "large": false
+                  },
+                  {
+                    "type": "buttons",
+                    "buttons": [
+                      {
+                        "kind": "link",
+                        "key": "e1099931",
+                        "label": "Website",
+                        "emoji": "🌐",
+                        "disabled": false,
+                        "url": "https://example.com"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "title": "Notification roles",
+          "icon": "🔔",
+          "about": "Buttons that give a role and take it back.",
+          "message": {
+            "name": "",
+            "layout": "classic",
+            "sender": {
+              "name": "",
+              "avatar": ""
+            },
+            "ping": {
+              "everyone": false,
+              "roles": false,
+              "users": false
+            },
+            "live": false,
+            "content": "",
+            "embeds": [
+              {
+                "title": "🔔 What would you like to hear about?",
+                "description": "Press a button to get the role, and again to give it back.",
+                "author": "",
+                "footer": "",
+                "url": "",
+                "author_url": "",
+                "author_icon": "",
+                "thumbnail": "",
+                "image": "",
+                "footer_icon": "",
+                "colour": "#f1c40f",
+                "timestamp": "",
+                "fields": []
+              }
+            ],
+            "rows": [
+              {
+                "type": "buttons",
+                "buttons": [
+                  {
+                    "kind": "press",
+                    "key": "9bbfacf9",
+                    "label": "News",
+                    "emoji": "📰",
+                    "disabled": false,
+                    "style": "secondary",
+                    "answer": "",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": []
+                  },
+                  {
+                    "kind": "press",
+                    "key": "74d56a2f",
+                    "label": "Events",
+                    "emoji": "📅",
+                    "disabled": false,
+                    "style": "secondary",
+                    "answer": "",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": []
+                  },
+                  {
+                    "kind": "press",
+                    "key": "97f80a6a",
+                    "label": "Giveaways",
+                    "emoji": "🎁",
+                    "disabled": false,
+                    "style": "secondary",
+                    "answer": "",
+                    "show": "",
+                    "needs": "",
+                    "give": [],
+                    "take": [],
+                    "switch": []
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "placeholders": [
+        {
+          "word": "{server}",
+          "about": "The server's name"
+        },
+        {
+          "word": "{members}",
+          "about": "How many members the server has"
+        },
+        {
+          "word": "{count:ROLE_ID}",
+          "about": "How many members have a role"
+        },
+        {
+          "word": "{boosts}",
+          "about": "How many boosts the server has"
+        },
+        {
+          "word": "{channels}",
+          "about": "How many channels the server has"
+        },
+        {
+          "word": "{roles}",
+          "about": "How many roles the server has"
+        },
+        {
+          "word": "{now}",
+          "about": "Date and time of posting"
+        },
+        {
+          "word": "{today}",
+          "about": "Date of posting"
+        },
+        {
+          "word": "{updated}",
+          "about": "When a live message was last changed"
+        },
+        {
+          "word": "{user}",
+          "about": "Who pressed the button, only in private answers"
+        },
+        {
+          "word": "{user_name}",
+          "about": "Their name, only in private answers"
+        }
+      ],
+      "server": {
+        "name": "The Tavern",
+        "icon": null,
+        "members": 1284,
+        "boosts": 7,
+        "roles": 6,
+        "channels": 5
+      }
+    },
+    "GET /options": {
+      "channels": [],
+      "roles": [],
+      "emojis": []
+    }
+  }
+}
