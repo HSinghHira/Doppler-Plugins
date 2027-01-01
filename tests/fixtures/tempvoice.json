@@ -1,0 +1,535 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "created": 1284,
+      "profiles": 96,
+      "failure": null,
+      "panel": true,
+      "limits": {
+        "hubs": 20,
+        "template": 80,
+        "name": 100,
+        "user_limit": 99,
+        "most": 50,
+        "min_bitrate": 8,
+        "max_bitrate": 128
+      },
+      "hubs": [
+        {
+          "id": "1234567890123456701",
+          "channel": "➕ Create a channel",
+          "category_id": "0",
+          "name": "{user}'s channel",
+          "user_limit": 0,
+          "bitrate": 0,
+          "locked": false,
+          "hidden": false,
+          "role_id": "1234567890123456741",
+          "most": 0,
+          "source": "hub",
+          "problems": [],
+          "rooms": 2
+        },
+        {
+          "id": "1234567890123456702",
+          "channel": "🎮 Start a squad",
+          "category_id": "1234567890123456731",
+          "name": "Squad {number}",
+          "user_limit": 5,
+          "bitrate": 96,
+          "locked": false,
+          "hidden": false,
+          "role_id": "0",
+          "most": 10,
+          "source": "hub",
+          "problems": [],
+          "rooms": 2
+        },
+        {
+          "id": "1234567890123456703",
+          "channel": "🔒 Private talk",
+          "category_id": "0",
+          "name": "{user} in private",
+          "user_limit": 0,
+          "bitrate": 0,
+          "locked": true,
+          "hidden": true,
+          "role_id": "0",
+          "most": 0,
+          "source": "hub",
+          "problems": [
+            "The bot is missing permissions in the category Voice: Manage Roles."
+          ],
+          "rooms": 0
+        }
+      ],
+      "rooms": [
+        {
+          "id": "1234567890123456710",
+          "name": "Robin's channel",
+          "owner": "Robin",
+          "owner_here": true,
+          "hub": "➕ Create a channel",
+          "people": [
+            "Robin",
+            "Kim",
+            "Alex <img src=x onerror=alert(1)>"
+          ],
+          "limit": 0,
+          "locked": false,
+          "hidden": false,
+          "created_at": 1798768800,
+          "allowed": [],
+          "blocked": []
+        },
+        {
+          "id": "1234567890123456711",
+          "name": "Squad 1",
+          "owner": "Noor",
+          "owner_here": true,
+          "hub": "🎮 Start a squad",
+          "people": [
+            "Noor",
+            "Mika",
+            "Jules"
+          ],
+          "limit": 5,
+          "locked": true,
+          "hidden": false,
+          "created_at": 1798765200,
+          "allowed": [
+            "Sam"
+          ],
+          "blocked": []
+        },
+        {
+          "id": "1234567890123456712",
+          "name": "Chess & chill",
+          "owner": "Kim",
+          "owner_here": false,
+          "hub": "➕ Create a channel",
+          "people": [
+            "AVeryLongMemberNameWithoutAnySpaces"
+          ],
+          "limit": 0,
+          "locked": true,
+          "hidden": true,
+          "created_at": 1798765200,
+          "allowed": [
+            "Robin",
+            "Noor"
+          ],
+          "blocked": [
+            "Former member"
+          ]
+        },
+        {
+          "id": "1234567890123456713",
+          "name": "Squad 2",
+          "owner": "Sam",
+          "owner_here": true,
+          "hub": "🎮 Start a squad",
+          "people": [
+            "Sam"
+          ],
+          "limit": 5,
+          "locked": false,
+          "hidden": false,
+          "created_at": 1798765200,
+          "allowed": [],
+          "blocked": []
+        }
+      ],
+      "options": {
+        "channels": [
+          {
+            "id": "1234567890123456720",
+            "name": "Lounge",
+            "group": "Voice"
+          },
+          {
+            "id": "1234567890123456721",
+            "name": "Music",
+            "group": "Voice"
+          },
+          {
+            "id": "1234567890123456722",
+            "name": "Staff room",
+            "group": "Staff"
+          }
+        ],
+        "categories": [
+          {
+            "id": "1234567890123456730",
+            "name": "Voice"
+          },
+          {
+            "id": "1234567890123456731",
+            "name": "Gaming"
+          },
+          {
+            "id": "1234567890123456732",
+            "name": "Staff"
+          }
+        ],
+        "roles": [
+          {
+            "id": "1234567890123456740",
+            "name": "Moderator"
+          },
+          {
+            "id": "1234567890123456741",
+            "name": "Verified"
+          },
+          {
+            "id": "1234567890123456742",
+            "name": "VIP"
+          }
+        ]
+      },
+      "notes": []
+    },
+    "POST /hub": {
+      "id": "1234567890123456705",
+      "channel": "➕ Create a channel"
+    },
+    "PUT /hub": {
+      "id": "1234567890123456701"
+    },
+    "POST /hub/remove": {},
+    "POST /room": {},
+    "POST /forget": {},
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "empty_seconds",
+          "type": "int",
+          "label": "Delete empty channels after, in seconds",
+          "description": "A few seconds let somebody come back whose connection dropped. 0 deletes them at once.",
+          "min": 0,
+          "max": 3600,
+          "value": 5
+        },
+        {
+          "key": "owner_gone",
+          "type": "select",
+          "label": "When the owner leaves and others stay",
+          "description": "",
+          "choices": [
+            {
+              "value": "claim",
+              "label": "Anybody in the channel can claim it"
+            },
+            {
+              "value": "pass",
+              "label": "It goes to whoever has been there the longest"
+            },
+            {
+              "value": "keep",
+              "label": "It stays theirs"
+            }
+          ],
+          "value": "claim"
+        },
+        {
+          "key": "owner_gone_minutes",
+          "type": "int",
+          "label": "How long an owner may be away, in minutes",
+          "description": "After this, the channel can be claimed or goes to somebody else.",
+          "min": 0,
+          "max": 1440,
+          "value": 5
+        },
+        {
+          "key": "cooldown",
+          "type": "int",
+          "label": "Wait between new channels, in seconds",
+          "description": "How long a member has to wait before they can create another channel.",
+          "min": 0,
+          "max": 3600,
+          "value": 30
+        },
+        {
+          "key": "remember",
+          "type": "bool",
+          "label": "Remember what members choose",
+          "description": "The name, limit, quality, lock and lists of a member's last channel also apply to their next one.",
+          "value": true
+        },
+        {
+          "key": "panel",
+          "type": "bool",
+          "label": "Post the control panel",
+          "description": "Puts the buttons in the chat of every new channel. The /voice commands work either way.",
+          "value": true
+        },
+        {
+          "key": "words",
+          "type": "text",
+          "label": "Words that names and statuses must not contain",
+          "description": "Separated by commas or lines. Only whole words are found; write *word* to find it inside others, too. Links are never allowed.",
+          "value": ""
+        },
+        {
+          "key": "staff_role_id",
+          "type": "role",
+          "label": "Staff role",
+          "description": "Can join and control every channel created from now on, and cannot be kept out. Members with Manage Channels can control them, too.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457190",
+              "label": "@Moderator",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "denied_role_id",
+          "type": "role",
+          "label": "Role that may not create channels",
+          "description": "For members who misused them.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457190",
+              "label": "@Moderator",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "log_channel_id",
+          "type": "channel",
+          "label": "Log channel for staff",
+          "description": "Notes who created a channel, and when it was deleted. Leave empty for no notes.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457189",
+              "label": "#staff-log",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123457189"
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "empty_seconds",
+          "type": "int",
+          "label": "Delete empty channels after, in seconds",
+          "description": "A few seconds let somebody come back whose connection dropped. 0 deletes them at once.",
+          "min": 0,
+          "max": 3600,
+          "value": 5
+        },
+        {
+          "key": "owner_gone",
+          "type": "select",
+          "label": "When the owner leaves and others stay",
+          "description": "",
+          "choices": [
+            {
+              "value": "claim",
+              "label": "Anybody in the channel can claim it"
+            },
+            {
+              "value": "pass",
+              "label": "It goes to whoever has been there the longest"
+            },
+            {
+              "value": "keep",
+              "label": "It stays theirs"
+            }
+          ],
+          "value": "claim"
+        },
+        {
+          "key": "owner_gone_minutes",
+          "type": "int",
+          "label": "How long an owner may be away, in minutes",
+          "description": "After this, the channel can be claimed or goes to somebody else.",
+          "min": 0,
+          "max": 1440,
+          "value": 5
+        },
+        {
+          "key": "cooldown",
+          "type": "int",
+          "label": "Wait between new channels, in seconds",
+          "description": "How long a member has to wait before they can create another channel.",
+          "min": 0,
+          "max": 3600,
+          "value": 30
+        },
+        {
+          "key": "remember",
+          "type": "bool",
+          "label": "Remember what members choose",
+          "description": "The name, limit, quality, lock and lists of a member's last channel also apply to their next one.",
+          "value": true
+        },
+        {
+          "key": "panel",
+          "type": "bool",
+          "label": "Post the control panel",
+          "description": "Puts the buttons in the chat of every new channel. The /voice commands work either way.",
+          "value": true
+        },
+        {
+          "key": "words",
+          "type": "text",
+          "label": "Words that names and statuses must not contain",
+          "description": "Separated by commas or lines. Only whole words are found; write *word* to find it inside others, too. Links are never allowed.",
+          "value": ""
+        },
+        {
+          "key": "staff_role_id",
+          "type": "role",
+          "label": "Staff role",
+          "description": "Can join and control every channel created from now on, and cannot be kept out. Members with Manage Channels can control them, too.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457190",
+              "label": "@Moderator",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "denied_role_id",
+          "type": "role",
+          "label": "Role that may not create channels",
+          "description": "For members who misused them.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457190",
+              "label": "@Moderator",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "log_channel_id",
+          "type": "channel",
+          "label": "Log channel for staff",
+          "description": "Notes who created a channel, and when it was deleted. Leave empty for no notes.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457189",
+              "label": "#staff-log",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123457189"
+        }
+      ]
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "created": 0,
+      "profiles": 0,
+      "failure": null,
+      "panel": true,
+      "limits": {
+        "hubs": 20,
+        "template": 80,
+        "name": 100,
+        "user_limit": 99,
+        "most": 50,
+        "min_bitrate": 8,
+        "max_bitrate": 128
+      },
+      "hubs": [],
+      "rooms": [],
+      "options": {
+        "channels": [
+          {
+            "id": "1234567890123456720",
+            "name": "Lounge",
+            "group": "Voice"
+          },
+          {
+            "id": "1234567890123456721",
+            "name": "Music",
+            "group": "Voice"
+          },
+          {
+            "id": "1234567890123456722",
+            "name": "Staff room",
+            "group": "Staff"
+          }
+        ],
+        "categories": [
+          {
+            "id": "1234567890123456730",
+            "name": "Voice"
+          },
+          {
+            "id": "1234567890123456731",
+            "name": "Gaming"
+          },
+          {
+            "id": "1234567890123456732",
+            "name": "Staff"
+          }
+        ],
+        "roles": [
+          {
+            "id": "1234567890123456740",
+            "name": "Moderator"
+          },
+          {
+            "id": "1234567890123456741",
+            "name": "Verified"
+          },
+          {
+            "id": "1234567890123456742",
+            "name": "VIP"
+          }
+        ]
+      },
+      "notes": [
+        "Doppler's own Temporary Voice Channels plugin is running, too. Turn it off, or make sure that it uses another channel. Otherwise members get two channels at once."
+      ]
+    }
+  }
+}

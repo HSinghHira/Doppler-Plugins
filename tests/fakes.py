@@ -220,7 +220,7 @@ class TextChannel(_Sends, discord.TextChannel):
 
             async def edit(self, *, view, embed=None):
                 message = self._find()
-                if view:
+                if view and not view.is_finished():
                     channel.guild.bot._connection.store_view(view, message.id)
                 message.embed = embed or message.embed
                 message.buttons = _labels(view)
