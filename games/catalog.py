@@ -70,6 +70,8 @@ GAMES = {game.id: game for game in (
          "Drop discs in turns. Whoever first has four in a row wins: across, down or diagonally."),
     Game("hangman", "Hangman", QUIZ, "🎈", "Guess the word letter by letter, alone or together.",
          "Guess the word letter by letter. After seven mistakes, the game is over."),
+    Game("counting", "Counting", QUIZ, "🔢", "Count up together, and get onto the podium every 100 numbers.",
+         "Write the next number in the counting channel."),
     Game("trivia", "Trivia", QUIZ, "💡", "A quiz for everybody in the channel.",
          "Everybody in the channel can answer, once per question. Right answers give 100 points, and "
          "up to 50 more for being fast."),

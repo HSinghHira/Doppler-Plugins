@@ -294,3 +294,71 @@ def hangman(game, answer: str, category: str) -> bytes:
     canvas.text("Wrong letters", 480, 272, 13, MUTED, "center")
     canvas.text("  ".join(wrong) or "None yet", 480, 300, 21, RED if wrong else MUTED, "center", 400)
     return canvas.png()
+
+
+# ------------------------------------------------------------------ Counting
+
+_STEPS = (GOLD, (203, 213, 225), (217, 138, 84))
+
+
+def duration(seconds: int) -> str:
+    """The two largest parts, such as 3 h 20 min."""
+    for size, big, small, name in ((86_400, "day", 3600, " h"), (3600, "h", 60, " min")):
+        if seconds >= size:
+            number = seconds // size
+            word = f"{big}s" if big == "day" and number != 1 else big
+            rest = seconds % size // small
+            return f"{number} {word}" + (f" {rest}{name}" if rest else "")
+    return f"{seconds // 60} min"
+
+
+def podium(number: int, best: list[tuple[str, int, int, tuple | None]], words: str) -> bytes:
+    """`best` are up to three names with their right and wrong numbers and their picture."""
+    canvas = Canvas("counting/podium")
+    canvas.text(f"{number:,}", 360, 58, 64, WHITE, "center", 330)
+    canvas.box(360 - 190, 98, 380, 26, 13, DARK, 0.45)
+    canvas.text(words, 360, 111, 13, WHITE, "center", 350)
+    for place, ((x, top), size, (name, right, wrong, face)) in enumerate(
+            zip(layout.PODIUM_AT, layout.FACES, best, strict=False)):
+        middle = top - 44 - size / 2
+        canvas.dot(x, middle, size + 10, _STEPS[place])
+        if face:
+            canvas.face(face, x, middle, size)
+        else:
+            canvas.dot(x, middle, size, (88, 28, 135))
+            canvas.text(next((letter for letter in name if letter.isalnum()), "?").upper(), x, middle, size * 0.5,
+                        WHITE, "center")
+        if place == 0:
+            canvas.stamp("counting/crown", x, middle - size / 2 - 14, middle=True)
+        canvas.dot(x + size * 0.36, middle + size * 0.36, 30, _STEPS[place])
+        canvas.text(str(place + 1), x + size * 0.36, middle + size * 0.36, 18, DARK, "center")
+        canvas.text(name, x, top - 22, 20 if place else 22, WHITE, "center", 186)
+        canvas.text(f"{right:,}", x, top + 42, 40, WHITE, "center", 150)
+        canvas.text("right" if not wrong else f"right, {wrong:,} wrong", x, top + 74, 13, WHITE, "center", 150)
+    return canvas.png()
+
+
+def start_over(reached: int, record: int, best: bool) -> bytes:
+    """Somebody made a mistake, and everybody starts from 1."""
+    canvas = Canvas("counting/again")
+    canvas.text("Back to 1", 44, 84, 62, WHITE, room=400)
+    canvas.text("The count starts again. Who goes first?", 44, 136, 17, WHITE, room=400)
+    for index, (label, value, tone) in enumerate((
+            ("You made it to", f"{reached:,}", WHITE), ("New record!" if best else "Record", f"{record:,}", GOLD))):
+        canvas.text(label, 44 + index * 190, 196, 14, GOLD if best and index else MUTED)
+        canvas.text(value, 44 + index * 190, 230, 34, tone, room=170)
+    return canvas.png()
+
+
+def counting(number: int, facts, share: float) -> bytes:
+    """The next number, and how far it is to the next podium."""
+    canvas = Canvas("counting/board")
+    canvas.text("Next number", 44, 62, 17, MUTED)
+    canvas.text(f"{number:,}", 44, 122, 84, WHITE, room=380)
+    for index, (label, value, tone) in enumerate(facts):
+        canvas.text(label, 44 + index * 190, 196, 14, MUTED)
+        canvas.text(value, 44 + index * 190, 221, 24, tone, room=170)
+    canvas.box(44, 250, 380, 14, 7, DARK, 0.5)
+    if share:
+        canvas.box(44, 250, max(14, 380 * share), 14, 7, GOLD)
+    return canvas.png()

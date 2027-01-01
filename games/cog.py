@@ -1,4 +1,4 @@
-"""The slash commands, and every button of the games."""
+"""The slash commands, every button of the games, and the messages that Counting reads."""
 
 import discord
 from discord import app_commands
@@ -59,3 +59,40 @@ class GamesCog(commands.Cog):
         value = next(iter(interaction.data.get("values", ())), "")
         # What follows a ~ only tells Discord that a menu is a new one.
         await self.service.answer(interaction, self.service.press(interaction, key, action.partition("~")[0], value))
+
+    # ------------------------------------------------------------------- counting
+
+    @commands.Cog.listener()
+    async def on_message(self, message: discord.Message):
+        if message.guild is not None and not message.author.bot and not message.webhook_id \
+                and hasattr(message.author, "guild_permissions"):
+            await self._count(self.service.counting.wrote(message))
+
+    @commands.Cog.listener()
+    async def on_raw_message_edit(self, payload: discord.RawMessageUpdateEvent):
+        # Discord also sends this without content, for example when it adds a link's preview.
+        if (content := payload.data.get("content")) is not None:
+            await self._count(self.service.counting.lost({payload.message_id}, content))
+
+    @commands.Cog.listener()
+    async def on_raw_message_delete(self, payload: discord.RawMessageDeleteEvent):
+        await self._count(self.service.counting.lost({payload.message_id}))
+
+    @commands.Cog.listener()
+    async def on_raw_bulk_message_delete(self, payload: discord.RawBulkMessageDeleteEvent):
+        await self._count(self.service.counting.lost(payload.message_ids))
+
+    @commands.Cog.listener()
+    async def on_disconnect(self):
+        self.service.counting.interrupted()
+
+    @commands.Cog.listener()
+    async def on_ready(self):
+        await self._count(self.service.counting.look())
+
+    @staticmethod
+    async def _count(work):
+        try:
+            await work
+        except GameError:
+            pass    # The plugin is stopping.

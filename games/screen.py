@@ -18,7 +18,8 @@ COLOURS = {
     "blackjack": 0x10B981, "slots": 0xF43F8E, "roulette": 0xF43F5E, "crash": 0x6366F1, "mines": 0xA3C93A,
     "plinko": 0x22D3EE, "higherlower": 0xFBBF24, "rps": 0xFB7185, "connect4": 0x3B82F6, "trivia": 0xA78BFA,
     "baccarat": 0xD97706, "videopoker": 0x2563EB, "tower": 0xF97316, "keno": 0x8B5CF6, "scratch": 0xEAB308,
-    "lottery": 0xEC4899, "poker": 0x059669, "tictactoe": 0x14B8A6, "hangman": 0x64748B, "lobby": 0x6366F1,
+    "lottery": 0xEC4899,
+    "counting": 0xD946EF, "poker": 0x059669, "tictactoe": 0x14B8A6, "hangman": 0x64748B, "lobby": 0x6366F1,
 }
 GREEN, GREY, RED, BLUE = (discord.ButtonStyle.success, discord.ButtonStyle.secondary, discord.ButtonStyle.danger,
                           discord.ButtonStyle.primary)

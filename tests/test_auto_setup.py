@@ -485,3 +485,18 @@ async def test_command_for_plugins_without_a_page(server, name):
     assert "✅ The setup is undone." in await press(await use(admin), admin, "undo")
     assert server.guild.channels == [channel]
     json.dumps(await server.setup.status())
+
+
+async def test_games_can_make_the_counting_channel(server):
+    await server.load("games")
+    plan = await server.setup.plan({"counting": "new"})
+    assert any("Turn on Counting" in step for step in plan["steps"])
+    assert (await server.run({"counting": "new"}))["error"] is None
+    made, service = server.named("counting"), server.plugin.service
+    config = await service.config()
+    assert config.counting_channel_id == made.id and "counting" not in config.off
+    await service.tick()
+    assert len(made.messages) == 1 and made.messages[0].view      # The banner, once.
+    assert not any("Counting" in step for step in (await server.setup.plan({}))["steps"])
+    await server.undo()
+    assert "counting" in (await service.config()).off

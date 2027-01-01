@@ -8,7 +8,6 @@ import discord
 from . import canvas, money
 from .catalog import CASINO, FRIENDS, GAMES, QUIZ
 from .errors import GameError
-from .play import TABLES
 from .screen import BLUE, GREY, Button, Form, Menu, Screen, reply
 from .store import SORTS
 
@@ -121,7 +120,7 @@ class Lobby:
 
     async def press(self, interaction: discord.Interaction, action: str, value: str):
         member = interaction.user
-        if action.startswith("go-") and action[3:] in TABLES:
+        if action.startswith("go-") and action[3:] in GAMES:
             # Everybody sees the lobby in a channel, so betting stays private there.
             game = action[3:]
             await self.service.launch(interaction, game, private=GAMES[game].kind == CASINO)

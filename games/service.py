@@ -13,6 +13,7 @@ from . import questions
 from .access import MAX_COINS, Config
 from .bank import Bank
 from .catalog import BETTING, CASINO, GAMES
+from .counting import Counting
 from .errors import GameError
 from .guard import operation
 from .lobby import Lobby
@@ -38,7 +39,7 @@ class GamesService:
         self.rng = random.SystemRandom()
         self.store = Store(plugin.ctx.db)
         self.bank, self.logos, self.lobby = Bank(self), Logos(plugin.bot, plugin.log), Lobby(self)
-        self.lottery = Lottery(self)
+        self.lottery, self.counting = Lottery(self), Counting(self)
         self.stopping = False
         self.running, self.idle = 0, asyncio.Event()    # For guard.py.
         self.idle.set()
@@ -60,6 +61,7 @@ class GamesService:
         await self.store.migrate()
         await self.bank.start()
         self.own_questions = await self.store.questions()
+        await self.counting.start()
         await self.config()
 
     def begin(self):
@@ -96,6 +98,12 @@ class GamesService:
 
     async def _prepare(self):
         await self.bot.wait_until_ready()
+        try:
+            await self.counting.look()
+        except GameError:
+            return      # The plugin is stopping.
+        except Exception:
+            self.log.exception("Could not look for numbers written while the bot was away.")
         before = dict(self.logos.ready)
         await self.logos.prepare()
         if self.logos.ready != before:
@@ -122,6 +130,7 @@ class GamesService:
                     await session.abandon()
         if self.guild is not None:
             await self.lottery.tick()
+            await self.counting.look()
         if now - self._pruned > 3600 or not self._pruned:
             self._pruned = now
             await self.store.prune()
@@ -190,6 +199,10 @@ class GamesService:
         config, member, kind = await self.config(), interaction.user, GAMES[game].kind
         if game in config.off:
             raise GameError(f"{GAMES[game].name} is turned off on this server.")
+        if game == "counting":
+            if opponent is not None or bet and bet.strip():
+                raise GameError("Counting is played in its channel, without a bet or an opponent.")
+            return await self.counting.show(interaction)
         self._place(interaction, config)
         if len(self.sessions) >= MAX_SESSIONS:
             raise GameError("Too many games are running right now. Try again in a few minutes.")
@@ -243,6 +256,8 @@ class GamesService:
             raise GameError("Games are played on the server.")
         if key == "lobby":
             return await self.lobby.press(interaction, action, value)
+        if key == "counting":
+            return await self.counting.press(interaction, action)
         session = self.sessions.get(key)
         if session is None:
             raise GameError("This game is over. Start a new one with `/game`. If the bot restarted in "
@@ -369,6 +384,7 @@ class GamesService:
                 found.append(f"The channel for {what} no longer exists or is not a text channel.")
             elif problem := self.lobby.channel_problem(channel, what):
                 found.append(problem)
+        found += await self.counting.problems(config)
         found += filter(None, (self.failure, self.lottery.failure))
         return found
 

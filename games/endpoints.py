@@ -75,6 +75,11 @@ class Endpoints:
             ("POST", "/places", self.save_places),
             ("POST", "/lobby", self.post_lobby),
             ("POST", "/lobby/delete", self.delete_lobby),
+            ("GET", "/counting", self.counting),
+            ("POST", "/counting/next", self.count_from),
+            ("POST", "/counting/rules", self.counting_rules),
+            ("POST", "/counting/take-over", self.take_over),
+            ("POST", "/counting/forget", self.forget_counting),
             ("GET", "/settings", self.settings),
             ("PUT", "/settings", self.save_settings),
         )
@@ -197,6 +202,25 @@ class Endpoints:
     async def delete_lobby(self, request) -> dict:
         await self.service.lobby.remove()
         return await self.places(request)
+
+    # --------------------------------------------------------------- counting
+
+    async def counting(self, request) -> dict:
+        return await self.service.counting.overview()
+
+    async def count_from(self, request) -> dict:
+        told = await self.service.counting.set_next((await _read(request)).get("next"))
+        return {"told": told, **await self.service.counting.overview()}
+
+    async def counting_rules(self, request) -> dict:
+        return {"channel": await self.service.counting.post_rules()}
+
+    async def take_over(self, request) -> dict:
+        return await self.service.counting.take_over()
+
+    async def forget_counting(self, request) -> dict:
+        await self.service.counting.forget()
+        return await self.service.counting.overview()
 
     # --------------------------------------------------------------- settings
 

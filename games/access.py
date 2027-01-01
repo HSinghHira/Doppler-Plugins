@@ -10,9 +10,22 @@ LIMITS = {
     "bet_min": (1, 1_000_000), "bet_max": (1, 100_000_000), "bet_first": (1, 1_000_000), "loss_day": (0, MAX_COINS),
     "win_max": (0, MAX_COINS), "edge": (0, 20), "wait": (0, 300), "trivia_seconds": (10, 60),
     "trivia_coins": (0, 10_000), "trivia_day": (0, 1_000_000), "hangman_coins": (0, 10_000),
+    "counting_every": (0, 1_000_000), "counting_coins": (0, 1_000_000), "counting_chances": (0, 10),
+    "counting_pause": (0, 10_080),
     "ticket_price": (1, 1_000_000), "ticket_most": (1, 10_000), "draw_hours": (1, 720), "pot_extra": (0, MAX_COINS),
     "wins_from": (1, MAX_COINS),
     **{f"most_{game}": (0, 100_000_000) for game in BETTING},
+}
+# Settings with choices. The first one is the default.
+CHOICES = {
+    "counting_mistake": (
+        ("reset", "Start again from 1"), ("hundred", "Go back to the last full hundred"),
+        ("ten", "Go back to the last full ten"), ("keep", "Carry on, nothing is lost"),
+    ),
+    "counting_turns": (
+        ("ignore", "Do not count, somebody else has to go on"), ("mistake", "Are a mistake, like a wrong number"),
+        ("allow", "Are allowed"),
+    ),
 }
 
 
@@ -33,6 +46,18 @@ class Config:
     trivia_coins: int
     trivia_day: int
     hangman_coins: int
+    counting_channel_id: int
+    counting_every: int
+    counting_coins: int
+    counting_mistake: str
+    counting_chances: int
+    counting_turns: str
+    counting_pause: int
+    counting_sums: bool
+    counting_reactions: bool
+    counting_guard: bool
+    counting_tidy: bool
+    counting_banners: bool
     ticket_price: int
     ticket_most: int
     draw_hours: int
@@ -57,6 +82,9 @@ class Config:
         numbers = {key: max(low, min(high, values[key])) for key, (low, high) in LIMITS.items()}
         numbers["bet_max"] = max(numbers["bet_min"], numbers["bet_max"])
         numbers["bet_first"] = max(numbers["bet_min"], min(numbers["bet_max"], numbers["bet_first"]))
+        for key, choices in CHOICES.items():
+            if values[key] not in dict(choices):
+                numbers[key] = choices[0][0]
         known = {field.name for field in fields(cls)}
         return cls(**{key: value for key, value in {
             **values, **numbers,

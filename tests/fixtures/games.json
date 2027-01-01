@@ -268,6 +268,20 @@
           "players": 30
         },
         {
+          "id": "counting",
+          "name": "Counting",
+          "kind": "quiz",
+          "about": "Count up together, and get onto the podium every 100 numbers.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "",
+          "played": 31,
+          "staked": 0,
+          "returned": 0,
+          "players": 14
+        },
+        {
           "id": "trivia",
           "name": "Trivia",
           "kind": "quiz",
@@ -783,6 +797,20 @@
           "staked": 0,
           "returned": 0,
           "players": 30
+        },
+        {
+          "id": "counting",
+          "name": "Counting",
+          "kind": "quiz",
+          "about": "Count up together, and get onto the podium every 100 numbers.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "",
+          "played": 31,
+          "staked": 0,
+          "returned": 0,
+          "players": 14
         },
         {
           "id": "trivia",
@@ -1671,11 +1699,161 @@
         {
           "key": "trivia_day",
           "type": "int",
-          "label": "Most coins from Trivia and from Hangman in 24 hours",
-          "description": "For each member and each of the two. 0 means no limit.",
+          "label": "Most coins from Trivia, Hangman and Counting in 24 hours",
+          "description": "For each member and each of the three. 0 means no limit.",
           "min": 0,
           "max": 1000000,
           "value": 200
+        },
+        {
+          "key": "counting_channel_id",
+          "type": "channel",
+          "label": "Counting channel",
+          "description": "A text channel of its own, where members count. Another one keeps the count.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457286",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457287",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457288",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457289",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ],
+          "value": "1234567890123457287"
+        },
+        {
+          "key": "counting_every",
+          "type": "int",
+          "label": "Podium every so many numbers",
+          "description": "Posts a picture with the three who counted the most since the last one. 0 turns it off.",
+          "min": 0,
+          "max": 1000000,
+          "value": 100
+        },
+        {
+          "key": "counting_coins",
+          "type": "int",
+          "label": "Coins for each podium",
+          "description": "First place gets 50%, second 30% and third 20%. 0 gives none.",
+          "min": 0,
+          "max": 1000000,
+          "value": 100
+        },
+        {
+          "key": "counting_mistake",
+          "type": "select",
+          "label": "After a wrong number",
+          "description": "What it costs the whole server.",
+          "choices": [
+            {
+              "value": "reset",
+              "label": "Start again from 1"
+            },
+            {
+              "value": "hundred",
+              "label": "Go back to the last full hundred"
+            },
+            {
+              "value": "ten",
+              "label": "Go back to the last full ten"
+            },
+            {
+              "value": "keep",
+              "label": "Carry on, nothing is lost"
+            }
+          ],
+          "value": "reset"
+        },
+        {
+          "key": "counting_chances",
+          "type": "int",
+          "label": "Second chances",
+          "description": "How many wrong numbers are forgiven before the count is lost. Then they start anew.",
+          "min": 0,
+          "max": 10,
+          "value": 0
+        },
+        {
+          "key": "counting_turns",
+          "type": "select",
+          "label": "Two numbers in a row by the same member",
+          "description": "Whether members have to take turns.",
+          "choices": [
+            {
+              "value": "ignore",
+              "label": "Do not count, somebody else has to go on"
+            },
+            {
+              "value": "mistake",
+              "label": "Are a mistake, like a wrong number"
+            },
+            {
+              "value": "allow",
+              "label": "Are allowed"
+            }
+          ],
+          "value": "ignore"
+        },
+        {
+          "key": "counting_pause",
+          "type": "int",
+          "label": "Pause after a mistake, in minutes",
+          "description": "During this time, numbers by whoever made the mistake do not count. 0 turns it off.",
+          "min": 0,
+          "max": 10080,
+          "value": 0
+        },
+        {
+          "key": "counting_sums",
+          "type": "bool",
+          "label": "Accept sums",
+          "description": "Members can write 6*7 or (5+3)^2 instead of the number. A wrong sum costs nothing.",
+          "value": true
+        },
+        {
+          "key": "counting_banners",
+          "type": "bool",
+          "label": "Banner pictures",
+          "description": "One with the rules when Counting is new in a channel or turned on again, and one whenever the count starts again from 1.",
+          "value": true
+        },
+        {
+          "key": "counting_reactions",
+          "type": "bool",
+          "label": "React to numbers",
+          "description": "✅ for a right number, 🏆 above the record, 💯 for full hundreds and ❌ for a mistake.",
+          "value": true
+        },
+        {
+          "key": "counting_guard",
+          "type": "bool",
+          "label": "Say when the last number is deleted or edited",
+          "description": "So that nobody can trick others into a mistake.",
+          "value": true
+        },
+        {
+          "key": "counting_tidy",
+          "type": "bool",
+          "label": "Delete everything else in the counting channel",
+          "description": "Chat and numbers that do not count are deleted. Mistakes stay, and so does anything written by bots and by members with Manage Messages.",
+          "value": false
         },
         {
           "key": "ticket_price",
@@ -1924,11 +2102,161 @@
         {
           "key": "trivia_day",
           "type": "int",
-          "label": "Most coins from Trivia and from Hangman in 24 hours",
-          "description": "For each member and each of the two. 0 means no limit.",
+          "label": "Most coins from Trivia, Hangman and Counting in 24 hours",
+          "description": "For each member and each of the three. 0 means no limit.",
           "min": 0,
           "max": 1000000,
           "value": 200
+        },
+        {
+          "key": "counting_channel_id",
+          "type": "channel",
+          "label": "Counting channel",
+          "description": "A text channel of its own, where members count. Another one keeps the count.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457286",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457287",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457288",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457289",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ],
+          "value": "1234567890123457287"
+        },
+        {
+          "key": "counting_every",
+          "type": "int",
+          "label": "Podium every so many numbers",
+          "description": "Posts a picture with the three who counted the most since the last one. 0 turns it off.",
+          "min": 0,
+          "max": 1000000,
+          "value": 100
+        },
+        {
+          "key": "counting_coins",
+          "type": "int",
+          "label": "Coins for each podium",
+          "description": "First place gets 50%, second 30% and third 20%. 0 gives none.",
+          "min": 0,
+          "max": 1000000,
+          "value": 100
+        },
+        {
+          "key": "counting_mistake",
+          "type": "select",
+          "label": "After a wrong number",
+          "description": "What it costs the whole server.",
+          "choices": [
+            {
+              "value": "reset",
+              "label": "Start again from 1"
+            },
+            {
+              "value": "hundred",
+              "label": "Go back to the last full hundred"
+            },
+            {
+              "value": "ten",
+              "label": "Go back to the last full ten"
+            },
+            {
+              "value": "keep",
+              "label": "Carry on, nothing is lost"
+            }
+          ],
+          "value": "reset"
+        },
+        {
+          "key": "counting_chances",
+          "type": "int",
+          "label": "Second chances",
+          "description": "How many wrong numbers are forgiven before the count is lost. Then they start anew.",
+          "min": 0,
+          "max": 10,
+          "value": 0
+        },
+        {
+          "key": "counting_turns",
+          "type": "select",
+          "label": "Two numbers in a row by the same member",
+          "description": "Whether members have to take turns.",
+          "choices": [
+            {
+              "value": "ignore",
+              "label": "Do not count, somebody else has to go on"
+            },
+            {
+              "value": "mistake",
+              "label": "Are a mistake, like a wrong number"
+            },
+            {
+              "value": "allow",
+              "label": "Are allowed"
+            }
+          ],
+          "value": "ignore"
+        },
+        {
+          "key": "counting_pause",
+          "type": "int",
+          "label": "Pause after a mistake, in minutes",
+          "description": "During this time, numbers by whoever made the mistake do not count. 0 turns it off.",
+          "min": 0,
+          "max": 10080,
+          "value": 0
+        },
+        {
+          "key": "counting_sums",
+          "type": "bool",
+          "label": "Accept sums",
+          "description": "Members can write 6*7 or (5+3)^2 instead of the number. A wrong sum costs nothing.",
+          "value": true
+        },
+        {
+          "key": "counting_banners",
+          "type": "bool",
+          "label": "Banner pictures",
+          "description": "One with the rules when Counting is new in a channel or turned on again, and one whenever the count starts again from 1.",
+          "value": true
+        },
+        {
+          "key": "counting_reactions",
+          "type": "bool",
+          "label": "React to numbers",
+          "description": "✅ for a right number, 🏆 above the record, 💯 for full hundreds and ❌ for a mistake.",
+          "value": true
+        },
+        {
+          "key": "counting_guard",
+          "type": "bool",
+          "label": "Say when the last number is deleted or edited",
+          "description": "So that nobody can trick others into a mistake.",
+          "value": true
+        },
+        {
+          "key": "counting_tidy",
+          "type": "bool",
+          "label": "Delete everything else in the counting channel",
+          "description": "Chat and numbers that do not count are deleted. Mistakes stay, and so does anything written by bots and by members with Manage Messages.",
+          "value": false
         },
         {
           "key": "ticket_price",
@@ -2149,6 +2477,288 @@
       "text": "",
       "error": null,
       "notes": []
+    },
+    "GET /counting": {
+      "connected": true,
+      "on": true,
+      "channel": "general",
+      "problems": [],
+      "next": 1243,
+      "most_next": 1000000000,
+      "last": "Kim",
+      "record": 1242,
+      "record_at": 1798800000,
+      "chances": {
+        "left": 1,
+        "total": 2
+      },
+      "every": 100,
+      "rules": [
+        "Write the next number in the channel. Together, you count up from 1.",
+        "Take turns: after your number, somebody else has to go on.",
+        "Sums such as `6*7` or `(5+3)^2` work, too. A wrong sum costs nothing.",
+        "2 mistakes will be forgiven. After that, you start again from 1.",
+        "Every 100 numbers, the three who counted the most stand on the podium and share 100 coins."
+      ],
+      "counted": 3120,
+      "members": 6,
+      "best": [
+        {
+          "rank": 1,
+          "id": "100",
+          "name": "Robin",
+          "counted": 1120,
+          "mistakes": 3,
+          "highest": 1241,
+          "first_places": 14,
+          "podiums": 28,
+          "new": 16
+        },
+        {
+          "rank": 2,
+          "id": "101",
+          "name": "Kim",
+          "counted": 904,
+          "mistakes": 0,
+          "highest": 1242,
+          "first_places": 9,
+          "podiums": 24,
+          "new": 14
+        },
+        {
+          "rank": 3,
+          "id": "102",
+          "name": "Alexandra the Great",
+          "counted": 610,
+          "mistakes": 12,
+          "highest": 1230,
+          "first_places": 3,
+          "podiums": 19,
+          "new": 9
+        },
+        {
+          "rank": 4,
+          "id": "103",
+          "name": "Sam",
+          "counted": 311,
+          "mistakes": 1,
+          "highest": 1187,
+          "first_places": 0,
+          "podiums": 9,
+          "new": 3
+        },
+        {
+          "rank": 5,
+          "id": "104",
+          "name": "Mika",
+          "counted": 120,
+          "mistakes": 4,
+          "highest": 900,
+          "first_places": 0,
+          "podiums": 4,
+          "new": 0
+        },
+        {
+          "rank": 6,
+          "id": "105",
+          "name": "Juno",
+          "counted": 55,
+          "mistakes": 0,
+          "highest": 388,
+          "first_places": 0,
+          "podiums": 1,
+          "new": 0
+        }
+      ],
+      "podium": {
+        "number": 1200,
+        "at": 1798792800,
+        "places": [
+          {
+            "name": "Robin",
+            "counted": 41
+          },
+          {
+            "name": "Alexandra the Great",
+            "counted": 33
+          },
+          {
+            "name": "Kim",
+            "counted": 26
+          }
+        ]
+      },
+      "mistakes": [
+        {
+          "id": "9",
+          "name": "Mika",
+          "wrote": 1188,
+          "expected": 1189,
+          "next": 1189,
+          "at": 1798791000,
+          "undo": false
+        },
+        {
+          "id": "8",
+          "name": "Sam",
+          "wrote": 1700,
+          "expected": 1657,
+          "next": 1,
+          "at": 1798710000,
+          "undo": true
+        }
+      ],
+      "other": true,
+      "now": 1798800000
+    },
+    "POST /counting/next": {
+      "connected": true,
+      "on": true,
+      "channel": "general",
+      "problems": [],
+      "next": 1657,
+      "most_next": 1000000000,
+      "last": "Kim",
+      "record": 1242,
+      "record_at": 1798800000,
+      "chances": {
+        "left": 1,
+        "total": 2
+      },
+      "every": 100,
+      "rules": [
+        "Write the next number in the channel. Together, you count up from 1.",
+        "Take turns: after your number, somebody else has to go on.",
+        "Sums such as `6*7` or `(5+3)^2` work, too. A wrong sum costs nothing.",
+        "2 mistakes will be forgiven. After that, you start again from 1.",
+        "Every 100 numbers, the three who counted the most stand on the podium and share 100 coins."
+      ],
+      "counted": 3120,
+      "members": 6,
+      "best": [
+        {
+          "rank": 1,
+          "id": "100",
+          "name": "Robin",
+          "counted": 1120,
+          "mistakes": 3,
+          "highest": 1241,
+          "first_places": 14,
+          "podiums": 28,
+          "new": 16
+        },
+        {
+          "rank": 2,
+          "id": "101",
+          "name": "Kim",
+          "counted": 904,
+          "mistakes": 0,
+          "highest": 1242,
+          "first_places": 9,
+          "podiums": 24,
+          "new": 14
+        },
+        {
+          "rank": 3,
+          "id": "102",
+          "name": "Alexandra the Great",
+          "counted": 610,
+          "mistakes": 12,
+          "highest": 1230,
+          "first_places": 3,
+          "podiums": 19,
+          "new": 9
+        },
+        {
+          "rank": 4,
+          "id": "103",
+          "name": "Sam",
+          "counted": 311,
+          "mistakes": 1,
+          "highest": 1187,
+          "first_places": 0,
+          "podiums": 9,
+          "new": 3
+        },
+        {
+          "rank": 5,
+          "id": "104",
+          "name": "Mika",
+          "counted": 120,
+          "mistakes": 4,
+          "highest": 900,
+          "first_places": 0,
+          "podiums": 4,
+          "new": 0
+        },
+        {
+          "rank": 6,
+          "id": "105",
+          "name": "Juno",
+          "counted": 55,
+          "mistakes": 0,
+          "highest": 388,
+          "first_places": 0,
+          "podiums": 1,
+          "new": 0
+        }
+      ],
+      "podium": {
+        "number": 1200,
+        "at": 1798792800,
+        "places": [
+          {
+            "name": "Robin",
+            "counted": 41
+          },
+          {
+            "name": "Alexandra the Great",
+            "counted": 33
+          },
+          {
+            "name": "Kim",
+            "counted": 26
+          }
+        ]
+      },
+      "mistakes": [],
+      "other": true,
+      "now": 1798800000,
+      "told": true
+    },
+    "POST /counting/rules": {
+      "channel": "general"
+    },
+    "POST /counting/take-over": {
+      "next": 1243,
+      "members": 6
+    },
+    "POST /counting/forget": {
+      "connected": true,
+      "on": true,
+      "channel": "general",
+      "problems": [],
+      "next": 1243,
+      "most_next": 1000000000,
+      "last": null,
+      "record": 0,
+      "record_at": 0,
+      "chances": null,
+      "every": 100,
+      "rules": [
+        "Write the next number in the channel. Together, you count up from 1.",
+        "Take turns: after your number, somebody else has to go on.",
+        "Sums such as `6*7` or `(5+3)^2` work, too. A wrong sum costs nothing.",
+        "2 mistakes will be forgiven. After that, you start again from 1.",
+        "Every 100 numbers, the three who counted the most stand on the podium and share 100 coins."
+      ],
+      "counted": 0,
+      "members": 0,
+      "best": [],
+      "podium": null,
+      "mistakes": [],
+      "other": false,
+      "now": 1798800000
     }
   },
   "empty": {
@@ -2403,6 +3013,20 @@
           "name": "Hangman",
           "kind": "quiz",
           "about": "Guess the word letter by letter, alone or together.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "counting",
+          "name": "Counting",
+          "kind": "quiz",
+          "about": "Count up together, and get onto the podium every 100 numbers.",
           "on": true,
           "bets": false,
           "most": 0,
@@ -2758,6 +3382,33 @@
         "posted": false,
         "channel": ""
       }
+    },
+    "GET /counting": {
+      "connected": true,
+      "on": false,
+      "channel": null,
+      "problems": [],
+      "next": 1,
+      "most_next": 1000000000,
+      "last": null,
+      "record": 0,
+      "record_at": 0,
+      "chances": null,
+      "every": 100,
+      "rules": [
+        "Write the next number in the channel. Together, you count up from 1.",
+        "Take turns: after your number, somebody else has to go on.",
+        "Sums such as `6*7` or `(5+3)^2` work, too. A wrong sum costs nothing.",
+        "2 mistakes will be forgiven. After that, you start again from 1.",
+        "Every 100 numbers, the three who counted the most stand on the podium and share 100 coins."
+      ],
+      "counted": 0,
+      "members": 0,
+      "best": [],
+      "podium": null,
+      "mistakes": [],
+      "other": false,
+      "now": 1798800000
     }
   }
 }

@@ -163,7 +163,7 @@ async def test_casino_games_start_switched_off(doppler, http):
     doppler.install(ROOT / "games")
     assert await doppler.registry.load("games"), doppler.registry.errors
     config = await harness.service.config()
-    assert config.off == {*CASINO, "lottery"} and not config.stakes
+    assert config.off == {*CASINO, "lottery", "counting"} and not config.stakes
     robin = await harness.member()
     assert "turned off" in (await harness.command(robin, play="slots", bet="10")).last
     assert await harness.coins(robin) == 1000
@@ -671,7 +671,7 @@ async def test_a_failing_message_never_keeps_a_bet(games):
 async def test_lobby_and_private_answers(games):
     robin = await games.member()
     lobby = await games.command(robin, "games")
-    assert "before you hit a bomb" not in text(lobby.shown)     # All 19 games are on, so it is kept short.
+    assert "before you hit a bomb" not in text(lobby.shown)     # All 20 games are on, so it is kept short.
     await games.set(**{f"on_{game}": False for game in CASINO if game != "mines"})
     assert "before you hit a bomb" in text((await games.command(robin, "games")).shown)
     await games.set(**{f"on_{game}": True for game in CASINO})
@@ -754,7 +754,7 @@ async def test_logos_become_emojis(games):
     shown = (await games.command(robin, "games")).shown
     assert "games_v1_slots" in text(shown) and buttons(shown)["go-slots"].emoji.id
     await games.service.logos.prepare()
-    assert len(games.emojis) == 20
+    assert len(games.emojis) == 21
 
 
 async def test_autocomplete_offers_what_is_on(games):
@@ -862,7 +862,7 @@ def test_all_games_fit_together():
 
 async def test_overview_and_switches(games):
     status, overview = await games.call("GET", "/overview")
-    assert status == 200 and len(overview["games"]) == 19 and len(overview["days"]) == 30
+    assert status == 200 and len(overview["games"]) == 20 and len(overview["days"]) == 30
     assert any("Economy" in problem for problem in overview["problems"])
     status, overview = await games.call("POST", "/game", {"id": "slots", "on": False, "most": 250})
     slots = next(game for game in overview["games"] if game["id"] == "slots")

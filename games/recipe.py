@@ -11,6 +11,9 @@ class GamesSetup(Recipe):
               topic="The largest wins on this server."),
         Piece("lottery", TEXT, "Channel for lottery results", "lottery", "lottery_channel_id", optional=True,
               wanted=False, topic="Who won the lottery.", needs=(*POSTING, "attach_files")),
+        Piece("counting", TEXT, "Counting channel", "counting", "counting_channel_id", WRITE, optional=True,
+              wanted=False, topic="Count up, in turns.",
+              needs=(*POSTING, "attach_files", "read_message_history", "add_reactions")),
     )
 
     async def message(self):
@@ -23,17 +26,26 @@ class GamesSetup(Recipe):
 
     async def steps(self, using, names):
         self.posted = await self._posted(using["lobby"])
-        return [] if self.posted else [f"Post the lobby, where members pick a game, in {names['lobby']}."]
+        found = [] if self.posted else [f"Post the lobby, where members pick a game, in {names['lobby']}."]
+        if await self._new_counting(using):
+            found.append(f"Turn on Counting, and post its banner with the rules in {names['counting']}.")
+        return found
+
+    async def _new_counting(self, using) -> bool:
+        return bool(using.get("counting")) and using["counting"] != await self.settings.get("counting_channel_id")
 
     async def values(self, using):
         # Asked before the setting changes, because afterwards the old message would seem to be in the new channel.
-        self.posted = await self._posted(using["lobby"])
-        return {}
+        self.posted, self.count = await self._posted(using["lobby"]), await self._new_counting(using)
+        return {"on_counting": True} if self.count else {}
 
     async def finish(self, guild, using, done):
         if not self.posted:
             await self.settings.set("lobby_message_id", 0)
             done["lobby"] = (await self.service.lobby.publish(using["lobby"]))["message_id"]
+        if self.count:
+            await self.service.counting.look()
+            await self.service.lobby.refresh()
         return []
 
     async def undo(self, guild, done):

@@ -10,9 +10,11 @@ A round is 'open' while somebody plays, a 'ticket' while it waits for the lotter
 
 import json
 import time
+from dataclasses import astuple, fields
 
 DAY = 86_400
 KEEP_DAYS = 90
+KEEP_MISTAKES = 50      # In Counting.
 # One script per schema version. Add to the end; never change a released one.
 MIGRATIONS = (
     """
@@ -72,6 +74,47 @@ MIGRATIONS = (
         tickets INTEGER NOT NULL DEFAULT 0,
         members INTEGER NOT NULL DEFAULT 0,
         winners TEXT NOT NULL DEFAULT '[]'
+    );
+    """,
+    # Counting: where the count stands, the members, their last mistakes and the last podium.
+    """
+    CREATE TABLE counting (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        channel_id INTEGER NOT NULL,
+        count INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        message_id INTEGER NOT NULL,
+        seen_id INTEGER NOT NULL,
+        lost_id INTEGER NOT NULL,
+        used INTEGER NOT NULL,
+        record INTEGER NOT NULL,
+        record_id INTEGER NOT NULL,
+        old_record INTEGER NOT NULL,
+        since_id INTEGER NOT NULL
+    );
+    CREATE TABLE counters (
+        user_id INTEGER PRIMARY KEY,
+        counted INTEGER NOT NULL,
+        mistakes INTEGER NOT NULL,
+        highest INTEGER NOT NULL,
+        mistake_id INTEGER NOT NULL,
+        last_id INTEGER NOT NULL,
+        first_places INTEGER NOT NULL,
+        podiums INTEGER NOT NULL,
+        new_counted INTEGER NOT NULL,
+        new_mistakes INTEGER NOT NULL
+    );
+    CREATE TABLE count_mistakes (
+        message_id INTEGER PRIMARY KEY,
+        user_id INTEGER NOT NULL,
+        wrote INTEGER NOT NULL,
+        expected INTEGER NOT NULL,
+        back_to INTEGER NOT NULL
+    );
+    CREATE TABLE podiums (
+        message_id INTEGER PRIMARY KEY,
+        number INTEGER NOT NULL,
+        places TEXT NOT NULL
     );
     """,
 )
@@ -251,6 +294,71 @@ class Store:
             "UPDATE rounds SET stake = stake + moving, moving = 0, state = 'ticket', draw = ?, tickets = tickets + ?, "
             "at = ? WHERE id = ?", (draw_id, tickets, int(time.time()), round_id))
 
+    # --------------------------------------------------------------- counting
+
+    async def _put(self, table: str, row, key: tuple = ()):
+        values = (*key, *astuple(row))
+        names = ", ".join((*(["id"] if key else []), *(field.name for field in fields(row))))
+        await self.db.execute(f"INSERT OR REPLACE INTO {table} ({names}) "  # noqa: S608
+                              f"VALUES ({', '.join('?' * len(values))})", values)
+
+    async def _all(self, kind, table: str, rest: str = "", values: tuple = ()) -> list:
+        names = ", ".join(field.name for field in fields(kind))
+        return [kind(*row) for row in await self.db.fetchall(f"SELECT {names} FROM {table} {rest}", values)]  # noqa: S608
+
+    async def counting(self, kind):
+        return next(iter(await self._all(kind, "counting")), None) or kind()
+
+    async def save_counting(self, state):
+        await self._put("counting", state, (1,))
+
+    async def counter(self, kind, user_id: int):
+        return next(iter(await self._all(kind, "counters", "WHERE user_id = ?", (user_id,))), None) or kind(user_id)
+
+    async def counters(self, kind) -> list:
+        """Everybody, most numbers first."""
+        return await self._all(kind, "counters", "ORDER BY counted DESC, mistakes, last_id, user_id")
+
+    async def save_counter(self, counter):
+        await self._put("counters", counter)
+
+    async def replace_counters(self, counters: list):
+        await self.forget_counters(None)
+        for counter in counters:
+            await self.save_counter(counter)
+
+    async def mistakes(self, kind) -> list:
+        """The newest first."""
+        return await self._all(kind, "count_mistakes", "ORDER BY message_id DESC")
+
+    async def add_mistake(self, mistake):
+        await self._put("count_mistakes", mistake)
+        await self.db.execute("DELETE FROM count_mistakes WHERE message_id NOT IN (SELECT message_id FROM "
+                              "count_mistakes ORDER BY message_id DESC LIMIT ?)", (KEEP_MISTAKES,))
+
+    async def new_podium(self, number: int, message_id: int, best: list[tuple[int, int]], places: dict[int, int]):
+        """Write it down, and start the next one from zero."""
+        await self.db.execute("DELETE FROM podiums")    # Only the last one is shown.
+        await self.db.execute("INSERT INTO podiums (message_id, number, places) VALUES (?, ?, ?)",
+                              (message_id, number, json.dumps(best)))
+        await self.db.executemany(
+            "UPDATE counters SET podiums = podiums + 1, first_places = first_places + ? WHERE user_id = ?",
+            [(int(place == 1), user) for user, place in places.items()])
+        await self.db.execute("UPDATE counters SET new_counted = 0, new_mistakes = 0")
+
+    async def last_podium(self) -> dict | None:
+        row = await self.db.fetchone("SELECT message_id, number, places FROM podiums")
+        return {"message_id": row[0], "number": row[1], "places": json.loads(row[2])} if row else None
+
+    async def forget_counters(self, user_id: int | None):
+        if user_id is None:
+            for table in ("counters", "count_mistakes", "podiums"):
+                await self.db.execute(f"DELETE FROM {table}")  # noqa: S608
+            return
+        for table in ("counters", "count_mistakes"):
+            await self.db.execute(f"DELETE FROM {table} WHERE user_id = ?", (user_id,))  # noqa: S608
+        await self.db.execute("DELETE FROM podiums WHERE places LIKE ?", (f"%[{user_id},%",))
+
     # ----------------------------------------------------------------- totals
 
     async def count(self, user_id: int, game: str, *, won: bool = False, lost: bool = False, staked: int = 0,
@@ -292,6 +400,7 @@ class Store:
                 rule += " AND user_id = ?"
             await self.db.execute(f"DELETE FROM {table} WHERE {rule}",  # noqa: S608
                                   () if user_id is None else (user_id,))
+        await self.forget_counters(user_id)
         await self.db.execute("DELETE FROM draws WHERE state = 'done' AND winners LIKE ?",
                               ("%" if user_id is None else f"%[{user_id},%",))
 

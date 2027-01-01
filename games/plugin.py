@@ -2,7 +2,7 @@
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
-from .access import LIMITS
+from .access import CHOICES, LIMITS
 from .auto_setup import MEMORY, AutoSetup
 from .catalog import BETTING, CASINO, GAMES
 from .cog import GamesCog
@@ -18,11 +18,18 @@ def _number(key: str, default: int, label: str, description: str) -> PluginSetti
     )
 
 
+def _choice(key: str, label: str, description: str) -> PluginSetting:
+    choices = CHOICES[key]
+    return PluginSetting(
+        key, SettingType.SELECT, default=choices[0][0], label=label, description=description, choices=choices
+    )
+
+
 class GamesPlugin(Plugin):
     SETTINGS = (
         # On the page, these are in the Games tab.
         *(PluginSetting(
-            f"on_{game.id}", SettingType.BOOL, default=game.kind != CASINO, label=game.name,
+            f"on_{game.id}", SettingType.BOOL, default=game.kind != CASINO and game.id != "counting", label=game.name,
             description=game.about + (" Played for coins." if game.kind == CASINO else ""),
         ) for game in GAMES.values()),
         *(_number(f"most_{game}", 0, f"{GAMES[game].name}: highest bet", "0 uses the highest bet below.")
@@ -60,8 +67,44 @@ class GamesPlugin(Plugin):
         _number("trivia_coins", 10, "Coins for a right Trivia answer", "0 gives none."),
         _number("hangman_coins", 20, "Coins for a word in Hangman",
                 "For each member who found a letter of a solved word, or the word. 0 gives none."),
-        _number("trivia_day", 200, "Most coins from Trivia and from Hangman in 24 hours",
-                "For each member and each of the two. 0 means no limit."),
+        _number("trivia_day", 200, "Most coins from Trivia, Hangman and Counting in 24 hours",
+                "For each member and each of the three. 0 means no limit."),
+        PluginSetting(
+            "counting_channel_id", SettingType.CHANNEL, default=0, label="Counting channel",
+            description="A text channel of its own, where members count. Another one keeps the count.",
+        ),
+        _number("counting_every", 100, "Podium every so many numbers",
+                "Posts a picture with the three who counted the most since the last one. 0 turns it off."),
+        _number("counting_coins", 100, "Coins for each podium",
+                "First place gets 50%, second 30% and third 20%. 0 gives none."),
+        _choice("counting_mistake", "After a wrong number", "What it costs the whole server."),
+        _number("counting_chances", 0, "Second chances",
+                "How many wrong numbers are forgiven before the count is lost. Then they start anew."),
+        _choice("counting_turns", "Two numbers in a row by the same member", "Whether members have to take turns."),
+        _number("counting_pause", 0, "Pause after a mistake, in minutes",
+                "During this time, numbers by whoever made the mistake do not count. 0 turns it off."),
+        PluginSetting(
+            "counting_sums", SettingType.BOOL, default=True, label="Accept sums",
+            description="Members can write 6*7 or (5+3)^2 instead of the number. A wrong sum costs nothing.",
+        ),
+        PluginSetting(
+            "counting_banners", SettingType.BOOL, default=True, label="Banner pictures",
+            description="One with the rules when Counting is new in a channel or turned on again, and one whenever "
+                        "the count starts again from 1.",
+        ),
+        PluginSetting(
+            "counting_reactions", SettingType.BOOL, default=True, label="React to numbers",
+            description="✅ for a right number, 🏆 above the record, 💯 for full hundreds and ❌ for a mistake.",
+        ),
+        PluginSetting(
+            "counting_guard", SettingType.BOOL, default=True, label="Say when the last number is deleted or edited",
+            description="So that nobody can trick others into a mistake.",
+        ),
+        PluginSetting(
+            "counting_tidy", SettingType.BOOL, default=False, label="Delete everything else in the counting channel",
+            description="Chat and numbers that do not count are deleted. Mistakes stay, and so does anything "
+                        "written by bots and by members with Manage Messages.",
+        ),
         _number("ticket_price", 50, "Price of a lottery ticket", "For the tickets that are sold from now on."),
         _number("ticket_most", 50, "Most lottery tickets for a member", "In each draw."),
         _number("draw_hours", 24, "Hours until the lottery is drawn", "Counted from the first ticket."),

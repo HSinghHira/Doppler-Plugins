@@ -245,7 +245,7 @@ class TextChannel(_Sends, discord.TextChannel):
                         return message
                 raise not_found()
 
-            async def edit(self, *, view, embed=None):
+            async def edit(self, *, view, embed=None, attachments=()):
                 message = self._find()
                 if view and not view.is_finished():
                     channel.guild.bot._connection.store_view(view, message.id)

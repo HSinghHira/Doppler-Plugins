@@ -87,6 +87,20 @@ def _mask(words: str, name: str, size: float):
     return font.draw(words, name, size)
 
 
+def scaled(picture: tuple[int, int, bytes], size: int) -> bytes:
+    """The middle square of a picture in another size. Each new pixel is the average of a few old ones."""
+    wide, high, data = picture
+    side = min(wide, high)
+    left, top, out = (wide - side) // 2, (high - side) // 2, bytearray()
+    spots = [[min(side - 1, int((index + part) * side / size)) for part in (0.17, 0.5, 0.83)] for index in range(size)]
+    for rows in spots:
+        lines = [data[((top + row) * wide + left) * 3:((top + row) * wide + left + side) * 3] for row in rows]
+        for columns in spots:
+            for channel in range(3):
+                out.append(sum(line[column * 3 + channel] for line in lines for column in columns) // 9)
+    return bytes(out)
+
+
 class Canvas:
     """A scene from the assets that can be drawn on. Whatever does not fit is cut off."""
 
@@ -152,6 +166,22 @@ class Canvas:
 
     def dot(self, x: float, y: float, size: float, colour, opacity: float = 1.0):
         self.box(x - size / 2, y - size / 2, size, size, size / 2, colour, opacity)
+
+    def face(self, picture: tuple[int, int, bytes], x: float, y: float, size: int):
+        """A photo as a circle, by its middle."""
+        pixels = scaled(picture, size)
+        left, top, half = round(x - size / 2), round(y - size / 2), size / 2
+        for row in range(size):
+            wide = math.sqrt(max(0.0, half * half - (row + 0.5 - half) ** 2))
+            first, last = math.ceil(half - wide), math.floor(half + wide)
+            if not 0 <= top + row < self.height or first >= last:
+                continue
+            start = ((top + row) * self.width + left) * 3
+            self.data[start + first * 3:start + last * 3] = pixels[(row * size + first) * 3:(row * size + last) * 3]
+            for column, part in ((first - 1, first - half + wide), (last, half + wide - last)):
+                if part > 0 and 0 <= column < size:
+                    at = (row * size + column) * 3
+                    self._blend(start + column * 3, pixels[at:at + 3], part)
 
     def stroke(self, points: list[tuple[float, float]], thick: float, colour):
         """A line through points, with round ends."""
