@@ -1,0 +1,18 @@
+{
+  "id": "ruleswriter",
+  "name": "Rules Writer",
+  "version": "1.0.0",
+  "api_version": "2.1",
+  "description": "Write your server's rules from ready-made ones or your own, pick a look, and post them. Staff can quote a single rule with /rule.",
+  "author": "Hira",
+  "icon": "📖",
+  "entrypoint": "plugin.py",
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "Rules Writer",
+    "entry": "page.html",
+    "icon": "📖"
+  }
+}

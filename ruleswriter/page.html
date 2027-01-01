@@ -1,0 +1,979 @@
+<!-- Runs in a sandboxed frame. It reaches the plugin only through window.doppler. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rules Writer</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 12px; background: #1e1f22; color: #dbdee1; font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+p { margin: 0; }
+.bar, .head, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar, .head { justify-content: space-between; }
+.bar { margin-bottom: 12px; }
+.card { background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+.head { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid #3f4147; }
+h1 { margin: 0; color: #fff; font-size: 15px; }
+h2, h3, label, .label { margin: 0; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.hint { color: #a3a8b0; font-size: 12px; }
+input, select, textarea { width: 100%; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+textarea { min-height: 84px; resize: vertical; }
+input[type=color] { width: 56px; height: 36px; padding: 3px; }
+input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; cursor: pointer; }
+button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #35373c; }
+button.primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+button.primary:hover:not(:disabled) { background: #4338ca; }
+button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+button.danger:hover:not(:disabled) { background: #991b1b; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.field { margin-bottom: 12px; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.sticky { position: sticky; top: 12px; }
+#message { position: sticky; z-index: 2; bottom: 8px; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; font-weight: 600; text-align: center; }
+#message.error { border-color: #f87171; color: #fca5a5; }
+#message.success { border-color: #4ade80; color: #86efac; }
+#message.warning { border-color: #fbbf24; color: #fcd34d; }
+
+.examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.example { display: block; padding: 12px; text-align: left; }
+.example b { display: block; color: #fff; }
+.example small, .row small { display: block; color: #a3a8b0; font-size: 12px; font-weight: 400; }
+.row { display: flex; justify-content: space-between; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; margin-bottom: 8px; text-align: left; font-weight: 400; }
+.row > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.row b { color: #fff; }
+.badge { flex: none; max-width: 45%; padding: 2px 8px; overflow: hidden; border-radius: 999px; background: #3f4147; color: #dbdee1; font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.badge.good { background: #14532d; color: #bbf7d0; }
+
+.tools { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.tools button { min-width: 30px; padding: 3px 8px; font-weight: 400; }
+.tools select { flex: 1 1 130px; width: auto; min-width: 0; padding: 3px 6px; color: #dbdee1; }
+
+.rule { margin-bottom: 6px; background: #1e1f22; border: 1px solid #3f4147; border-radius: 6px; }
+.rule.open { border-color: #818cf8; }
+.rule.before { box-shadow: 0 -3px 0 #818cf8; }
+.rule.after { box-shadow: 0 3px 0 #818cf8; }
+.rule.dragged { opacity: .35; }
+body.dragging, body.dragging * { cursor: grabbing !important; user-select: none; }
+.rule .top { display: flex; align-items: center; }
+.grip { flex: none; padding: 10px 2px 10px 8px; color: #949ba4; cursor: grab; touch-action: none; user-select: none; }
+.rule .name { flex: 1; min-width: 0; padding: 8px; overflow: hidden; border: 0; background: none; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.rule .name b { color: #fff; }
+.rule .name small { display: block; overflow: hidden; color: #a3a8b0; font-size: 12px; font-weight: 400; text-overflow: ellipsis; }
+.icon { flex: none; width: 30px; height: 32px; padding: 0; border-color: transparent; background: none; }
+.rule .body { padding: 4px 12px 12px; }
+.rule .body input, .rule .body textarea, .tools select, .tools button { background: #2b2d31; }
+.emoji-line { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: end; margin-bottom: 12px; }
+.emoji { width: 44px; height: 37px; padding: 0; font-size: 20px; line-height: 1; }
+.emoji img, .grid img { width: 20px; height: 20px; object-fit: contain; vertical-align: middle; }
+.panel { margin: 8px 0; padding: 12px; border: 1px solid #818cf8; border-radius: 6px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 4px; max-height: 190px; margin-bottom: 8px; padding: 3px; overflow-y: auto; }
+.grid button { height: 36px; padding: 0; border-color: transparent; font-size: 20px; }
+.grow { flex: 1 1 160px; min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.chips:last-child { margin-bottom: 0; }
+.chips button { max-width: 100%; padding: 5px 10px; border-radius: 999px; font-weight: 400; overflow-wrap: anywhere; }
+[aria-pressed=true], [aria-pressed=true]:hover:not(:disabled) { border-color: #818cf8; background: #312e6b; color: #fff; }
+
+.looks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.look { display: flex; flex-direction: column; align-items: stretch; padding: 10px; text-align: left; }
+.look b { display: block; color: #fff; }
+.look small { display: block; color: #b5bac1; font-size: 12px; font-weight: 400; }
+.sketch { display: block; flex: none; height: 62px; margin-bottom: 8px; padding: 6px; overflow: hidden; background: #1e1f22; border-radius: 4px; }
+.sketch i { display: block; width: 90%; height: 4px; margin-bottom: 4px; background: #6d6f78; border-radius: 2px; }
+.sketch i.t { width: 55%; background: #f2f3f5; }
+.sketch i.big { height: 8px; }
+.sketch.quotes i:not(.t) { width: 85%; border-left: 3px solid #b5bac1; margin-left: 2px; }
+.sketch.cards { background: none; padding: 0; }
+.sketch.cards span { display: block; padding: 5px 6px 2px; margin-bottom: 4px; background: #1e1f22; border-left: 3px solid #818cf8; border-radius: 3px; }
+
+.picture { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.picture img { width: 56px; height: 37px; object-fit: cover; border-radius: 4px; }
+
+.meter { height: 4px; margin: 8px 0 4px; overflow: hidden; background: #1e1f22; border-radius: 2px; }
+.meter div { height: 100%; background: #818cf8; }
+.meter.over div { background: #f87171; }
+#counter.over { color: #fca5a5; }
+.scroll { max-height: calc(100vh - 380px); min-height: 220px; overflow-y: auto; background: #313338; border-radius: 6px; }
+.message { display: flex; gap: 12px; padding: 12px; }
+.message > div:last-child { min-width: 0; flex: 1; }
+.avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #4f46e5; color: #fff; display: grid; place-items: center; font-weight: 700; object-fit: cover; }
+.app { padding: 1px 5px; margin-left: 4px; border-radius: 3px; background: #4f46e5; color: #fff; font-size: 10px; font-weight: 700; }
+.embed { padding: 10px 14px; margin-top: 4px; background: #2b2d31; border-left: 4px solid; border-radius: 4px; overflow-wrap: anywhere; }
+.embed .top { display: flex; gap: 12px; justify-content: space-between; }
+.embed .top > div { min-width: 0; }
+.embed .title { margin-bottom: 4px; color: #fff; font-size: 15px; font-weight: 700; }
+.embed .line { min-height: 1.5em; }
+.embed .h { margin: 8px 0 2px; color: #fff; font-size: 15px; font-weight: 700; }
+.embed .h:first-child { margin-top: 0; }
+.embed .h1 { font-size: 20px; }
+.embed .h2 { font-size: 17px; }
+.embed .small { color: #b5bac1; font-size: 11px; }
+.embed .quote { padding-left: 10px; border-left: 4px solid #4e5058; border-radius: 2px; }
+.embed code { padding: 1px 4px; background: #1e1f22; border-radius: 3px; }
+.embed a { color: #00a8fc; text-decoration: none; }
+.embed .mention { padding: 0 2px; border-radius: 3px; background: #3c4270; color: #c9cdfb; }
+.embed .spoiler { padding: 0 2px; border-radius: 3px; background: #4e5058; }
+.glyph { width: 18px; height: 18px; object-fit: contain; vertical-align: middle; }
+.embed .thumb { flex: none; width: 72px; height: 72px; object-fit: contain; border-radius: 4px; }
+.embed .large { display: block; max-width: 100%; max-height: 300px; margin-top: 8px; border-radius: 4px; }
+.embed .large:first-child { margin-top: 0; }
+.embed .footer { margin-top: 8px; color: #b5bac1; font-size: 12px; }
+@media (max-width: 760px) {
+  .editor { grid-template-columns: minmax(0, 1fr); }
+  .sticky { position: static; }
+  .scroll { max-height: none; }
+}
+@media (max-width: 1100px) { .looks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Rules Writer</h1>
+  <button type="button" id="refresh">Refresh</button>
+</div>
+<p id="state" class="card">Loading…</p>
+
+<div id="overview" hidden>
+  <div class="card">
+    <div class="head"><h2>Write new rules</h2></div>
+    <p class="hint" style="margin-bottom: 12px">Start from an example and change anything you like. Nothing appears in Discord until you post it.</p>
+    <div class="examples" id="examples"></div>
+    <p id="full" class="hint" style="margin-top: 12px" hidden></p>
+  </div>
+  <div class="card">
+    <div class="head"><h2>Your rules</h2></div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<div id="editor" hidden>
+  <div class="bar"><button type="button" id="back">← All rules</button><span id="status" class="hint" role="status"></span></div>
+  <div class="editor">
+    <div>
+      <div class="card">
+        <div class="head"><h2>Title and introduction</h2></div>
+        <div class="field"><label for="title">Title</label><input id="title" autocomplete="off" placeholder="Server Rules"></div>
+        <label for="intro">Introduction (optional)</label>
+        <div id="intro-tools"></div>
+        <textarea id="intro"></textarea>
+      </div>
+      <div class="card">
+        <div class="head"><h2>Rules</h2><span id="count" class="hint"></span></div>
+        <div id="rules"></div>
+        <div class="actions" style="margin-top: 12px">
+          <button type="button" id="add" class="primary">Write a rule</button>
+          <button type="button" id="browse" aria-expanded="false" aria-controls="library">Ready-made rules</button>
+          <button type="button" id="restore" hidden></button>
+        </div>
+        <div id="library" class="panel" hidden></div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>Look</h2></div>
+        <div class="looks" id="looks" role="group" aria-label="Look"></div>
+        <span class="label" id="numbering-label">In front of each rule</span>
+        <div class="chips" id="numberings" role="group" aria-labelledby="numbering-label"></div>
+        <label for="colour">Colour</label><br><input type="color" id="colour">
+      </div>
+      <div class="card">
+        <div class="head"><h2>Pictures and footer</h2></div>
+        <div class="field"><label for="address-image">Large image</label><div class="picture" id="picture-image"></div></div>
+        <div class="field"><label for="image-place">Place of the large image</label><select id="image-place">
+          <option value="top">Above the rules, as a banner</option><option value="bottom">Below the rules</option></select></div>
+        <div class="field"><label for="address-thumbnail">Small picture in the corner</label><div class="picture" id="picture-thumbnail"></div></div>
+        <p class="hint" style="margin-bottom: 12px">Upload a picture or paste an address that starts with https://. PNG, JPEG, GIF and WebP work.</p>
+        <div class="field"><label for="footer">Footer</label><input id="footer" autocomplete="off"></div>
+        <label class="check"><input type="checkbox" id="updated">Show when the rules were last changed</label>
+        <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Picture file" hidden>
+      </div>
+    </div>
+    <div class="sticky">
+      <div class="card">
+        <div class="head"><h2>Preview</h2><span id="counter" class="hint"></span></div>
+        <div class="scroll" id="scroll" tabindex="0" role="region" aria-label="Preview">
+          <div class="message">
+            <div id="avatar" class="avatar" aria-hidden="true">D</div>
+            <div><b id="bot-name">Doppler</b><span class="app">APP</span><div id="preview"></div></div>
+          </div>
+        </div>
+        <div class="meter" id="meter" aria-hidden="true"><div></div></div>
+        <p id="too-long" class="hint" role="status"></p>
+      </div>
+      <div class="card">
+        <div class="field"><label for="channel">Channel</label><select id="channel"></select></div>
+        <div class="actions">
+          <button type="button" id="post" class="primary">Post</button>
+          <button type="button" id="save">Save without posting</button>
+          <button type="button" id="delete" class="danger">Delete</button>
+        </div>
+        <p id="post-hint" class="hint" style="margin-top: 8px"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p id="message" role="status" aria-live="polite" hidden></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let busy = false;
+let bot = { name: 'Doppler', avatar: null };
+let data = null;            // the server's last answer: every set of rules, and the limits
+let options = null;         // channels, roles and emojis of the server
+let library = null;         // ready-made rules and examples
+let draft = null;           // the set being edited, or null while the list is shown
+let draftId = null;         // its ID, or null when it was never saved
+let savedDraft = '';        // JSON of its last saved version, to spot unsaved changes
+let open = null;            // the rule whose fields are shown
+let picking = false;        // whether the open rule's emoji is being chosen
+let removed = null;         // the last removed rule and its place, to put it back
+let uploadFor = '';         // whether the chosen file is the image or the thumbnail
+const pictures = new Map(); // uploaded pictures by ID, as data addresses
+
+const LOOKS = [
+  { id: 'classic', name: 'Classic', about: 'Bold names' },
+  { id: 'headlines', name: 'Headlines', about: 'Large names' },
+  { id: 'quotes', name: 'Quotes', about: 'A bar beside the text' },
+  { id: 'cards', name: 'Cards', about: 'One for each rule' },
+];
+const NUMBERINGS = [
+  ['number', '1.', 'Numbers'], ['keycap', '1️⃣', 'Number emojis'], ['paragraph', '§1', 'Paragraph signs'],
+  ['roman', 'IV.', 'Roman numerals'], ['bullet', '•', 'Dots'], ['icon', '🤝 Own emoji', 'An emoji for each rule'],
+  ['none', 'Nothing', 'Nothing'],
+];
+const EMOJIS = ('🤝 🚫 ⛔ ❌ ✅ ⚠️ ❗ ❓ 💡 📌 📖 📜 📘 ⚖️ 🛡️ 👮 🚨 🔨 👑 👥 🕊️ ❤️ 💙 💚 💜 🌈 😀 😇 🤫 🤐 😡 🤬 👀 🙏 👋 💪 💬 🗨️ 📣 📢 🔔 🔕 📵 '
+  + '🧭 🗂️ 🏷️ 🗳️ 🌐 🔗 🎣 🦠 🔒 🔑 🕵️ 🔞 🎮 🕹️ 🏆 🎲 ⚔️ 🎙️ 🎧 🎵 ⏺️ 📷 🎨 ✍️ 📚 🧠 🎓 💻 🤖 💰 🎁 🎉 ⭐ ✨ 🔥 🌍 🏠 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪').split(' ');
+
+// ------------------------------------------------------------------ helpers
+
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name === 'text') node.textContent = value;
+    else if (name === 'on') for (const [event, handler] of Object.entries(value)) node.addEventListener(event, handler);
+    else if (name in node) node[name] = value;
+    else node.setAttribute(name, value);
+  }
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+
+function button(text, handler, className = '') {
+  return el('button', { type: 'button', text, className, on: { click: handler } });
+}
+
+let messageTimer;
+function say(text, kind = 'success') {
+  clearTimeout(messageTimer);
+  $('message').hidden = !text;
+  $('message').textContent = text;
+  $('message').className = kind;
+  if (kind === 'success') messageTimer = setTimeout(() => { $('message').hidden = true; }, 6000);
+}
+
+// Everything is off during a request, because its answer replaces what is on the page.
+function updateControls() {
+  document.querySelectorAll('button, select, input, textarea').forEach((control) => {
+    control.disabled = busy || control.dataset.off === '1';
+  });
+}
+
+function setOff(control, off) {
+  control.dataset.off = off ? '1' : '';
+  control.disabled = busy || off;
+}
+
+// One request at a time.
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  const focused = document.activeElement;
+  updateControls();
+  try {
+    await task();
+  } catch (error) {
+    say(error.message, 'error');
+  } finally {
+    busy = false;
+    updateControls();
+    // A disabled button loses focus, which would strand keyboard users.
+    if (focused !== document.body && focused?.isConnected && document.activeElement === document.body) focused.focus();
+  }
+}
+
+// --------------------------------------------------------------------- list
+
+const isDirty = () => draft !== null && JSON.stringify(draft) !== savedDraft;
+const stored = () => data?.sets.find((set) => set.id === draftId);
+const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+
+async function load() {
+  const [sets, choices, ready, identity] = await Promise.allSettled([
+    doppler.call('GET', '/rules'), doppler.call('GET', '/options'), library || doppler.call('GET', '/library'), doppler.bot(),
+  ]);
+  if (identity.status === 'fulfilled') {
+    bot = { name: identity.value.global_name || identity.value.username || 'Doppler', avatar: identity.value.avatar_url };
+  }
+  drawBot();
+  const failed = [sets, choices, ready].find((result) => result.status === 'rejected');
+  if (failed) {
+    data = null;
+    $('overview').hidden = $('editor').hidden = true;
+    $('state').hidden = false;
+    $('state').textContent = 'The rules could not be loaded. Use Refresh to try again.';
+    throw failed.reason;
+  }
+  data = sets.value;
+  options = choices.value;
+  library = ready.value;
+  $('state').hidden = true;
+  if (draft && stored()) edit(stored());
+  else showList();
+}
+
+function showList() {
+  draft = draftId = null;
+  $('editor').hidden = true;
+  $('overview').hidden = false;
+  const full = data.sets.length >= data.limits.sets;
+  $('full').hidden = !full;
+  $('full').textContent = `You have ${data.limits.sets} sets of rules, which is the most there can be. Delete one to write another.`;
+  $('examples').replaceChildren(...library.examples.map((example) => {
+    const node = button('', () => start(example), 'example');
+    node.append(el('b', { text: example.name }),
+      el('small', { text: example.rules.length ? plural(example.rules.length, 'rule', 'rules') : 'Write everything yourself' }));
+    node.dataset.off = full ? '1' : '';
+    return node;
+  }));
+  $('list').replaceChildren(...(data.sets.length ? data.sets.map(listRow)
+    : [el('p', { className: 'hint', text: 'There are none yet. Pick an example above to write the first ones.' })]));
+  updateControls();
+}
+
+function listRow(set) {
+  const names = set.rules.map((rule) => rule.title || rule.text);
+  return el('button', { type: 'button', className: 'row', on: { click: () => { say(''); edit(set); } } },
+    el('span', {}, el('b', { text: set.title }),
+      el('small', { text: names.slice(0, 4).join(' · ') + (names.length > 4 ? ` · ${names.length - 4} more` : '') || 'No rules yet' })),
+    el('span', { className: `badge ${set.channel_name ? 'good' : ''}`, text: set.channel_name ? `In #${set.channel_name}` : 'Not posted' }));
+}
+
+// What is saved of a set, and nothing else.
+function contentOf({ title, intro, footer, colour, look, numbering, image, image_on_top, thumbnail, show_updated, rules }) {
+  return { title, intro, footer, colour, look, numbering, image, image_on_top, thumbnail, show_updated,
+    rules: rules.map((rule) => ({ title: rule.title, text: rule.text, emoji: rule.emoji })) };
+}
+
+function start(example) {
+  say('');
+  draftId = null;
+  draft = contentOf(example);
+  savedDraft = JSON.stringify(draft);
+  openEditor();
+}
+
+function edit(set) {
+  draftId = set.id;
+  draft = contentOf(set);
+  savedDraft = JSON.stringify(draft);
+  openEditor();
+}
+
+// ------------------------------------------------------------------- editor
+
+function openEditor() {
+  open = removed = null;
+  picking = false;
+  $('overview').hidden = true;
+  $('editor').hidden = false;
+  for (const key of ['title', 'intro', 'footer']) $(key).maxLength = data.limits[key];
+  for (const key of ['title', 'intro', 'footer', 'colour']) $(key).value = draft[key];
+  $('intro-tools').replaceChildren(tools(() => $('intro')));
+  $('image-place').value = draft.image_on_top ? 'top' : 'bottom';
+  $('updated').checked = draft.show_updated;
+  toggleLibrary(false);
+  drawLooks();
+  drawPictures();
+  const channel = stored()?.channel_id || (draftId ? '' : options.rules_channel_id || '');
+  drawChannels(channel);
+  drawRules();
+}
+
+// Buttons that format the selected text, and a menu that links to channels and roles.
+function tools(field) {
+  const wrap = (before, after = before) => () => {
+    const area = field();
+    const { selectionStart: from, selectionEnd: to, value } = area;
+    const text = `${before}${value.slice(from, to)}${after}`;
+    if (value.length + before.length + after.length > area.maxLength) return;
+    area.setRangeText(text, from, to, 'end');
+    // With nothing selected, go on typing between the marks.
+    const cursor = from === to ? from + before.length : from + text.length;
+    area.setSelectionRange(cursor, cursor);
+    area.focus();
+    area.dispatchEvent(new Event('input'));
+  };
+  const tool = (mark, name, style, ...marks) => {
+    const node = button(mark, wrap(...marks));
+    node.title = name;
+    node.setAttribute('aria-label', name);
+    node.style.cssText = style;
+    return node;
+  };
+  const entry = (kind, item) => el('option', { value: kind === '#' ? `<#${item.id}>` : `<@&${item.id}>`, text: `${kind}${item.name}` });
+  const link = el('select', { 'aria-label': 'Link to a channel or role', on: { change: () => {
+    const text = link.value;
+    link.value = '';
+    if (text) wrap(text, '')();
+  } } },
+  el('option', { value: '', text: 'Link a channel or role…' }),
+  el('optgroup', { label: 'Channels' }, ...options.channels.map((item) => entry('#', item))),
+  el('optgroup', { label: 'Roles' }, ...options.roles.map((item) => entry('@', item))));
+  return el('div', { className: 'tools' },
+    tool('B', 'Bold', 'font-weight: 700', '**'), tool('I', 'Italic', 'font-style: italic', '*'),
+    tool('U', 'Underlined', 'text-decoration: underline', '__'), tool('S', 'Crossed out', 'text-decoration: line-through', '~~'),
+    tool('🔗', 'Link to a website', '', '[', '](https://)'), link);
+}
+
+const marks = {
+  number: (number) => `${number}.`,
+  keycap: (number) => (number === 10 ? '🔟' : [...String(number)].map((digit) => `${digit}\ufe0f\u20e3`).join('')),
+  paragraph: (number) => `§${number}`,
+  roman: (number) => {
+    let text = '';
+    for (const [value, letters] of [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) {
+      while (number >= value) { text += letters; number -= value; }
+    }
+    return `${text}.`;
+  },
+  bullet: () => '•',
+  icon: (number, rule) => rule.emoji,
+  none: () => '',
+};
+const markOf = (rule, index) => marks[draft.numbering](index + 1, rule);
+
+function drawRules() {
+  $('count').textContent = `${draft.rules.length} of ${data.limits.rules}`;
+  $('rules').replaceChildren(...(draft.rules.length ? draft.rules.map(ruleRow)
+    : [el('p', { className: 'hint', text: 'There are none yet. Write one, or pick from the ready-made rules.' })]));
+  const full = draft.rules.length >= data.limits.rules;
+  setOff($('add'), full);
+  $('restore').hidden = !removed;
+  if (removed) $('restore').textContent = `Put back "${(removed.rule.title || removed.rule.text || 'empty rule').slice(0, 30)}"`;
+  setOff($('restore'), full);
+  drawLibrary();
+  drawPreview();
+}
+
+const snippet = (rule) => rule.text.replace(/\s+/g, ' ');
+
+function ruleRow(rule, index) {
+  const number = index + 1;
+  const name = el('button', { type: 'button', className: 'name', id: `rule-${index}`, 'aria-expanded': String(open === rule),
+    on: { click: () => { open = open === rule ? null : rule; picking = false; drawRules(); $(`rule-${index}`).focus(); } } });
+  const drawName = () => {
+    const mark = markOf(rule, index);
+    name.replaceChildren(el('b', {}, ...inline(mark), mark ? ' ' : '', rule.title || (rule.text ? '' : 'New rule')),
+      ...(open === rule || !rule.text ? [] : [el('small', { text: snippet(rule) })]));
+  };
+  drawName();
+  const move = (step, arrow, direction) => {
+    const node = button(arrow, () => { moveRule(index, index + step); $(`${direction}-${index + step}`).focus(); }, 'icon');
+    node.id = `${direction}-${index}`;
+    node.setAttribute('aria-label', `Move rule ${number} ${direction}`);
+    setOff(node, !draft.rules[index + step]);
+    return node;
+  };
+  const remove = button('✕', () => {
+    draft.rules.splice(index, 1);
+    removed = { rule, index };
+    if (open === rule) open = null;
+    drawRules();
+    $('restore').focus();
+  }, 'icon');
+  remove.setAttribute('aria-label', `Remove rule ${number}`);
+  return el('div', { className: `rule${open === rule ? ' open' : ''}` },
+    el('div', { className: 'top' }, el('span', { className: 'grip', text: '⠿', title: 'Drag to move', 'aria-hidden': 'true' }),
+      name, move(-1, '↑', 'up'), move(1, '↓', 'down'), remove),
+    open === rule ? ruleFields(rule, index, drawName) : null);
+}
+
+function ruleFields(rule, index, drawName) {
+  const change = (key) => (event) => { rule[key] = event.target.value; drawName(); drawPreview(); };
+  const title = el('input', { id: 'rule-title', value: rule.title, maxLength: data.limits.rule_title, autocomplete: 'off',
+    placeholder: 'Be respectful', on: { input: change('title') } });
+  const text = el('textarea', { id: 'rule-text', maxLength: data.limits.rule_text, on: { input: change('text') } });
+  text.value = rule.text;
+  const emoji = button('', () => { picking = !picking; drawRules(); $('rule-emoji').focus(); }, 'emoji');
+  emoji.id = 'rule-emoji';
+  emoji.setAttribute('aria-label', `Emoji of rule ${index + 1}: ${rule.emoji || 'none'}`);
+  emoji.setAttribute('aria-expanded', String(picking));
+  emoji.append(rule.emoji ? emojiNode(rule.emoji) : '＋');
+  const nameField = el('div', {}, el('label', { htmlFor: title.id, text: 'Name' }), title);
+  return el('div', { className: 'body' },
+    draft.numbering === 'icon' ? el('div', { className: 'emoji-line' }, emoji, nameField)
+      : el('div', { className: 'field' }, nameField),
+    draft.numbering === 'icon' && picking ? picker(rule) : null,
+    el('label', { htmlFor: text.id, text: 'What it means' }), tools(() => text), text);
+}
+
+function picker(rule) {
+  const choose = (text) => { rule.emoji = text; picking = false; drawRules(); $('rule-emoji').focus(); };
+  const choice = (text, name) => {
+    const node = button('', () => choose(text));
+    node.setAttribute('aria-label', name);
+    node.append(emojiNode(text));
+    return node;
+  };
+  const other = el('input', { placeholder: 'Or paste any emoji', autocomplete: 'off', 'aria-label': 'Paste any emoji' });
+  const use = () => { if (other.value.trim()) choose(other.value.trim()); };
+  other.addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) use(); });
+  return el('div', { className: 'panel' },
+    el('div', { className: 'grid' }, ...options.emojis.map((emoji) => choice(emoji.text, emoji.name)),
+      ...EMOJIS.map((emoji) => choice(emoji, emoji))),
+    el('div', { className: 'actions' }, el('div', { className: 'grow' }, other), button('Use', use), button('No emoji', () => choose(''))));
+}
+
+function moveRule(from, to) {
+  const [rule] = draft.rules.splice(from, 1);
+  draft.rules.splice(to, 0, rule);
+  drawRules();
+}
+
+function addRule(rule, show) {
+  draft.rules.push(rule);
+  if (show) { open = rule; picking = false; }
+  drawRules();
+}
+
+// ------------------------------------------------------------ ready-made rules
+
+function toggleLibrary(show) {
+  $('library').hidden = !show;
+  $('browse').setAttribute('aria-expanded', String(show));
+}
+
+function drawLibrary() {
+  const used = new Set(draft.rules.map((rule) => rule.title.trim().toLowerCase()));
+  const full = draft.rules.length >= data.limits.rules;
+  const nodes = [];
+  for (const group of new Set(library.rules.map((rule) => rule.group))) {
+    nodes.push(el('h3', { text: group }), el('div', { className: 'chips' }, ...library.rules.filter((rule) => rule.group === group).map((rule) => {
+      const has = used.has(rule.title.toLowerCase());
+      const node = button(`${has ? '✓' : rule.emoji} ${rule.title}`, () => {
+        addRule({ title: rule.title, text: rule.text, emoji: rule.emoji }, false);
+        $('scroll').scrollTop = $('scroll').scrollHeight;
+        // Its button is off now, so go on with the next one.
+        ($('library').querySelector(`[data-rule="${rule.id}"] ~ button:not(:disabled)`) || $('browse')).focus();
+      });
+      node.dataset.rule = rule.id;
+      node.title = rule.text;
+      setOff(node, has || full);
+      return node;
+    })));
+  }
+  $('library').replaceChildren(...nodes);
+}
+
+// ---------------------------------------------------------------- drag, drop
+
+let drag = null;   // { from, to, y, pointer, active }
+
+function dragTo(y) {
+  const rows = [...$('rules').children];
+  rows.forEach((row) => row.classList.remove('before', 'after'));
+  const below = rows.findIndex((row) => { const box = row.getBoundingClientRect(); return y < box.top + box.height / 2; });
+  const gap = below < 0 ? rows.length : below;   // the rule is dropped above the row with this index
+  drag.to = gap > drag.from ? gap - 1 : gap;
+  if (drag.to !== drag.from) (rows[gap] || rows.at(-1)).classList.add(rows[gap] ? 'before' : 'after');
+}
+
+function endDrag(drop) {
+  if (!drag) return;
+  const { active, from, to } = drag;
+  drag = null;
+  document.body.classList.remove('dragging');
+  if (!active) return;
+  if (drop && to !== from) moveRule(from, to);
+  else drawRules();
+}
+
+// Close to an edge, the page scrolls along.
+function scrollAlong() {
+  if (!drag?.active) return;
+  const step = drag.y < 50 ? -10 : drag.y > innerHeight - 50 ? 10 : 0;
+  if (step) { scrollBy(0, step); dragTo(drag.y); }
+  requestAnimationFrame(scrollAlong);
+}
+
+$('rules').addEventListener('pointerdown', (event) => {
+  const row = event.target.closest('.grip') && event.target.closest('.rule');
+  if (!row || busy || event.button) return;
+  event.preventDefault();
+  drag = { from: [...$('rules').children].indexOf(row), start: event.clientY, y: event.clientY, pointer: event.pointerId, active: false };
+});
+addEventListener('pointermove', (event) => {
+  if (event.pointerId !== drag?.pointer) return;
+  drag.y = event.clientY;
+  if (!drag.active) {
+    if (Math.abs(drag.y - drag.start) < 5) return;
+    drag.active = true;
+    document.body.classList.add('dragging');
+    $('rules').children[drag.from].classList.add('dragged');
+    requestAnimationFrame(scrollAlong);
+  }
+  dragTo(drag.y);
+});
+addEventListener('pointerup', (event) => { if (event.pointerId === drag?.pointer) endDrag(true); });
+addEventListener('pointercancel', () => endDrag(false));
+addEventListener('keydown', (event) => { if (event.key === 'Escape') endDrag(false); });
+
+// --------------------------------------------------------------------- look
+
+function sketch(look) {
+  const rule = (big) => [el('i', { className: big ? 't big' : 't' }), el('i'), el('i', { style: 'width: 70%' })];
+  const parts = look === 'cards' ? [el('span', {}, ...rule()), el('span', {}, ...rule())] : [...rule(look === 'headlines'), ...rule(look === 'headlines')];
+  return el('span', { className: `sketch ${look}`, 'aria-hidden': 'true' }, ...parts);
+}
+
+function drawLooks() {
+  $('looks').replaceChildren(...LOOKS.map((look) => {
+    const node = button('', () => { draft.look = look.id; drawLooks(); drawPreview(); $(`look-${look.id}`).focus(); }, 'look');
+    node.id = `look-${look.id}`;
+    node.setAttribute('aria-pressed', String(draft.look === look.id));
+    node.append(sketch(look.id), el('b', { text: look.name }), el('small', { text: look.about }));
+    return node;
+  }));
+  $('numberings').replaceChildren(...NUMBERINGS.map(([id, text, name]) => {
+    const node = button(text, () => { draft.numbering = id; picking = false; drawLooks(); drawRules(); $(`numbering-${id}`).focus(); });
+    node.id = `numbering-${id}`;
+    node.title = name;
+    node.setAttribute('aria-label', name);
+    node.setAttribute('aria-pressed', String(draft.numbering === id));
+    return node;
+  }));
+}
+
+// ----------------------------------------------------------------- pictures
+
+const isUpload = (value) => value.startsWith('upload:');
+
+// Fills in an uploaded picture, which only the bot has.
+function showPicture(node, value) {
+  if (!isUpload(value)) {
+    if (/^https:\/\//.test(value)) node.src = value;
+    return;
+  }
+  if (!pictures.has(value)) {
+    pictures.set(value, doppler.call('GET', `/picture?id=${value.slice(7)}`).then((result) => result.data));
+    pictures.get(value).catch(() => pictures.delete(value));
+  }
+  pictures.get(value).then((address) => { node.src = address; }, () => { node.alt = 'The picture could not be loaded'; });
+}
+
+function drawPictures() {
+  for (const key of ['image', 'thumbnail']) {
+    const value = draft[key];
+    const change = (next) => { draft[key] = next; drawPictures(); drawChannels($('channel').value); drawPreview(); };
+    const upload = button(isUpload(value) ? 'Replace' : 'Upload', () => { uploadFor = key; $('file').click(); });
+    upload.id = `upload-${key}`;
+    if (isUpload(value)) {
+      const small = el('img', { alt: '' });
+      showPicture(small, value);
+      $(`picture-${key}`).replaceChildren(small, el('span', { className: 'grow', text: 'Uploaded picture' }), upload,
+        button('Remove', () => { change(''); $(`upload-${key}`).focus(); }));
+    } else {
+      const address = el('input', {
+        id: `address-${key}`, value, maxLength: data.limits.address, placeholder: 'https://…', autocomplete: 'off',
+        on: { input: (event) => { draft[key] = event.target.value.trim(); drawStatus(); }, change: drawPreview },
+      });
+      $(`picture-${key}`).replaceChildren(el('div', { className: 'grow' }, address), upload);
+    }
+  }
+}
+
+const readFile = (file) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = () => reject(new Error('The file could not be read.'));
+  reader.readAsDataURL(file);
+});
+
+// Large pictures are made smaller here. GIFs go as they are, or they would stop moving.
+async function prepare(file, longest) {
+  const most = 2 * 1024 * 1024;
+  if (file.type === 'image/gif') {
+    if (file.size > most) throw new Error('A GIF can have at most 2 MB.');
+    return readFile(file);
+  }
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error('This file is not a picture that can be used. Try a PNG or JPEG.');
+  }
+  const scale = Math.min(1, longest / Math.max(bitmap.width, bitmap.height));
+  const canvas = el('canvas', {
+    width: Math.max(1, Math.round(bitmap.width * scale)), height: Math.max(1, Math.round(bitmap.height * scale)),
+  });
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const png = canvas.toDataURL('image/png');
+  return png.length * 0.75 < most ? png : canvas.toDataURL('image/jpeg', 0.88);
+}
+
+$('file').addEventListener('change', () => {
+  const [file] = $('file').files;
+  $('file').value = '';
+  if (!file) return;
+  run(async () => {
+    const address = await prepare(file, uploadFor === 'image' ? 1600 : 512);
+    const { id } = await doppler.call('POST', '/pictures', { data: address.split(',')[1] });
+    pictures.set(id, Promise.resolve(address));
+    draft[uploadFor] = id;
+    drawPictures();
+    drawChannels($('channel').value);
+    drawPreview();
+    say('The picture is uploaded. Save or post the rules to use it.');
+  });
+});
+
+// ------------------------------------------------------------------ preview
+
+// An emoji as Discord shows it. Emojis of the server are pictures.
+function emojiNode(text) {
+  const custom = /^<a?:(\w+):\d+>$/.exec(text);
+  const known = options.emojis.find((emoji) => emoji.text === text);
+  if (!custom) return document.createTextNode(text);
+  if (!known) return document.createTextNode(`:${custom[1]}:`);
+  const picture = el('img', { className: 'glyph', src: known.url, alt: `:${known.name}:`, title: known.name });
+  picture.addEventListener('error', () => picture.replaceWith(`:${known.name}:`));
+  return picture;
+}
+
+const INLINE = new RegExp([
+  /`([^`\n]+)`/, /\*\*([^\n]+?)\*\*(?!\*)/, /__([^\n]+?)__(?!_)/, /~~([^\n]+?)~~/, /\|\|([^\n]+?)\|\|/, /\*([^\s*](?:[^\n*]*[^\s*])?)\*/,
+  /(?<!\w)_([^\n_]+)_(?!\w)/, /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/, /(https?:\/\/[^\s<]+)/, /<#(\d+)>/, /<@&(\d+)>/, /(<a?:\w+:\d+>)/,
+].map((part) => part.source).join('|'));
+
+// Discord's formatting, as nodes. It covers what the buttons above the texts can do, and a little more.
+function inline(text) {
+  const match = INLINE.exec(text);
+  if (!match) return text ? [document.createTextNode(text)] : [];
+  const [all, code, bold, under, strike, spoiler, italic, slanted, label, address, bare, channel, role, emoji] = match;
+  const named = (list, id, sign, missing) => `${sign}${list.find((item) => item.id === id)?.name || missing}`;
+  let node;
+  if (code) node = el('code', { text: code });
+  else if (bold) node = el('b', {}, ...inline(bold));
+  else if (under) node = el('u', {}, ...inline(under));
+  else if (strike) node = el('s', {}, ...inline(strike));
+  else if (spoiler) node = el('span', { className: 'spoiler', title: 'Hidden until somebody selects it' }, ...inline(spoiler));
+  else if (italic || slanted) node = el('i', {}, ...inline(italic || slanted));
+  // Links lead nowhere, because the page cannot open anything.
+  else if (label) node = el('a', { title: address }, ...inline(label));
+  else if (bare) node = el('a', { text: bare });
+  else if (channel) node = el('span', { className: 'mention', text: named(options.channels, channel, '#', 'unknown') });
+  else if (role) node = el('span', { className: 'mention', text: named(options.roles, role, '@', 'deleted-role') });
+  else node = emojiNode(emoji);
+  return [...(match.index ? [document.createTextNode(text.slice(0, match.index))] : []), node, ...inline(text.slice(match.index + all.length))];
+}
+
+function formatted(text) {
+  const nodes = [];
+  for (const line of text.split('\n')) {
+    const quote = /^> (.*)$/.exec(line);
+    const heading = /^(#{1,3}) +(.+)$/.exec(line);
+    const small = /^-# +(.+)$/.exec(line);
+    const item = /^[-*] +(.+)$/.exec(line);
+    if (quote) {
+      if (!nodes.at(-1)?.classList.contains('quote')) nodes.push(el('div', { className: 'quote' }));
+      nodes.at(-1).append(el('div', { className: 'line' }, ...inline(quote[1])));
+    } else if (heading) nodes.push(el('div', { className: `h h${heading[1].length}` }, ...inline(heading[2])));
+    else if (small) nodes.push(el('div', { className: 'small' }, ...inline(small[1])));
+    else if (item) nodes.push(el('div', { className: 'line' }, '• ', ...inline(item[1])));
+    // Discord leaves no gap between an empty line and a large name.
+    else if (line || !nodes.at(-1)?.classList.contains('h')) nodes.push(el('div', { className: 'line' }, ...inline(line)));
+  }
+  return nodes;
+}
+
+// The embeds that rules.py makes, as plain values. Change both.
+function build() {
+  const clean = (text) => text.replace(/\r\n/g, '\n').trim();
+  const line = (text) => text.split(/\s+/).filter(Boolean).join(' ');
+  const blocks = draft.rules.map((rule, index) => {
+    const mark = markOf(rule, index);
+    const title = line(rule.title);
+    let body = clean(rule.text);
+    let head = '';
+    if (title) head = ['headlines', 'cards'].includes(draft.look) ? `### ${mark ? `${mark} ` : ''}${title}` : `**${mark ? `${mark} ` : ''}${title}**`;
+    else if (mark && body) body = `**${mark}** ${body}`;
+    if (draft.look === 'quotes' && body) body = body.split('\n').map((part) => `> ${part}`).join('\n');
+    return [head, body].filter(Boolean).join('\n');
+  });
+  let pages = [clean(draft.intro)];
+  if (draft.look === 'cards') pages = [...pages, ...blocks];
+  else {
+    for (const block of blocks) {
+      const longer = pages.at(-1) ? `${pages.at(-1)}\n\n${block}` : block;
+      if (longer.length > data.limits.description) pages.push(block);
+      else pages[pages.length - 1] = longer;
+    }
+  }
+  const embeds = pages.map((text) => ({ text }));
+  embeds[0].title = line(draft.title);
+  embeds[0].thumbnail = draft.thumbnail;
+  embeds.at(-1).footer = line(draft.footer);
+  embeds.at(-1).updated = draft.show_updated;
+  const length = embeds[0].title.length + embeds.at(-1).footer.length + pages.reduce((sum, text) => sum + text.length, 0);
+  if (draft.image) {
+    if (draft.image_on_top) embeds.unshift({ text: '' });
+    embeds.at(draft.image_on_top ? 0 : -1).image = draft.image;
+  }
+  return { embeds, length };
+}
+
+function embedNode(embed) {
+  const picture = (key, className, name) => {
+    if (!embed[key]) return null;
+    const node = el('img', { className, alt: name });
+    node.addEventListener('error', () => { node.replaceWith(el('div', { className: 'footer', text: '⚠️ There is no picture at this address.' })); });
+    showPicture(node, embed[key]);
+    return node;
+  };
+  const changed = stored()?.updated_at && !isDirty() ? new Date(stored().updated_at * 1000) : new Date();
+  const footer = [embed.footer, embed.updated ? changed.toLocaleDateString() : ''].filter(Boolean).join(' • ');
+  const text = [...(embed.title === undefined ? [] : [el('div', { className: 'title', text: embed.title || 'Title' })]), ...(embed.text ? formatted(embed.text) : [])];
+  const node = el('div', { className: 'embed' },
+    text.length || embed.thumbnail ? el('div', { className: 'top' }, el('div', {}, ...text), picture('thumbnail', 'thumb', 'Small picture')) : null,
+    picture('image', 'large', 'Large image'), footer ? el('div', { className: 'footer', text: footer }) : null);
+  node.style.borderColor = draft.colour;
+  return node;
+}
+
+let problem = '';   // why Discord would refuse the message
+
+function drawPreview() {
+  const { embeds, length } = build();
+  const { total, embeds: most } = data.limits;
+  $('preview').replaceChildren(...embeds.map(embedNode));
+  const over = length > total;
+  $('counter').textContent = `${length.toLocaleString('en')} of ${total.toLocaleString('en')} characters`;
+  $('counter').className = over ? 'hint over' : 'hint';
+  $('meter').className = over ? 'meter over' : 'meter';
+  $('meter').firstElementChild.style.width = `${Math.min(100, (length / total) * 100)}%`;
+  problem = over ? 'This is too long for one message. Shorten it, or move some rules to another set.'
+    : embeds.length > most ? `With a card for each rule, ${most - 1 - (draft.image && draft.image_on_top ? 1 : 0)} rules fit in one message. Choose another look or remove some.`
+      : draft.rules.some((rule) => !rule.title.trim() && !rule.text.trim()) ? 'A rule is still empty. Write it or remove it.'
+        : !draft.title.trim() ? 'Enter a title.' : '';
+  $('too-long').textContent = problem;
+  $('bot-name').textContent = bot.name;
+  drawStatus();
+}
+
+function drawBot() {
+  const initial = el('div', { id: 'avatar', className: 'avatar', text: [...bot.name][0] || 'D', 'aria-hidden': 'true' });
+  if (!bot.avatar) {
+    $('avatar').replaceWith(initial);
+    return;
+  }
+  $('avatar').replaceWith(el('img', {
+    id: 'avatar', className: 'avatar', alt: '', src: bot.avatar, on: { error: () => $('avatar').replaceWith(initial) },
+  }));
+}
+
+// ------------------------------------------------------------------ posting
+
+function drawChannels(selected) {
+  const channels = options.channels.filter((channel) => channel.text);
+  const uploads = [draft.image, draft.thumbnail].some(isUpload);
+  $('channel').replaceChildren(
+    el('option', { value: '', text: channels.length ? 'Choose a channel' : 'No text channels available' }),
+    ...channels.map((channel) => {
+      const missing = channel.missing.filter((name) => uploads || name !== options.only_for_pictures);
+      return el('option', {
+        value: channel.id, disabled: missing.length > 0,
+        text: `#${channel.name}${channel.category ? ` (${channel.category})` : ''}${missing.length ? ` – the bot needs ${missing.join(', ')}` : ''}`,
+      });
+    }),
+  );
+  $('channel').value = channels.some((channel) => channel.id === selected) ? selected : '';
+}
+
+function drawStatus() {
+  const place = stored()?.channel_name;
+  $('status').textContent = !draftId ? 'New, not saved yet' : isDirty() ? 'Unsaved changes'
+    : place ? `Posted in #${place}` : 'Saved, not posted';
+  const channel = $('channel').value;
+  const same = place && channel === stored().channel_id;
+  const blocked = channel && $('channel').selectedOptions[0].disabled;
+  $('post').textContent = !place ? 'Post' : same ? 'Save and update' : 'Move here';
+  $('save').hidden = Boolean(place);
+  $('delete').hidden = !draftId;
+  $('post-hint').textContent = blocked ? 'The bot is missing permissions in this channel. They are named above.'
+    : !channel ? 'Choose where the rules should appear.' : !draft.rules.length ? 'Add at least one rule to post them.'
+      : !place ? 'Posts the rules in this channel.'
+        : same ? 'Updates the message that is already there. Nobody is notified.' : 'Posts the rules here and removes the current message.';
+  setOff($('post'), !channel || blocked || !draft.rules.length || Boolean(problem));
+  setOff($('save'), Boolean(problem));
+}
+
+function send(channel, done) {
+  run(async () => {
+    const result = await doppler.call('POST', '/rules/save', { id: draftId, rules: draft, channel_id: channel });
+    draftId = result.id;
+    savedDraft = JSON.stringify(draft);
+    await load();
+    say(result.warning || done, result.warning ? 'warning' : 'success');
+  });
+}
+
+for (const key of ['title', 'intro', 'footer', 'colour']) {
+  $(key).addEventListener('input', () => { draft[key] = $(key).value; drawPreview(); });
+}
+$('image-place').addEventListener('change', () => { draft.image_on_top = $('image-place').value === 'top'; drawPreview(); });
+$('updated').addEventListener('change', () => { draft.show_updated = $('updated').checked; drawPreview(); });
+$('channel').addEventListener('change', drawStatus);
+$('add').addEventListener('click', () => { addRule({ title: '', text: '', emoji: '' }, true); $('rule-title').focus(); });
+$('browse').addEventListener('click', () => toggleLibrary($('library').hidden));
+$('restore').addEventListener('click', () => {
+  const { rule, index } = removed;
+  removed = null;
+  draft.rules.splice(index, 0, rule);
+  drawRules();
+  $(`rule-${draft.rules.indexOf(rule)}`).focus();
+});
+$('back').addEventListener('click', () => {
+  if (isDirty() && !confirm('Discard your unsaved changes?')) return;
+  say('');
+  showList();
+});
+$('save').addEventListener('click', () => send(null, 'Saved. Post the rules when they are ready.'));
+$('post').addEventListener('click', () => {
+  const place = stored()?.channel_name;
+  const moves = place && $('channel').value !== stored().channel_id;
+  if (moves && !confirm(`Move the rules to this channel? The message in #${place} is deleted.`)) return;
+  send($('channel').value, place && !moves ? 'The message is updated.' : 'The rules are posted.');
+});
+$('delete').addEventListener('click', () => {
+  if (!confirm(`Delete "${stored()?.title || draft.title}" here and in Discord? This cannot be undone.`)) return;
+  run(async () => {
+    const result = await doppler.call('POST', '/rules/delete', { id: draftId });
+    draft = draftId = null;
+    await load();
+    say(result.warning || 'The rules are deleted.', result.warning ? 'warning' : 'success');
+  });
+});
+$('refresh').addEventListener('click', () => {
+  if (isDirty() && !confirm('Discard your unsaved changes?')) return;
+  if (!draftId) draft = null;
+  say('');
+  run(load);
+});
+run(load);
+</script>
+</body>
+</html>
