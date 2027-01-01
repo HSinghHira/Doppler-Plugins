@@ -1,0 +1,1137 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "problems": [
+        "1 account with staff permissions cannot be stopped. Accounts shows which ones and why."
+      ],
+      "trap": {
+        "channel": "do-not-write-here",
+        "on": true,
+        "posted": true,
+        "action": "timed out",
+        "days": 7
+      },
+      "staff": {
+        "stops": true,
+        "minutes": 10,
+        "limits": [
+          {
+            "name": "channels deleted",
+            "limit": 4
+          },
+          {
+            "name": "roles deleted",
+            "limit": 4
+          },
+          {
+            "name": "members banned",
+            "limit": 10
+          },
+          {
+            "name": "members kicked",
+            "limit": 10
+          },
+          {
+            "name": "channels created",
+            "limit": 15
+          },
+          {
+            "name": "webhooks created",
+            "limit": 5
+          }
+        ]
+      },
+      "totals": {
+        "trap": 41,
+        "staff": 3,
+        "held": 2
+      }
+    },
+    "GET /incidents": {
+      "incidents": [
+        {
+          "id": 48,
+          "kind": "staff",
+          "user_name": "alex",
+          "is_bot": false,
+          "created_at": 1798617600,
+          "ends_at": 1801036800,
+          "problem": "",
+          "released_by": "",
+          "user_id": "1234567890123456748",
+          "state": "pause",
+          "can_release": true,
+          "what": "9 channels deleted, 2 roles deleted",
+          "items": [
+            "#general",
+            "#announcements",
+            "#events",
+            "#introductions",
+            "#screenshots",
+            "#off-topic",
+            "#music",
+            "#support",
+            "#ideas",
+            "@Events",
+            "@Helper"
+          ],
+          "text": "",
+          "deleted": 0
+        },
+        {
+          "id": 47,
+          "kind": "trap",
+          "user_name": "robin",
+          "is_bot": false,
+          "created_at": 1798592400,
+          "ends_at": 1799197200,
+          "problem": "",
+          "released_by": "",
+          "user_id": "1234567890123456747",
+          "state": "timeout",
+          "can_release": true,
+          "what": "",
+          "items": [],
+          "text": "Free Nitro for the first 100 people! Get yours here: https://example.com/gift",
+          "deleted": 14
+        },
+        {
+          "id": 46,
+          "kind": "trap",
+          "user_name": "AVeryLongMemberNameWithoutAnySpaces <img src=x onerror=alert(1)>",
+          "is_bot": false,
+          "created_at": 1798567200,
+          "ends_at": 0,
+          "problem": "The account could not be timed out. The bot needs Timeout Members, and its own role must be above theirs.",
+          "released_by": "",
+          "user_id": "1234567890123456746",
+          "state": "none",
+          "can_release": false,
+          "what": "",
+          "items": [],
+          "text": "I make $5,000 a week from home, ask me how",
+          "deleted": 3
+        },
+        {
+          "id": 45,
+          "kind": "staff",
+          "user_name": "raid-helper",
+          "is_bot": true,
+          "created_at": 1798542000,
+          "ends_at": 0,
+          "problem": "",
+          "released_by": "Sam",
+          "user_id": "1234567890123456745",
+          "state": "released",
+          "can_release": false,
+          "what": "10 members banned",
+          "items": [
+            "kim",
+            "noor",
+            "lee"
+          ],
+          "text": "",
+          "deleted": 0
+        },
+        {
+          "id": 44,
+          "kind": "trap",
+          "user_name": "olli",
+          "is_bot": false,
+          "created_at": 1798516800,
+          "ends_at": 0,
+          "problem": "",
+          "released_by": "",
+          "user_id": "1234567890123456744",
+          "state": "over",
+          "can_release": false,
+          "what": "",
+          "items": [],
+          "text": "Check out my new game!",
+          "deleted": 6
+        },
+        {
+          "id": 43,
+          "kind": "trap",
+          "user_name": "toni",
+          "is_bot": false,
+          "created_at": 1798491600,
+          "ends_at": 0,
+          "problem": "",
+          "released_by": "",
+          "user_id": "1234567890123456743",
+          "state": "softban",
+          "can_release": false,
+          "what": "",
+          "items": [],
+          "text": "18+ server, join now",
+          "deleted": 0
+        }
+      ],
+      "more": true
+    },
+    "GET /incidents?kind=all&before=43": {
+      "incidents": [
+        {
+          "id": 42,
+          "kind": "trap",
+          "user_name": "charlie",
+          "is_bot": false,
+          "created_at": 1798466400,
+          "ends_at": 0,
+          "problem": "",
+          "released_by": "",
+          "user_id": "1234567890123456742",
+          "state": "ban",
+          "can_release": true,
+          "what": "",
+          "items": [],
+          "text": "crypto signals group",
+          "deleted": 2
+        }
+      ],
+      "more": false
+    },
+    "GET /incidents?kind=trap&before=0": {
+      "incidents": [
+        {
+          "id": 47,
+          "kind": "trap",
+          "user_name": "robin",
+          "is_bot": false,
+          "created_at": 1798592400,
+          "ends_at": 1799197200,
+          "problem": "",
+          "released_by": "",
+          "user_id": "1234567890123456747",
+          "state": "timeout",
+          "can_release": true,
+          "what": "",
+          "items": [],
+          "text": "Free Nitro for the first 100 people! Get yours here: https://example.com/gift",
+          "deleted": 14
+        },
+        {
+          "id": 46,
+          "kind": "trap",
+          "user_name": "AVeryLongMemberNameWithoutAnySpaces <img src=x onerror=alert(1)>",
+          "is_bot": false,
+          "created_at": 1798567200,
+          "ends_at": 0,
+          "problem": "The account could not be timed out. The bot needs Timeout Members, and its own role must be above theirs.",
+          "released_by": "",
+          "user_id": "1234567890123456746",
+          "state": "none",
+          "can_release": false,
+          "what": "",
+          "items": [],
+          "text": "I make $5,000 a week from home, ask me how",
+          "deleted": 3
+        },
+        {
+          "id": 44,
+          "kind": "trap",
+          "user_name": "olli",
+          "is_bot": false,
+          "created_at": 1798516800,
+          "ends_at": 0,
+          "problem": "",
+          "released_by": "",
+          "user_id": "1234567890123456744",
+          "state": "over",
+          "can_release": false,
+          "what": "",
+          "items": [],
+          "text": "Check out my new game!",
+          "deleted": 6
+        },
+        {
+          "id": 43,
+          "kind": "trap",
+          "user_name": "toni",
+          "is_bot": false,
+          "created_at": 1798491600,
+          "ends_at": 0,
+          "problem": "",
+          "released_by": "",
+          "user_id": "1234567890123456743",
+          "state": "softban",
+          "can_release": false,
+          "what": "",
+          "items": [],
+          "text": "18+ server, join now",
+          "deleted": 0
+        }
+      ],
+      "more": false
+    },
+    "GET /incidents?kind=staff&before=0": {
+      "incidents": [
+        {
+          "id": 48,
+          "kind": "staff",
+          "user_name": "alex",
+          "is_bot": false,
+          "created_at": 1798617600,
+          "ends_at": 1801036800,
+          "problem": "",
+          "released_by": "",
+          "user_id": "1234567890123456748",
+          "state": "pause",
+          "can_release": true,
+          "what": "9 channels deleted, 2 roles deleted",
+          "items": [
+            "#general",
+            "#announcements",
+            "#events",
+            "#introductions",
+            "#screenshots",
+            "#off-topic",
+            "#music",
+            "#support",
+            "#ideas",
+            "@Events",
+            "@Helper"
+          ],
+          "text": "",
+          "deleted": 0
+        },
+        {
+          "id": 45,
+          "kind": "staff",
+          "user_name": "raid-helper",
+          "is_bot": true,
+          "created_at": 1798542000,
+          "ends_at": 0,
+          "problem": "",
+          "released_by": "Sam",
+          "user_id": "1234567890123456745",
+          "state": "released",
+          "can_release": false,
+          "what": "10 members banned",
+          "items": [
+            "kim",
+            "noor",
+            "lee"
+          ],
+          "text": "",
+          "deleted": 0
+        }
+      ],
+      "more": false
+    },
+    "POST /incidents/release": {
+      "name": "robin",
+      "notes": []
+    },
+    "GET /accounts": {
+      "connected": true,
+      "accounts": [
+        {
+          "id": "1234567890123456701",
+          "name": "Olive",
+          "user_name": "olive",
+          "bot": false,
+          "owner": true,
+          "powers": [
+            "Administrator"
+          ],
+          "trusted": false,
+          "blocked": "Nobody can stop the owner of a server.",
+          "here": true
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "Alex",
+          "user_name": "alex",
+          "bot": false,
+          "owner": false,
+          "powers": [
+            "Manage Channels",
+            "Kick Members",
+            "Ban Members"
+          ],
+          "trusted": false,
+          "blocked": "",
+          "here": true
+        },
+        {
+          "id": "1234567890123456703",
+          "name": "AVeryLongMemberNameWithoutAnySpaces <img src=x onerror=alert(1)>",
+          "user_name": "averylongmembernamewithoutanyspaces <img src=x onerror=alert(1)>",
+          "bot": false,
+          "owner": false,
+          "powers": [
+            "Administrator"
+          ],
+          "trusted": false,
+          "blocked": "@Co-owner is not below the bot's own role.",
+          "here": true
+        },
+        {
+          "id": "1234567890123456704",
+          "name": "Raid Helper",
+          "user_name": "raid helper",
+          "bot": true,
+          "owner": false,
+          "powers": [
+            "Manage Roles",
+            "Ban Members"
+          ],
+          "trusted": true,
+          "blocked": "",
+          "here": true
+        },
+        {
+          "id": "1234567890123456789",
+          "name": "",
+          "user_name": "",
+          "bot": false,
+          "owner": false,
+          "powers": [],
+          "trusted": true,
+          "blocked": "",
+          "here": false
+        }
+      ]
+    },
+    "POST /accounts/trust": {
+      "connected": true,
+      "accounts": [
+        {
+          "id": "1234567890123456701",
+          "name": "Olive",
+          "user_name": "olive",
+          "bot": false,
+          "owner": true,
+          "powers": [
+            "Administrator"
+          ],
+          "trusted": false,
+          "blocked": "Nobody can stop the owner of a server.",
+          "here": true
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "Alex",
+          "user_name": "alex",
+          "bot": false,
+          "owner": false,
+          "powers": [
+            "Manage Channels",
+            "Kick Members",
+            "Ban Members"
+          ],
+          "trusted": false,
+          "blocked": "",
+          "here": true
+        },
+        {
+          "id": "1234567890123456703",
+          "name": "AVeryLongMemberNameWithoutAnySpaces <img src=x onerror=alert(1)>",
+          "user_name": "averylongmembernamewithoutanyspaces <img src=x onerror=alert(1)>",
+          "bot": false,
+          "owner": false,
+          "powers": [
+            "Administrator"
+          ],
+          "trusted": false,
+          "blocked": "@Co-owner is not below the bot's own role.",
+          "here": true
+        },
+        {
+          "id": "1234567890123456704",
+          "name": "Raid Helper",
+          "user_name": "raid helper",
+          "bot": true,
+          "owner": false,
+          "powers": [
+            "Manage Roles",
+            "Ban Members"
+          ],
+          "trusted": true,
+          "blocked": "",
+          "here": true
+        },
+        {
+          "id": "1234567890123456789",
+          "name": "",
+          "user_name": "",
+          "bot": false,
+          "owner": false,
+          "powers": [],
+          "trusted": true,
+          "blocked": "",
+          "here": false
+        }
+      ]
+    },
+    "POST /notice": {
+      "channel": "do-not-write-here"
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "log_channel_id",
+          "type": "channel",
+          "label": "Channel for alerts",
+          "description": "A private channel for staff.",
+          "value": "7101",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "7101",
+              "label": "#guard-alerts",
+              "group": "Staff"
+            },
+            {
+              "value": "7103",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            },
+            {
+              "value": "7104",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "7102",
+              "label": "#do-not-write-here",
+              "group": "Community"
+            }
+          ]
+        },
+        {
+          "key": "alert_role_id",
+          "type": "role",
+          "label": "Role to notify",
+          "description": "Notified when a staff account is stopped, but not for every account in the trap.",
+          "value": "7201",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "7201",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "7202",
+              "label": "@Moderator",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "tell_owner",
+          "type": "bool",
+          "label": "Also send the owner of the server a direct message",
+          "description": "When a staff account is stopped. It arrives even if the channel for alerts was deleted.",
+          "value": true
+        },
+        {
+          "key": "trap_channel_id",
+          "type": "channel",
+          "label": "Trap channel",
+          "description": "Whoever writes here is dealt with right away, so choose a channel that is used for nothing else. The bot posts a warning in it.",
+          "value": "7102",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "7101",
+              "label": "#guard-alerts",
+              "group": "Staff"
+            },
+            {
+              "value": "7103",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            },
+            {
+              "value": "7104",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "7102",
+              "label": "#do-not-write-here",
+              "group": "Community"
+            }
+          ]
+        },
+        {
+          "key": "trap_action",
+          "type": "select",
+          "label": "What happens to a caught account",
+          "description": "Accounts with staff roles lose those roles and are timed out instead, until somebody gives them back.",
+          "value": "timeout",
+          "choices": [
+            {
+              "value": "timeout",
+              "label": "Timed out"
+            },
+            {
+              "value": "softban",
+              "label": "Removed, but can come back with a new invite"
+            },
+            {
+              "value": "ban",
+              "label": "Banned"
+            }
+          ]
+        },
+        {
+          "key": "trap_days",
+          "type": "int",
+          "label": "Days of the timeout",
+          "description": "Staff can end it earlier.",
+          "value": 7,
+          "min": 1,
+          "max": 27
+        },
+        {
+          "key": "cleanup_minutes",
+          "type": "int",
+          "label": "Delete their messages of the last minutes",
+          "description": "In all channels. 0 deletes only the one in the trap channel.",
+          "value": 60,
+          "min": 0,
+          "max": 1440
+        },
+        {
+          "key": "trap_message",
+          "type": "text",
+          "label": "Direct message to a caught account",
+          "description": "{server} is filled in. Leave it empty to send nothing.",
+          "value": "Your account wrote in a channel of **{server}** that only hacked accounts write in. If this was not you, change your Discord password and turn on two-factor authentication. Then ask the staff to let you back in."
+        },
+        {
+          "key": "staff_action",
+          "type": "select",
+          "label": "What happens to a staff account at its limit",
+          "description": "Staff roles are given back with one button.",
+          "value": "pause",
+          "choices": [
+            {
+              "value": "pause",
+              "label": "Take its staff roles away and time it out"
+            },
+            {
+              "value": "alert",
+              "label": "Only send an alert"
+            }
+          ]
+        },
+        {
+          "key": "window_minutes",
+          "type": "int",
+          "label": "Count the last minutes",
+          "description": "The limits below are for this time.",
+          "value": 10,
+          "min": 1,
+          "max": 60
+        },
+        {
+          "key": "max_channels_deleted",
+          "type": "int",
+          "label": "Deleted channels",
+          "description": "Stop the account at this many. 0 sets no limit.",
+          "value": 4,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "max_roles_deleted",
+          "type": "int",
+          "label": "Deleted roles",
+          "description": "Stop the account at this many. 0 sets no limit.",
+          "value": 4,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "max_bans",
+          "type": "int",
+          "label": "Banned members",
+          "description": "Stop the account at this many. 0 sets no limit.",
+          "value": 10,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "max_kicks",
+          "type": "int",
+          "label": "Kicked members",
+          "description": "Stop the account at this many. 0 sets no limit.",
+          "value": 10,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "max_channels_created",
+          "type": "int",
+          "label": "New channels",
+          "description": "Stop the account at this many. 0 sets no limit.",
+          "value": 15,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "max_webhooks_created",
+          "type": "int",
+          "label": "New webhooks",
+          "description": "Stop the account at this many. 0 sets no limit.",
+          "value": 5,
+          "min": 0,
+          "max": 100
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "log_channel_id",
+          "type": "channel",
+          "label": "Channel for alerts",
+          "description": "A private channel for staff.",
+          "value": "7101",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "7101",
+              "label": "#guard-alerts",
+              "group": "Staff"
+            },
+            {
+              "value": "7103",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            },
+            {
+              "value": "7104",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "7102",
+              "label": "#do-not-write-here",
+              "group": "Community"
+            }
+          ]
+        },
+        {
+          "key": "alert_role_id",
+          "type": "role",
+          "label": "Role to notify",
+          "description": "Notified when a staff account is stopped, but not for every account in the trap.",
+          "value": "7201",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "7201",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "7202",
+              "label": "@Moderator",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "tell_owner",
+          "type": "bool",
+          "label": "Also send the owner of the server a direct message",
+          "description": "When a staff account is stopped. It arrives even if the channel for alerts was deleted.",
+          "value": true
+        },
+        {
+          "key": "trap_channel_id",
+          "type": "channel",
+          "label": "Trap channel",
+          "description": "Whoever writes here is dealt with right away, so choose a channel that is used for nothing else. The bot posts a warning in it.",
+          "value": "7102",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "7101",
+              "label": "#guard-alerts",
+              "group": "Staff"
+            },
+            {
+              "value": "7103",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            },
+            {
+              "value": "7104",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "7102",
+              "label": "#do-not-write-here",
+              "group": "Community"
+            }
+          ]
+        },
+        {
+          "key": "trap_action",
+          "type": "select",
+          "label": "What happens to a caught account",
+          "description": "Accounts with staff roles lose those roles and are timed out instead, until somebody gives them back.",
+          "value": "timeout",
+          "choices": [
+            {
+              "value": "timeout",
+              "label": "Timed out"
+            },
+            {
+              "value": "softban",
+              "label": "Removed, but can come back with a new invite"
+            },
+            {
+              "value": "ban",
+              "label": "Banned"
+            }
+          ]
+        },
+        {
+          "key": "trap_days",
+          "type": "int",
+          "label": "Days of the timeout",
+          "description": "Staff can end it earlier.",
+          "value": 7,
+          "min": 1,
+          "max": 27
+        },
+        {
+          "key": "cleanup_minutes",
+          "type": "int",
+          "label": "Delete their messages of the last minutes",
+          "description": "In all channels. 0 deletes only the one in the trap channel.",
+          "value": 60,
+          "min": 0,
+          "max": 1440
+        },
+        {
+          "key": "trap_message",
+          "type": "text",
+          "label": "Direct message to a caught account",
+          "description": "{server} is filled in. Leave it empty to send nothing.",
+          "value": "Your account wrote in a channel of **{server}** that only hacked accounts write in. If this was not you, change your Discord password and turn on two-factor authentication. Then ask the staff to let you back in."
+        },
+        {
+          "key": "staff_action",
+          "type": "select",
+          "label": "What happens to a staff account at its limit",
+          "description": "Staff roles are given back with one button.",
+          "value": "pause",
+          "choices": [
+            {
+              "value": "pause",
+              "label": "Take its staff roles away and time it out"
+            },
+            {
+              "value": "alert",
+              "label": "Only send an alert"
+            }
+          ]
+        },
+        {
+          "key": "window_minutes",
+          "type": "int",
+          "label": "Count the last minutes",
+          "description": "The limits below are for this time.",
+          "value": 10,
+          "min": 1,
+          "max": 60
+        },
+        {
+          "key": "max_channels_deleted",
+          "type": "int",
+          "label": "Deleted channels",
+          "description": "Stop the account at this many. 0 sets no limit.",
+          "value": 4,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "max_roles_deleted",
+          "type": "int",
+          "label": "Deleted roles",
+          "description": "Stop the account at this many. 0 sets no limit.",
+          "value": 4,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "max_bans",
+          "type": "int",
+          "label": "Banned members",
+          "description": "Stop the account at this many. 0 sets no limit.",
+          "value": 10,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "max_kicks",
+          "type": "int",
+          "label": "Kicked members",
+          "description": "Stop the account at this many. 0 sets no limit.",
+          "value": 10,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "max_channels_created",
+          "type": "int",
+          "label": "New channels",
+          "description": "Stop the account at this many. 0 sets no limit.",
+          "value": 15,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "max_webhooks_created",
+          "type": "int",
+          "label": "New webhooks",
+          "description": "Stop the account at this many. 0 sets no limit.",
+          "value": 5,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "problem": ""
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "#guard-alerts",
+          "#do-not-write-here"
+        ],
+        "settings": [
+          "Channel for alerts",
+          "Role to notify",
+          "Trap channel"
+        ]
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "log",
+          "label": "Channel for alerts",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #guard-alerts"
+            },
+            {
+              "value": "7104",
+              "label": "#general",
+              "group": "Community"
+            }
+          ]
+        },
+        {
+          "key": "staff",
+          "label": "Role to notify",
+          "value": "7201",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Staff"
+            },
+            {
+              "value": "7201",
+              "label": "@Staff",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "trap",
+          "label": "Trap channel",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #do-not-write-here"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "7104",
+              "label": "#general",
+              "group": "Community"
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "value": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "7001",
+              "label": "Community"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        "Create #guard-alerts. Only @Staff and administrators can see it.",
+        "Use @Staff as it is.",
+        "Create #do-not-write-here. Members can read it and write there.",
+        "Fill in these settings: Channel for alerts, Role to notify, Trap channel.",
+        "Post a short explanation in each new channel for members.",
+        "Post a warning in #do-not-write-here. From then on, whoever writes there is timed out for 7 days."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "warning",
+          "text": "1 account with staff permissions cannot be stopped. Accounts shows which ones and why."
+        },
+        {
+          "level": "good",
+          "text": "#guard-alerts is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "The message is posted in #do-not-write-here."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "problems": [
+        "No channel for alerts is chosen, so nobody on your team hears about what happens."
+      ],
+      "trap": {
+        "channel": "",
+        "on": false,
+        "posted": false,
+        "action": "timed out",
+        "days": 7
+      },
+      "staff": {
+        "stops": true,
+        "minutes": 10,
+        "limits": [
+          {
+            "name": "channels deleted",
+            "limit": 4
+          },
+          {
+            "name": "roles deleted",
+            "limit": 4
+          },
+          {
+            "name": "members banned",
+            "limit": 10
+          },
+          {
+            "name": "members kicked",
+            "limit": 10
+          },
+          {
+            "name": "channels created",
+            "limit": 15
+          },
+          {
+            "name": "webhooks created",
+            "limit": 5
+          }
+        ]
+      },
+      "totals": {
+        "trap": 0,
+        "staff": 0,
+        "held": 0
+      }
+    },
+    "GET /incidents": {
+      "incidents": [],
+      "more": false
+    },
+    "GET /accounts": {
+      "connected": true,
+      "accounts": []
+    },
+    "GET /incidents?kind=all&before=43": {
+      "incidents": [],
+      "more": false
+    },
+    "GET /incidents?kind=trap&before=0": {
+      "incidents": [],
+      "more": false
+    },
+    "GET /incidents?kind=staff&before=0": {
+      "incidents": [],
+      "more": false
+    }
+  }
+}
