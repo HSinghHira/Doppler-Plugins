@@ -44,6 +44,7 @@ PAGES = {
     "scheduled": ("text=Weekly game night",),
     "birthdays": (),
     "starboard": (),
+    "embedbuilder": (".row:has-text('Server guide')",),
     "sticky": ("text=#introductions",),
     "githubissues": (),
     "suggestions": (),

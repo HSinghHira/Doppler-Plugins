@@ -73,6 +73,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/scheduled.png"><img src="docs/screenshots/scheduled.png" width="440" alt="Scheduled Messages preview"></a></td>
 </tr>
 <tr>
+<td><h3>🧱 Advanced Embed Builder</h3><hr>Design messages with embeds, cards, pictures, buttons and menus next to a live preview. Post them anywhere and change them later. Buttons answer privately, open other messages and give roles.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-advanced-embed-builder"><b>Set up Advanced Embed Builder →</b></a></td>
+<td><a href="docs/screenshots/embedbuilder.png"><img src="docs/screenshots/embedbuilder.png" width="440" alt="Advanced Embed Builder preview"></a></td>
+</tr>
+<tr>
 <td><h3>🔔 Reminders</h3><hr>Members ask the bot to remind them of something, in their own words: "20m", "tomorrow 9:00" or "friday 18:00". Once or repeating, in a direct message or in a channel, with buttons to put it off.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-reminders"><b>Set up Reminders →</b></a></td>
 <td><a href="docs/screenshots/reminders.png"><img src="docs/screenshots/reminders.png" width="440" alt="Reminders preview"></a></td>
 </tr>
@@ -203,7 +207,7 @@ Auto Role and Server Log have no page. Run `/autorole setup` or `/serverlog setu
 | Free Games Alert | #free-games and a role to notify | Today's free games |
 | Temp Voice Channels | A category, the voice channel to join and #voice-controls | A message with the control buttons |
 
-Verifier and Server Stats have a one-click setup of their own, described below. Fancy Channels creates channels anyway. Scheduled Messages and Sticky Message need your own text first. Server Backup needs no channels or roles.
+Verifier and Server Stats have a one-click setup of their own, described below. Fancy Channels creates channels anyway. Scheduled Messages, Sticky Message and Advanced Embed Builder need your own text first. Server Backup needs no channels or roles.
 
 ## Set up Tickets
 
@@ -911,6 +915,48 @@ All commands need Manage Server.
 - There can be 100 messages.
 
 Scheduled Messages stores the messages you plan and where it posted each of them last. It stores nothing about members.
+
+## Set up Advanced Embed Builder
+
+1. On the **Advanced Embeds** page, press **+ New message** and start with an empty one or an example.
+2. Write the message. The preview next to it changes as you type, and pressing its buttons shows what they would do.
+3. Choose a channel and press **Save and post**. The bot needs View Channel, Send Messages and Embed Links there, and Attach Files for uploaded pictures.
+
+To change a message that is posted already, edit it and press **Save and update copies**. All its copies change where they are, and nobody is notified.
+
+| Layout | What it holds |
+|---|---|
+| Embeds | A text, up to 10 embeds, and up to 5 rows of buttons or menus below |
+| Cards | Discord's newer layout: texts, pictures, lines, buttons and menus in any order, also inside a coloured card. Up to 40 parts and 4,000 characters. |
+
+You can switch between the two, and the page converts the message. A copy that was posted as cards cannot become an embed again, because Discord does not allow it. Delete that copy and post it anew.
+
+**Buttons and menus** can open a website, answer privately, open another saved message, and give or take roles, also only for members with a certain role. When a button in a private message opens another one, it replaces it, so you can build a guide with several pages. The page shows how often each was pressed.
+
+- **Roles:** give the bot Manage Roles, and move its own role above those it gives. Roles with staff permissions are never given. With [Verifier](#set-up-verifier) installed, choose in **Settings** who can get roles. Until then, buttons give none.
+- **Placeholders:** `{server}`, `{members}`, `{count:ROLE_ID}`, `{boosts}`, `{channels}`, `{roles}`, `{now}`, `{today}` and `{updated}`. In private answers also `{user}` and `{user_name}`. The `{…}` and **@** buttons insert them.
+- **Live messages** keep their numbers up to date, every 15 minutes at first.
+- **Another name and picture:** the bot then posts through a webhook that it creates in the channel, which needs Manage Webhooks.
+- **Mentions** notify nobody until you tick who they may notify. They never do inside embeds.
+- **Pictures** can be uploaded, up to 2 MB each. The plugin also keeps pictures from Discord messages, because their addresses stop working after a day.
+- **Import** takes a link to a message on your server, or the JSON of Discohook and other embed builders. If the bot posted the message itself and it has no buttons of another plugin, you can then change the original.
+- **Undo** and the last 25 versions of each message bring back what you changed.
+- You can save 200 messages, and post each in up to 25 places: text and voice channels, threads and forums.
+
+| Command | What it does |
+|---|---|
+| `/embed-builder create` | Opens a form for a simple embed, and posts it in this channel |
+| `/embed-builder post` | Posts a saved message |
+| `/embed-builder update` | Brings all posted copies up to date |
+| `/embed-builder show` | Shows a saved message only to you, with working buttons |
+| `/embed-builder import` | Saves a copy of a message from its link |
+| `/embed-builder list` | Shows all saved messages |
+
+All commands need Manage Server.
+
+It works next to the official Embed Sender, which has `/embed`. To post at a certain time, use [Scheduled Messages](#set-up-scheduled-messages). To keep a message at the bottom of a channel, use [Sticky Message](#set-up-sticky-message). Both write their own messages, and do not use those saved here.
+
+Advanced Embed Builder stores your messages, their earlier versions and uploaded pictures, where each was posted, and how often a button was pressed. It does not store who pressed it.
 
 ## Set up Reminders
 

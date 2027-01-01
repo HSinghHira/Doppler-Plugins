@@ -2,6 +2,20 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Advanced Embed Builder
+
+### 1.0.0
+
+- Write messages on the dashboard next to a live preview: texts with up to 10 embeds, or Discord's newer cards with texts, pictures, lines and buttons in any order. One can be converted into the other.
+- Buttons and menus that open a website, answer privately, open another saved message, or give and take roles. With the number of presses.
+- Post a message in several channels, threads and forums, and change all copies at once later.
+- Post under another name and picture.
+- Placeholders, and live messages that keep their numbers up to date.
+- Upload pictures. Those from Discord messages are kept, because their addresses stop working after a day.
+- Import messages from a link or from the JSON of Discohook and other builders, and take over what the bot posted before. Export as well.
+- Undo and redo, 25 earlier versions of each message, and seven examples to start from.
+- `/embed-builder create`, `post`, `update`, `show`, `import` and `list`.
+
 ## StatsBot
 
 ### 1.0.0
@@ -34,6 +48,10 @@ Versions belong to each plugin, not to the repository.
 - `/guard status` and `/guard release`.
 
 ## Server Backup
+
+### 1.0.2
+
+- Names StatsBot and Advanced Embed Builder among the plugins to check after a restore.
 
 ### 1.0.1
 
@@ -208,6 +226,10 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 - Dashboard page with the reports, forms, panel, connection and settings.
 
 ## Custom Commands
+
+### 1.1.5
+
+- `/embed-builder` is no longer available as a name of your own, because Advanced Embed Builder uses it.
 
 ### 1.1.4
 
