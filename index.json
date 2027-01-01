@@ -147,6 +147,18 @@
       "services": []
     },
     {
+      "id": "tempvoice",
+      "name": "Temp Voice Channels",
+      "version": "1.0.0",
+      "api_version": "2.1",
+      "description": "Members join a channel and get a voice channel of their own, which they control with buttons. It disappears when everybody has left.",
+      "author": "Hira",
+      "icon": "🎙️",
+      "requirements": [],
+      "path": "tempvoice",
+      "services": []
+    },
+    {
       "id": "tickets",
       "name": "Tickets",
       "version": "1.2.0",
