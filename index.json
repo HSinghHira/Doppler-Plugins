@@ -65,7 +65,7 @@
     {
       "id": "customcommands",
       "name": "Custom Commands",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "api_version": "2.1",
       "description": "Make slash commands of your own, and use ready-made ones such as /clear, which empties a channel.",
       "author": "Hira",
@@ -84,6 +84,18 @@
       "icon": "🪙",
       "requirements": [],
       "path": "economy",
+      "services": []
+    },
+    {
+      "id": "events",
+      "name": "Events",
+      "version": "1.0.0",
+      "api_version": "2.1",
+      "description": "Members sign up for events with a button. With limited places, a waiting list, reminders and events that repeat.",
+      "author": "Hira",
+      "icon": "📅",
+      "requirements": [],
+      "path": "events",
       "services": []
     },
     {

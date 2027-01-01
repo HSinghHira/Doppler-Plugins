@@ -1,0 +1,900 @@
+<!-- Runs in a sandboxed frame. It reaches the plugin only through window.doppler. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Events</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 12px; background: #1e1f22; color: #dbdee1; font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+p { margin: 0; }
+.bar, .head, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar, .head { justify-content: space-between; }
+.bar { margin-bottom: 12px; }
+.tabs { display: flex; gap: 4px; padding: 4px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; }
+.card { background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+.head { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid #3f4147; }
+h2, label { margin: 0; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.hint { color: #a3a8b0; font-size: 12px; }
+input, select, textarea { width: 100%; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+textarea { min-height: 90px; resize: vertical; }
+input[type=color] { width: 56px; height: 36px; padding: 3px; }
+input[type=datetime-local] { color-scheme: dark; }
+button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #35373c; }
+button.primary, .tabs [aria-selected=true] { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+button.primary:hover:not(:disabled) { background: #4338ca; }
+button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+button.danger:hover:not(:disabled) { background: #991b1b; }
+.tabs button { border-color: transparent; background: transparent; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.notice { padding: 10px 12px; margin-top: 8px; border-left: 3px solid; background: #1e1f22; border-radius: 4px; overflow-wrap: anywhere; }
+.notice.error { border-color: #f87171; }
+.notice.warning { border-color: #fbbf24; }
+.notice.good { border-color: #4ade80; }
+.actions .grow { flex: 1 1 180px; min-width: 0; }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.field { margin-bottom: 12px; }
+.message { display: flex; gap: 12px; padding: 12px; background: #313338; border-radius: 6px; }
+.avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #4f46e5; color: #fff; display: grid; place-items: center; font-weight: 700; object-fit: cover; }
+.message > div:last-child { min-width: 0; flex: 1; }
+.app { padding: 1px 5px; margin-left: 4px; border-radius: 3px; background: #4f46e5; color: #fff; font-size: 10px; font-weight: 700; }
+.embed { padding: 10px 14px; margin-top: 4px; background: #2b2d31; border-left: 4px solid; border-radius: 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.embed strong { display: block; color: #fff; }
+.embed > strong { font-size: 15px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.buttons span { max-width: 100%; padding: 6px 14px; background: #248046; color: #fff; border-radius: 4px; font-weight: 600; overflow-wrap: anywhere; }
+.setting + .setting { margin-top: 16px; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; cursor: pointer; }
+input[type=number] { max-width: 160px; }
+.pair input[type=number] { max-width: none; }
+.setting label { display: block; margin-bottom: 4px; }
+.setting label.check { display: flex; }
+#settings-actions { margin-top: 16px; }
+#settings-offline { margin-bottom: 16px; }
+#message { position: sticky; bottom: 8px; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; font-weight: 600; text-align: center; }
+#message.error { border-color: #f87171; color: #fca5a5; }
+#message.success { border-color: #4ade80; color: #86efac; }
+#message.warning { border-color: #fbbf24; color: #fcd34d; }
+.row { display: flex; justify-content: space-between; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; margin-bottom: 8px; text-align: left; font-weight: 400; }
+.row .what { min-width: 0; overflow-wrap: anywhere; }
+.row b { color: #fff; }
+.row small { display: block; color: #a3a8b0; font-size: 12px; }
+.row small.next { color: #dbdee1; }
+.row small.trouble { color: #fde68a; }
+.badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #3f4147; color: #dbdee1; }
+.badge.good { background: #14532d; color: #bbf7d0; }
+.badge.bad { background: #713f12; color: #fef08a; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.sticky { position: sticky; top: 12px; }
+.content { white-space: pre-wrap; overflow-wrap: anywhere; }
+.mention { padding: 0 2px; border-radius: 3px; background: #3c4270; color: #c9cdfb; }
+.embed .picture { display: grid; place-items: center; height: 110px; margin-top: 8px; background: #1e1f22; border-radius: 4px; color: #a3a8b0; font-size: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips:not(:empty) + select { margin-top: 6px; }
+.chips button { max-width: 100%; padding: 3px 8px; font-size: 12px; font-weight: 400; overflow-wrap: anywhere; }
+.person { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid #3f4147; }
+.person:last-child { border-bottom: 0; }
+.person .what { min-width: 0; overflow-wrap: anywhere; }
+.person b { color: #fff; }
+.person small { display: block; font-size: 12px; }
+.person small.trouble { color: #fde68a; }
+.person button { flex: none; }
+h2 .hint { text-transform: none; }
+.buttons .plain { background: #4e5058; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 10px; }
+.length { display: flex; gap: 6px; }
+.length input { flex: 1 1 40px; min-width: 0; }
+.length select { flex: 2 1 84px; min-width: 0; padding-right: 2px; }
+.field > .check { margin-top: 8px; }
+label.check { color: #dbdee1; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+@media (max-width: 700px) {
+  .editor { grid-template-columns: minmax(0, 1fr); }
+  .sticky { position: static; }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="tabs" role="tablist" aria-label="Events sections">
+    <button type="button" role="tab" id="tab-events" aria-controls="view-events" aria-selected="true">Events</button>
+    <button type="button" role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1">Settings</button>
+  </div>
+  <button type="button" id="refresh">Refresh</button>
+</div>
+
+<div id="view-events" role="tabpanel" aria-labelledby="tab-events">
+  <p id="events-state" class="card">Loading…</p>
+  <p id="offline" class="notice warning" style="margin: 0 0 12px" hidden>The bot is not connected to Discord yet, so nothing can be added or changed. Use Refresh in a moment.</p>
+  <p id="hold-up" class="notice error" style="margin: 0 0 12px" hidden></p>
+  <p id="zone-problem" class="notice warning" style="margin: 0 0 12px" hidden></p>
+  <div id="overview" hidden>
+    <div class="card">
+      <div class="head"><h2>Coming up <span id="count" class="hint"></span></h2><button type="button" id="new" class="primary">+ New event</button></div>
+      <div id="coming"></div>
+    </div>
+    <div class="card" id="over-card">
+      <div class="head"><h2>Over</h2></div>
+      <div id="over"></div>
+    </div>
+  </div>
+
+  <div id="editor" hidden>
+    <div class="bar"><button type="button" id="back">← All events</button><span id="status" class="hint" role="status"></span></div>
+    <p id="problem" class="notice warning" style="margin: 0 0 12px" hidden></p>
+    <div class="editor">
+      <div>
+        <div id="form">
+          <div class="card">
+            <div class="head"><h2>Event</h2></div>
+            <div class="field"><label for="title">Title</label><input id="title" autocomplete="off"></div>
+            <div class="field"><label for="text">Description (optional)</label><textarea id="text" aria-describedby="text-hint"></textarea>
+              <p id="text-hint" class="hint"></p></div>
+            <div class="field"><label for="image">Picture (optional)</label><input id="image" autocomplete="off" placeholder="https://…" aria-describedby="image-hint">
+              <p id="image-hint" class="hint">The address of a picture on the internet.</p></div>
+            <label for="colour">Colour</label><br><input type="color" id="colour">
+          </div>
+          <div class="card">
+            <div class="head"><h2>When</h2></div>
+            <div class="field"><label for="starts">Starts</label><input type="datetime-local" id="starts" aria-describedby="starts-hint">
+              <p id="starts-hint" class="hint" style="margin-top: 4px"></p></div>
+            <div class="pair">
+              <div><label for="length">Lasts</label><div class="length"><input type="number" id="length" min="1" step="1">
+                <select id="unit" aria-label="Unit of the length"><option value="1">minutes</option><option value="60">hours</option><option value="1440">days</option></select></div></div>
+              <div><label for="repeat">Repeats</label><select id="repeat" aria-describedby="repeat-hint"></select></div>
+            </div>
+            <p id="repeat-hint" class="hint" style="margin-top: 8px"></p>
+          </div>
+          <div class="card">
+            <div class="head"><h2>Where</h2></div>
+            <div class="field"><label for="voice_id">Takes place in</label><select id="voice_id"></select></div>
+            <div class="field"><label for="place">Or somewhere else (optional)</label><input id="place" autocomplete="off" placeholder="A game server, an address, a link…"></div>
+            <div class="pair">
+              <div><label for="channel">Posted in</label><select id="channel"></select></div>
+              <div id="mention-field"><label for="mention">Notify</label><select id="mention"></select></div>
+            </div>
+            <p id="mention-hint" class="notice warning" hidden></p>
+          </div>
+          <div class="card">
+            <div class="head"><h2>Sign-ups</h2></div>
+            <div class="pair">
+              <div><label for="places">Places</label><input type="number" id="places" min="0" step="1" aria-describedby="places-hint"><p class="hint" id="places-hint">0 means as many as like.</p></div>
+              <div><label for="closes">Sign-ups close</label><select id="closes"></select></div>
+            </div>
+            <div class="field" id="waitlist-field"><label class="check"><input type="checkbox" id="waitlist"> Waiting list when all places are taken</label></div>
+            <div style="margin-top: 12px"><label for="roles">Only for members with one of these roles</label><div class="chips" id="roles-list"></div><select id="roles"></select></div>
+          </div>
+          <div class="card">
+            <div class="head"><h2>Reminders</h2></div>
+            <label for="reminders">Remind everybody who signed up</label><div class="chips" id="reminders-list"></div><select id="reminders"></select>
+            <p class="hint" id="reminders-hint" style="margin-top: 8px"></p>
+          </div>
+        </div>
+        <div class="card" id="people-card">
+          <div class="head"><h2>Signed up <span id="people-count" class="hint"></span></h2>
+            <div class="actions"><button type="button" id="newer" aria-label="Previous members">←</button><button type="button" id="older" aria-label="Next members">→</button></div></div>
+          <div id="people"></div>
+        </div>
+      </div>
+      <div class="sticky">
+        <div class="card">
+          <div class="head"><h2>Preview</h2></div>
+          <div class="message">
+            <div id="avatar" class="avatar" aria-hidden="true">D</div>
+            <div>
+              <b id="bot-name">Doppler</b><span class="app">APP</span>
+              <div class="content" id="preview"></div>
+              <div class="embed" id="embed"></div>
+              <div class="buttons" id="buttons"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="actions">
+            <button type="button" id="save" class="primary"></button>
+            <button type="button" id="again">Post the message again</button>
+            <button type="button" id="copy">Duplicate</button>
+            <button type="button" id="skip">Skip this one</button>
+            <button type="button" id="cancel" class="danger">Cancel event</button>
+            <button type="button" id="delete" class="danger">Delete</button>
+          </div>
+          <p id="save-hint" class="hint" style="margin-top: 8px"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+  <p id="settings-state" class="card">Loading…</p>
+  <div class="card" id="settings-form" hidden>
+    <p id="settings-offline" class="hint" hidden>The bot is not connected to Discord, so channels and roles cannot be changed right now.</p>
+    <div id="settings-fields"></div>
+    <div class="actions" id="settings-actions">
+      <button type="button" id="settings-save" class="primary" data-off="1">Save settings</button>
+      <span id="settings-status" class="hint" role="status"></span>
+    </div>
+  </div>
+</div>
+
+<p id="message" role="status" aria-live="polite" hidden></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const TEXTS = ['title', 'text', 'image', 'colour', 'voice_id', 'place', 'channel_id', 'mention'];
+const CHOICES = ['closes', 'repeat'];       // numbers that are chosen from a list
+const NO_OPTIONS = { channels: [], voice: [], roles: [], everyone: false };
+const BEFORE = [0, 5, 10, 15, 30, 60, 120, 180, 360, 720, 1440, 2880, 4320, 10080];   // minutes before the start
+const SHORTEST = 5;
+const controlOf = (key) => $(key === 'channel_id' ? 'channel' : key);
+let busy = false;
+let view = 'events';
+let bot = { name: 'Doppler', avatar: null };
+let data = null;          // the server's last answer: events and limits
+let options = NO_OPTIONS;
+let draft = null;         // { id, spec, starts_at } of the event that is open, or null while the list is shown
+let savedDraft = '';      // JSON of its last saved version, to spot unsaved changes
+let people = [];          // the members that are shown
+let offset = 0;           // of these members
+let settings = [];        // the settings as the server last described them
+let savedSettings = {};   // their saved values, to spot unsaved changes
+
+// ------------------------------------------------------------------ helpers
+
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name === 'text') node.textContent = value;
+    else if (name === 'on') for (const [event, handler] of Object.entries(value)) node.addEventListener(event, handler);
+    else if (name in node) node[name] = value;
+    else node.setAttribute(name, value);
+  }
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+
+function button(text, handler, className = '') {
+  return el('button', { type: 'button', text, className, on: { click: handler } });
+}
+
+let messageTimer;
+function say(text, kind = 'success') {
+  clearTimeout(messageTimer);
+  $('message').hidden = !text;
+  $('message').textContent = text;
+  $('message').className = kind;
+  if (kind === 'success') messageTimer = setTimeout(() => { $('message').hidden = true; }, 6000);
+}
+
+// Buttons whose state depends on something other than a running request.
+function updateControls() {
+  document.querySelectorAll('button, select, input, textarea').forEach((control) => {
+    control.disabled = busy || control.dataset.off === '1';
+  });
+}
+
+function setOff(control, off) {
+  control.dataset.off = off ? '1' : '';
+  updateControls();
+}
+
+// One request at a time, with the controls off until it finishes.
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  const focused = document.activeElement;
+  updateControls();
+  try {
+    await task();
+  } catch (error) {
+    say(error.message, 'error');
+  } finally {
+    busy = false;
+    updateControls();
+    // A disabled button loses focus, which would strand keyboard users.
+    if (focused !== document.body && focused?.isConnected && document.activeElement === document.body) focused.focus();
+  }
+}
+
+// ------------------------------------------------------------------- events
+
+const isDirty = () => draft !== null && JSON.stringify(draft) !== savedDraft;
+const stored = () => data?.events.find((event) => event.id === draft?.id);
+const many = (number, one, more = `${one}s`) => `${number.toLocaleString('en-US')} ${number === 1 ? one : more}`;
+const moment = (seconds) => new Date(seconds * 1000).toLocaleString([], {
+  weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const taken = (going, places) => `${going.toLocaleString('en-US')}${places ? ` of ${places.toLocaleString('en-US')}` : ''}`;
+
+// Such as "2 hours 30 minutes".
+function lasting(minutes) {
+  const parts = [[Math.floor(minutes / 1440), 'day'], [Math.floor((minutes % 1440) / 60), 'hour'], [minutes % 60, 'minute']];
+  return parts.filter(([number]) => number).map(([number, name]) => many(number, name)).join(' ');
+}
+
+// How long until then, or since then, in the largest unit that fits.
+function distance(seconds) {
+  const left = seconds - Date.now() / 1000;
+  const size = Math.abs(left);
+  const [name, unit] = [['day', 86400], ['hour', 3600], ['minute', 60]].find(([, length]) => size >= length * 1.5) || ['minute', 60];
+  const text = many(Math.max(1, Math.round(size / unit)), name);
+  return left > 0 ? `in ${text}` : `${text} ago`;
+}
+
+async function loadEvents() {
+  const [overview, choices, identity] = await Promise.allSettled([
+    doppler.call('GET', '/overview'), doppler.call('GET', '/options'), doppler.bot(),
+  ]);
+  if (identity.status === 'fulfilled') {
+    bot = { name: identity.value.global_name || identity.value.username || 'Doppler', avatar: identity.value.avatar_url };
+  }
+  drawBot();
+  // Without a connection to Discord there are no channels, but the list still shows.
+  const failed = [overview, choices].find((result) => result.status === 'rejected');
+  if (overview.status === 'rejected' || (failed && overview.value.connected)) {
+    data = draft = null;
+    for (const id of ['overview', 'editor', 'offline', 'hold-up', 'zone-problem']) $(id).hidden = true;
+    $('events-state').hidden = false;
+    $('events-state').textContent = 'The events could not be loaded. Use Refresh to try again.';
+    throw failed.reason;
+  }
+  data = overview.value;
+  options = choices.status === 'fulfilled' ? choices.value : NO_OPTIONS;
+  $('events-state').hidden = true;
+  $('offline').hidden = data.connected;
+  for (const [id, text] of [['hold-up', data.hold_up], ['zone-problem', data.zone_problem]]) {
+    $(id).hidden = !text;
+    $(id).textContent = text || '';
+  }
+  if (stored() && data.connected) await edit(stored());
+  else showList();
+}
+
+function showList() {
+  draft = null;
+  $('editor').hidden = true;
+  $('overview').hidden = false;
+  const coming = data.events.filter((event) => event.status === 'open').sort((a, b) => a.starts_at - b.starts_at);
+  const over = data.events.filter((event) => event.status !== 'open').sort((a, b) => b.starts_at - a.starts_at);
+  $('count').textContent = coming.length ? `${coming.length} of ${data.limits.open}` : '';
+  $('coming').replaceChildren(...(coming.length ? coming.map(listRow)
+    : [el('p', { className: 'hint', text: 'Nothing is planned. Press “New event” to create one.' })]));
+  $('over-card').hidden = !over.length;
+  $('over').replaceChildren(...over.map(listRow));
+  setOff($('new'), !data.connected || Boolean(data.hold_up) || coming.length >= data.limits.open);
+}
+
+const repeatName = (days) => data.repeats.find((item) => item.days === days)?.name || '';
+
+function listRow(event) {
+  const { spec } = event;
+  const full = spec.places > 0 && event.going >= spec.places;
+  const [text, kind] = event.problem ? ['Needs attention', 'bad'] : {
+    open: full ? ['Full', ''] : ['Open', 'good'], closed: ['Sign-ups closed', ''], started: ['Running', 'good'],
+    ended: ['Ended', ''], cancelled: ['Cancelled', ''] }[event.phase];
+  const facts = [event.channel ? `#${event.channel}` : 'unknown channel', `${taken(event.going, spec.places)} going`,
+    event.waiting ? `${event.waiting.toLocaleString('en-US')} waiting` : '', event.status === 'open' ? repeatName(spec.repeat) : ''];
+  const near = event.phase === 'open' || event.phase === 'closed' ? `, ${distance(event.starts_at)}` : '';
+  const node = el('button', { type: 'button', className: 'row', on: { click: () => { say(''); run(() => edit(event)); } } },
+    el('span', { className: 'what' }, el('b', { text: spec.title }),
+      el('small', { className: 'next', text: `${moment(event.starts_at)}${near}` }),
+      el('small', { text: facts.filter(Boolean).join(' · ') }),
+      event.problem ? el('small', { className: 'trouble', text: event.problem }) : null),
+    el('span', { className: `badge ${kind}`, text }));
+  node.dataset.off = data.connected ? '' : '1';
+  return node;
+}
+
+// ------------------------------------------------------------------- editor
+
+const copyOf = (spec) => ({ ...spec, roles: [...spec.roles], reminders: [...spec.reminders] });
+
+function open(id, spec, startsAt) {
+  draft = { id, spec, starts_at: startsAt };
+  savedDraft = JSON.stringify(draft);
+  people = [];
+  drawEditor();
+}
+
+async function edit(event) {
+  open(event.id, copyOf(event.spec), event.starts_at);
+  await loadPeople(0);
+}
+
+$('new').addEventListener('click', () => {
+  say('');
+  const evening = new Date();
+  evening.setDate(evening.getDate() + 1);
+  evening.setHours(20, 0, 0, 0);
+  open(null, {
+    title: '', text: '', place: '', image: '', colour: '#5865f2', channel_id: '', mention: 'none', voice_id: '', length: 120,
+    places: 0, waitlist: true, repeat: 0, reminders: [1440, 60], closes: 0, roles: [],
+  }, evening.getTime() / 1000);
+});
+
+// What the browser's date field wants, in the browser's own time zone.
+function clock(seconds) {
+  const date = new Date(seconds * 1000);
+  const two = (number) => String(number).padStart(2, '0');
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}T${two(date.getHours())}:${two(date.getMinutes())}`;
+}
+
+function drawEditor() {
+  const { spec } = draft;
+  const current = stored();
+  const running = !current || current.status === 'open';
+  const before = !current || current.starts_at > Date.now() / 1000;
+  $('overview').hidden = true;
+  $('editor').hidden = false;
+  $('problem').hidden = !current?.problem;
+  $('problem').textContent = current?.problem || '';
+  $('form').hidden = !running;
+  $('people-card').hidden = !current;
+  for (const id of ['title', 'text', 'place']) $(id).maxLength = data.limits[id];
+  $('image').maxLength = data.limits.address;
+  $('places').max = data.limits.places;
+  drawChoices();
+  for (const key of TEXTS) controlOf(key).value = spec[key];
+  for (const key of CHOICES) $(key).value = String(spec[key]);
+  $('places').value = spec.places;
+  $('waitlist').checked = spec.waitlist;
+  const unit = [1440, 60, 1].find((size) => spec.length % size === 0);
+  $('unit').value = String(unit);
+  $('length').value = spec.length / unit;
+  $('starts').value = clock(draft.starts_at);
+  setOff($('starts'), !before);
+  // Members were notified when it was posted.
+  $('mention-field').hidden = Boolean(current) && !spec.repeat;
+  setOff($('channel'), Boolean(current?.posted));
+  $('save').textContent = current ? 'Save' : 'Post event';
+  $('save').hidden = !running;
+  $('cancel').hidden = current?.status !== 'open';
+  $('cancel').textContent = current?.spec.repeat ? 'Cancel and stop repeating' : 'Cancel event';
+  $('skip').hidden = current?.status !== 'open' || !current.spec.repeat || !before;
+  $('again').hidden = current?.status !== 'open' || current.posted;
+  $('copy').hidden = !current;
+  $('delete').hidden = !current || running;
+  drawLists();
+  drawPreview();
+}
+
+function beforeStart(minutes) {
+  return minutes ? `${lasting(minutes)} before` : 'When it starts';
+}
+
+function drawChoices() {
+  const { spec } = draft;
+  const group = (channel) => (channel.category ? ` (${channel.category})` : '');
+  const channels = options.channels.map((channel) => el('option', { value: channel.id, disabled: channel.missing.length > 0,
+    text: `#${channel.name}${group(channel)}${channel.missing.length ? ` – the bot needs ${channel.missing.join(', ')}` : ''}` }));
+  if (spec.channel_id && !options.channels.some((channel) => channel.id === spec.channel_id)) {
+    channels.unshift(el('option', { value: spec.channel_id, text: 'A deleted or hidden channel' }));
+  }
+  $('channel').replaceChildren(
+    el('option', { value: '', text: options.channels.length ? 'Choose a channel' : 'No text channels available' }), ...channels);
+  const voice = options.voice.map((channel) => el('option', { value: channel.id, text: `🔊 ${channel.name}${group(channel)}` }));
+  if (spec.voice_id && !options.voice.some((channel) => channel.id === spec.voice_id)) {
+    voice.unshift(el('option', { value: spec.voice_id, text: 'A deleted voice channel' }));
+  }
+  $('voice_id').replaceChildren(el('option', { value: '', text: 'No voice channel' }), ...voice);
+  const roles = options.roles.map((role) => el('option', { value: role.id, text: `@${role.name}` }));
+  if (/^\d+$/.test(spec.mention) && !options.roles.some((role) => role.id === spec.mention)) {
+    roles.unshift(el('option', { value: spec.mention, text: 'A deleted role' }));
+  }
+  $('mention').replaceChildren(
+    el('option', { value: 'none', text: 'Nobody' }), el('option', { value: 'everyone', text: '@everyone' }),
+    el('option', { value: 'here', text: '@here (only who is online)' }), ...roles);
+  $('closes').replaceChildren(...[...new Set([...BEFORE, spec.closes])].sort((a, b) => a - b)
+    .map((minutes) => el('option', { value: String(minutes), text: beforeStart(minutes) })));
+  $('repeat').replaceChildren(el('option', { value: '0', text: 'Does not repeat' }),
+    ...data.repeats.map((item) => el('option', { value: String(item.days), text: item.name })));
+}
+
+const roleName = (id) => `@${options.roles.find((role) => role.id === id)?.name || 'deleted role'}`;
+
+// Roles and reminders: what was chosen, and a list to add more from.
+function drawLists() {
+  const { spec } = draft;
+  const lists = {
+    roles: { name: roleName, more: options.roles.map((role) => role.id), first: 'Everybody can sign up', next: 'Add another role' },
+    reminders: { name: beforeStart, more: BEFORE, first: 'No reminder', next: 'Add another reminder' },
+  };
+  for (const [key, list] of Object.entries(lists)) {
+    const full = spec[key].length >= data.limits[key];
+    $(`${key}-list`).replaceChildren(...spec[key].map((value) => {
+      const node = button(`${list.name(value)} ✕`, () => {
+        spec[key] = spec[key].filter((other) => other !== value);
+        drawLists();
+        drawPreview();
+        $(key).focus();
+      });
+      node.setAttribute('aria-label', `Remove ${list.name(value)}`);
+      return node;
+    }));
+    $(key).replaceChildren(el('option', { value: '', text: full ? `At most ${data.limits[key]}` : spec[key].length ? list.next : list.first }),
+      ...list.more.filter((value) => !spec[key].includes(value)).map((value) => el('option', { value: String(value), text: list.name(value) })));
+    $(key).dataset.off = full ? '1' : '';
+  }
+  $('reminders-hint').textContent = data.private
+    ? 'As a private message. Members who do not accept those are mentioned in the channel.' : 'They are mentioned in the event’s channel.';
+  updateControls();
+}
+
+$('roles').addEventListener('change', () => {
+  if ($('roles').value) draft.spec.roles = [...draft.spec.roles, $('roles').value];
+  drawLists();
+  drawPreview();
+});
+$('reminders').addEventListener('change', () => {
+  if ($('reminders').value) draft.spec.reminders = [...draft.spec.reminders, Number($('reminders').value)].sort((a, b) => b - a);
+  drawLists();
+  drawPreview();
+});
+
+// **Bold** is shown. Other formatting stays as typed.
+const filled = (text) => text.split(/(\*\*.+?\*\*)/s).map((part) => {
+  const bold = /^\*\*(.+)\*\*$/s.exec(part);
+  return el(bold ? 'b' : 'span', { text: bold ? bold[1] : part });
+});
+
+function field(title, state, count, empty) {
+  const names = people.filter((person) => person.state === state).slice(0, 10).map((person) => `@${person.name}`);
+  const left = count - names.length;
+  return el('div', {}, el('strong', { text: title }), names.length ? names.join(' ') + (left > 0 ? ` and ${left.toLocaleString('en-US')} more` : '') : empty);
+}
+
+function drawPreview() {
+  const { spec } = draft;
+  const current = stored();
+  const going = current?.going || 0;
+  const waiting = current?.waiting || 0;
+  const startsAt = draft.starts_at;
+  const now = Date.now() / 1000;
+  const closes = (startsAt || 0) - spec.closes * 60;
+  const phase = current && current.status !== 'open' ? current.phase
+    : current && current.starts_at <= now ? 'started' : startsAt && closes <= now ? 'closed' : 'open';
+  const coming = phase === 'open' || phase === 'closed';
+  const time = startsAt ? moment(startsAt) : '…';
+  const where = [spec.voice_id ? `🔊 ${options.voice.find((channel) => channel.id === spec.voice_id)?.name || 'deleted channel'}` : '', spec.place.trim()];
+  const lines = [
+    { cancelled: `🚫 Cancelled. It was planned for ${time}`, ended: `⌛ This event is over. It started ${time}`,
+      started: `▶️ Started ${distance(startsAt || 0)}` }[phase] || `🕒 ${time}${startsAt ? `, ${distance(startsAt)}` : ''}`,
+    phase === 'cancelled' ? '' : `⏳ Lasts ${lasting(spec.length || 0) || '…'}`,
+    where.some(Boolean) ? `📍 ${where.filter(Boolean).join(' · ')}` : '',
+    spec.repeat && (coming || phase === 'started') ? `🔁 ${repeatName(spec.repeat)}` : '',
+    current && current.host !== 'Dashboard' ? `🙋 Hosted by @${current.host}` : '',
+    phase === 'open' && spec.roles.length ? `🔒 For ${spec.roles.map(roleName).join(' or ')}` : '',
+    phase === 'open' && spec.closes && startsAt ? `✍️ Sign up by ${moment(closes)}` : '',
+    phase === 'closed' ? '✍️ Sign-ups are closed' : '',
+  ].filter(Boolean);
+  const role = options.roles.find((item) => item.id === spec.mention);
+  const who = { none: '', everyone: '@everyone', here: '@here' }[spec.mention] ?? `@${role?.name || 'deleted role'}`;
+  $('preview').replaceChildren(...(who ? [el('span', { className: 'mention', text: who })] : []));
+  $('embed').style.borderColor = spec.colour;
+  $('embed').replaceChildren(el('strong', { text: `📅 ${spec.title.trim() || 'Your event'}` }),
+    ...(spec.text.trim() ? [...filled(spec.text.trim()), '\n\n'] : []), lines.join('\n'),
+    el('div', { className: 'fields' }, field(`✅ Going (${taken(going, spec.places)})`, 'going', going, going ? '…' : 'Nobody yet'),
+      waiting && coming ? field(`🪑 Waiting list (${waiting.toLocaleString('en-US')})`, 'waiting', waiting, '…') : null),
+    // Pictures from elsewhere are not loaded here: the page would tell that website who is looking.
+    ...(spec.image.trim() ? [el('div', { className: 'picture', text: 'Your picture' })] : []));
+  const full = spec.places > 0 && going >= spec.places;
+  const signUp = full ? el('span', { className: 'plain', text: spec.waitlist ? 'Join the waiting list' : 'Full' }) : el('span', { text: 'Sign up' });
+  $('buttons').replaceChildren(...(phase === 'open' ? [signUp] : []), ...(coming ? [el('span', { className: 'plain', text: 'Leave' })] : []));
+  $('waitlist-field').hidden = !spec.places;
+  $('text-hint').textContent = `${spec.text.length} of ${data.limits.text} characters.`;
+  $('starts-hint').textContent = startsAt ? `${distance(startsAt).replace(/^./, (letter) => letter.toUpperCase())}, in the time zone of this computer.` : 'Choose a date and a time.';
+  $('repeat-hint').textContent = spec.repeat ? `When this one is over, the next one is posted with empty sign-ups, at the same time in the time zone ${data.zone}.` : '';
+  const group = { everyone: '@everyone', here: '@here' }[spec.mention];
+  const hint = current && !spec.repeat ? '' : group && !options.everyone ? 'Nobody would be notified. Give the bot Mention Everyone.'
+    : role && !role.mentionable ? `Nobody would be notified. Make @${role.name} mentionable, or give the bot Mention Everyone.` : '';
+  $('mention-hint').hidden = !hint;
+  $('mention-hint').textContent = hint;
+  drawStatus();
+}
+
+// The first thing that is in the way of saving.
+function missing() {
+  const { spec } = draft;
+  const now = Date.now() / 1000;
+  const whole = (number, least, most) => Number.isInteger(number) && number >= least && number <= most;
+  if (!spec.title.trim()) return 'Enter a title.';
+  if (!draft.starts_at) return 'Choose when it starts.';
+  if (draft.starts_at !== stored()?.starts_at) {
+    if (draft.starts_at < now + 60) return 'The start must be at least a minute from now.';
+    if (draft.starts_at - spec.closes * 60 <= now) return 'Sign-ups would already be closed. Let them close later.';
+  }
+  if (!whole(spec.length, SHORTEST, data.limits.length)) return `It can last from ${SHORTEST} minutes to ${lasting(data.limits.length)}.`;
+  if (spec.repeat && spec.length + spec.closes >= spec.repeat * 1440) return 'It lasts too long, or sign-ups close too early, to repeat that often.';
+  if (!spec.channel_id) return 'Choose the channel to post it in.';
+  if (!whole(spec.places, 0, data.limits.places)) return `Places: enter a whole number from 0 to ${data.limits.places}.`;
+  return '';
+}
+
+function drawStatus() {
+  const current = stored();
+  const dirty = isDirty();
+  const problem = missing();
+  const running = !current || current.status === 'open';
+  const moved = current && draft.starts_at !== current.starts_at;
+  const signedUp = current && current.going + current.waiting > 0;
+  $('status').textContent = !current ? 'Not posted yet' : !running ? '' : dirty ? 'Unsaved changes' : 'Saved';
+  $('save-hint').textContent = !running ? 'Deleting only removes it from this page. The message in Discord stays.'
+    : problem || (!current ? 'It is posted right away.' : !dirty ? 'Members who signed up keep their place when you change something.'
+      : moved && signedUp ? 'Everybody who signed up is told about the new time.' : 'Save before using the other buttons. Nobody is notified.');
+  setOff($('save'), Boolean(problem) || (current && !dirty) || (!current && Boolean(data.hold_up)));
+  for (const id of ['again', 'copy', 'skip', 'cancel']) $(id).dataset.off = running && dirty ? '1' : '';
+  updateControls();
+}
+
+async function loadPeople(from) {
+  let answer;
+  try {
+    answer = await doppler.call('GET', `/people?id=${draft.id}&offset=${from}`);
+  } catch (error) {
+    $('people').replaceChildren(el('p', { className: 'hint', text: `The list could not be loaded. ${error.message}` }));
+    $('people-count').textContent = '';
+    $('newer').hidden = $('older').hidden = true;
+    return;
+  }
+  offset = answer.offset;
+  const last = offset + answer.people.length;
+  const paged = answer.total > answer.size;
+  // The preview names those at the top of the list.
+  if (!offset) people = answer.people;
+  $('people-count').textContent = paged ? `${offset + 1}–${last} of ${answer.total.toLocaleString('en-US')}` : String(answer.total || '');
+  $('newer').hidden = $('older').hidden = !paged;
+  $('older').onclick = () => run(() => loadPeople(offset + answer.size));
+  $('newer').onclick = () => run(() => loadPeople(Math.max(0, offset - answer.size)));
+  const running = stored()?.status === 'open';
+  $('people').replaceChildren(...(answer.people.length ? answer.people.map((person) => {
+    const remove = button('Remove', () => removePerson(person));
+    remove.setAttribute('aria-label', `Remove ${person.name}`);
+    return el('div', { className: 'person' }, el('span', { className: 'what' }, el('b', { text: person.name }),
+      person.state === 'waiting' ? el('small', { text: 'On the waiting list' }) : null,
+      person.present ? null : el('small', { className: 'trouble', text: 'Left the server' })), running ? remove : null);
+  }) : [el('p', { className: 'hint', text: 'Nobody has signed up yet.' })]));
+  setOff($('newer'), offset === 0);
+  setOff($('older'), last >= answer.total);
+  drawPreview();
+}
+
+function removePerson(person) {
+  if (isDirty()) {
+    say('Save or discard your changes first.', 'warning');
+    return;
+  }
+  const next = person.state === 'going' && stored().waiting ? ' The first member on the waiting list gets the place.' : '';
+  if (!confirm(`Take ${person.name} off the list?${next} ${person.name} is not told.`)) return;
+  run(async () => {
+    await doppler.call('POST', '/events/remove', { id: draft.id, member: person.id });
+    await loadEvents();
+    say(`${person.name} is off the list.`);
+  });
+}
+
+function drawBot() {
+  const initial = el('div', { id: 'avatar', className: 'avatar', text: [...bot.name][0] || 'D', 'aria-hidden': 'true' });
+  $('bot-name').textContent = bot.name;
+  if (!bot.avatar) {
+    $('avatar').replaceWith(initial);
+    return;
+  }
+  $('avatar').replaceWith(el('img', {
+    id: 'avatar', className: 'avatar', alt: '', src: bot.avatar, on: { error: () => $('avatar').replaceWith(initial) },
+  }));
+}
+
+for (const key of TEXTS) {
+  controlOf(key).addEventListener('input', () => { draft.spec[key] = controlOf(key).value; drawPreview(); });
+}
+for (const key of CHOICES) {
+  $(key).addEventListener('input', () => { draft.spec[key] = Number($(key).value); drawPreview(); });
+}
+$('repeat').addEventListener('input', () => { $('mention-field').hidden = Boolean(stored()) && !draft.spec.repeat; });
+$('places').addEventListener('input', () => { draft.spec.places = $('places').value === '' ? null : Number($('places').value); drawPreview(); });
+$('waitlist').addEventListener('input', () => { draft.spec.waitlist = $('waitlist').checked; drawPreview(); });
+for (const id of ['length', 'unit']) {
+  $(id).addEventListener('input', () => { draft.spec.length = Number($('length').value) * Number($('unit').value); drawPreview(); });
+}
+$('starts').addEventListener('input', () => {
+  const time = new Date($('starts').value).getTime();
+  draft.starts_at = Number.isNaN(time) ? null : Math.floor(time / 1000);
+  drawPreview();
+});
+
+$('back').addEventListener('click', () => {
+  if (isDirty() && !confirm('Discard your unsaved changes?')) return;
+  draft = null;
+  say('');
+  run(loadEvents);
+});
+
+$('save').addEventListener('click', () => run(async () => {
+  const fresh = !draft.id;
+  const body = { event: draft.spec, starts_at: draft.starts_at };
+  const result = fresh ? await doppler.call('POST', '/events/create', body)
+    : await doppler.call('POST', '/events/save', { id: draft.id, ...body });
+  draft = null;
+  await loadEvents();
+  say(fresh ? `“${result.title}” is posted in #${result.channel}.` : 'Saved.');
+}));
+
+$('again').addEventListener('click', () => run(async () => {
+  const { channel } = await doppler.call('POST', '/events/post-again', { id: draft.id });
+  await loadEvents();
+  say(`Posted in #${channel}.`);
+}));
+
+function callOff(skip) {
+  const current = stored();
+  const told = current.starts_at > Date.now() / 1000 && current.going + current.waiting ? ' Everybody who signed up is told.' : '';
+  const next = skip ? ' The next one is posted right away.' : current.spec.repeat ? ' It does not repeat any more.' : '';
+  if (!confirm(`${skip ? 'Skip' : 'Cancel'} “${current.spec.title}” on ${moment(current.starts_at)}?${told}${next} This cannot be undone.`)) return;
+  run(async () => {
+    const { title } = await doppler.call('POST', '/events/cancel', { id: draft.id, skip });
+    draft = null;
+    await loadEvents();
+    say(skip ? `“${title}” is skipped. The next one is posted in a moment.` : `“${title}” is cancelled.`);
+  });
+}
+$('cancel').addEventListener('click', () => callOff(false));
+$('skip').addEventListener('click', () => callOff(true));
+
+$('copy').addEventListener('click', () => {
+  const week = 7 * 86400;
+  let startsAt = draft.starts_at;
+  while (startsAt < Date.now() / 1000 + 3600) startsAt += week;
+  open(null, copyOf(draft.spec), startsAt);
+  say('This is a copy. Change it, then post it.', 'warning');
+});
+
+$('delete').addEventListener('click', () => {
+  if (!confirm(`Delete “${stored().spec.title}” and the list of who signed up?`)) return;
+  run(async () => {
+    const { title } = await doppler.call('POST', '/events/delete', { id: draft.id });
+    draft = null;
+    await loadEvents();
+    say(`Deleted “${title}”.`);
+  });
+});
+
+// ----------------------------------------------------------------- settings
+
+function settingValue(field) {
+  const control = $(`setting-${field.key}`);
+  if (field.type === 'bool') return control.checked;
+  if (field.type === 'int') return control.value === '' ? null : Number(control.value);
+  return control.value;
+}
+
+// Only what was changed is sent, so a deleted channel does not get in the way of the rest.
+function changedSettings() {
+  return Object.fromEntries(settings.map((field) => [field.key, settingValue(field)])
+    .filter(([key, value]) => value !== savedSettings[key]));
+}
+
+const settingsDirty = () => Object.keys(changedSettings()).length > 0;
+
+function settingChoices(field) {
+  const options = field.choices.map((choice) => [choice.group || '', el('option', { value: choice.value, text: choice.label })]);
+  const nodes = [];
+  for (const [group, option] of options) {
+    const last = nodes.at(-1);
+    if (!group) nodes.push(option);
+    else if (last?.label === group && last.tagName === 'OPTGROUP') last.append(option);
+    else nodes.push(el('optgroup', { label: group }, option));
+  }
+  return nodes;
+}
+
+function drawSetting(field, connected) {
+  const id = `setting-${field.key}`;
+  const hint = el('p', { className: 'hint', id: `${id}-hint`, text: field.description });
+  const options = { id, 'aria-describedby': hint.id };
+  if (field.type === 'bool') {
+    const box = el('input', { ...options, type: 'checkbox', checked: field.value });
+    return el('div', { className: 'setting' }, el('label', { className: 'check' }, box, field.label), hint);
+  }
+  let control;
+  if (field.choices) {
+    control = el('select', options, ...settingChoices(field));
+    control.dataset.off = !connected && field.type !== 'select' ? '1' : '';
+  } else if (field.type === 'text') {
+    control = el('textarea', options);
+  } else {
+    control = el('input', { ...options, autocomplete: 'off', type: field.type === 'int' ? 'number' : 'text' });
+    if (field.type === 'int') for (const limit of ['min', 'max']) if (field[limit] !== null) control[limit] = field[limit];
+  }
+  control.value = field.value;
+  return el('div', { className: 'setting' }, el('label', { htmlFor: id, text: field.label }), control, hint);
+}
+
+function drawSettingsStatus() {
+  const dirty = settingsDirty();
+  $('settings-status').textContent = dirty ? 'Unsaved changes' : '';
+  setOff($('settings-save'), !dirty);
+}
+
+function useSettings(data) {
+  settings = data.fields;
+  $('settings-fields').replaceChildren(...settings.map((field) => drawSetting(field, data.connected)));
+  savedSettings = Object.fromEntries(settings.map((field) => [field.key, settingValue(field)]));
+  $('settings-offline').hidden = data.connected;
+  drawSettingsStatus();
+}
+
+async function loadSettings() {
+  let data;
+  try {
+    data = await doppler.call('GET', '/settings');
+  } catch (error) {
+    settings = [];
+    $('settings-form').hidden = true;
+    $('settings-state').hidden = false;
+    $('settings-state').textContent = 'The settings could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  $('settings-state').hidden = true;
+  $('settings-form').hidden = false;
+  useSettings(data);
+}
+
+function saveSettings() {
+  const values = changedSettings();
+  if (busy || !Object.keys(values).length) return;
+  run(async () => {
+    const data = await doppler.call('PUT', '/settings', { values });
+    useSettings(data);
+    say('Settings saved.');
+  });
+}
+
+$('settings-fields').addEventListener('input', drawSettingsStatus);
+$('settings-fields').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing && event.target.tagName === 'INPUT') saveSettings();
+});
+$('settings-save').addEventListener('click', saveSettings);
+
+// --------------------------------------------------------------------- page
+
+const LOADERS = { events: loadEvents, settings: loadSettings };
+const DIRTY = { events: isDirty, settings: settingsDirty };
+
+const load = (name) => run(LOADERS[name]);
+
+function show(name) {
+  if (busy) return undefined;
+  view = name;
+  for (const other of Object.keys(LOADERS)) {
+    const selected = other === name;
+    $(`view-${other}`).hidden = !selected;
+    $(`tab-${other}`).setAttribute('aria-selected', String(selected));
+    $(`tab-${other}`).tabIndex = selected ? 0 : -1;
+  }
+  say('');
+  // Unsaved edits must stay.
+  return DIRTY[name]() ? undefined : load(name);
+}
+
+for (const name of Object.keys(LOADERS)) $(`tab-${name}`).addEventListener('click', () => show(name));
+document.querySelector('.tabs').addEventListener('keydown', (event) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!step || busy) return;
+  const names = Object.keys(LOADERS);
+  const name = names[(names.indexOf(view) + step + names.length) % names.length];
+  $(`tab-${name}`).focus();
+  show(name);
+});
+$('refresh').addEventListener('click', () => {
+  if (DIRTY[view]() && !confirm('Discard your unsaved changes?')) return;
+  if (view === 'events' && !draft?.id) draft = null;
+  say('');
+  load(view);
+});
+load('events');
+</script>
+</body>
+</html>

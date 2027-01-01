@@ -30,6 +30,7 @@ RESERVED = frozenset("""
     suggest suggestion suggestion-panel
     balance daily pay richest shop economy-admin
     apply application application-admin
+    event events
 """.split())
 
 

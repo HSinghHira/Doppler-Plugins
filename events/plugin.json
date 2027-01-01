@@ -1,0 +1,18 @@
+{
+  "id": "events",
+  "name": "Events",
+  "version": "1.0.0",
+  "api_version": "2.1",
+  "description": "Members sign up for events with a button. With limited places, a waiting list, reminders and events that repeat.",
+  "author": "Hira",
+  "icon": "📅",
+  "entrypoint": "plugin.py",
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "Events",
+    "entry": "page.html",
+    "icon": "📅"
+  }
+}
