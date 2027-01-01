@@ -38,6 +38,7 @@ PAGES = {
     "ruleswriter": ("text=Server Rules",),
     "counting": (),
     "invites": (),
+    "tempvoice": (),
 }
 WITHOUT_PAGE = ("autorole", "serverlog")
 

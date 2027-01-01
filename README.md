@@ -57,6 +57,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/fancychannels.png"><img src="docs/screenshots/fancychannels.png" width="440" alt="Fancy Channels preview"></a></td>
 </tr>
 <tr>
+<td><h3>🎙️ Temp Voice Channels</h3><hr>Members join a channel and get a voice channel of their own. They rename, lock, hide and limit it with buttons, and choose who may come in. It disappears when everybody has left.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-temp-voice-channels"><b>Set up Temp Voice Channels →</b></a></td>
+<td><a href="docs/screenshots/tempvoice.png"><img src="docs/screenshots/tempvoice.png" width="440" alt="Temp Voice Channels preview"></a></td>
+</tr>
+<tr>
 <td><h3>📊 Server Stats</h3><hr>Shows live numbers such as members, people online and boosts as voice channels that nobody can join. Start with a template, or make counters of your own.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-server-stats"><b>Set up Server Stats →</b></a></td>
 <td><a href="docs/screenshots/serverstats.png"><img src="docs/screenshots/serverstats.png" width="440" alt="Server Stats preview"></a></td>
 </tr>
@@ -555,6 +559,45 @@ Existing channels can be dragged and renamed in the same way. Nothing changes in
 - The plan is only kept while the page is open. The plugin never deletes channels.
 
 Fancy Channels stores only its settings.
+
+## Set up Temp Voice Channels
+
+1. In **Server Settings > Roles**, give the bot View Channel, Connect, Manage Channels, Manage Roles, Move Members, Send Messages, Embed Links and Read Message History. With Set Voice Channel Status, owners can also set a status.
+2. Open the **Temp Voice** page and press **New creator channel**, or run `/voice-admin setup`. The bot creates a voice channel called "➕ Create a channel". You can also choose a voice channel that you have.
+3. Join it. The bot creates a channel for you, moves you there and posts a control panel in its chat.
+
+You can have up to 20 creator channels, for example one for talking and one for squads of five. Each has its own name for new channels, with `{user}` and `{number}`, and its own user limit, sound quality, category and highest number of channels. New channels can start locked or hidden, and a creator channel can be for one role only.
+
+The owner has these buttons, and a command for each:
+
+| Button | Command | What it does |
+|---|---|---|
+| Name, Limit, Status | `/voice name`, `limit`, `status` | Changes the name, how many people can join, and the line below the name. |
+| Quality | `/voice quality` | Changes the sound quality, as far as the server's boosts allow. |
+| Lock, Hide | `/voice lock`, `unlock`, `hide`, `show` | Only people on the allowed list can join, or see the channel at all. Whoever is inside at that moment may come back. |
+| Allow, Block, Reset | `/voice allow`, `block`, `reset` | Always lets somebody in, keeps somebody out, or takes them off both lists. |
+| Kick | `/voice kick` | Removes somebody from the channel. |
+| Transfer, Claim | `/voice transfer`, `claim` | Gives the channel to somebody in it, or takes it over when the owner has been away for 5 minutes. |
+| Delete | `/voice delete` | Deletes the channel. |
+
+`/voice info` shows who owns a channel, `/voice panel` posts the control panel again, and `/voice forget` deletes what is saved for your next channel.
+
+Staff with Manage Server have `/voice-admin setup`, `add`, `remove` and `list`. Members with Manage Channels, and those with the **staff role** from **Settings**, can control every temporary channel with the same buttons, and cannot be kept out.
+
+**Who can join:** a new channel copies the permissions of its creator channel, or of its category if you choose that. Owners can close their channel, but never open it to people who have no access to that place.
+
+**With Verifier:** keep members who are not verified out of the creator channel by taking Connect away from @everyone there and giving it to the verified role. The page warns you if they can still use it.
+
+- In **Settings**, choose how long empty channels stay, what happens when the owner leaves, how long members wait between new channels, and a log channel. You can also give a role to members who may not create channels.
+- Names and statuses never contain links. Add **words** of your own that they must not contain.
+- The name, limit, quality, lock and lists of a member's last channel also apply to their next one. You can turn that off.
+- Discord allows two new names for a channel in 10 minutes. The bot says when the next one is possible.
+- Changing permissions of a temporary channel by hand does not last: the next button replaces them. Change the creator channel instead, which applies to new channels.
+- Channels that became empty while the bot was offline are deleted when it is back. Bots, such as music bots, do not keep a channel open.
+- Doppler has a plugin of its own called "Temporary Voice Channels", with a single hub channel. Turn it off, or give each plugin its own channel. Otherwise members get two channels at once.
+- If you turn the plugin off, open channels stay until you turn it on again or delete them.
+
+Temp Voice Channels stores the creator channels, and for each temporary channel its owner, when it was created, and who is allowed and blocked. For members who changed something, it saves their name, limit, quality, lock and lists for the next channel, until they use `/voice forget`, leave the server or you press **Forget all**.
 
 ## Set up Server Stats
 

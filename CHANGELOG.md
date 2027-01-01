@@ -2,6 +2,20 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Temp Voice Channels
+
+### 1.0.0
+
+- Members join a creator channel and get a voice channel of their own, which is deleted when everybody has left.
+- Up to 20 creator channels, each with its own names, user limit, sound quality, category, role and permissions.
+- Control panel with buttons in every channel: name, limit, status, sound quality, lock, hide, allow, block, reset, kick, transfer, claim and delete. The `/voice` commands do the same.
+- Owners can close their channel, but never open it to people who have no access to the creator channel.
+- A channel whose owner left can be claimed, goes to whoever has been there the longest, or stays theirs.
+- Members' choices are remembered for their next channel, if you like.
+- No links in names, a list of forbidden words, a wait between new channels, a role that may not create any, and a log channel.
+- Dashboard page to set up creator channels, see and control the open channels, and change the settings.
+- `/voice-admin setup`, `add`, `remove` and `list`.
+
 ## Invite Tracker
 
 ### 1.0.0
