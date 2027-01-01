@@ -39,6 +39,7 @@ PAGES = {
     "counting": (),
     "invites": (),
     "tempvoice": (),
+    "birthdays": (),
 }
 WITHOUT_PAGE = ("autorole", "serverlog")
 

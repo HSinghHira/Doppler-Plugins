@@ -41,6 +41,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/invites.png"><img src="docs/screenshots/invites.png" width="440" alt="Invite Tracker preview"></a></td>
 </tr>
 <tr>
+<td><h3>🎂 Birthdays</h3><hr>Members enter their birthday, and the bot congratulates them with a message and a role for the day. The year is optional.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-birthdays"><b>Set up Birthdays →</b></a></td>
+<td><a href="docs/screenshots/birthdays.png"><img src="docs/screenshots/birthdays.png" width="440" alt="Birthdays preview"></a></td>
+</tr>
+<tr>
 <td><h3>🎨 Reaction Roles</h3><hr>Members react to a message to get a role. Make role questions and polls on its dashboard page, with emoji reactions, buttons or a dropdown menu.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-reaction-roles"><b>Set up Reaction Roles →</b></a></td>
 <td><a href="docs/screenshots/reactionroles.png"><img src="docs/screenshots/reactionroles.png" width="440" alt="Reaction Roles preview"></a></td>
 </tr>
@@ -338,6 +342,37 @@ Whoever leaves and comes back belongs to their first inviter, and the days start
 - Without a trusted source there is no page. The settings are then in Doppler's own form, and rewards are set with commands.
 
 Invite Tracker stores the ID of each new member, when they joined and left, how old their account was, who invited them and with which link. It also stores bonuses, which roles it gave, and the server's invite links with how often they were used. It remembers members who left, so that nobody can count twice.
+
+## Set up Birthdays
+
+1. On the **Birthdays** page, open **Settings** and choose a **channel**. The bot needs View Channel, Send Messages and, for the card, Embed Links there.
+2. Enter your **time zone**, such as `Europe/Berlin`, and choose the **time of day** for the message.
+3. For a **role for the day**, give the bot Manage Roles and put its own role above that role in **Server Settings > Roles**.
+4. Press **Post a test message** to see what it looks like, without notifying anybody. Then ask members to use `/birthday set`.
+
+The message and the role work on their own, so you can use only one of them. Members have the role from midnight to midnight in your time zone. Everybody who has their birthday that day is in the same message, and nothing is posted on other days.
+
+In the message, `{members}` mentions whoever it is about, `{names}` writes their names, `{count}` is how many there are and `{server}` is the server's name.
+
+**With Verifier:** in **Settings**, set **Who is celebrated** to "Only members with the role below" and choose Verifier's verified role as the **role they need**. While Verifier is installed, even if it is turned off, nobody is celebrated with "Everyone on the server", so that nobody is announced or gets a role unverified by accident.
+
+| Command | Who can use it |
+|---|---|
+| `/birthday set`, `/birthday remove` | Everyone. Enters or deletes your birthday. The year is optional. |
+| `/birthday show` | Everyone. Shows your birthday or another member's, to you alone. |
+| `/birthday next` | Everyone. Shows the next 10 birthdays. |
+| `/birthday-admin set`, `/birthday-admin remove` | Manage Server. Enters, corrects or deletes a member's birthday. |
+| `/birthday-admin test` | Manage Server. Posts the test message. |
+| `/birthday-admin status` | Manage Server. Shows whether everything works, and what is missing. |
+
+- Members who entered a year let others see how old they turn. Turn **Show how old members turn** off to keep ages out of messages and commands. Staff see the year on the page.
+- Whoever enters their birthday on the day itself gets the role within half a minute. If that day's message is already posted, they get one of their own.
+- Nobody is celebrated twice within 300 days, so changing the date over and over earns nothing. If a member entered a wrong date and was celebrated for it, correct it on the page or with `/birthday-admin set`.
+- A birthday on 29 February is celebrated on 28 February in other years, or on 1 March if you prefer.
+- If the bot was offline at the chosen time, it posts the message when it is back on the same day. Birthdays of earlier days are not made up for.
+- Only roles that Birthdays gave are taken away. Roles with staff permissions are never given. Before you turn the plugin off or remove it, set **Role for the day** to "Not set" and wait half a minute, so that nobody keeps the role.
+
+Birthdays stores the ID, day, month and, if entered, year of everybody who entered a birthday, and deletes them 30 days after the member leaves. It also keeps when each member was last celebrated, for 300 days, and who has the role right now.
 
 ## Set up Reaction Roles
 

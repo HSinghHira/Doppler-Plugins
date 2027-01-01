@@ -2,6 +2,18 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Birthdays
+
+### 1.0.0
+
+- Members enter their birthday with `/birthday set`. The year is optional.
+- One message on each day with a birthday, at the time and in the time zone you choose, as a card or plain text.
+- A role for the day, from midnight to midnight.
+- Nobody is celebrated twice by changing the date, and nobody before they are verified.
+- Birthdays on 29 February are celebrated on 28 February or 1 March in other years.
+- Dashboard page to see who is next, add, correct and delete birthdays, post a test message and change the settings.
+- `/birthday set`, `remove`, `show` and `next`, and `/birthday-admin set`, `remove`, `test` and `status`.
+
 ## Temp Voice Channels
 
 ### 1.0.0
