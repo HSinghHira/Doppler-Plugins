@@ -171,6 +171,18 @@
       "services": []
     },
     {
+      "id": "starboard",
+      "name": "Starboard",
+      "version": "1.0.0",
+      "api_version": "2.1",
+      "description": "Members star the best messages, and those with enough stars are reposted to a highlights channel.",
+      "author": "Hira",
+      "icon": "⭐",
+      "requirements": [],
+      "path": "starboard",
+      "services": []
+    },
+    {
       "id": "tempvoice",
       "name": "Temp Voice Channels",
       "version": "1.0.0",

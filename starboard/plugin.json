@@ -1,0 +1,18 @@
+{
+  "id": "starboard",
+  "name": "Starboard",
+  "version": "1.0.0",
+  "api_version": "2.1",
+  "description": "Members star the best messages, and those with enough stars are reposted to a highlights channel.",
+  "author": "Hira",
+  "icon": "⭐",
+  "entrypoint": "plugin.py",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "Starboard",
+    "entry": "page.html",
+    "icon": "⭐"
+  },
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins"
+}

@@ -1,0 +1,625 @@
+<!-- Runs in a sandboxed frame. It reaches the plugin only through window.doppler. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starboard</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 12px; background: #1e1f22; color: #dbdee1; font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+p { margin: 0; }
+.bar, .head, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar, .head { justify-content: space-between; }
+.bar { margin-bottom: 12px; }
+.tabs { display: flex; gap: 4px; padding: 4px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; }
+.card { background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+.head { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid #3f4147; }
+h2, label { margin: 0; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.hint { color: #a3a8b0; font-size: 12px; }
+input, select, textarea { width: 100%; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #35373c; }
+button.primary, .tabs [aria-selected=true] { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+button.primary:hover:not(:disabled) { background: #4338ca; }
+button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+button.danger:hover:not(:disabled) { background: #991b1b; }
+.tabs button { border-color: transparent; background: transparent; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.notice { padding: 10px 12px; margin-top: 8px; border-left: 3px solid; background: #1e1f22; border-radius: 4px; overflow-wrap: anywhere; }
+.notice.error { border-color: #f87171; }
+.notice.warning { border-color: #fbbf24; }
+.notice.good { border-color: #4ade80; }
+.actions .grow { flex: 1 1 180px; min-width: 0; }
+.setting + .setting { margin-top: 16px; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; cursor: pointer; }
+input[type=number] { max-width: 160px; }
+.setting label { display: block; margin-bottom: 4px; }
+.setting label.check { display: flex; }
+#settings-actions { margin-top: 16px; }
+#settings-offline { margin-bottom: 16px; }
+#message { position: sticky; bottom: 8px; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; font-weight: 600; text-align: center; }
+#message.error { border-color: #f87171; color: #fca5a5; }
+#message.success { border-color: #4ade80; color: #86efac; }
+#message.warning { border-color: #fbbf24; color: #fcd34d; }
+.columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: start; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.facts div { padding: 10px 12px; background: #1e1f22; border-radius: 6px; }
+.facts dt { color: #a3a8b0; font-size: 12px; }
+.facts dd { margin: 0; color: #fff; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.scroll { max-height: 420px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 6px 8px; text-align: right; font-variant-numeric: tabular-nums; }
+th { position: sticky; top: 0; background: #2b2d31; color: #a3a8b0; font-size: 12px; font-weight: 600; }
+td { border-top: 1px solid #3f4147; }
+th:nth-child(2), td:nth-child(2) { width: 99%; text-align: left; overflow-wrap: anywhere; }
+td:nth-child(2) { color: #fff; font-weight: 600; }
+.post { display: flex; gap: 12px; padding: 12px 0; }
+.post + .post { border-top: 1px solid #3f4147; }
+.post .stars { flex: 0 0 64px; color: #ffd966; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.post .what { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.post b, .blocked b, .out b { color: #fff; }
+.post .text { margin: 2px 0 6px; color: #fff; }
+.small { padding: 4px 8px; font-size: 12px; }
+.address { margin-top: 8px; font-size: 12px; }
+.tag { padding: 1px 6px; border: 1px solid #3f4147; border-radius: 4px; color: #b5bac1; font-size: 11px; }
+.blocked { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 8px 0; }
+.blocked + .blocked, .out + .out { border-top: 1px solid #3f4147; }
+.blocked .what { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
+.out { padding: 6px 0; overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.chips:empty { display: none; }
+.chips button { padding: 2px 8px; border-radius: 999px; font-weight: 400; max-width: 100%; overflow-wrap: anywhere; }
+progress { width: 100%; height: 8px; margin-top: 8px; accent-color: #818cf8; }
+#sort { width: auto; }
+@media (max-width: 760px) { .columns { grid-template-columns: minmax(0, 1fr); } .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .post .stars { flex-basis: 48px; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="tabs" role="tablist" aria-label="Starboard sections">
+    <button type="button" role="tab" id="tab-board" aria-controls="view-board" aria-selected="true">Highlights</button>
+    <button type="button" role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1">Settings</button>
+  </div>
+  <button type="button" id="refresh">Refresh</button>
+</div>
+
+<div id="view-board" role="tabpanel" aria-labelledby="tab-board">
+  <p id="board-state" class="card">Loading…</p>
+  <div id="overview" hidden>
+    <div id="problems"></div>
+    <div class="card">
+      <dl class="facts" id="facts"></dl>
+    </div>
+    <div class="columns">
+      <div class="card">
+        <div class="head">
+          <h2>Messages</h2>
+          <select id="sort" aria-label="Order of the messages">
+            <option value="new">Newest first</option>
+            <option value="top">Most stars first</option>
+          </select>
+        </div>
+        <div id="posts"></div>
+        <button type="button" id="more" hidden>Show more</button>
+      </div>
+      <div>
+        <div class="card">
+          <div class="head"><h2><label for="link">Add a message</label></h2></div>
+          <div class="actions">
+            <input type="text" id="link" class="grow" placeholder="https://discord.com/channels/…" autocomplete="off" aria-describedby="link-hint">
+            <button type="button" id="add" class="primary" data-off="1">Add</button>
+          </div>
+          <p id="link-hint" class="hint" style="margin-top: 8px">Right-click a message in Discord and choose Copy Message Link. It does not need any stars.</p>
+        </div>
+        <div class="card">
+          <div class="head"><h2><label for="days">Find earlier messages</label></h2></div>
+          <div class="actions">
+            <input type="number" id="days" class="grow" min="1" step="1" value="90" autocomplete="off" aria-describedby="scan-hint">
+            <button type="button" id="scan">Search these days</button>
+          </div>
+          <p id="scan-hint" class="hint" style="margin-top: 8px">Reposts messages that already have enough stars, up to 1,000 of the newest messages in each channel.</p>
+          <div id="scan-progress" hidden><progress id="scan-bar" aria-label="Progress of the search"></progress></div>
+          <p id="scan-text" class="hint" role="status"></p>
+        </div>
+        <div class="card">
+          <div class="head"><h2>Most stars</h2></div>
+          <div id="members"></div>
+        </div>
+        <div class="card" id="blocked-card" hidden>
+          <div class="head"><h2>Taken down by staff</h2></div>
+          <div id="blocked"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+  <p id="settings-state" class="card">Loading…</p>
+  <div class="card" id="settings-form" hidden>
+    <p id="settings-offline" class="hint" hidden>The bot is not connected to Discord, so channels and roles cannot be changed right now.</p>
+    <div id="settings-fields"></div>
+    <div class="actions" id="settings-actions">
+      <button type="button" id="settings-save" class="primary" data-off="1">Save settings</button>
+      <span id="settings-status" class="hint" role="status"></span>
+    </div>
+  </div>
+  <div class="card" id="channels-card" hidden>
+    <div class="head"><h2><label for="ignore">Ignored channels</label></h2></div>
+    <div class="chips" id="ignored"></div>
+    <select id="ignore" aria-describedby="ignore-hint"></select>
+    <p id="ignore-hint" class="hint" style="margin-top: 4px">Messages from these are not reposted. Those already reposted stay. Changes here are saved at once.</p>
+    <div id="left-out" style="margin-top: 16px" hidden>
+      <h2>Channels that are left out</h2>
+      <div id="left-out-list"></div>
+    </div>
+  </div>
+</div>
+
+<p id="message" role="status" aria-live="polite" hidden></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let busy = false;
+let view = 'board';
+let data = null;          // the server's last overview
+let posts = [];           // the messages shown
+let total = 0;            // how many there are
+let channels = null;      // which channels are ignored, and which could be
+let settings = [];        // the settings as the server last described them
+let savedSettings = {};   // their saved values, to spot unsaved changes
+
+// ------------------------------------------------------------------ helpers
+
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name === 'text') node.textContent = value;
+    else if (name === 'on') for (const [event, handler] of Object.entries(value)) node.addEventListener(event, handler);
+    else if (name in node) node[name] = value;
+    else node.setAttribute(name, value);
+  }
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+
+function button(text, handler, className = '') {
+  return el('button', { type: 'button', text, className, on: { click: handler } });
+}
+
+let messageTimer;
+function say(text, kind = 'success') {
+  clearTimeout(messageTimer);
+  $('message').hidden = !text;
+  $('message').textContent = text;
+  $('message').className = kind;
+  if (kind === 'success') messageTimer = setTimeout(() => { $('message').hidden = true; }, 6000);
+}
+
+// Buttons whose state depends on something other than a running request.
+function updateControls() {
+  document.querySelectorAll('button, select, input, textarea').forEach((control) => {
+    control.disabled = busy || control.dataset.off === '1';
+  });
+}
+
+function setOff(control, off) {
+  control.dataset.off = off ? '1' : '';
+  updateControls();
+}
+
+// One request at a time, with the controls off until it finishes.
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  const focused = document.activeElement;
+  updateControls();
+  try {
+    await task();
+  } catch (error) {
+    say(error.message, 'error');
+  } finally {
+    busy = false;
+    updateControls();
+    // A disabled button loses focus, which would strand keyboard users.
+    if (focused !== document.body && focused?.isConnected && document.activeElement === document.body) focused.focus();
+  }
+}
+
+// -------------------------------------------------------------- highlights
+
+const shown = (number) => number.toLocaleString('en-US');
+const when = (time) => new Date(time).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+const many = (number, one) => `${shown(number)} ${one}${number === 1 ? '' : 's'}`;
+const place = (entry) => (entry.channel === null ? 'a deleted channel' : `#${entry.channel}`);
+
+function fail(text) {
+  $('overview').hidden = true;
+  $('board-state').hidden = false;
+  $('board-state').textContent = text;
+}
+
+const fetchPosts = (offset) => doppler.call('GET', `/posts?sort=${$('sort').value}&offset=${offset}`);
+
+// As many messages as were shown before, so that the list does not jump.
+async function fetchBoard() {
+  const overview = await doppler.call('GET', '/overview');
+  if (!overview.connected) return { overview };
+  let page = await fetchPosts(0);
+  const list = page.posts;
+  while (page.posts.length && list.length < posts.length) {
+    page = await fetchPosts(list.length);
+    list.push(...page.posts);
+  }
+  return { overview, list, total: page.total };
+}
+
+async function loadBoard() {
+  let answer;
+  try {
+    answer = await fetchBoard();
+  } catch (error) {
+    data = null;
+    fail('The highlights could not be loaded. Use Refresh to try again.');
+    throw error;
+  }
+  useBoard(answer);
+}
+
+function useBoard(answer) {
+  data = answer.overview;
+  if (!data.connected) {
+    fail('The bot is not connected to Discord yet. Use Refresh in a moment.');
+    return;
+  }
+  posts = answer.list;
+  total = answer.total;
+  $('board-state').hidden = true;
+  $('overview').hidden = false;
+  drawOverview();
+  drawPosts();
+}
+
+function drawOverview() {
+  const fact = (name, value) => el('div', {}, el('dt', { text: name }), el('dd', { text: value }));
+  $('problems').replaceChildren(...data.problems.map((text) => el('p', { className: 'notice warning', style: 'margin: 0 0 12px', text })));
+  $('facts').replaceChildren(
+    fact('Channel', data.channel === null ? 'Not set' : `#${data.channel}`),
+    fact('Needed', `${shown(data.threshold)} × ${data.emoji}`),
+    fact('Messages', shown(data.total)),
+    fact('Stars', shown(data.stars)),
+  );
+  drawMembers();
+  drawBlocked();
+  drawScan();
+  $('days').max = data.limits.days;
+  drawControls();
+}
+
+function drawMembers() {
+  if (!data.members.length) {
+    $('members').replaceChildren(el('p', { className: 'hint', text: 'Nobody has a highlighted message yet.' }));
+    return;
+  }
+  const scrolled = $('members').firstElementChild?.scrollTop || 0;
+  const head = el('tr', {}, ...['#', 'Member', 'Messages', 'Stars'].map((text) => el('th', { scope: 'col', text })));
+  const rows = data.members.map((member) => el('tr', {},
+    ...[shown(member.rank), member.name, shown(member.posts), shown(member.stars)].map((text) => el('td', { text }))));
+  // Focusable, so that the keyboard can scroll it.
+  const box = el('div', { className: 'scroll', tabIndex: 0, role: 'region', 'aria-label': 'Members with the most stars' },
+    el('table', {}, el('thead', {}, head), el('tbody', {}, ...rows)));
+  $('members').replaceChildren(box);
+  box.scrollTop = scrolled;
+}
+
+// Links cannot be opened from here, so show the address to copy.
+function addressButton(post) {
+  const box = el('input', { type: 'text', className: 'address', readOnly: true, value: post.link, hidden: true, 'aria-label': 'Address of the message' });
+  const toggle = button('Show link', () => {
+    box.hidden = !box.hidden;
+    toggle.textContent = box.hidden ? 'Show link' : 'Hide link';
+    toggle.setAttribute('aria-expanded', String(!box.hidden));
+    if (!box.hidden) { box.focus(); box.select(); }
+  }, 'small');
+  toggle.setAttribute('aria-expanded', 'false');
+  return [toggle, box];
+}
+
+function drawPosts() {
+  $('posts').replaceChildren(...(posts.length ? posts.map((post) => {
+    const [toggle, address] = addressButton(post);
+    const remove = button('Take down', () => takeDown(post), 'small');
+    remove.setAttribute('aria-label', `Take down the message by ${post.name}`);
+    return el('div', { className: 'post' },
+      el('div', { className: 'stars', text: `★ ${shown(post.stars)}` }),
+      el('div', { className: 'what' },
+        el('b', { text: post.name }), el('span', { className: 'hint', text: ` in ${place(post)} · ${when(post.at)}` }),
+        el('p', { className: 'text', text: post.excerpt }),
+        el('div', { className: 'actions' }, toggle, remove, post.chosen ? el('span', { className: 'tag', text: 'Added by staff' }) : null),
+        address));
+  }) : [el('p', { className: 'hint', text: data.channel === null ? 'Nothing is reposted until you choose a channel in the settings.'
+    : `No message has ${many(data.threshold, 'star')} yet. “Find earlier messages” looks for older ones.` })]));
+  $('more').hidden = posts.length >= total;
+  $('more').textContent = `Show more (${shown(Math.max(0, total - posts.length))} left)`;
+}
+
+function drawBlocked() {
+  $('blocked-card').hidden = !data.blocked.length;
+  $('blocked').replaceChildren(...data.blocked.map((entry) => {
+    const allow = button('Allow again', () => run(async () => {
+      await doppler.call('POST', '/allow', { id: entry.id });
+      await loadBoard();
+      say('Allowed. If it has enough stars, it comes back in a few seconds.');
+    }), 'small');
+    allow.setAttribute('aria-label', `Allow the message by ${entry.name} again`);
+    return el('div', { className: 'blocked' },
+      el('div', { className: 'what' }, el('b', { text: entry.name }), el('div', { className: 'hint', text: `${place(entry)} · ${when(entry.at)}` })), allow);
+  }));
+}
+
+function drawScan() {
+  const { running, done, total: all, found, posted, left } = data.scan;
+  const reading = running && !(all && done >= all);
+  $('scan-progress').hidden = !running;
+  const bar = $('scan-bar');
+  if (running && all) {
+    bar.max = reading ? all : Math.max(1, found);
+    bar.value = reading ? done : found - left;
+  } else {
+    bar.removeAttribute('value');
+  }
+  if (reading) $('scan-text').textContent = all ? `Reading channel ${shown(Math.min(done + 1, all))} of ${shown(all)}…` : 'Starting…';
+  else if (running) $('scan-text').textContent = `Checking ${many(found, 'message')}, ${shown(left)} left…`;
+  else if (all) $('scan-text').textContent = `The last search reposted ${many(posted, 'message')}.`;
+  else $('scan-text').textContent = '';
+}
+
+function drawControls() {
+  const days = Number($('days').value);
+  setOff($('scan'), data?.channel == null || data.scan.running || !Number.isInteger(days) || days < 1 || days > data.limits.days);
+  setOff($('add'), data?.channel == null || !$('link').value.trim());
+}
+
+function takeDown(post) {
+  if (!confirm(`Take down the message by ${post.name}? Stars will not bring it back, but you can allow it again.`)) return;
+  run(async () => {
+    await doppler.call('POST', '/remove', { id: post.id });
+    await loadBoard();
+    say('The message is taken down.');
+  });
+}
+
+function add() {
+  run(async () => {
+    const answer = await doppler.call('POST', '/add', { link: $('link').value });
+    $('link').value = '';
+    await loadBoard();
+    say(answer.new ? 'The message is highlighted.' : 'It was highlighted already. It now stays without stars, too.');
+  });
+}
+
+function scan() {
+  const days = Number($('days').value);
+  if (!confirm(`Look through the messages of the last ${many(days, 'day')}? Everything with at least ${many(data.threshold, 'star')} is posted in #${data.channel}, which can be a lot at once.`)) return;
+  run(async () => {
+    data.scan = await doppler.call('POST', '/scan', { days });
+    drawScan();
+    drawControls();
+  });
+}
+
+$('sort').addEventListener('change', () => run(async () => {
+  posts = [];
+  await loadBoard();
+}));
+$('more').addEventListener('click', () => run(async () => {
+  const page = await fetchPosts(posts.length);
+  const known = new Set(posts.map((post) => post.id));
+  posts.push(...page.posts.filter((post) => !known.has(post.id)));
+  total = page.total;
+  drawPosts();
+}));
+for (const id of ['link', 'days']) $(id).addEventListener('input', drawControls);
+for (const [id, target, action] of [['link', 'add', add], ['days', 'scan', scan]]) {
+  $(id).addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.isComposing && !$(target).disabled) action();
+  });
+  $(target).addEventListener('click', action);
+}
+
+// Keep up with new stars, and with a running search. Nothing that somebody types here is touched.
+let asked = 0;
+setInterval(() => {
+  if (document.hidden || busy || view !== 'board' || !data?.connected) return;
+  if (!data.scan.running && Date.now() - asked < 15000) return;
+  // Redrawing would take the focus away, and hide an address that somebody is copying.
+  if (['posts', 'members', 'blocked'].some((id) => $(id).contains(document.activeElement))) return;
+  if (document.querySelector('.address:not([hidden])')) return;
+  asked = Date.now();
+  const sort = $('sort').value;
+  const count = posts.length;
+  fetchBoard().then((answer) => {
+    if (!busy && view === 'board' && $('sort').value === sort && posts.length === count) useBoard(answer);
+  }).catch(() => { /* The next round or Refresh tries again. */ });
+}, 3000);
+
+// ---------------------------------------------------------------- channels
+
+function useChannels(answer) {
+  channels = answer;
+  $('channels-card').hidden = false;
+  const { known, ignored, connected } = channels;
+  $('ignored').replaceChildren(...ignored.map((id) => {
+    const name = known.find((channel) => channel.id === id)?.name || `ID ${id}${connected ? ' (deleted)' : ''}`;
+    const chip = button(`${name} ✕`, () => saveIgnored(ignored.filter((other) => other !== id)));
+    chip.setAttribute('aria-label', `Stop ignoring ${name}`);
+    if (!connected) chip.dataset.off = '1';
+    return chip;
+  }));
+  $('ignore').replaceChildren(el('option', { value: '', text: 'Add a channel…' }),
+    ...known.filter((channel) => !ignored.includes(channel.id)).map((channel) => el('option', { value: channel.id, text: channel.name })));
+  setOff($('ignore'), !connected);
+  $('left-out').hidden = !channels.left_out.length;
+  $('left-out-list').replaceChildren(...channels.left_out.map((channel) => el('div', { className: 'out' },
+    el('b', { text: `#${channel.name}` }), el('span', { className: 'hint', text: `: ${channel.reason}` }))));
+}
+
+function saveIgnored(ids) {
+  run(async () => {
+    try {
+      useChannels(await doppler.call('PUT', '/channels', { channels: ids }));
+    } catch (error) {
+      useChannels(channels);
+      throw error;
+    }
+    say('Saved.');
+  }).then(() => $('ignore').focus());
+}
+
+$('ignore').addEventListener('change', () => { if ($('ignore').value) saveIgnored([...channels.ignored, $('ignore').value]); });
+
+// ----------------------------------------------------------------- settings
+
+function settingValue(field) {
+  const control = $(`setting-${field.key}`);
+  if (field.type === 'bool') return control.checked;
+  if (field.type === 'int') return control.value === '' ? null : Number(control.value);
+  return control.value;
+}
+
+// Only what was changed is sent, so a deleted channel does not get in the way of the rest.
+function changedSettings() {
+  return Object.fromEntries(settings.map((field) => [field.key, settingValue(field)])
+    .filter(([key, value]) => value !== savedSettings[key]));
+}
+
+const settingsDirty = () => Object.keys(changedSettings()).length > 0;
+
+function settingChoices(field) {
+  const options = field.choices.map((choice) => [choice.group || '', el('option', { value: choice.value, text: choice.label })]);
+  const nodes = [];
+  for (const [group, option] of options) {
+    const last = nodes.at(-1);
+    if (!group) nodes.push(option);
+    else if (last?.label === group && last.tagName === 'OPTGROUP') last.append(option);
+    else nodes.push(el('optgroup', { label: group }, option));
+  }
+  return nodes;
+}
+
+function drawSetting(field, connected) {
+  const id = `setting-${field.key}`;
+  const hint = el('p', { className: 'hint', id: `${id}-hint`, text: field.description });
+  const options = { id, 'aria-describedby': hint.id };
+  if (field.type === 'bool') {
+    const box = el('input', { ...options, type: 'checkbox', checked: field.value });
+    return el('div', { className: 'setting' }, el('label', { className: 'check' }, box, field.label), hint);
+  }
+  let control;
+  if (field.choices) {
+    control = el('select', options, ...settingChoices(field));
+    control.dataset.off = !connected && field.type !== 'select' ? '1' : '';
+  } else if (field.type === 'text') {
+    control = el('textarea', options);
+  } else {
+    control = el('input', { ...options, autocomplete: 'off', type: field.type === 'int' ? 'number' : 'text' });
+    if (field.type === 'int') for (const limit of ['min', 'max']) if (field[limit] !== null) control[limit] = field[limit];
+  }
+  control.value = field.value;
+  return el('div', { className: 'setting' }, el('label', { htmlFor: id, text: field.label }), control, hint);
+}
+
+function drawSettingsStatus() {
+  const dirty = settingsDirty();
+  $('settings-status').textContent = dirty ? 'Unsaved changes' : '';
+  setOff($('settings-save'), !dirty);
+}
+
+function useSettings(data) {
+  settings = data.fields;
+  $('settings-fields').replaceChildren(...settings.map((field) => drawSetting(field, data.connected)));
+  savedSettings = Object.fromEntries(settings.map((field) => [field.key, settingValue(field)]));
+  $('settings-offline').hidden = data.connected;
+  drawSettingsStatus();
+}
+
+async function loadSettings() {
+  let data;
+  let places;
+  try {
+    data = await doppler.call('GET', '/settings');
+    places = await doppler.call('GET', '/channels');
+  } catch (error) {
+    settings = [];
+    $('settings-form').hidden = true;
+    $('channels-card').hidden = true;
+    $('settings-state').hidden = false;
+    $('settings-state').textContent = 'The settings could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  $('settings-state').hidden = true;
+  $('settings-form').hidden = false;
+  useSettings(data);
+  useChannels(places);
+}
+
+function saveSettings() {
+  const values = changedSettings();
+  if (busy || !Object.keys(values).length) return;
+  run(async () => {
+    const data = await doppler.call('PUT', '/settings', { values });
+    useSettings(data);
+    say('Settings saved.');
+    useChannels(await doppler.call('GET', '/channels'));
+  });
+}
+
+$('settings-fields').addEventListener('input', drawSettingsStatus);
+$('settings-fields').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing && event.target.tagName === 'INPUT') saveSettings();
+});
+$('settings-save').addEventListener('click', saveSettings);
+
+// --------------------------------------------------------------------- page
+
+const LOADERS = { board: loadBoard, settings: loadSettings };
+const DIRTY = { board: () => false, settings: settingsDirty };
+
+const load = (name) => run(LOADERS[name]);
+
+function show(name) {
+  if (busy) return undefined;
+  view = name;
+  for (const other of Object.keys(LOADERS)) {
+    const selected = other === name;
+    $(`view-${other}`).hidden = !selected;
+    $(`tab-${other}`).setAttribute('aria-selected', String(selected));
+    $(`tab-${other}`).tabIndex = selected ? 0 : -1;
+  }
+  say('');
+  // Unsaved edits must stay.
+  return DIRTY[name]() ? undefined : load(name);
+}
+
+for (const name of Object.keys(LOADERS)) $(`tab-${name}`).addEventListener('click', () => show(name));
+document.querySelector('.tabs').addEventListener('keydown', (event) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!step || busy) return;
+  const names = Object.keys(LOADERS);
+  const name = names[(names.indexOf(view) + step + names.length) % names.length];
+  $(`tab-${name}`).focus();
+  show(name);
+});
+$('refresh').addEventListener('click', () => {
+  if (DIRTY[view]() && !confirm('Discard your unsaved changes?')) return;
+  say('');
+  load(view);
+});
+load('board');
+</script>
+</body>
+</html>
