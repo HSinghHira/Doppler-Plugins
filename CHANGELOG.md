@@ -4,6 +4,12 @@ Versions belong to each plugin, not to the repository.
 
 ## Events
 
+### 1.1.0
+
+- **Auto Setup** button: creates #events and a role to notify, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
+- Settings for a usual channel and a usual role to notify, which new events start with.
+
 ### 1.0.0
 
 - Members sign up for events with a button and can leave again. The message shows who is going, and everybody sees the time in their own time zone.
@@ -17,6 +23,11 @@ Versions belong to each plugin, not to the repository.
 
 ## Economy
 
+### 1.1.0
+
+- **Auto Setup** button: creates #economy, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
+
 ### 1.0.0
 
 - Members earn coins for messages and time in voice channels, and a daily reward that grows with each day in a row.
@@ -29,6 +40,11 @@ Versions belong to each plugin, not to the repository.
 
 ## Suggestions
 
+### 1.1.0
+
+- **Auto Setup** button: creates #suggestions and a Staff role, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
+
 ### 1.0.0
 
 - Members send ideas with `/suggest` or a button on a panel. Each is posted with 👍 and 👎 buttons and, if you like, a thread.
@@ -39,6 +55,11 @@ Versions belong to each plugin, not to the repository.
 - `/suggestion top`, `mine` and `delete`.
 
 ## Staff Applications
+
+### 1.1.0
+
+- **Auto Setup** button: creates #apply, #staff-applications, a Staff role and a Trial Moderator role, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
 
 ### 1.0.0
 
@@ -53,6 +74,12 @@ Versions belong to each plugin, not to the repository.
 
 ## Giveaways
 
+### 1.1.0
+
+- **Auto Setup** button: creates #giveaways and a role to notify, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
+- Settings for a usual channel and a usual role to notify, which new giveaways start with.
+
 ### 1.0.0
 
 - Members enter with a button and can leave again. The bot draws up to 20 winners at the time you choose, and mentions them.
@@ -65,6 +92,11 @@ Versions belong to each plugin, not to the repository.
 - `/giveaway start`, `list`, `end`, `reroll` and `cancel`.
 
 ## GitHub Issues Writer
+
+### 1.3.0
+
+- **Auto Setup** button: creates #report-a-bug, #report-review and a Staff role, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
 
 ### 1.2.0
 
@@ -87,6 +119,11 @@ Versions belong to each plugin, not to the repository.
 - Dashboard page with the reports, forms, panel, connection and settings.
 
 ## Custom Commands
+
+### 1.1.0
+
+- **Auto Setup** button: creates #command-log and a Staff role, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
 
 ### 1.0.5
 
@@ -132,6 +169,11 @@ Versions belong to each plugin, not to the repository.
 
 ## Starboard
 
+### 1.1.0
+
+- **Auto Setup** button: creates #starboard, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
+
 ### 1.0.0
 
 - Messages that enough members star are reposted to a highlights channel, with their pictures, the author and a button to the original. The number of stars stays up to date.
@@ -157,6 +199,11 @@ Versions belong to each plugin, not to the repository.
 
 ## Birthdays
 
+### 1.1.0
+
+- **Auto Setup** button: creates #birthdays and a Birthday role, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
+
 ### 1.0.0
 
 - Members enter their birthday with `/birthday set`. The year is optional.
@@ -168,6 +215,12 @@ Versions belong to each plugin, not to the repository.
 - `/birthday set`, `remove`, `show` and `next`, and `/birthday-admin set`, `remove`, `test` and `status`.
 
 ## Temp Voice Channels
+
+### 1.1.0
+
+- **Auto Setup** button: creates a category, the voice channel to join and #voice-controls, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
+- A message with the control buttons can be posted in a text channel. The buttons work on the channel of whoever presses them.
 
 ### 1.0.0
 
@@ -183,6 +236,11 @@ Versions belong to each plugin, not to the repository.
 
 ## Invite Tracker
 
+### 1.1.0
+
+- **Auto Setup** button: creates #invite-rewards, #invite-log and a Staff role, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
+
 ### 1.0.0
 
 - Finds out who invited each new member, also for links with a single use and for most joins while the bot was offline.
@@ -194,6 +252,11 @@ Versions belong to each plugin, not to the repository.
 - `/invites`, `/invite-leaderboard`, `/invite-reward add`, `remove` and `list`, and `/invite-admin who`, `assign` and `bonus`.
 
 ## Counting Game
+
+### 1.1.0
+
+- **Auto Setup** button: creates #counting, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
 
 ### 1.0.0
 
@@ -207,6 +270,11 @@ Versions belong to each plugin, not to the repository.
 
 ## Rules Writer
 
+### 1.1.0
+
+- **Auto Setup** button: creates #rules, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
+
 ### 1.0.0
 
 - Dashboard page to write rules, with 28 ready-made rules, six examples, drag and drop, formatting buttons and a live preview with a character counter.
@@ -216,6 +284,11 @@ Versions belong to each plugin, not to the repository.
 - `/rules create`, `add`, `edit`, `remove`, `design`, `post`, `list` and `delete`, which also work without the page.
 
 ## Free Games Alert
+
+### 1.2.0
+
+- **Auto Setup** button: creates #free-games and a role to notify, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
 
 ### 1.1.0
 
@@ -253,6 +326,11 @@ Versions belong to each plugin, not to the repository.
 
 ## Levels
 
+### 1.2.0
+
+- **Auto Setup** button: creates #level-ups, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
+
 ### 1.1.0
 
 - Rank and level-up cards are much smaller: 450 by 120 pixels instead of 1000 by 300. All layouts are redrawn for that size, and the page shows the card as big as Discord does.
@@ -269,6 +347,12 @@ Versions belong to each plugin, not to the repository.
 
 ## Social Alerts
 
+### 1.1.0
+
+- **Auto Setup** button: creates #social-alerts and a role to notify, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
+- Settings for a usual channel and a usual role to notify, which new alerts start with.
+
 ### 1.0.0
 
 - Announces new videos from YouTube, streams on Twitch and Kick, posts on Bluesky and X, game news on Steam, podcast episodes and anything with an RSS or Atom feed.
@@ -278,6 +362,11 @@ Versions belong to each plugin, not to the repository.
 - `/alerts list`, `add`, `remove` and `test`.
 
 ## Reaction Roles
+
+### 1.3.0
+
+- **Auto Setup** button: creates #roles, and roles for Announcements, Events, Giveaways and Free Games, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
 
 ### 1.2.0
 
@@ -303,6 +392,11 @@ Versions belong to each plugin, not to the repository.
 
 ## Moderation
 
+### 2.1.0
+
+- **Auto Setup** button: creates #mod-log and a Staff role, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
+
 Called AutoMod before 2.0.0. The ID is still `automod`, so settings are kept.
 
 ### 2.0.0
@@ -324,6 +418,11 @@ Called AutoMod before 2.0.0. The ID is still `automod`, so settings are kept.
 
 ## Welcome
 
+### 1.2.0
+
+- **Auto Setup** button: creates #welcome, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
+
 ### 1.1.0
 
 - Image cards with the member's profile picture and name, drawn by the plugin itself.
@@ -340,6 +439,11 @@ Called AutoMod before 2.0.0. The ID is still `automod`, so settings are kept.
 
 ## Server Log
 
+### 1.2.0
+
+- `/serverlog setup`: creates a private #server-log for administrators and, if you name one, a staff role. It shows a plan first and can be undone.
+- Check the permissions, settings and message with a button in the same answer.
+
 ### 1.1.0
 
 - Can log members joining, leaving and switching voice channels. This is off at first.
@@ -353,6 +457,11 @@ Called AutoMod before 2.0.0. The ID is still `automod`, so settings are kept.
 - `/serverlog status` shows the setup and problems, and `/serverlog test` sends a test entry.
 
 ## Auto Role
+
+### 1.1.0
+
+- `/autorole setup`: creates a Member role and a Bots role without any permissions, and chooses them in the settings. It shows a plan first and can be undone.
+- Check the permissions, settings and message with a button in the same answer.
 
 ### 1.0.0
 
@@ -382,6 +491,11 @@ Called AutoMod before 2.0.0. The ID is still `automod`, so settings are kept.
 - Dashboard page with setup checks, a searchable member list with history, and a panel editor with a live preview.
 
 ## Tickets
+
+### 1.3.0
+
+- **Auto Setup** button: creates #support, a Support role and #ticket-log, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
+- Check the permissions, settings and message with a button on the page.
 
 ### 1.2.0
 

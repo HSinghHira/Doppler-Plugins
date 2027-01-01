@@ -1,7 +1,7 @@
 {
   "id": "freegames",
   "name": "Free Games Alert",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "api_version": "2.1",
   "description": "Posts one message a day with the games that are free to keep on Epic Games, Steam, GOG, itch.io, PlayStation, Xbox and more, with the logo of each store.",
   "author": "Hira",

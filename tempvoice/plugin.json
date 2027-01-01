@@ -1,7 +1,7 @@
 {
   "id": "tempvoice",
   "name": "Temp Voice Channels",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "api_version": "2.1",
   "description": "Members join a channel and get a voice channel of their own, which they control with buttons. It disappears when everybody has left.",
   "author": "Hira",

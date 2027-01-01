@@ -1,7 +1,7 @@
 {
   "id": "applications",
   "name": "Staff Applications",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "api_version": "2.1",
   "description": "Members apply for your team with a form in Discord. Staff accept or reject them with a button, and the bot gives the role.",
   "author": "Hira",

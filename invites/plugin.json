@@ -1,7 +1,7 @@
 {
   "id": "invites",
   "name": "Invite Tracker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "api_version": "2.1",
   "description": "Shows who invited whom and gives roles to members who invite enough people. An invite only counts once the new member has stayed for as many days as you choose.",
   "author": "Hira",

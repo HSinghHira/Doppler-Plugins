@@ -1,7 +1,7 @@
 {
   "id": "events",
   "name": "Events",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "api_version": "2.1",
   "description": "Members sign up for events with a button. With limited places, a waiting list, reminders and events that repeat.",
   "author": "Hira",

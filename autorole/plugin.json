@@ -1,7 +1,7 @@
 {
   "id": "autorole",
   "name": "Auto Role",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "api_version": "2.1",
   "description": "Gives new members and bots their roles automatically, right after joining or once they are verified.",
   "author": "Hira",

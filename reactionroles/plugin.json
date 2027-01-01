@@ -1,7 +1,7 @@
 {
   "id": "reactionroles",
   "name": "Reaction Roles",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "api_version": "2.1",
   "description": "Members react to a message to get a role. Make role questions and polls on the dashboard, with emoji reactions, buttons or a menu.",
   "author": "Hira",

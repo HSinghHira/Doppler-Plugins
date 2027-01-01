@@ -1,7 +1,7 @@
 {
   "id": "automod",
   "name": "Moderation",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "api_version": "2.1",
   "description": "Warnings with a history, mutes, kicks and temporary bans, filters for spam, links and banned words, punishments for repeat offenders, and a log of edited and deleted messages.",
   "author": "Hira",
