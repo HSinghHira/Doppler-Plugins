@@ -630,6 +630,7 @@ async function loadGames() {
 }
 
 function drawGames(data) {
+  const coinless = el('p', { className: 'hint', style: 'margin: 10px 0 0', text: 'Your version of Doppler has no server coins, so this cannot be turned on. All games are played just for fun.' });
   // Also after a switch, when only this tab is drawn again.
   coinsOn = { gambling: data.gambling, prizes: data.prizes };
   drawTrouble(data);
@@ -640,6 +641,10 @@ function drawGames(data) {
   const playing = data.playing ? ` ${count(data.playing, 'round')} running right now.` : '';
   $('games').replaceChildren(el('div', { className: 'switches' }, gamblingCard(data.gambling), prizesCard(data.prizes)), el('p', { className: 'hint', style: 'margin-bottom: 12px', text: `${data.games.filter((game) => game.on).length} of ${data.games.length} games are on. Members start them with /game or in the lobby.${playing}` }),
     ...nodes);
+  if (!data.has_coins) {
+    for (const key of ['gambling', 'prizes']) $(`switch-${key}`).dataset.off = '1';
+    $('switch-gambling').closest('.switch').after(coinless);
+  }
   updateControls();
 }
 

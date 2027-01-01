@@ -7,8 +7,11 @@ import sqlite3
 import discord
 import fakes
 import pytest
-from test_games import CASINO, buttons, games, rules, text  # noqa: F401
+from conftest import ROOT
+from test_games import CASINO, Harness, buttons, games, rules, text  # noqa: F401
 from test_games_more import due, menus, write
+
+from dopplerbot.plugins import api
 
 # Nothing in a game that is played for fun may sound like betting.
 MONEY = re.compile(r"\b(coins?|bets?|cash|price|pays?|paid|wallet)\b|\*\* loses|🔞", re.IGNORECASE)
@@ -227,6 +230,43 @@ async def test_switching_gambling_on_needs_adults(fun):
     assert not (await fun.call("POST", "/switch", {"key": "gambling", "on": False}))[1]["gambling"]
     # The settings form is no way around it.
     assert (await fun.call("PUT", "/settings", {"values": {"gambling": True}}))[0] == 400
+
+
+async def test_a_doppler_without_server_coins(doppler, http, monkeypatch):
+    """Some versions of Doppler have no wallets and refuse plugins that ask for them."""
+    load = api.PluginContext.__init__
+
+    def without(ctx, *args, **kwargs):
+        load(ctx, *args, **kwargs)
+        ctx.__dict__.pop("economy", None)
+
+    monkeypatch.setattr(api.PluginContext, "__init__", without)
+    plain = Harness(doppler, http)
+    doppler.install(ROOT / "games")
+    assert await doppler.registry.load("games"), doppler.registry.errors
+    assert doppler.registry.manifests["games"].api_version == "2.1"
+    # Also when it was on before the bot was moved to such a version.
+    await plain.set(gambling=True, prizes=True)
+    config = await plain.service.config()
+    assert not config.gambling and not config.prizes and config.trivia_coins == 0
+    _, page = await plain.call("GET", "/overview")
+    assert not page["has_coins"] and not page["gambling"] and not page["prizes"] and not page["problems"]
+    for body in ({"key": "gambling", "on": True, "adults": True}, {"key": "prizes", "on": True}):
+        status, answer = await plain.call("POST", "/switch", body)
+        assert status == 400 and "no server coins" in answer["message"]
+    robin = fakes.Member(plain.guild, "Robin")
+    plain.guild.members.append(robin)
+    opened = await plain.command(robin, play="slots")
+    assert opened.last is None
+    clean(opened.shown)
+    spun = await plain.press(robin, "play")
+    assert spun.last is None
+    clean(spun.shown)
+    # A bet from before the move ends, although there is no wallet left to give it back to.
+    left = await plain.store.begin(robin.id, "slots", 50)
+    await plain.store.staked(left)
+    await plain.service.bank.start()
+    assert not await plain.store.open_rounds()
 
 
 @pytest.mark.parametrize(("bets", "rewards"), [(True, True), (False, True), (False, False)])

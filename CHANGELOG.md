@@ -4,6 +4,10 @@ Versions belong to each plugin, not to the repository.
 
 ## Games
 
+### 1.4.1
+
+- Games can be installed on versions of Doppler that have no server coins, which refused it before. All games are played just for fun there, and the Games page says why gambling and coins as prizes cannot be turned on. Nothing changes where Doppler has coins.
+
 ### 1.4.0
 
 - Five new games, each with its own logo and pictures. They are on from the start, for fun and, where gambling is on, for coins where that makes sense.

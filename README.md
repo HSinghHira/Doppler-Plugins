@@ -567,6 +567,7 @@ For Crash, Mines, Tower, Higher or Lower and Horse Race, you choose the advantag
 - Bets go from 10 to 1,000 coins, and each game can have a highest bet of its own. Nobody can lose more than 5,000 coins in 24 hours, and no round pays more than 100,000. You can change all of this, and name a role that members need to bet.
 - Members can give themselves a lower limit or take a break from betting under **My limits** in `/games`. A lower limit counts at once, a higher one after a day, and a break cannot be taken back.
 - Rounds that are running when you flip the switch end the way they began.
+- Some versions of Doppler have no server coins. Games runs there too, just for fun, and both switches for coins stay off.
 
 **Coins as prizes:** a second switch, also off at first, gives coins for right answers in Trivia and Guess the Flag, for words in Hangman and Word Guess, and for the podium in Counting. There are no bets, and nobody can lose any.
 

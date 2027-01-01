@@ -13,6 +13,7 @@ from . import questions
 from .access import MAX_COINS, Config, keep_habits
 from .bank import Bank
 from .catalog import BETTING, CASINO, GAMES
+from .coins import MISSING, wallets
 from .counting import Counting
 from .errors import GameError
 from .fun import Fun
@@ -37,7 +38,7 @@ STATISTICS_DAYS = 30
 class GamesService:
     def __init__(self, plugin):
         self.bot, self.log, self.settings = plugin.bot, plugin.log, plugin.settings
-        self.economy = plugin.ctx.economy
+        self.economy, self.has_coins = wallets(plugin.ctx)
         self.rng = random.SystemRandom()
         self.store = Store(plugin.ctx.db)
         self.bank, self.logos, self.lobby = Bank(self), Logos(plugin.bot, plugin.log), Lobby(self)
@@ -145,7 +146,7 @@ class GamesService:
     # ------------------------------------------------------------------------ setup
 
     async def config(self) -> Config:
-        config = Config.read(await self.settings.all())
+        config = Config.read(await self.settings.all(), self.has_coins)
         self.edge, self.no_questions = config.edge, config.no_questions
         return config
 
@@ -453,7 +454,7 @@ class GamesService:
         channel = self.lobby.channel(config.lobby_channel_id)
         return {
             "connected": self.guild is not None,
-            "gambling": config.gambling, "prizes": config.prizes,
+            "gambling": config.gambling, "prizes": config.prizes, "has_coins": self.has_coins,
             "currency": (await self.currency()).describe(),
             "problems": await self.problems(),
             "games": [{
@@ -482,6 +483,8 @@ class GamesService:
     @operation
     async def switch(self, key: str, on: bool):
         """Gambling or coins as prizes. Rounds that are running end the way they began."""
+        if on and not self.has_coins:
+            raise GameError(MISSING)
         await self.settings.set(key, on)
         await self.config()
         await self.lobby.refresh()
@@ -525,6 +528,8 @@ class GamesService:
         if row is None or row["state"] != "unsure":
             raise GameError("That round has been decided already.", 404)
         missing = 0
+        if pay and not self.has_coins:
+            raise GameError("This version of Doppler has no server coins, so nothing can be paid.")
         if pay:
             # While paying, the whole payout may be missing. While taking, the bet so far and what was on its way.
             missing = -row["moving"] if row["moving"] < 0 else row["stake"] + row["moving"]

@@ -79,8 +79,10 @@ class Config:
     no_questions: frozenset     # Categories of built-in questions that are not asked.
 
     @classmethod
-    def read(cls, values: dict) -> "Config":
+    def read(cls, values: dict, has_coins: bool = True) -> "Config":
         """The settings, brought back into range: Doppler's own form does not check them."""
+        if not has_coins:
+            values = {**values, "gambling": False, "prizes": False}
         numbers = {key: max(low, min(high, values[key])) for key, (low, high) in LIMITS.items()}
         numbers["bet_max"] = max(numbers["bet_min"], numbers["bet_max"])
         numbers["bet_first"] = max(numbers["bet_min"], min(numbers["bet_max"], numbers["bet_first"]))

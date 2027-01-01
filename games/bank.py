@@ -6,9 +6,8 @@ Each step is written down before and after coins move, as described in store.py.
 import time
 from dataclasses import dataclass
 
-from dopplerbot.plugins.api import EconomyError, InsufficientFunds
-
 from .catalog import GAMES
+from .coins import EconomyError, InsufficientFunds
 from .errors import GameError
 from .store import DAY
 
@@ -163,7 +162,7 @@ class Bank:
             try:
                 await self.economy.add(bet.user_id, payout)
             except EconomyError as error:
-                # Only for accounts that cannot have a wallet, so there is nobody to pay.
+                # Only for accounts that cannot have a wallet, or a Doppler without any, so there is nobody to pay.
                 self.log.warning("A payout in %s was refused: %s", GAMES[bet.game].name, error)
         await self.store.finish(bet.id, payout, result, detail[:200])
 

@@ -605,6 +605,7 @@
         "free": true
       },
       "gambling": false,
+      "has_coins": true,
       "prizes": false
     },
     "POST /game": {
@@ -1207,6 +1208,7 @@
         "free": true
       },
       "gambling": false,
+      "has_coins": true,
       "prizes": false
     },
     "GET /standings": {
@@ -3509,6 +3511,7 @@
         "free": false
       },
       "gambling": true,
+      "has_coins": true,
       "prizes": false
     },
     "GET /standings?sort=won&game=&search=nobody&page=1": {
@@ -4105,6 +4108,7 @@
         "free": true
       },
       "gambling": false,
+      "has_coins": true,
       "prizes": false
     },
     "GET /standings": {
