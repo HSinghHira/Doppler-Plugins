@@ -1,0 +1,18 @@
+{
+  "id": "scheduled",
+  "name": "Scheduled Messages",
+  "version": "1.0.0",
+  "api_version": "2.1",
+  "description": "Posts announcements at the time you choose, once or again and again: every few hours, daily, weekly, monthly or yearly.",
+  "author": "Hira",
+  "icon": "⏰",
+  "entrypoint": "plugin.py",
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "Scheduled",
+    "entry": "page.html",
+    "icon": "⏰"
+  }
+}

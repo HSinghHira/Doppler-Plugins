@@ -1,0 +1,821 @@
+<!-- Runs in a sandboxed frame. It reaches the plugin only through window.doppler. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scheduled Messages</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 12px; background: #1e1f22; color: #dbdee1; font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+p { margin: 0; }
+.bar, .head, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar, .head { justify-content: space-between; }
+.bar { margin-bottom: 12px; }
+.tabs { display: flex; gap: 4px; padding: 4px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; }
+.card { background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+.head { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid #3f4147; }
+h2, label { margin: 0; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.hint { color: #a3a8b0; font-size: 12px; }
+input, select, textarea { width: 100%; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+textarea { min-height: 90px; resize: vertical; }
+input[type=color] { width: 56px; height: 36px; padding: 3px; }
+input[type=date], input[type=time] { color-scheme: dark; }
+button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #35373c; }
+button.primary, .tabs [aria-selected=true] { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+button.primary:hover:not(:disabled) { background: #4338ca; }
+button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+button.danger:hover:not(:disabled) { background: #991b1b; }
+.tabs button { border-color: transparent; background: transparent; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.notice { padding: 10px 12px; margin-top: 8px; border-left: 3px solid; background: #1e1f22; border-radius: 4px; overflow-wrap: anywhere; }
+.notice.error { border-color: #f87171; }
+.notice.warning { border-color: #fbbf24; }
+.notice.good { border-color: #4ade80; }
+.actions .grow { flex: 1 1 180px; min-width: 0; }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.field { margin-bottom: 12px; }
+.message { display: flex; gap: 12px; padding: 12px; background: #313338; border-radius: 6px; }
+.avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #4f46e5; color: #fff; display: grid; place-items: center; font-weight: 700; object-fit: cover; }
+.message > div:last-child { min-width: 0; flex: 1; }
+.app { padding: 1px 5px; margin-left: 4px; border-radius: 3px; background: #4f46e5; color: #fff; font-size: 10px; font-weight: 700; }
+.embed { padding: 10px 14px; margin-top: 4px; background: #2b2d31; border-left: 4px solid; border-radius: 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.embed strong { display: block; color: #fff; }
+.embed > strong { font-size: 15px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.buttons span { max-width: 100%; padding: 6px 14px; background: #248046; color: #fff; border-radius: 4px; font-weight: 600; overflow-wrap: anywhere; }
+.setting + .setting { margin-top: 16px; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; cursor: pointer; }
+input[type=number] { max-width: 160px; }
+.setting label { display: block; margin-bottom: 4px; }
+.setting label.check { display: flex; }
+#settings-actions { margin-top: 16px; }
+#settings-offline { margin-bottom: 16px; }
+#message { position: sticky; bottom: 8px; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; font-weight: 600; text-align: center; }
+#message.error { border-color: #f87171; color: #fca5a5; }
+#message.success { border-color: #4ade80; color: #86efac; }
+#message.warning { border-color: #fbbf24; color: #fcd34d; }
+.row { display: flex; justify-content: space-between; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; margin-bottom: 8px; text-align: left; font-weight: 400; }
+.row .what { min-width: 0; overflow-wrap: anywhere; }
+.row b { color: #fff; }
+.row small { display: block; color: #a3a8b0; font-size: 12px; }
+.row small.next { color: #dbdee1; }
+.row small.trouble { color: #fde68a; }
+.badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #3f4147; color: #dbdee1; }
+.badge.good { background: #14532d; color: #bbf7d0; }
+.badge.bad { background: #713f12; color: #fef08a; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.sticky { position: sticky; top: 12px; }
+.content { white-space: pre-wrap; overflow-wrap: anywhere; }
+.mention { padding: 0 2px; border-radius: 3px; background: #3c4270; color: #c9cdfb; }
+.embed .picture { display: grid; place-items: center; height: 110px; margin-top: 8px; background: #1e1f22; border-radius: 4px; color: #a3a8b0; font-size: 12px; }
+.every { display: flex; gap: 8px; align-items: center; }
+.every input { max-width: 90px; }
+fieldset { min-width: 0; margin: 0 0 12px; padding: 0; border: 0; }
+legend { padding: 0; margin-bottom: 4px; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips label { position: relative; padding: 6px 10px; background: #1e1f22; border: 1px solid #3f4147; border-radius: 4px; color: #dbdee1; font-size: 13px; letter-spacing: 0; text-transform: none; cursor: pointer; }
+.chips label:has(:checked) { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+.chips label:has(:focus-visible) { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.chips input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.chips button { padding: 3px 8px; font-size: 12px; font-weight: 400; }
+.times { margin: 4px 0 0; padding-left: 18px; }
+.options label { color: #dbdee1; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.options label + label { margin-top: 8px; }
+.zone { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+@media (max-width: 700px) {
+  .editor { grid-template-columns: minmax(0, 1fr); }
+  .sticky { position: static; }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="tabs" role="tablist" aria-label="Scheduled Messages sections">
+    <button type="button" role="tab" id="tab-messages" aria-controls="view-messages" aria-selected="true">Messages</button>
+    <button type="button" role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1">Settings</button>
+  </div>
+  <button type="button" id="refresh">Refresh</button>
+</div>
+
+<div id="view-messages" role="tabpanel" aria-labelledby="tab-messages">
+  <p id="messages-state" class="card">Loading…</p>
+  <p id="offline" class="notice warning" style="margin: 0 0 12px" hidden>The bot is not connected to Discord yet, so nothing can be added or changed. Use Refresh in a moment.</p>
+  <p id="bad-zone" class="notice error" style="margin: 0 0 12px" hidden>The time zone in the settings does not exist, so nothing is posted. Change it in the Settings tab.</p>
+  <div id="overview" hidden>
+    <div id="suggest" class="card" hidden>
+      <div class="actions"><span id="suggest-text"></span><button type="button" id="use-zone"></button></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Messages <span id="count" class="hint"></span></h2><button type="button" id="new" class="primary">+ New message</button></div>
+      <div id="list"></div>
+      <p id="zone-note" class="hint"></p>
+    </div>
+  </div>
+
+  <div id="editor" hidden>
+    <div class="bar"><button type="button" id="back">← All messages</button><span id="status" class="hint" role="status"></span></div>
+    <p id="problem" class="notice warning" style="margin: 0 0 12px" hidden></p>
+    <div class="editor">
+      <div>
+        <div class="card">
+          <div class="head"><h2>When</h2><span id="zone" class="hint"></span></div>
+          <div class="pair field">
+            <div><label for="start" id="start-label">Date</label><input type="date" id="start" min="2020-01-01" max="2100-12-31"></div>
+            <div><label for="time">Time</label><input type="time" id="time"></div>
+          </div>
+          <div class="pair field">
+            <div><label for="repeat">Repeat</label><select id="repeat">
+              <option value="once">Only once</option><option value="minutes">Every few minutes</option><option value="hours">Hourly</option>
+              <option value="days">Daily</option><option value="weeks">Weekly</option><option value="months">Monthly</option>
+              <option value="years">Yearly</option></select></div>
+            <div id="every-field"><label for="every">Every</label>
+              <div class="every"><input type="number" id="every" min="1" step="1"><span id="unit"></span></div></div>
+          </div>
+          <fieldset id="weekdays-field"><legend>On</legend><div class="chips" id="weekdays"></div></fieldset>
+          <div class="field" id="monthly-field"><label for="monthly">Day of the month</label><select id="monthly"></select></div>
+          <div class="field" id="until-field"><label for="until">Last day (optional)</label><input type="date" id="until" min="2020-01-01" max="2100-12-31"></div>
+          <div class="notice" id="times" style="border-color: #818cf8" aria-live="polite"></div>
+        </div>
+        <div class="card">
+          <div class="head"><h2>Message</h2></div>
+          <div class="pair field">
+            <div><label for="channel">Channel</label><select id="channel"></select></div>
+            <div><label for="mention">Notify</label><select id="mention"></select></div>
+          </div>
+          <p id="mention-hint" class="notice warning" style="margin: 0 0 12px" hidden></p>
+          <div class="field"><label for="style">Look</label><select id="style">
+            <option value="text">Normal message</option><option value="card">Card with a title, colour and picture</option></select></div>
+          <div class="field card-only"><label for="title">Title</label><input id="title" autocomplete="off"></div>
+          <div class="field"><label for="text">Text</label><textarea id="text" aria-describedby="text-hint"></textarea>
+            <div class="chips" id="placeholders" style="margin-top: 6px"></div>
+            <p id="text-hint" class="hint" style="margin-top: 4px"></p></div>
+          <div class="field card-only"><label for="image">Picture (optional)</label><input id="image" autocomplete="off" placeholder="https://…" aria-describedby="image-hint">
+            <p id="image-hint" class="hint">The address of a picture on the internet.</p></div>
+          <div class="field card-only"><label for="colour">Colour</label><br><input type="color" id="colour"></div>
+          <label for="name">Name (optional)</label><input id="name" autocomplete="off" aria-describedby="name-hint">
+          <p id="name-hint" class="hint">To find it in this list and in commands. Members do not see it.</p>
+        </div>
+        <div class="card options">
+          <div class="head"><h2>Options</h2></div>
+          <label class="check repeating"><input type="checkbox" id="replace">Delete the previous post when a new one appears</label>
+          <label class="check repeating"><input type="checkbox" id="quiet">Skip it while nobody has written since the last one</label>
+          <label class="check"><input type="checkbox" id="silent">Post silently, without a sound or pop-up</label>
+          <label class="check" id="publish-field"><input type="checkbox" id="publish">Publish to servers that follow this announcement channel</label>
+        </div>
+      </div>
+      <div class="sticky">
+        <div class="card">
+          <div class="head"><h2>Preview</h2><span class="hint">As of today</span></div>
+          <div class="message">
+            <div id="avatar" class="avatar" aria-hidden="true">D</div>
+            <div>
+              <b id="bot-name">Doppler</b><span class="app">APP</span>
+              <div class="content" id="preview"></div>
+              <div class="embed" id="embed"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="actions">
+            <button type="button" id="save" class="primary">Save</button>
+            <button type="button" id="turn"></button>
+            <button type="button" id="skip">Skip the next one</button>
+            <button type="button" id="post">Post a copy now</button>
+            <button type="button" id="copy">Duplicate</button>
+            <button type="button" id="delete" class="danger">Delete</button>
+          </div>
+          <p id="save-hint" class="hint" style="margin-top: 8px"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+  <p id="settings-state" class="card">Loading…</p>
+  <div class="card" id="settings-form" hidden>
+    <p id="settings-offline" class="hint" hidden>The bot is not connected to Discord, so channels and roles cannot be changed right now.</p>
+    <div id="settings-fields"></div>
+    <div class="actions" id="settings-actions">
+      <button type="button" id="settings-save" class="primary" data-off="1">Save settings</button>
+      <span id="settings-status" class="hint" role="status"></span>
+    </div>
+  </div>
+</div>
+
+<p id="message" role="status" aria-live="polite" hidden></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const FIELDS = ['start', 'time', 'repeat', 'every', 'monthly', 'until'];      // of the schedule
+const TEXTS = ['channel_id', 'mention', 'style', 'title', 'text', 'image', 'colour', 'name'];
+const FLAGS = ['replace', 'quiet', 'silent', 'publish'];
+const controlOf = (key) => $(key === 'channel_id' ? 'channel' : key);
+let busy = false;
+let view = 'messages';
+let bot = { name: 'Doppler', avatar: null };
+let data = null;          // the server's last answer: messages, time zone and limits
+let options = { channels: [], roles: [], everyone: false };
+let draft = null;         // { id, spec } of the message being edited, or null while the list is shown
+let savedDraft = '';      // JSON of its last saved version, to spot unsaved changes
+let settings = [];        // the settings as the server last described them
+let savedSettings = {};   // their saved values, to spot unsaved changes
+
+// ------------------------------------------------------------------ helpers
+
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name === 'text') node.textContent = value;
+    else if (name === 'on') for (const [event, handler] of Object.entries(value)) node.addEventListener(event, handler);
+    else if (name in node) node[name] = value;
+    else node.setAttribute(name, value);
+  }
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+
+function button(text, handler, className = '') {
+  return el('button', { type: 'button', text, className, on: { click: handler } });
+}
+
+let messageTimer;
+function say(text, kind = 'success') {
+  clearTimeout(messageTimer);
+  $('message').hidden = !text;
+  $('message').textContent = text;
+  $('message').className = kind;
+  if (kind === 'success') messageTimer = setTimeout(() => { $('message').hidden = true; }, 6000);
+}
+
+// Buttons whose state depends on something other than a running request.
+function updateControls() {
+  document.querySelectorAll('button, select, input, textarea').forEach((control) => {
+    control.disabled = busy || control.dataset.off === '1';
+  });
+}
+
+function setOff(control, off) {
+  control.dataset.off = off ? '1' : '';
+  updateControls();
+}
+
+// One request at a time, with the controls off until it finishes.
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  const focused = document.activeElement;
+  updateControls();
+  try {
+    await task();
+  } catch (error) {
+    say(error.message, 'error');
+  } finally {
+    busy = false;
+    updateControls();
+    // A disabled button loses focus, which would strand keyboard users.
+    if (focused !== document.body && focused?.isConnected && document.activeElement === document.body) focused.focus();
+  }
+}
+
+// ----------------------------------------------------------------- messages
+
+const isDirty = () => draft !== null && JSON.stringify(draft) !== savedDraft;
+const stored = () => data?.messages.find((message) => message.id === draft?.id);
+const usable = () => data.connected && data.zone !== null;
+
+// In the plugin's time zone, which need not be the browser's.
+function moment(seconds) {
+  const shape = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+  try {
+    return new Date(seconds * 1000).toLocaleString([], { ...shape, timeZone: data.zone || 'UTC' });
+  } catch {
+    // The browser may not know a zone that the server knows.
+    return new Date(seconds * 1000).toLocaleString([], { ...shape, timeZone: 'UTC', timeZoneName: 'short' });
+  }
+}
+
+async function loadMessages() {
+  const [overview, choices, identity] = await Promise.allSettled([
+    doppler.call('GET', '/overview'), doppler.call('GET', '/options'), doppler.bot(),
+  ]);
+  if (identity.status === 'fulfilled') {
+    bot = { name: identity.value.global_name || identity.value.username || 'Doppler', avatar: identity.value.avatar_url };
+  }
+  drawBot();
+  // Without a connection to Discord there are no channels, but the list still shows.
+  const failed = [overview, choices].find((result) => result.status === 'rejected');
+  if (overview.status === 'rejected' || (failed && overview.value.connected)) {
+    data = draft = null;
+    $('overview').hidden = $('editor').hidden = $('offline').hidden = $('bad-zone').hidden = true;
+    $('messages-state').hidden = false;
+    $('messages-state').textContent = 'The messages could not be loaded. Use Refresh to try again.';
+    throw failed.reason;
+  }
+  data = overview.value;
+  options = choices.status === 'fulfilled' ? choices.value : { channels: [], roles: [], everyone: false };
+  $('messages-state').hidden = true;
+  $('offline').hidden = data.connected;
+  $('bad-zone').hidden = data.zone !== null;
+  if (draft?.id && stored() && usable()) edit(stored());
+  else showList();
+}
+
+function showList() {
+  draft = null;
+  $('editor').hidden = true;
+  $('overview').hidden = false;
+  const order = { on: 0, paused: 1, finished: 2 };
+  const sorted = [...data.messages].sort((a, b) => order[a.status] - order[b.status] || (a.next_at || 0) - (b.next_at || 0));
+  $('count').textContent = sorted.length ? `${sorted.length} of ${data.limits.messages}` : '';
+  $('list').replaceChildren(...(sorted.length ? sorted.map(listRow)
+    : [el('p', { className: 'hint', text: 'Nothing is planned yet. Press “New message” to write the first one.' })]));
+  $('zone-note').hidden = !sorted.length || !data.zone;
+  $('zone-note').textContent = `All times are in the time zone ${data.zone}.`;
+  setOff($('new'), !usable() || sorted.length >= data.limits.messages);
+  // Most people would not notice that the times are in UTC.
+  const mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  $('suggest').hidden = data.zone !== 'UTC' || !mine || mine === 'UTC';
+  $('suggest-text').textContent = 'All times are in UTC at the moment.';
+  $('use-zone').textContent = `Use ${mine}`;
+  updateControls();
+}
+
+function listRow(message) {
+  const [text, kind] = message.problem ? ['Needs attention', 'bad']
+    : { on: ['On', 'good'], paused: ['Paused', ''], finished: ['Finished', ''] }[message.status];
+  const place = message.channel ? `#${message.channel}` : 'unknown channel';
+  const last = message.last_at ? `Last posted ${moment(message.last_at)}` : 'Never posted';
+  const next = message.retrying ? 'Trying again within 5 minutes' : message.next_at ? `Next: ${moment(message.next_at)}` : last;
+  const node = el('button', { type: 'button', className: 'row', on: { click: () => { say(''); edit(message); } } },
+    el('span', { className: 'what' }, el('b', { text: message.spec.name }), el('small', { text: `${place} · ${message.summary}` }),
+      el('small', { className: 'next', text: next }),
+      message.problem ? el('small', { className: 'trouble', text: message.problem }) : null),
+    el('span', { className: `badge ${kind}`, text }));
+  node.dataset.off = usable() ? '' : '1';
+  return node;
+}
+
+$('use-zone').addEventListener('click', () => {
+  const mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (data.messages.length && !confirm(`Use ${mine}? Messages keep their time on the clock, so a message at 18:00 is then posted at 18:00 in ${mine}.`)) return;
+  run(async () => {
+    await doppler.call('PUT', '/settings', { values: { timezone: mine } });
+    await loadMessages();
+    say(`All times are now in the time zone ${mine}.`);
+  });
+});
+
+// ------------------------------------------------------------------- editor
+
+const copyOf = (spec) => ({ ...spec, schedule: { ...spec.schedule, weekdays: [...spec.schedule.weekdays] } });
+const weekdayOf = (day) => (new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7;
+
+function open(id, spec) {
+  draft = { id, spec };
+  savedDraft = JSON.stringify(draft);
+  drawEditor();
+}
+
+const edit = (message) => open(message.id, copyOf(message.spec));
+
+$('new').addEventListener('click', () => {
+  say('');
+  const [start, time] = data.soon.split('T');
+  open(null, {
+    channel_id: '', mention: 'none', style: 'text', text: '', title: '', colour: '#5865f2', image: '', name: '',
+    replace: false, quiet: false, silent: false, publish: false,
+    schedule: { start, time, repeat: 'once', every: 1, weekdays: [], monthly: 'day', until: '' },
+  });
+});
+
+function drawEditor() {
+  const { spec } = draft;
+  const current = stored();
+  $('overview').hidden = true;
+  $('editor').hidden = false;
+  $('problem').hidden = !current?.problem;
+  $('problem').textContent = current?.problem || '';
+  $('zone').textContent = data.zone;
+  for (const key of FIELDS) $(key).value = spec.schedule[key];
+  drawChoices();
+  for (const key of TEXTS) controlOf(key).value = spec[key];
+  for (const key of FLAGS) $(key).checked = spec[key];
+  $('name').maxLength = data.limits.name;
+  $('title').maxLength = data.limits.title;
+  $('image').maxLength = data.limits.address;
+  $('weekdays').replaceChildren(...DAYS.map((name, day) => el('label', {},
+    el('input', { type: 'checkbox', checked: spec.schedule.weekdays.includes(day), 'aria-label': name, on: { change: () => turnDay(day) } }),
+    name.slice(0, 2))));
+  for (const id of ['turn', 'skip', 'post', 'copy', 'delete']) $(id).hidden = !current;
+  if (current) {
+    $('turn').hidden = current.status === 'finished';
+    $('turn').textContent = current.enabled ? 'Pause' : 'Resume';
+    $('skip').hidden = !current.enabled || spec.schedule.repeat === 'once';
+  }
+  drawSchedule();
+  drawPreview();
+}
+
+function turnDay(day) {
+  const { schedule } = draft.spec;
+  schedule.weekdays = schedule.weekdays.includes(day) ? schedule.weekdays.filter((other) => other !== day)
+    : [...schedule.weekdays, day].sort();
+  drawSchedule();
+}
+
+function drawChoices() {
+  const { spec } = draft;
+  const group = (channel) => (channel.category ? ` (${channel.category})` : '');
+  const channels = options.channels.map((channel) => {
+    const missing = channel.missing.filter((name) => spec.style === 'card' || name !== 'Embed Links');
+    return el('option', { value: channel.id, disabled: missing.length > 0,
+      text: `#${channel.name}${group(channel)}${missing.length ? ` – the bot needs ${missing.join(', ')}` : ''}` });
+  });
+  if (spec.channel_id && !options.channels.some((channel) => channel.id === spec.channel_id)) {
+    channels.unshift(el('option', { value: spec.channel_id, text: 'A deleted or hidden channel' }));
+  }
+  $('channel').replaceChildren(
+    el('option', { value: '', text: options.channels.length ? 'Choose a channel' : 'No text channels available' }), ...channels);
+  $('channel').value = spec.channel_id;
+
+  const roles = options.roles.map((role) => el('option', { value: role.id, text: `@${role.name}` }));
+  if (/^\d+$/.test(spec.mention) && !options.roles.some((role) => role.id === spec.mention)) {
+    roles.unshift(el('option', { value: spec.mention, text: 'A deleted role' }));
+  }
+  $('mention').replaceChildren(
+    el('option', { value: 'none', text: 'Nobody' }), el('option', { value: 'everyone', text: '@everyone' }),
+    el('option', { value: 'here', text: '@here (only who is online)' }), ...roles);
+  $('mention').value = spec.mention;
+}
+
+function drawSchedule() {
+  const { schedule } = draft.spec;
+  const { repeat, every } = schedule;
+  const repeats = repeat !== 'once';
+  $('start-label').textContent = repeats ? 'Starting on' : 'Date';
+  $('every-field').hidden = $('until-field').hidden = !repeats;
+  $('weekdays-field').hidden = repeat !== 'weeks';
+  $('monthly-field').hidden = repeat !== 'months';
+  document.querySelectorAll('.repeating').forEach((node) => { node.hidden = !repeats; });
+  $('every').min = repeat === 'minutes' ? 5 : 1;
+  $('every').max = data.limits.every[repeat] || 1;
+  $('unit').textContent = every === 1 ? repeat.slice(0, -1) : repeat;
+  if (/^\d{4}-/.test(schedule.start)) {
+    const day = Number(schedule.start.slice(8));
+    const nth = ['first', 'second', 'third', 'fourth', 'last'][Math.floor((day - 1) / 7)];
+    $('monthly').replaceChildren(
+      el('option', { value: 'day', text: day > 28 ? `Day ${day}, or the last day of shorter months` : `Day ${day}` }),
+      el('option', { value: 'weekday', text: `The ${nth} ${DAYS[weekdayOf(schedule.start)]}` }),
+      el('option', { value: 'last', text: 'The last day' }));
+    $('monthly').value = schedule.monthly;
+  }
+  askTimes();
+  drawStatus();
+}
+
+// The server knows best when a message is due, so the page does not work it out a second time.
+let asking = 0, askTimer;
+function askTimes() {
+  clearTimeout(askTimer);
+  asking += 1;
+  const question = asking;
+  askTimer = setTimeout(async () => {
+    let nodes;
+    try {
+      const { summary, times } = await doppler.call('POST', '/preview', { schedule: draft.spec.schedule });
+      nodes = [el('b', { text: summary }), times.length
+        ? el('ol', { className: 'times' }, ...times.map((time) => el('li', { text: moment(time) })))
+        : el('p', { className: 'hint', text: 'That time has already passed, so nothing would be posted.' })];
+    } catch (error) {
+      nodes = [el('span', { text: error.message })];
+    }
+    // Somebody may have typed on, or left the editor.
+    if (question === asking && draft) $('times').replaceChildren(...nodes);
+  }, 250);
+}
+
+// Placeholders are filled in and **bold** is shown. Other formatting stays as typed.
+function filled(text) {
+  const now = new Date();
+  const show = (shape) => now.toLocaleDateString('en-GB', { ...shape, timeZone: data.zone || 'UTC' });
+  let values = { server: data.server || 'Your server', members: (data.members || 0).toLocaleString('en-US') };
+  try {
+    values = { ...values, date: show({ day: 'numeric', month: 'long', year: 'numeric' }), weekday: show({ weekday: 'long' }) };
+  } catch { /* The browser does not know the time zone. The placeholders stay visible. */ }
+  return text.split(/(\*\*.+?\*\*)/s).map((part) => {
+    const bold = /^\*\*(.+)\*\*$/s.exec(part);
+    return el(bold ? 'b' : 'span', {
+      text: (bold ? bold[1] : part).replace(/\{(server|members|date|weekday)\}/g, (whole, key) => values[key] ?? whole),
+    });
+  });
+}
+
+function drawPreview() {
+  const { spec } = draft;
+  const card = spec.style === 'card';
+  const role = options.roles.find((item) => item.id === spec.mention);
+  const who = { none: '', everyone: '@everyone', here: '@here' }[spec.mention] ?? `@${role?.name || 'deleted role'}`;
+  const empty = el('span', { className: 'hint', text: 'Your message appears here.' });
+  document.querySelectorAll('.card-only').forEach((node) => { node.hidden = !card; });
+  $('preview').replaceChildren(...(who ? [el('span', { className: 'mention', text: who }), ' '] : []),
+    ...(card ? [] : spec.text.trim() ? filled(spec.text.trim()) : [empty]));
+  $('embed').hidden = !card;
+  $('embed').style.borderColor = spec.colour;
+  $('embed').replaceChildren(...(spec.title.trim() ? [el('strong', {}, ...filled(spec.title.trim()))] : []),
+    ...(spec.text.trim() ? filled(spec.text.trim()) : spec.title.trim() || spec.image.trim() ? [] : [empty]),
+    // Pictures from elsewhere are not loaded here: the page would tell that website who is looking.
+    ...(spec.image.trim() ? [el('div', { className: 'picture', text: 'Your picture' })] : []));
+  const most = data.limits.text[spec.style];
+  $('text-hint').textContent = `${spec.text.length} of ${most} characters. Mentions in the text notify nobody: use Notify.`;
+  const group = { everyone: '@everyone', here: '@here' }[spec.mention];
+  const hint = group && !options.everyone ? 'Nobody would be notified. Give the bot Mention Everyone.'
+    : role && !role.mentionable ? `Nobody would be notified. Make @${role.name} mentionable, or give the bot Mention Everyone.` : '';
+  $('mention-hint').hidden = !hint;
+  $('mention-hint').textContent = hint;
+  $('publish-field').hidden = !spec.publish && !options.channels.find((channel) => channel.id === spec.channel_id)?.news;
+  drawStatus();
+}
+
+function drawStatus() {
+  const dirty = isDirty();
+  const { spec } = draft;
+  const current = stored();
+  const most = data.limits.text[spec.style];
+  const { every, repeat, start, time } = spec.schedule;
+  $('status').textContent = !draft.id ? 'Not saved yet' : dirty ? 'Unsaved changes' : 'Saved';
+  const missing = !start || !time ? 'Choose a date and a time.'
+    : repeat !== 'once' && !Number.isInteger(every) ? 'Enter how often it repeats.'
+      : !spec.channel_id ? 'Choose a channel.'
+        : spec.text.length > most ? `The text is ${spec.text.length - most} characters too long.`
+          : !spec.text.trim() && !(spec.style === 'card' && (spec.title.trim() || spec.image.trim())) ? 'Write a message.' : '';
+  const note = { paused: 'It is paused. Saving does not resume it.', finished: 'It was finished. Choose a later date to post it again.' };
+  $('save-hint').textContent = missing || (!current ? '' : dirty ? note[current.status] || 'Save before using the other buttons.'
+    : 'A copy posted now notifies nobody and does not change the schedule.');
+  setOff($('save'), Boolean(missing) || (draft.id !== null && !dirty));
+  for (const id of ['turn', 'skip', 'post', 'copy']) $(id).dataset.off = dirty ? '1' : '';
+  if (data.messages.length >= data.limits.messages) $('copy').dataset.off = '1';
+  updateControls();
+}
+
+function drawBot() {
+  const initial = el('div', { id: 'avatar', className: 'avatar', text: [...bot.name][0] || 'D', 'aria-hidden': 'true' });
+  $('bot-name').textContent = bot.name;
+  if (!bot.avatar) {
+    $('avatar').replaceWith(initial);
+    return;
+  }
+  $('avatar').replaceWith(el('img', {
+    id: 'avatar', className: 'avatar', alt: '', src: bot.avatar, on: { error: () => $('avatar').replaceWith(initial) },
+  }));
+}
+
+for (const key of FIELDS) {
+  $(key).addEventListener('input', () => {
+    const { schedule } = draft.spec;
+    const before = schedule.start;
+    schedule[key] = key === 'every' ? ($(key).value === '' ? null : Number($(key).value)) : $(key).value;
+    if (key === 'repeat') {
+      // Every 5 minutes at the least, and nobody means that when they choose hours.
+      schedule.every = schedule.repeat === 'minutes' ? 30 : 1;
+      $('every').value = schedule.every;
+    }
+    // The only chosen weekday follows the date.
+    const only = before && schedule.weekdays.length === 1 && schedule.weekdays[0] === weekdayOf(before);
+    if (schedule.start && (only || (schedule.repeat === 'weeks' && !schedule.weekdays.length))) {
+      schedule.weekdays = [weekdayOf(schedule.start)];
+      [...$('weekdays').querySelectorAll('input')].forEach((box, day) => { box.checked = schedule.weekdays.includes(day); });
+    }
+    drawSchedule();
+  });
+}
+for (const key of TEXTS) {
+  controlOf(key).addEventListener('input', () => {
+    draft.spec[key] = controlOf(key).value;
+    if (key === 'style') drawChoices();
+    drawPreview();
+  });
+}
+for (const key of FLAGS) {
+  $(key).addEventListener('input', () => { draft.spec[key] = $(key).checked; drawPreview(); });
+}
+$('placeholders').replaceChildren(...[['server', 'server name'], ['members', 'number of members'], ['date', 'date'], ['weekday', 'weekday']]
+  .map(([key, name]) => button(`+ ${name}`, () => {
+    const box = $('text');
+    box.setRangeText(`{${key}}`, box.selectionStart, box.selectionEnd, 'end');
+    box.focus();
+    draft.spec.text = box.value;
+    drawPreview();
+  })));
+
+const leave = () => !isDirty() || confirm('Discard your unsaved changes?');
+
+$('back').addEventListener('click', () => {
+  if (!leave()) return;
+  draft = null;
+  say('');
+  run(loadMessages);
+});
+
+$('save').addEventListener('click', () => run(async () => {
+  const current = stored();
+  // A finished message starts again once it has a new date. A paused one stays paused.
+  const again = current?.status === 'finished' && JSON.stringify(current.spec.schedule) !== JSON.stringify(draft.spec.schedule);
+  const enabled = !current || current.enabled || again;
+  const result = await doppler.call('POST', '/messages/save', { id: draft.id, message: draft.spec, enabled });
+  draft = null;
+  await loadMessages();
+  say(result.next_at ? `Saved. “${result.name}” is posted on ${moment(result.next_at)}.` : `Saved. “${result.name}” is not posted at the moment.`);
+}));
+
+$('turn').addEventListener('click', () => run(async () => {
+  const result = await doppler.call('POST', '/messages/turn', { id: draft.id, enabled: !stored().enabled });
+  await loadMessages();
+  say(result.next_at ? `Resumed. It is posted next on ${moment(result.next_at)}.` : 'Paused.');
+}));
+
+$('skip').addEventListener('click', () => {
+  if (!confirm(`Skip the post on ${moment(stored().next_at)}?`)) return;
+  run(async () => {
+    const result = await doppler.call('POST', '/messages/skip', { id: draft.id });
+    await loadMessages();
+    say(`Skipped. It is posted next on ${moment(result.next_at)}.`);
+  });
+});
+
+$('post').addEventListener('click', () => {
+  if (!confirm(`Post a copy in #${stored().channel || 'the channel'} now? It notifies nobody.`)) return;
+  run(async () => {
+    const { channel } = await doppler.call('POST', '/messages/post', { id: draft.id });
+    say(`Posted in #${channel}.`);
+  });
+});
+
+$('copy').addEventListener('click', () => {
+  const spec = copyOf(draft.spec);
+  spec.name = `${spec.name.slice(0, data.limits.name - 7)} (copy)`;
+  open(null, spec);
+  say('This is a copy. Change it, then save it.', 'warning');
+});
+
+$('delete').addEventListener('click', () => {
+  if (!confirm(`Delete “${stored().spec.name}”? What was already posted stays in Discord.`)) return;
+  run(async () => {
+    const { name } = await doppler.call('POST', '/messages/delete', { id: draft.id });
+    draft = null;
+    await loadMessages();
+    say(`Deleted “${name}”.`);
+  });
+});
+
+// ----------------------------------------------------------------- settings
+
+function settingValue(field) {
+  const control = $(`setting-${field.key}`);
+  if (field.type === 'bool') return control.checked;
+  if (field.type === 'int') return control.value === '' ? null : Number(control.value);
+  return control.value;
+}
+
+// Only what was changed is sent, so a deleted channel does not get in the way of the rest.
+function changedSettings() {
+  return Object.fromEntries(settings.map((field) => [field.key, settingValue(field)])
+    .filter(([key, value]) => value !== savedSettings[key]));
+}
+
+const settingsDirty = () => Object.keys(changedSettings()).length > 0;
+
+function settingChoices(field) {
+  const options = field.choices.map((choice) => [choice.group || '', el('option', { value: choice.value, text: choice.label })]);
+  const nodes = [];
+  for (const [group, option] of options) {
+    const last = nodes.at(-1);
+    if (!group) nodes.push(option);
+    else if (last?.label === group && last.tagName === 'OPTGROUP') last.append(option);
+    else nodes.push(el('optgroup', { label: group }, option));
+  }
+  return nodes;
+}
+
+function drawSetting(field, connected) {
+  const id = `setting-${field.key}`;
+  const hint = el('p', { className: 'hint', id: `${id}-hint`, text: field.description });
+  const options = { id, 'aria-describedby': hint.id };
+  if (field.type === 'bool') {
+    const box = el('input', { ...options, type: 'checkbox', checked: field.value });
+    return el('div', { className: 'setting' }, el('label', { className: 'check' }, box, field.label), hint);
+  }
+  let control;
+  if (field.choices) {
+    control = el('select', options, ...settingChoices(field));
+    control.dataset.off = !connected && field.type !== 'select' ? '1' : '';
+  } else if (field.type === 'text') {
+    control = el('textarea', options);
+  } else {
+    control = el('input', { ...options, autocomplete: 'off', type: field.type === 'int' ? 'number' : 'text' });
+    if (field.type === 'int') for (const limit of ['min', 'max']) if (field[limit] !== null) control[limit] = field[limit];
+  }
+  control.value = field.value;
+  return el('div', { className: 'setting' }, el('label', { htmlFor: id, text: field.label }), control, hint,
+    field.key === 'timezone' ? ownZone(control) : null);
+}
+
+// Most people do not know how their time zone is written.
+function ownZone(control) {
+  const mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (!mine || mine === control.value) return null;
+  return el('div', { className: 'zone' }, button(`Use ${mine}`, () => { control.value = mine; drawSettingsStatus(); }));
+}
+
+function drawSettingsStatus() {
+  const dirty = settingsDirty();
+  $('settings-status').textContent = dirty ? 'Unsaved changes' : '';
+  setOff($('settings-save'), !dirty);
+}
+
+function useSettings(data) {
+  settings = data.fields;
+  $('settings-fields').replaceChildren(...settings.map((field) => drawSetting(field, data.connected)));
+  savedSettings = Object.fromEntries(settings.map((field) => [field.key, settingValue(field)]));
+  $('settings-offline').hidden = data.connected;
+  drawSettingsStatus();
+}
+
+async function loadSettings() {
+  let data;
+  try {
+    data = await doppler.call('GET', '/settings');
+  } catch (error) {
+    settings = [];
+    $('settings-form').hidden = true;
+    $('settings-state').hidden = false;
+    $('settings-state').textContent = 'The settings could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  $('settings-state').hidden = true;
+  $('settings-form').hidden = false;
+  useSettings(data);
+}
+
+function saveSettings() {
+  const values = changedSettings();
+  if (busy || !Object.keys(values).length) return;
+  run(async () => {
+    const data = await doppler.call('PUT', '/settings', { values });
+    useSettings(data);
+    say('Settings saved.');
+  });
+}
+
+$('settings-fields').addEventListener('input', drawSettingsStatus);
+$('settings-fields').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing && event.target.tagName === 'INPUT') saveSettings();
+});
+$('settings-save').addEventListener('click', saveSettings);
+
+// --------------------------------------------------------------------- page
+
+const LOADERS = { messages: loadMessages, settings: loadSettings };
+const DIRTY = { messages: isDirty, settings: settingsDirty };
+
+const load = (name) => run(LOADERS[name]);
+
+function show(name) {
+  if (busy) return undefined;
+  view = name;
+  for (const other of Object.keys(LOADERS)) {
+    const selected = other === name;
+    $(`view-${other}`).hidden = !selected;
+    $(`tab-${other}`).setAttribute('aria-selected', String(selected));
+    $(`tab-${other}`).tabIndex = selected ? 0 : -1;
+  }
+  say('');
+  // Unsaved edits must stay.
+  return DIRTY[name]() ? undefined : load(name);
+}
+
+for (const name of Object.keys(LOADERS)) $(`tab-${name}`).addEventListener('click', () => show(name));
+document.querySelector('.tabs').addEventListener('keydown', (event) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!step || busy) return;
+  const names = Object.keys(LOADERS);
+  const name = names[(names.indexOf(view) + step + names.length) % names.length];
+  $(`tab-${name}`).focus();
+  show(name);
+});
+$('refresh').addEventListener('click', () => {
+  if (DIRTY[view]() && !confirm('Discard your unsaved changes?')) return;
+  if (view === 'messages' && !draft?.id) draft = null;
+  say('');
+  load(view);
+});
+load('messages');
+</script>
+</body>
+</html>
