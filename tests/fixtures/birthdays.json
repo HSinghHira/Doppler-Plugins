@@ -1,0 +1,837 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "problems": [],
+      "paused": false,
+      "today": "2027-03-14",
+      "zone": "Europe/Berlin",
+      "time": "09:00",
+      "channel": "birthdays",
+      "role": "Birthday",
+      "celebrating": [
+        {
+          "id": "1234567890123457157",
+          "name": "Kim",
+          "day": 14,
+          "month": 3,
+          "year": null,
+          "turns": null,
+          "on": "2027-03-14",
+          "in_days": 0,
+          "eligible": true,
+          "told": true,
+          "has_role": true
+        },
+        {
+          "id": "1234567890123457156",
+          "name": "Robin",
+          "day": 14,
+          "month": 3,
+          "year": 2000,
+          "turns": 27,
+          "on": "2027-03-14",
+          "in_days": 0,
+          "eligible": true,
+          "told": true,
+          "has_role": true
+        }
+      ],
+      "birthdays": [
+        {
+          "id": "1234567890123457157",
+          "name": "Kim",
+          "day": 14,
+          "month": 3,
+          "year": null,
+          "turns": null,
+          "on": "2027-03-14",
+          "in_days": 0,
+          "eligible": true
+        },
+        {
+          "id": "1234567890123457156",
+          "name": "Robin",
+          "day": 14,
+          "month": 3,
+          "year": 2000,
+          "turns": 27,
+          "on": "2027-03-14",
+          "in_days": 0,
+          "eligible": true
+        },
+        {
+          "id": "1234567890123457161",
+          "name": "AVeryLongMemberNameWithoutAnySpaces",
+          "day": 15,
+          "month": 3,
+          "year": null,
+          "turns": null,
+          "on": "2027-03-15",
+          "in_days": 1,
+          "eligible": true
+        },
+        {
+          "id": "1234567890123457162",
+          "name": "Alex <img src=x onerror=alert(1)>",
+          "day": 22,
+          "month": 3,
+          "year": 1998,
+          "turns": 29,
+          "on": "2027-03-22",
+          "in_days": 8,
+          "eligible": true
+        },
+        {
+          "id": "1234567890123457163",
+          "name": "Sam",
+          "day": 2,
+          "month": 4,
+          "year": null,
+          "turns": null,
+          "on": "2027-04-02",
+          "in_days": 19,
+          "eligible": true
+        },
+        {
+          "id": "1234567890123457164",
+          "name": "Noor",
+          "day": 19,
+          "month": 4,
+          "year": 2003,
+          "turns": 24,
+          "on": "2027-04-19",
+          "in_days": 36,
+          "eligible": true
+        },
+        {
+          "id": "1234567890123457165",
+          "name": "Mika",
+          "day": 30,
+          "month": 5,
+          "year": null,
+          "turns": null,
+          "on": "2027-05-30",
+          "in_days": 77,
+          "eligible": false
+        },
+        {
+          "id": "1234567890123457169",
+          "name": null,
+          "day": 3,
+          "month": 8,
+          "year": null,
+          "turns": null,
+          "on": "2027-08-03",
+          "in_days": 142,
+          "eligible": false
+        },
+        {
+          "id": "1234567890123457166",
+          "name": "Jules",
+          "day": 11,
+          "month": 9,
+          "year": 1995,
+          "turns": 32,
+          "on": "2027-09-11",
+          "in_days": 181,
+          "eligible": true
+        },
+        {
+          "id": "1234567890123457167",
+          "name": "Olli",
+          "day": 24,
+          "month": 12,
+          "year": null,
+          "turns": null,
+          "on": "2027-12-24",
+          "in_days": 285,
+          "eligible": true
+        },
+        {
+          "id": "1234567890123457168",
+          "name": "Toni",
+          "day": 29,
+          "month": 2,
+          "year": 2004,
+          "turns": 24,
+          "on": "2028-02-29",
+          "in_days": 352,
+          "eligible": true
+        }
+      ],
+      "total": 64,
+      "saved": 64,
+      "per_page": 50
+    },
+    "GET /members": {
+      "members": [
+        {
+          "id": "1234567890123457162",
+          "name": "Alex <img src=x onerror=alert(1)>",
+          "username": "alex <img src=x onerror=alert(1)>"
+        },
+        {
+          "id": "1234567890123457161",
+          "name": "AVeryLongMemberNameWithoutAnySpaces",
+          "username": "averylongmembernamewithoutanyspaces"
+        },
+        {
+          "id": "1234567890123457165",
+          "name": "Mika",
+          "username": "mika"
+        },
+        {
+          "id": "1234567890123457156",
+          "name": "Robin",
+          "username": "ann_a"
+        },
+        {
+          "id": "1234567890123457158",
+          "name": "Sam",
+          "username": "sam"
+        },
+        {
+          "id": "1234567890123457163",
+          "name": "Sam",
+          "username": "sam"
+        }
+      ]
+    },
+    "POST /birthdays": {
+      "name": "Robin",
+      "date": "14 March 2000"
+    },
+    "POST /birthdays/remove": {},
+    "POST /test": {
+      "channel": "birthdays"
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "channel_id",
+          "type": "channel",
+          "label": "Channel",
+          "description": "Where birthdays are announced. Without one, nothing is posted.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457154",
+              "label": "#birthdays",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457159",
+              "label": "#general",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123457154"
+        },
+        {
+          "key": "time",
+          "type": "select",
+          "label": "Time of day",
+          "description": "Nothing is posted on days without a birthday.",
+          "choices": [
+            {
+              "value": "00:00",
+              "label": "00:00"
+            },
+            {
+              "value": "01:00",
+              "label": "01:00"
+            },
+            {
+              "value": "02:00",
+              "label": "02:00"
+            },
+            {
+              "value": "03:00",
+              "label": "03:00"
+            },
+            {
+              "value": "04:00",
+              "label": "04:00"
+            },
+            {
+              "value": "05:00",
+              "label": "05:00"
+            },
+            {
+              "value": "06:00",
+              "label": "06:00"
+            },
+            {
+              "value": "07:00",
+              "label": "07:00"
+            },
+            {
+              "value": "08:00",
+              "label": "08:00"
+            },
+            {
+              "value": "09:00",
+              "label": "09:00"
+            },
+            {
+              "value": "10:00",
+              "label": "10:00"
+            },
+            {
+              "value": "11:00",
+              "label": "11:00"
+            },
+            {
+              "value": "12:00",
+              "label": "12:00"
+            },
+            {
+              "value": "13:00",
+              "label": "13:00"
+            },
+            {
+              "value": "14:00",
+              "label": "14:00"
+            },
+            {
+              "value": "15:00",
+              "label": "15:00"
+            },
+            {
+              "value": "16:00",
+              "label": "16:00"
+            },
+            {
+              "value": "17:00",
+              "label": "17:00"
+            },
+            {
+              "value": "18:00",
+              "label": "18:00"
+            },
+            {
+              "value": "19:00",
+              "label": "19:00"
+            },
+            {
+              "value": "20:00",
+              "label": "20:00"
+            },
+            {
+              "value": "21:00",
+              "label": "21:00"
+            },
+            {
+              "value": "22:00",
+              "label": "22:00"
+            },
+            {
+              "value": "23:00",
+              "label": "23:00"
+            }
+          ],
+          "value": "09:00"
+        },
+        {
+          "key": "timezone",
+          "type": "string",
+          "label": "Time zone",
+          "description": "Such as Europe/Berlin or America/New_York. Birthdays begin and end at midnight there.",
+          "value": "Europe/Berlin"
+        },
+        {
+          "key": "role_id",
+          "type": "role",
+          "label": "Role for the day",
+          "description": "Optional. Members have it from midnight to midnight. It cannot have staff permissions.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457153",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457155",
+              "label": "@Birthday",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457160",
+              "label": "@Party people",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123457155"
+        },
+        {
+          "key": "message",
+          "type": "text",
+          "label": "Message",
+          "description": "You can use {members}, {names}, {count} and {server}, and Discord's formatting. Everybody who has their birthday that day is in the same message.",
+          "value": "🎂 Happy birthday, {members}! Have a wonderful day! 🎉"
+        },
+        {
+          "key": "style",
+          "type": "select",
+          "label": "Style",
+          "description": "",
+          "choices": [
+            {
+              "value": "card",
+              "label": "Card, with the member's picture if there is only one"
+            },
+            {
+              "value": "text",
+              "label": "Plain text"
+            }
+          ],
+          "value": "card"
+        },
+        {
+          "key": "ages",
+          "type": "bool",
+          "label": "Show how old members turn",
+          "description": "Only for those who entered the year they were born in, which is optional.",
+          "value": true
+        },
+        {
+          "key": "ping",
+          "type": "bool",
+          "label": "Notify the members whose birthday it is",
+          "description": "",
+          "value": true
+        },
+        {
+          "key": "notify_role_id",
+          "type": "role",
+          "label": "Role to notify",
+          "description": "Optional. Is mentioned in the message, for members who want to congratulate.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457153",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457155",
+              "label": "@Birthday",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457160",
+              "label": "@Party people",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "leap",
+          "type": "select",
+          "label": "Birthdays on 29 February, in other years",
+          "description": "",
+          "choices": [
+            {
+              "value": "before",
+              "label": "Are celebrated on 28 February"
+            },
+            {
+              "value": "after",
+              "label": "Are celebrated on 1 March"
+            }
+          ],
+          "value": "before"
+        },
+        {
+          "key": "who",
+          "type": "select",
+          "label": "Who is celebrated",
+          "description": "While the Verifier plugin is installed, nobody is celebrated with the first choice, so that nobody is announced or gets a role unverified by accident.",
+          "choices": [
+            {
+              "value": "everyone",
+              "label": "Everyone on the server"
+            },
+            {
+              "value": "role",
+              "label": "Only members with the role below, for example after verification"
+            },
+            {
+              "value": "always",
+              "label": "Everyone on the server, also before verification"
+            }
+          ],
+          "value": "everyone"
+        },
+        {
+          "key": "need_role_id",
+          "type": "role",
+          "label": "Role they need",
+          "description": "Only used with the second choice above. For Verifier, choose its verified role.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457153",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457155",
+              "label": "@Birthday",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457160",
+              "label": "@Party people",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "channel_id",
+          "type": "channel",
+          "label": "Channel",
+          "description": "Where birthdays are announced. Without one, nothing is posted.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457154",
+              "label": "#birthdays",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457159",
+              "label": "#general",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123457154"
+        },
+        {
+          "key": "time",
+          "type": "select",
+          "label": "Time of day",
+          "description": "Nothing is posted on days without a birthday.",
+          "choices": [
+            {
+              "value": "00:00",
+              "label": "00:00"
+            },
+            {
+              "value": "01:00",
+              "label": "01:00"
+            },
+            {
+              "value": "02:00",
+              "label": "02:00"
+            },
+            {
+              "value": "03:00",
+              "label": "03:00"
+            },
+            {
+              "value": "04:00",
+              "label": "04:00"
+            },
+            {
+              "value": "05:00",
+              "label": "05:00"
+            },
+            {
+              "value": "06:00",
+              "label": "06:00"
+            },
+            {
+              "value": "07:00",
+              "label": "07:00"
+            },
+            {
+              "value": "08:00",
+              "label": "08:00"
+            },
+            {
+              "value": "09:00",
+              "label": "09:00"
+            },
+            {
+              "value": "10:00",
+              "label": "10:00"
+            },
+            {
+              "value": "11:00",
+              "label": "11:00"
+            },
+            {
+              "value": "12:00",
+              "label": "12:00"
+            },
+            {
+              "value": "13:00",
+              "label": "13:00"
+            },
+            {
+              "value": "14:00",
+              "label": "14:00"
+            },
+            {
+              "value": "15:00",
+              "label": "15:00"
+            },
+            {
+              "value": "16:00",
+              "label": "16:00"
+            },
+            {
+              "value": "17:00",
+              "label": "17:00"
+            },
+            {
+              "value": "18:00",
+              "label": "18:00"
+            },
+            {
+              "value": "19:00",
+              "label": "19:00"
+            },
+            {
+              "value": "20:00",
+              "label": "20:00"
+            },
+            {
+              "value": "21:00",
+              "label": "21:00"
+            },
+            {
+              "value": "22:00",
+              "label": "22:00"
+            },
+            {
+              "value": "23:00",
+              "label": "23:00"
+            }
+          ],
+          "value": "09:00"
+        },
+        {
+          "key": "timezone",
+          "type": "string",
+          "label": "Time zone",
+          "description": "Such as Europe/Berlin or America/New_York. Birthdays begin and end at midnight there.",
+          "value": "Europe/Berlin"
+        },
+        {
+          "key": "role_id",
+          "type": "role",
+          "label": "Role for the day",
+          "description": "Optional. Members have it from midnight to midnight. It cannot have staff permissions.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457153",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457155",
+              "label": "@Birthday",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457160",
+              "label": "@Party people",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123457155"
+        },
+        {
+          "key": "message",
+          "type": "text",
+          "label": "Message",
+          "description": "You can use {members}, {names}, {count} and {server}, and Discord's formatting. Everybody who has their birthday that day is in the same message.",
+          "value": "🎂 Happy birthday, {members}! Have a wonderful day! 🎉"
+        },
+        {
+          "key": "style",
+          "type": "select",
+          "label": "Style",
+          "description": "",
+          "choices": [
+            {
+              "value": "card",
+              "label": "Card, with the member's picture if there is only one"
+            },
+            {
+              "value": "text",
+              "label": "Plain text"
+            }
+          ],
+          "value": "card"
+        },
+        {
+          "key": "ages",
+          "type": "bool",
+          "label": "Show how old members turn",
+          "description": "Only for those who entered the year they were born in, which is optional.",
+          "value": true
+        },
+        {
+          "key": "ping",
+          "type": "bool",
+          "label": "Notify the members whose birthday it is",
+          "description": "",
+          "value": true
+        },
+        {
+          "key": "notify_role_id",
+          "type": "role",
+          "label": "Role to notify",
+          "description": "Optional. Is mentioned in the message, for members who want to congratulate.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457153",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457155",
+              "label": "@Birthday",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457160",
+              "label": "@Party people",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "leap",
+          "type": "select",
+          "label": "Birthdays on 29 February, in other years",
+          "description": "",
+          "choices": [
+            {
+              "value": "before",
+              "label": "Are celebrated on 28 February"
+            },
+            {
+              "value": "after",
+              "label": "Are celebrated on 1 March"
+            }
+          ],
+          "value": "before"
+        },
+        {
+          "key": "who",
+          "type": "select",
+          "label": "Who is celebrated",
+          "description": "While the Verifier plugin is installed, nobody is celebrated with the first choice, so that nobody is announced or gets a role unverified by accident.",
+          "choices": [
+            {
+              "value": "everyone",
+              "label": "Everyone on the server"
+            },
+            {
+              "value": "role",
+              "label": "Only members with the role below, for example after verification"
+            },
+            {
+              "value": "always",
+              "label": "Everyone on the server, also before verification"
+            }
+          ],
+          "value": "everyone"
+        },
+        {
+          "key": "need_role_id",
+          "type": "role",
+          "label": "Role they need",
+          "description": "Only used with the second choice above. For Verifier, choose its verified role.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457153",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457155",
+              "label": "@Birthday",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457160",
+              "label": "@Party people",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        }
+      ]
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "problems": [
+        "Choose a channel, a role for the day, or both in the settings. Nothing happens until then."
+      ],
+      "paused": false,
+      "today": "2027-03-14",
+      "zone": "Europe/Berlin",
+      "time": "09:00",
+      "channel": null,
+      "role": null,
+      "celebrating": [],
+      "birthdays": [],
+      "total": 0,
+      "saved": 0,
+      "per_page": 50
+    },
+    "GET /members": {
+      "members": []
+    }
+  }
+}
