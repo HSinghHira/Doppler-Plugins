@@ -103,7 +103,8 @@ class Endpoints:
 
     async def publish(self, request) -> dict:
         body = await _read(request)
-        return {"channel": await self.service.publish(_channel(body), body.get("title", ""), body.get("text", ""))}
+        return {"channel": await self.service.publish(
+            _channel(body), body.get("title", ""), body.get("text", ""), body.get("style"), body.get("button"))}
 
     async def remove_panel(self, request) -> dict:
         await self.service.remove_panel()

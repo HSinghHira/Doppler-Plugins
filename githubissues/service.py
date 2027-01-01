@@ -23,7 +23,7 @@ PAUSE = 5 * 60               # Between two rounds of trying again and reading wh
 DAY = 24 * 3600
 PAGE = 20
 MAX_PAGES = 10
-MAX_PANEL_TITLE, MAX_PANEL_TEXT, MAX_REASON = 200, 2000, 500
+MAX_PANEL_TITLE, MAX_PANEL_TEXT, MAX_BUTTON, MAX_REASON = 200, 2000, 60, 500
 FILTERS = {
     "waiting": ("waiting",), "trouble": ("queued", "failed"),
     "all": ("waiting", "queued", "failed", "rejected", "open", "closed"),
@@ -482,10 +482,13 @@ class IssueService:
     # ------------------------------------------------------------------ panel
 
     async def panel(self) -> dict:
-        return await self.store.recall("panel") or {
+        """`style` is "one" for a single button, or "each" for a button for every form."""
+        found = await self.store.recall("panel") or {
             "channel_id": 0, "message_id": 0, "title": messages.PANEL_TITLE, "text": messages.PANEL_TEXT}
+        # Version 1.0.0 only had the second style. Its panels stay as they are.
+        return {"style": "each" if found["message_id"] else "one", "button": messages.PANEL_BUTTON, **found}
 
-    async def publish(self, channel_id: int, title=None, content=None) -> str:
+    async def publish(self, channel_id: int, title=None, content=None, style=None, button=None) -> str:
         """Post the panel and remove the previous one. Returns the channel's name."""
         async with self._editing:
             old = await self.panel()
@@ -501,14 +504,19 @@ class IssueService:
                 raise IssueError("The text contains characters that cannot be saved.") from None
             if not title and not content:
                 raise IssueError("Write a title or a text.")
+            style = old["style"] if style is None else style
+            if style not in ("one", "each"):
+                raise IssueError("Choose one of the offered styles.")
+            button = old["button"] if button is None else spec.line(button, "The button's text", MAX_BUTTON)
+            new = {"title": title, "text": content, "style": style, "button": button}
             channel = self._channel(channel_id)
             try:
-                posted = await channel.send(embed=messages.panel(title, content), view=messages.choices(self.kinds),
+                posted = await channel.send(embed=messages.panel(title, content),
+                                            view=messages.buttons(new, self.kinds),
                                             allowed_mentions=messages.NO_MENTIONS)
             except (discord.HTTPException, OSError, TimeoutError):
                 raise IssueError(f"The panel could not be posted in #{channel.name}.", 502) from None
-            await self.store.remember("panel", {
-                "channel_id": channel.id, "message_id": posted.id, "title": title, "text": content})
+            await self.store.remember("panel", {**new, "channel_id": channel.id, "message_id": posted.id})
             await self._remove(old["channel_id"], old["message_id"])
             return channel.name
 
@@ -522,7 +530,7 @@ class IssueService:
     async def _refresh_panel(self):
         panel = await self.panel()
         await self._edit(panel["channel_id"], panel["message_id"], embed=messages.panel(panel["title"], panel["text"]),
-                         view=messages.choices(self.kinds))
+                         view=messages.buttons(panel, self.kinds))
 
     # ------------------------------------------------------------------ kinds
 
@@ -599,13 +607,13 @@ class IssueService:
             "counts": {status: counts.get(status, 0) for status in FILTERS["all"]},
             "kinds": [{"id": str(kind_id), **kind} for kind_id, kind in self.kinds.items()],
             "panel": {"channel_id": str(panel["channel_id"] or ""), "title": panel["title"], "text": panel["text"],
-                      "posted": bool(panel["message_id"])},
+                      "style": panel["style"], "button": panel["button"], "posted": bool(panel["message_id"])},
             "channels": channels,
             "emojis": list(spec.EMOJIS),
             "limits": {"kinds": spec.MAX_KINDS, "name": spec.MAX_NAME, "questions": spec.MAX_QUESTIONS,
                        "question": spec.MAX_QUESTION, "hint": spec.MAX_HINT, "labels": spec.MAX_LABELS,
                        "label": spec.MAX_LABEL, "panel_title": MAX_PANEL_TITLE, "panel_text": MAX_PANEL_TEXT,
-                       "reason": MAX_REASON},
+                       "button": MAX_BUTTON, "reason": MAX_REASON},
         }
 
     async def reports(self, which, before: int) -> dict:

@@ -106,8 +106,10 @@
       "panel": {
         "channel_id": "1234567890123456701",
         "title": "Found a bug or have an idea?",
-        "text": "Choose what you would like to report and fill in the form. Please do not enter passwords or other secrets.",
-        "posted": true
+        "text": "Press the button and fill in the form. Please do not enter passwords or other secrets.",
+        "posted": true,
+        "style": "one",
+        "button": "Create a report"
       },
       "channels": [
         {
@@ -156,7 +158,8 @@
         "label": 50,
         "panel_title": 200,
         "panel_text": 2000,
-        "reason": 500
+        "reason": 500,
+        "button": 60
       }
     },
     "GET /reports?filter=waiting": {
@@ -730,8 +733,10 @@
       "panel": {
         "channel_id": "",
         "title": "Found a bug or have an idea?",
-        "text": "Choose what you would like to report and fill in the form. Please do not enter passwords or other secrets.",
-        "posted": false
+        "text": "Press the button and fill in the form. Please do not enter passwords or other secrets.",
+        "posted": false,
+        "style": "one",
+        "button": "Create a report"
       },
       "channels": [],
       "emojis": [
@@ -758,7 +763,8 @@
         "label": 50,
         "panel_title": 200,
         "panel_text": 2000,
-        "reason": 500
+        "reason": 500,
+        "button": 60
       }
     },
     "GET /reports?filter=all": {

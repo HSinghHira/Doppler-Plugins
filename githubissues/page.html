@@ -84,6 +84,7 @@ label.check { color: #dbdee1; font-size: 13px; font-weight: 400; letter-spacing:
 .steps li + li { margin-top: 4px; }
 .pretend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .pretend span { padding: 6px 14px; background: #4e5058; color: #fff; border-radius: 4px; font-weight: 600; overflow-wrap: anywhere; }
+.pretend .blue { background: #5865f2; }
 .issue { padding: 12px; background: #1e1f22; border: 1px solid #3f4147; border-radius: 6px; overflow-wrap: anywhere; }
 .issue strong { display: block; margin-top: 10px; color: #fff; }
 .issue .title { margin: 0; font-size: 15px; }
@@ -148,7 +149,7 @@ label.check { color: #dbdee1; font-size: 13px; font-weight: 400; letter-spacing:
         </div>
         <div class="card">
           <div class="head"><h2>Questions</h2><button type="button" id="question-add">+ Question</button></div>
-          <p class="hint" style="margin-bottom: 8px">Discord allows five fields in a form. The first is always the title.</p>
+          <p class="hint" style="margin-bottom: 8px">Discord allows five fields in a form. The first is always the title. With one button on the panel, these questions are only asked by <b>/issue new</b> with a kind.</p>
           <div id="questions"></div>
         </div>
       </div>
@@ -177,6 +178,12 @@ label.check { color: #dbdee1; font-size: 13px; font-weight: 400; letter-spacing:
       <div class="field"><label for="channel">Channel</label><select id="channel"></select></div>
       <div class="field"><label for="title">Title</label><input id="title" autocomplete="off"></div>
       <div class="field"><label for="text">Text</label><textarea id="text"></textarea></div>
+      <div class="pair field">
+        <div><label for="style">Buttons</label><select id="style">
+          <option value="one">One button, with a category in the popup</option><option value="each">A button for each form</option></select></div>
+        <div id="button-field"><label for="button">Text on the button</label><input id="button" autocomplete="off"></div>
+      </div>
+      <p id="style-hint" class="hint" style="margin-bottom: 12px"></p>
       <div class="actions"><button type="button" id="panel-save" class="primary">Post panel</button>
         <button type="button" id="panel-delete" class="danger">Remove panel</button></div>
       <p class="hint" style="margin-top: 8px">There is one panel. Posting it again removes the previous message.</p>
@@ -185,6 +192,12 @@ label.check { color: #dbdee1; font-size: 13px; font-weight: 400; letter-spacing:
       <div class="head"><h2>Preview</h2></div>
       <div class="embed" id="panel-preview" style="border-color: #3fb950; background: #313338"></div>
       <div class="pretend" id="panel-buttons"></div>
+      <div id="popup" class="issue" style="margin-top: 16px">
+        <strong class="title">Create a report</strong>
+        <strong>Category</strong><div class="hint" id="popup-kinds"></div>
+        <strong>Title</strong><div class="hint">In a few words</div>
+        <strong>Message</strong><div class="hint">What happened, or what would you like to have?</div>
+      </div>
     </div>
   </div>
 </div>
@@ -581,7 +594,8 @@ $('kind-delete').addEventListener('click', () => {
 
 // -------------------------------------------------------------------- panel
 
-const panelNow = () => JSON.stringify(['channel', 'title', 'text'].map((id) => $(id).value));
+const PANEL = ['channel', 'title', 'text', 'style', 'button'];
+const panelNow = () => JSON.stringify(PANEL.map((id) => $(id).value));
 const panelDirty = () => savedPanel !== '' && panelNow() !== savedPanel;
 
 async function loadPanel() {
@@ -599,26 +613,37 @@ async function loadPanel() {
   $('channel').value = panel.channel_id;
   $('title').value = panel.title;
   $('text').value = panel.text;
+  $('style').value = panel.style;
+  $('button').value = panel.button;
+  $('button').maxLength = limits.button;
   $('title').maxLength = limits.panel_title;
   $('text').maxLength = limits.panel_text;
   $('panel-state').textContent = panel.posted ? 'Posted' : 'Not posted';
   $('panel-state').className = `badge ${panel.posted ? 'good' : ''}`;
   $('panel-save').textContent = panel.posted ? 'Post again' : 'Post panel';
   $('panel-delete').hidden = !panel.posted;
-  $('panel-buttons').replaceChildren(...data.kinds.map((kind) => el('span', { text: `${kind.emoji} ${kind.name}`.trim() })));
   savedPanel = panelNow();
   drawPanel();
 }
 function drawPanel() {
   const title = $('title').value.trim();
   const text = $('text').value.trim();
+  const names = data.kinds.map((kind) => `${kind.emoji} ${kind.name}`.trim());
+  const one = $('style').value === 'one';
+  const label = $('button').value.trim();
+  $('button-field').hidden = $('popup').hidden = !one;
+  $('panel-buttons').replaceChildren(...(one ? [el('span', { className: 'blue', text: `📝 ${label}` })] : names.map((text) => el('span', { text }))));
+  $('popup-kinds').textContent = names.join(', ');
+  $('style-hint').textContent = one ? 'The button opens a popup with a category, a title and a message. The categories are your forms; their own questions are not asked.'
+    : 'Each button opens the popup of its form, with its own questions.';
   $('panel-preview').replaceChildren(...(title ? [el('strong', { text: title })] : []), text);
   $('panel-delete').dataset.off = data.connected ? '' : '1';
-  setOff($('panel-save'), !data.connected || !$('channel').value || !(title || text));
+  setOff($('panel-save'), !data.connected || !$('channel').value || !(title || text) || (one && !label));
 }
-for (const id of ['channel', 'title', 'text']) $(id).addEventListener('input', drawPanel);
+for (const id of PANEL) $(id).addEventListener('input', drawPanel);
 $('panel-save').addEventListener('click', () => run(async () => {
-  const { channel } = await doppler.call('POST', '/panel', { channel_id: $('channel').value, title: $('title').value, text: $('text').value });
+  const { channel } = await doppler.call('POST', '/panel', { channel_id: $('channel').value, title: $('title').value, text: $('text').value,
+    style: $('style').value, button: $('button').value.trim() || data.panel.button });
   await loadPanel();
   say(`The panel is in #${channel}.`);
 }));

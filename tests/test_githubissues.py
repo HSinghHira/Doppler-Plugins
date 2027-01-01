@@ -294,7 +294,35 @@ async def test_who_may_report(issues):
     assert "not set up" in (await issues.command("issue new", issues.robin, kind="Bug report")).last
 
 
+async def test_one_button_opens_a_popup(issues):
+    await issues.command("issue-panel", issues.admin)
+    assert issues.feedback.messages[0].buttons == ["Create a report"]
+    for opened in (await issues.press("githubissues:report:0", issues.robin),
+                   await issues.command("issue new", issues.robin)):
+        form = opened.modal
+        form.to_dict()
+        assert [item.text for item in form.children] == ["Category", "Title", "Message"]
+        assert [option.label for option in form.chosen.options] == ["Bug report", "Feature request"]
+        assert not any(option.default for option in form.chosen.options)
+    form.chosen._values = [form.chosen.options[1].value]
+    form.heading._value, form.content._value = "Dark mode", "Please"
+    assert "Staff will look" in (await issues.send(form, issues.robin)).last
+    report = await issues.newest()
+    assert (report["kind"], report["labels"], report["body"]) == ("Feature request", ["enhancement"], "Please")
+    await issues.set(daily_limit=1)
+    assert "1 report in" in (await issues.press("githubissues:report:0", issues.robin)).last
+
+
+async def test_panels_from_the_first_version_stay(issues):
+    message = await issues.feedback.send("old")
+    await issues.store.remember("panel", {
+        "channel_id": issues.feedback.id, "message_id": message.id, "title": "Hi", "text": ""})
+    await issues.call("POST", "/kinds/save", {"id": None, "kind": kind()})
+    assert message.buttons == ["Bug report", "Feature request", "Question"]
+
+
 async def test_choosing_a_kind(issues):
+    await issues.store.remember("panel", {**await issues.service.panel(), "style": "each"})
     asked = await issues.command("issue new", issues.robin)
     buttons = {item.label: item.custom_id for item in asked.view.children}
     assert list(buttons) == ["Bug report", "Feature request"] and asked.view.is_finished()
@@ -561,7 +589,8 @@ def kind(**values):
 
 async def test_forms_and_panel(issues):
     channel = str(issues.feedback.id)
-    assert (await issues.call("POST", "/panel", {"channel_id": channel, "title": "Hi", "text": "There"}))[0] == 200
+    assert (await issues.call("POST", "/panel", {
+        "channel_id": channel, "title": "Hi", "text": "There", "style": "each"}))[0] == 200
     assert issues.feedback.messages[0].buttons == ["Bug report", "Feature request"]
     status, saved = await issues.call("POST", "/kinds/save", {"id": None, "kind": kind(repository="other/repo")})
     assert status == 200 and "does not work yet" in saved["warning"]
@@ -606,7 +635,10 @@ async def test_bad_forms(issues):
     assert (await issues.call("POST", "/kinds/save", {"id": None, "kind": kind()}))[0] == 400
     for bad in ({}, {"channel_id": "1", "title": "x"}, {"channel_id": str(issues.log.id)},
                 {"channel_id": str(issues.log.id), "title": "x" * 201},
-                {"channel_id": str(issues.log.id), "title": "x", "text": 1}):
+                {"channel_id": str(issues.log.id), "title": "x", "text": 1},
+                {"channel_id": str(issues.log.id), "title": "x", "style": "two"},
+                {"channel_id": str(issues.log.id), "title": "x", "button": " "},
+                {"channel_id": str(issues.log.id), "title": "x", "button": "x" * 61}):
         assert (await issues.call("POST", "/panel", bad))[0] == 400, bad
 
 

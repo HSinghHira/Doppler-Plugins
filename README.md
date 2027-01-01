@@ -761,9 +761,9 @@ Giveaways stores your giveaways, the IDs of who entered and when, and who won. A
 1. On GitHub, create a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new). Let it use only the repositories you need, and give it **Issues: Read and write**. Issues appear as written by the token's account.
 2. On the **GitHub Issues** page, open **Connection**, paste the token, enter the repository as `owner/name` and press **Check and save**.
 3. Open **Settings** and choose a **staff role** and a private **channel for reports to check**. The bot needs View Channel, Send Messages and Embed Links there. Without a channel, reports wait on the page.
-4. Under **Panel**, choose a channel and press **Post panel**, so that members can report with a button.
+4. Under **Panel**, choose a channel and press **Post panel**, so that members can report with a button. It opens a popup with a category, a title and a message.
 
-There are two forms at first, for bugs and for features. Under **Forms** you can change them or add others, up to ten, each with its own questions, labels and, if you like, another repository.
+The categories are your forms. There are two at first, for bugs and for features. Under **Forms** you can change them or add others, up to ten, each with its own questions, labels and, if you like, another repository. Their questions are asked if you choose **A button for each form** under **Panel**, or with the `kind` option of `/issue new`.
 
 | Command | Who can use it |
 |---|---|

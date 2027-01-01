@@ -61,6 +61,39 @@ class _Form(discord.ui.Modal):
         await reply(interaction, result(report, await self.service.is_staff(interaction.user)))
 
 
+def notice(named: bool) -> str:
+    """Whoever writes should know where it ends up before they do."""
+    return f"This goes to GitHub. Your name {'on this server is' if named else 'is not'} shown there."
+
+
+def category(kinds: dict[int, dict], chosen: bool) -> discord.ui.Select:
+    """A menu of the kinds of reports. `chosen` selects the first one from the start."""
+    return discord.ui.Select(placeholder="Choose a category", options=[
+        discord.SelectOption(label=kind["name"], value=str(kind_id), emoji=kind["emoji"] or None,
+                             default=chosen and position == 0)
+        for position, (kind_id, kind) in enumerate(kinds.items())
+    ])
+
+
+class ShortForm(_Form):
+    """Category, title and message, whatever the kind of report."""
+
+    def __init__(self, service: IssueService, named: bool):
+        super().__init__(service, "Create a report")
+        self.kinds = dict(service.kinds)
+        self.chosen = category(self.kinds, len(self.kinds) == 1)
+        self.heading = discord.ui.TextInput(max_length=spec.MAX_TITLE, placeholder="In a few words")
+        self.content = discord.ui.TextInput(style=discord.TextStyle.paragraph, max_length=spec.MAX_ANSWER,
+                                            placeholder="What happened, or what would you like to have?")
+        self.add_item(discord.ui.Label(text="Category", component=self.chosen))
+        self.add_item(discord.ui.Label(text="Title", component=self.heading))
+        self.add_item(discord.ui.Label(text="Message", component=self.content, description=notice(named)))
+
+    async def on_submit(self, interaction: discord.Interaction):
+        kind = self.kinds[int(self.chosen.values[0])]
+        await self._submit(interaction, kind, self.heading.value, [("", self.content.value)])
+
+
 class ReportForm(_Form):
     """The questions of one kind of report."""
 
@@ -68,10 +101,7 @@ class ReportForm(_Form):
         super().__init__(service, kind["name"])
         self.kind = kind
         self.heading = discord.ui.TextInput(max_length=spec.MAX_TITLE)
-        # Whoever writes should know where it ends up before they do.
-        shown = "Your name on this server is shown there." if named else "Your name is not shown there."
-        self.add_item(discord.ui.Label(
-            text="Title", component=self.heading, description=f"This goes to GitHub. {shown}"))
+        self.add_item(discord.ui.Label(text="Title", component=self.heading, description=notice(named)))
         self.answers = []
         for question in kind["questions"]:
             box = discord.ui.TextInput(
@@ -97,18 +127,14 @@ class MessageForm(_Form):
         written = message.clean_content
         first = next((line for line in written.splitlines() if line.strip()), "")
         self.kinds = dict(service.kinds)
-        self.chosen = discord.ui.Select(options=[
-            discord.SelectOption(label=kind["name"], value=str(kind_id), emoji=kind["emoji"] or None,
-                                 description=excerpt(kind["repository"], 100) or None, default=position == 0)
-            for position, (kind_id, kind) in enumerate(self.kinds.items())
-        ])
+        self.chosen = category(self.kinds, True)
         self.heading = discord.ui.TextInput(default=excerpt(one_line(first), 100) or None, max_length=spec.MAX_TITLE)
         files = [f"- {attachment.filename}" for attachment in message.attachments]
         attached = "\n\nFiles in Discord:\n" + "\n".join(files) if files else ""
         content = excerpt(written, spec.MAX_ANSWER - len(attached)) + attached
         self.content = discord.ui.TextInput(style=discord.TextStyle.paragraph, default=content.strip() or None,
                                             max_length=spec.MAX_ANSWER)
-        self.add_item(discord.ui.Label(text="Kind", component=self.chosen))
+        self.add_item(discord.ui.Label(text="Category", component=self.chosen))
         self.add_item(discord.ui.Label(text="Title", component=self.heading))
         self.add_item(discord.ui.Label(
             text="Text", component=self.content, description="Goes to GitHub as it is here. Remove what is private."))
@@ -167,10 +193,12 @@ class IssuesCog(commands.Cog):
     async def cog_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError):
         await explain(interaction, error, self.service.log)
 
-    async def _open(self, interaction: discord.Interaction, kind: dict):
+    async def _open(self, interaction: discord.Interaction, kind: dict | None):
+        """The form of a kind, or without one the short form, which asks for it."""
         await self.service.busy(self.service.may_report(interaction.user))
         named = await self.service.settings.get("show_name")
-        await interaction.response.send_modal(ReportForm(self.service, kind, named))
+        await interaction.response.send_modal(
+            ReportForm(self.service, kind, named) if kind else ShortForm(self.service, named))
 
     # --------------------------------------------------------------- commands
 
@@ -184,6 +212,8 @@ class IssuesCog(commands.Cog):
             if found is None:
                 raise IssueError("There is no such kind of report. Choose one from the list.")
             await self._open(interaction, found)
+        elif (await self.service.busy(self.service.panel()))["style"] == "one":
+            await self._open(interaction, None)
         elif len(kinds) == 1:
             await self._open(interaction, next(iter(kinds.values())))
         else:
@@ -235,6 +265,9 @@ class IssuesCog(commands.Cog):
             await explain(interaction, error, self.service.log)
 
     async def _pressed(self, interaction: discord.Interaction, action: str, number: int):
+        if action == "report":
+            await self._open(interaction, None)
+            return
         if action == "new":
             await self._open(interaction, self.service.kind(number))
             return

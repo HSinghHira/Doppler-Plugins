@@ -17,6 +17,11 @@ Versions belong to each plugin, not to the repository.
 
 ## GitHub Issues Writer
 
+### 1.1.0
+
+- The panel has one button that opens a popup with a category, a title and a message. A button for each form is still possible, and panels that are already posted keep theirs until you change it.
+- `/issue new` opens the same popup.
+
 ### 1.0.0
 
 - Members report bugs and ideas with `/issue new` or buttons on a panel, and the bot creates GitHub issues from them.

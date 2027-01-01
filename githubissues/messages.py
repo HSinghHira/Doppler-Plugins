@@ -8,9 +8,8 @@ PREFIX = "githubissues:"
 NO_MENTIONS = discord.AllowedMentions.none()
 GREEN, PURPLE, GREY, YELLOW, RED = 0x3FB950, 0xA371F7, 0x8B949E, 0xFBBF24, 0xF87171
 PANEL_TITLE = "Found a bug or have an idea?"
-PANEL_TEXT = (
-    "Choose what you would like to report and fill in the form. Please do not enter passwords or other secrets."
-)
+PANEL_TEXT = "Press the button and fill in the form. Please do not enter passwords or other secrets."
+PANEL_BUTTON = "Create a report"
 OUTCOMES = {"completed": "Done", "not_planned": "Not planned", "duplicate": "Duplicate"}
 
 
@@ -48,6 +47,17 @@ def choices(kinds: dict[int, dict]) -> discord.ui.View:
         view.add_item(discord.ui.Button(
             label=spec["name"], emoji=spec["emoji"] or None, custom_id=f"{PREFIX}new:{kind_id}"))
     view.stop()     # Otherwise discord.py would listen as well.
+    return view
+
+
+def buttons(panel: dict, kinds: dict[int, dict]) -> discord.ui.View:
+    """What is below the panel: a button for each kind, or a single one whose form asks for the category."""
+    if panel["style"] == "each":
+        return choices(kinds)
+    view = discord.ui.View(timeout=None)
+    view.add_item(discord.ui.Button(label=panel["button"], emoji="📝", style=discord.ButtonStyle.primary,
+                                    custom_id=f"{PREFIX}report:0"))
+    view.stop()
     return view
 
 
