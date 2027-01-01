@@ -25,6 +25,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/welcome.png"><img src="docs/screenshots/welcome.png" width="440" alt="Welcome preview"></a></td>
 </tr>
 <tr>
+<td><h3>📖 Rules Writer</h3><hr>Write your server's rules from 28 ready-made ones or your own, drag them into order, pick a look and post them. Staff can quote a single rule in the chat.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-rules-writer"><b>Set up Rules Writer →</b></a></td>
+<td><a href="docs/screenshots/ruleswriter.png"><img src="docs/screenshots/ruleswriter.png" width="440" alt="Rules Writer preview"></a></td>
+</tr>
+<tr>
 <td><h3>🏆 Levels</h3><hr>Members earn XP by chatting, level up and get role rewards. With a leaderboard, and rank and level-up cards you design on its dashboard page.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-levels"><b>Set up Levels →</b></a></td>
 <td><a href="docs/screenshots/levels.png"><img src="docs/screenshots/levels.png" width="440" alt="Levels preview"></a></td>
 </tr>
@@ -194,6 +198,34 @@ If you update from version 1.0.0, your messages keep looking as they do. Press *
 - Discord does not tell a kick or ban from leaving, so those get a goodbye too.
 
 Welcome stores the ID and join time of members who joined since it was installed, and whether they were welcomed. It forgets them when they leave. It also stores the card designs and the backgrounds you upload.
+
+## Set up Rules Writer
+
+1. Give the bot View Channel, Send Messages and Embed Links in the channel for the rules. For uploaded pictures it also needs Attach Files.
+2. Open the **Rules Writer** page and pick an example, such as Community, Gaming or Learning, or start empty.
+3. Under **Rules**, press **Write a rule**, or open **Ready-made rules** and pick what fits. Select a rule to change it, and drag it to another place. The buttons above a text format it, or link a channel or role.
+4. Under **Look**, choose Classic, Headlines, Quotes or Cards, what stands in front of each rule, and a colour. The preview shows the message as members will see it.
+5. If you like, add a banner, a small picture, a footer or the date of the last change.
+6. Choose a channel and press **Post**. Your server's own rules channel is already chosen, if it has one.
+
+Saving posted rules later changes the same message, so links to it keep working. Nobody is notified.
+
+| Command | Who can use it |
+|---|---|
+| `/rule` | Manage Messages. Shows one rule in the chat with a link to all of them, and notifies a member if you choose one. |
+| `/rules create` | Manage Server. Starts a set of rules from an example. |
+| `/rules add`, `edit`, `remove` | Manage Server. Changes single rules. |
+| `/rules design` | Manage Server. Changes the look, title, introduction and footer. |
+| `/rules post` | Manage Server. Posts the rules in the current channel and removes their previous message. |
+| `/rules list` | Manage Server. Shows all sets of rules and where they are. |
+| `/rules delete` | Manage Server. Deletes a set and its message. Run it again with `confirm` to go ahead. |
+
+- There can be 10 sets, such as server rules and voice rules, with up to 25 rules each.
+- Discord allows 6,000 characters in one message. The page counts them for you. With Cards, 9 rules fit, or 8 with a banner.
+- Pictures can only be set on the page. Everything else also works with the commands, which is what you have without a trusted source.
+- There is no button to accept the rules. To give members a role for that, post one with Reaction Roles in the same channel, or use Verifier.
+
+Rules Writer stores the rules, uploaded pictures and where they are posted. It stores nothing about members.
 
 ## Set up Levels
 

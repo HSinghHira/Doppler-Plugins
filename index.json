@@ -75,6 +75,18 @@
       "services": []
     },
     {
+      "id": "ruleswriter",
+      "name": "Rules Writer",
+      "version": "1.0.0",
+      "api_version": "2.1",
+      "description": "Write your server's rules from ready-made ones or your own, pick a look, and post them. Staff can quote a single rule with /rule.",
+      "author": "Hira",
+      "icon": "📖",
+      "requirements": [],
+      "path": "ruleswriter",
+      "services": []
+    },
+    {
       "id": "serverlog",
       "name": "Server Log",
       "version": "1.1.0",

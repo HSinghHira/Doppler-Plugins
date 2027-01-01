@@ -2,6 +2,16 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Rules Writer
+
+### 1.0.0
+
+- Dashboard page to write rules, with 28 ready-made rules, six examples, drag and drop, formatting buttons and a live preview with a character counter.
+- Four looks, seven ways to number the rules, a colour, a banner, a small picture, a footer and the date of the last change.
+- Posted rules are changed in place, or moved to another channel.
+- `/rule` shows a single rule in the chat and can notify a member.
+- `/rules create`, `add`, `edit`, `remove`, `design`, `post`, `list` and `delete`, which also work without the page.
+
 ## Free Games Alert
 
 ### 1.0.0

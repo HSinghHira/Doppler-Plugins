@@ -95,7 +95,7 @@ A page is one HTML file in an iframe with `sandbox="allow-scripts allow-modals"`
 - For pictures inside a message's text, upload them as the bot's own emojis, as `freegames/logos.py` does. They work in descriptions, but not in an embed's author or footer.
 - Set `allowed_mentions` wherever user text is sent.
 - Handle `Forbidden`, `NotFound` and `HTTPException`, and name the missing permission.
-- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `history`, `purge`, `slowmode`, `user-info`, `role-info`, `server-info`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`, `automod`, `welcome`, `role-panel`, `serverlog`, `alerts`, `rank`, `levels`, `give-xp`, `remove-xp`, `level-reward`, `fancy-channel`, `server-stats`, `free-games`, `free-games-post`.
+- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `history`, `purge`, `slowmode`, `user-info`, `role-info`, `server-info`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`, `automod`, `welcome`, `role-panel`, `serverlog`, `alerts`, `rank`, `levels`, `give-xp`, `remove-xp`, `level-reward`, `fancy-channel`, `server-stats`, `free-games`, `free-games-post`, `rules`, `rule`.
 
 ## Other websites
 

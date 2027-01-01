@@ -35,6 +35,7 @@ PAGES = {
     "fancychannels": ("[aria-label*='📢']",),
     "serverstats": (),
     "freegames": (),
+    "ruleswriter": ("text=Server Rules",),
 }
 WITHOUT_PAGE = ("autorole", "serverlog")
 
