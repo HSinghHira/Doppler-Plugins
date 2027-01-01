@@ -1,0 +1,200 @@
+[europe]
+al Albania
+ad Andorra
+at* Austria
+by Belarus
+be* Belgium
+ba Bosnia and Herzegovina
+bg Bulgaria
+hr* Croatia
+cz* Czechia
+dk* Denmark
+ee Estonia
+fi* Finland
+fr* France
+de* Germany
+gr* Greece
+hu* Hungary
+is* Iceland
+ie* Ireland
+it* Italy
+lv Latvia
+li Liechtenstein
+lt Lithuania
+lu Luxembourg
+mt Malta
+md Moldova
+mc Monaco
+me Montenegro
+nl* Netherlands
+mk North Macedonia
+no* Norway
+pl* Poland
+pt* Portugal
+ro* Romania
+ru* Russia
+sm San Marino
+rs Serbia
+sk Slovakia
+si Slovenia
+es* Spain
+se* Sweden
+ch* Switzerland
+ua* Ukraine
+gb* United Kingdom
+va Vatican City
+[asia]
+af Afghanistan
+am Armenia
+az Azerbaijan
+bh Bahrain
+bd* Bangladesh
+bt Bhutan
+bn Brunei
+kh Cambodia
+cn* China
+cy Cyprus
+ge Georgia
+in* India
+id* Indonesia
+ir* Iran
+iq* Iraq
+il* Israel
+jp* Japan
+jo Jordan
+kz* Kazakhstan
+kw Kuwait
+kg Kyrgyzstan
+la Laos
+lb* Lebanon
+my* Malaysia
+mv Maldives
+mn* Mongolia
+mm Myanmar
+np* Nepal
+kp* North Korea
+om Oman
+pk* Pakistan
+ps Palestine
+ph* Philippines
+qa* Qatar
+sa* Saudi Arabia
+sg* Singapore
+kr* South Korea
+lk* Sri Lanka
+sy Syria
+tj Tajikistan
+th* Thailand
+tl Timor-Leste
+tm Turkmenistan
+tr* Türkiye
+ae* United Arab Emirates
+uz Uzbekistan
+vn* Vietnam
+ye Yemen
+[africa]
+dz* Algeria
+ao Angola
+bj Benin
+bw Botswana
+bf Burkina Faso
+bi Burundi
+cm* Cameroon
+cv Cape Verde
+cf Central African Republic
+td Chad
+km Comoros
+ci Côte d'Ivoire
+cd DR Congo
+dj Djibouti
+eg* Egypt
+gq Equatorial Guinea
+er Eritrea
+sz Eswatini
+et* Ethiopia
+ga Gabon
+gm Gambia
+gh* Ghana
+gn Guinea
+gw Guinea-Bissau
+ke* Kenya
+ls Lesotho
+lr Liberia
+ly Libya
+mg Madagascar
+mw Malawi
+ml Mali
+mr Mauritania
+mu Mauritius
+ma* Morocco
+mz Mozambique
+na Namibia
+ne Niger
+ng* Nigeria
+cg Republic of the Congo
+rw Rwanda
+sn* Senegal
+sc Seychelles
+sl Sierra Leone
+so Somalia
+za* South Africa
+ss South Sudan
+sd Sudan
+st São Tomé and Príncipe
+tz Tanzania
+tg Togo
+tn* Tunisia
+ug Uganda
+zm Zambia
+zw Zimbabwe
+[america]
+ag Antigua and Barbuda
+ar* Argentina
+bs Bahamas
+bb Barbados
+bz Belize
+bo* Bolivia
+br* Brazil
+ca* Canada
+cl* Chile
+co* Colombia
+cr* Costa Rica
+cu* Cuba
+dm Dominica
+do Dominican Republic
+ec* Ecuador
+sv El Salvador
+gd Grenada
+gt Guatemala
+gy Guyana
+ht Haiti
+hn Honduras
+jm* Jamaica
+mx* Mexico
+ni Nicaragua
+pa* Panama
+py* Paraguay
+pe* Peru
+kn Saint Kitts and Nevis
+lc Saint Lucia
+vc Saint Vincent and the Grenadines
+sr Suriname
+tt Trinidad and Tobago
+us* United States
+uy* Uruguay
+ve* Venezuela
+[oceania]
+au* Australia
+fj Fiji
+ki Kiribati
+mh Marshall Islands
+fm Micronesia
+nr Nauru
+nz* New Zealand
+pw Palau
+pg Papua New Guinea
+ws Samoa
+sb Solomon Islands
+to Tonga
+tv Tuvalu
+vu Vanuatu
