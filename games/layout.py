@@ -70,3 +70,40 @@ HOLE, HOLE_STEP, HOLES_AT = 50, 58, (186, 351)
 
 # Rock Paper Scissors: the middle of each hand.
 HANDS_AT, HAND = ((180, 205), (540, 205)), 210
+
+CARD_SMALLER = (86, 122)
+# Baccarat: the first card of each side. The third lies next to them.
+BACCARAT_AT = ((40, 128), (400, 128))
+
+# Video Poker: the first card, and the distance between them.
+HOLD_AT, HOLD_STEP = (24, 212), 100
+
+# Poker: the middle of each seat around the table, and the cards on it.
+SEATS_AT = ((360, 346), (106, 300), (106, 100), (360, 80), (614, 100), (614, 300))
+BETS_AT = ((466, 306), (222, 262), (222, 138), (466, 106), (498, 138), (498, 262))
+SMALL_CARD, BOARD_AT, BOARD_STEP = (46, 65), (229, 158), 53
+
+# Tower: the lowest floor, its height and its full width.
+TOWER_AT, FLOOR, TOWER_WIDE = (344, 340), 42, 336
+
+
+def door(doors: int, floor: int, place: int) -> tuple[int, int, int]:
+    """Left, top and width of a door."""
+    wide = (TOWER_WIDE - 8 * (doors - 1)) // doors
+    return TOWER_AT[0] + place * (wide + 8), TOWER_AT[1] - floor * FLOOR, wide
+
+
+# Keno: the first number, and the distance between them.
+BALL, BALL_STEP, BALLS_AT = 54, 58, (28, 44)
+
+
+def ball(number: int) -> tuple[int, int]:
+    """The top left corner of a number."""
+    return BALLS_AT[0] + (number - 1) % 8 * BALL_STEP, BALLS_AT[1] + (number - 1) // 8 * (BALL_STEP + 8)
+
+
+# Scratch cards: the first field, its size, and the distance between them.
+FOIL, FOIL_STEP, FOILS_AT = (132, 92), (140, 100), (36, 72)
+
+# Tic-Tac-Toe: the first field, and the distance between them.
+MARK, MARK_STEP, MARKS_AT = 104, 116, (192, 32)

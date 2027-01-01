@@ -25,7 +25,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
 from games import layout  # noqa: E402
-from games.rules import cards, connect4, plinko, roulette, slots  # noqa: E402
+from games.rules import cards, connect4, plinko, roulette, scratch, slots  # noqa: E402
 
 ASSETS = REPO_ROOT / "games" / "assets"
 PAGE = REPO_ROOT / "games" / "page.html"
@@ -41,11 +41,16 @@ COLOURS = {
     "blackjack": ("#10b981", "#065f46"), "slots": ("#f43f8e", "#86198f"), "roulette": ("#f43f5e", "#881337"),
     "crash": ("#6366f1", "#312e81"), "mines": ("#a3c93a", "#3f5f14"), "plinko": ("#22d3ee", "#155e75"),
     "higherlower": ("#fbbf24", "#b45309"), "rps": ("#fb7185", "#9f1239"), "connect4": ("#3b82f6", "#1e3a8a"),
-    "trivia": ("#a78bfa", "#5b21b6"), "lobby": ("#818cf8", "#3730a3"),
+    "trivia": ("#a78bfa", "#5b21b6"), "baccarat": ("#f59e0b", "#7c2d12"), "videopoker": ("#3b82f6", "#1e1b4b"),
+    "tower": ("#fb923c", "#9a3412"), "keno": ("#8b5cf6", "#3b0764"), "scratch": ("#facc15", "#a16207"),
+    "lottery": ("#ec4899", "#701a75"), "poker": ("#059669", "#022c22"), "tictactoe": ("#14b8a6", "#134e4a"),
+    "hangman": ("#38bdf8", "#1e3a8a"), "lobby": ("#818cf8", "#3730a3"),
 }
 NAMES = {
     "blackjack": "Blackjack", "slots": "Slots", "roulette": "Roulette", "crash": "Crash", "mines": "Mines",
-    "plinko": "Plinko", "higherlower": "Higher or Lower", "rps": "Rock Paper Scissors", "connect4": "Connect 4",
+    "plinko": "Plinko", "higherlower": "Higher or Lower", "baccarat": "Baccarat", "videopoker": "Video Poker",
+    "tower": "Tower", "keno": "Keno", "scratch": "Scratch Cards", "lottery": "Lottery", "poker": "Poker",
+    "rps": "Rock Paper Scissors", "connect4": "Connect 4", "tictactoe": "Tic-Tac-Toe", "hangman": "Hangman",
     "trivia": "Trivia",
 }
 LINES = {
@@ -53,7 +58,10 @@ LINES = {
     "roulette": "Place your chips, spin the wheel", "crash": "Get out before the rocket explodes",
     "mines": "Find the gems, avoid the bombs", "plinko": "Drop the ball, hope for the edge",
     "higherlower": "Guess the next card", "rps": "Best hands win", "connect4": "Four in a row wins",
-    "trivia": "Who knows the answer first?", "lobby": "Pick a game and have fun",
+    "trivia": "Who knows the answer first?", "baccarat": "Player, banker or a tie", "videopoker": "Hold, draw and win from jacks",
+    "tower": "How high do you dare to climb?", "keno": "Ten of 40 numbers are drawn", "scratch": "Three of the same win",
+    "lottery": "Three winners share the pot", "poker": "Texas Hold'em for two to six", "tictactoe": "Three in a row wins",
+    "hangman": "Guess the word, save the balloons", "lobby": "Pick a game and have fun",
 }
 
 # ------------------------------------------------------------------- shapes, each in a box of 100 by 100
@@ -261,6 +269,66 @@ def arrow(colour: str) -> str:
     return f'<path d="M50 6 90 52H66V94H34V52H10Z" fill="{colour}" stroke="{colour}" stroke-width="6" stroke-linejoin="round"/>'
 
 
+BALLOONS = ("#fb7185", "#fbbf24", "#34d399", "#38bdf8", "#a78bfa", "#f472b6", "#fb923c")
+
+
+def balloon(colour: str) -> str:
+    return (f'<path d="M50 4c24 0 38 18 38 38 0 22-18 40-34 46h-8C30 82 12 64 12 42 12 22 26 4 50 4Z" fill="{colour}"/>'
+            f'<path d="M50 4c24 0 38 18 38 38 0 22-18 40-34 46 14-14 18-40 12-60-3-11-9-19-16-24Z" fill="#000" opacity=".13"/>'
+            f'<path d="m50 84 9 13H41Z" fill="{colour}"/><ellipse cx="33" cy="30" rx="7" ry="12" fill="#fff" opacity=".55" transform="rotate(25 33 30)"/>')
+
+
+def face(mood: str) -> str:
+    """Somebody small who hangs on to balloons."""
+    eyes = {"happy": '<circle cx="42" cy="29" r="3.2" fill="#1b1c36"/><circle cx="58" cy="29" r="3.2" fill="#1b1c36"/>',
+            "sad": '<path d="m38 26 7 6m0-6-7 6M55 26l7 6m0-6-7 6" stroke="#1b1c36" stroke-width="2.6" stroke-linecap="round"/>'}[mood]
+    mouth = {"happy": "M42 37q8 8 16 0", "sad": "M43 41q7-7 14 0"}[mood]
+    return ('<path d="M34 54 14 20M66 54 86 20" stroke="#8a4b2a" stroke-width="11" stroke-linecap="round"/>'
+            '<path d="M34 54 14 20M66 54 86 20" stroke="#ffcf9f" stroke-width="7" stroke-linecap="round"/>'
+            '<path d="M41 82v14M59 82v14" stroke="#1e3a8a" stroke-width="10" stroke-linecap="round"/>'
+            '<path d="M32 50h36l4 34H28Z" fill="#f43f5e"/><path d="M30 66h40l1 8H29Z" fill="#fff" opacity=".85"/>'
+            f'<circle cx="50" cy="30" r="21" fill="#ffcf9f" stroke="#8a4b2a" stroke-width="2"/><path d="M29 27C30 8 70 8 71 27 62 18 46 16 29 27Z" '
+            f'fill="#7c2d12"/>{eyes}<path d="{mouth}" stroke="#1b1c36" stroke-width="2.6" fill="none" stroke-linecap="round"/>')
+
+
+def cross(colour: str = "#38bdf8", dark: str = "#0369a1") -> str:
+    return (f'<path d="m22 25 56 56M78 25 22 81" stroke="{dark}" stroke-width="18" stroke-linecap="round"/>'
+            f'<path d="m22 21 56 56M78 21 22 77" stroke="{colour}" stroke-width="18" stroke-linecap="round"/>')
+
+
+def ring(colour: str = "#fb7185", dark: str = "#be123c") -> str:
+    return (f'<circle cx="50" cy="53" r="31" fill="none" stroke="{dark}" stroke-width="17"/>'
+            f'<circle cx="50" cy="49" r="31" fill="none" stroke="{colour}" stroke-width="17"/>')
+
+
+def ticket(number: str = "777", colour: str = "#fde047", dark: str = "#a16207") -> str:
+    return (f'<path d="M4 26h92v16a9 9 0 0 0 0 18v16H4V60a9 9 0 0 0 0-18Z" fill="{colour}"/>'
+            f'<path d="M30 28v46" stroke="{dark}" stroke-width="2.5" stroke-dasharray="4 4"/>'
+            + star(17, 51, 9, 4, fill=dark) + text(number, 62, 59, 23, dark))
+
+
+def lotto(x: float, y: float, size: float, number: int, colour: str) -> str:
+    return (f'<circle cx="{x}" cy="{y}" r="{size / 2}" fill="{colour}"/><circle cx="{x}" cy="{y}" r="{size * .29}" fill="#fff"/>'
+            f'<circle cx="{x - size * .2}" cy="{y - size * .3}" r="{size * .07}" fill="#fff" opacity=".7"/>'
+            + text(str(number), x, y + size * .115, size * .31, INK))
+
+
+def turret() -> str:
+    """A tower in a box of 100."""
+    windows = "".join(f'<path d="M{x} {y + 9}v-5a4 4 0 0 1 8 0v5Z" fill="#fde047"/>' for x, y in ((37, 40), (55, 40), (37, 58), (55, 58)))
+    return ('<path d="M24 20h10v7h8v-7h16v7h8v-7h10v16H24Z" fill="#fed7aa"/><path d="M29 36h42v54H29Z" fill="#ffedd5"/><path d="M56 36h15v54H56Z" '
+            f'fill="#fdba74" opacity=".55"/>{windows}<path d="M43 90V80a7 7 0 0 1 14 0v10Z" fill="#9a3412"/><path d="M50 20V6l14 5-14 5" fill="#ef4444" '
+            'stroke="#7f1d1d" stroke-width="1.6"/><rect x="18" y="89" width="64" height="5" rx="2.5" fill="#9a3412"/>')
+
+
+def small_card(card: int) -> str:
+    """A card for the poker table, simple enough to be read when it is tiny."""
+    wide, high = layout.SMALL_CARD
+    index, colour = card // 13, INK if card // 13 % 2 == 0 else RED
+    return (f'<rect x="1" y="1" width="{wide - 2}" height="{high - 2}" rx="6" fill="#fdfcf7" stroke="#c9c7d8"/>'
+            + text(cards.RANKS[card % 13], wide / 2, 26, 25, colour, extra='letter-spacing="-1.5"') + suit(index, wide / 2, 42, 22))
+
+
 # ------------------------------------------------------------------------- logos, in a box of 100
 
 def emblem(game: str) -> str:
@@ -307,6 +375,37 @@ def emblem(game: str) -> str:
                     'fill="#fde047"/><path d="M50 14c19 0 31 14 31 30 0 11-6 18-11 24-3 4-5 7-5 11H55c20-18 20-46-5-65Z" '
                     'fill="#facc15"/><rect x="36" y="82" width="28" height="5" rx="2.5" fill="#ede9fe"/><rect x="40" y="89" width="20" '
                     'height="5" rx="2.5" fill="#ede9fe"/>' + text("?", 50, 62, 46, "#5b21b6"))
+        case "baccarat":
+            return (f'<g transform="translate(17 25) rotate(-9 20 28) scale(.38)">{card_shape(8 + 13)}</g>'
+                    f'<g transform="translate(45 21) rotate(9 20 28) scale(.38)">{card_shape(12)}</g>'
+                    '<rect x="25" y="68" width="50" height="19" rx="9.5" fill="#1b1c36"/>' + text("9 : 0", 50, 82, 14, GOLD))
+        case "videopoker":
+            return ('<rect x="13" y="16" width="74" height="54" rx="9" fill="#dbeafe"/><rect x="18" y="21" width="64" height="44" rx="5" fill="#172554"/>'
+                    + "".join(f'<g transform="translate({22 + i * 19.5} 29) scale(.17)">{card_shape(card)}</g>' for i, card in enumerate((9, 10 + 13, 0)))
+                    + '<path d="M17 74h66l6 12H11Z" fill="#93c5fd"/>' + "".join(
+                        f'<circle cx="{x}" cy="80" r="3.6" fill="{fill}"/>' for x, fill in ((32, "#f43f5e"), (44, "#fbbf24"), (56, "#fbbf24"), (68, "#22c55e"))))
+        case "tower":
+            return at(turret(), 50, 51, 82)
+        case "keno":
+            return lotto(33, 36, 36, 7, "#f43f5e") + lotto(68, 41, 32, 23, "#fbbf24") + lotto(48, 70, 38, 40, "#22c55e")
+        case "scratch":
+            return ('<g transform="rotate(-8 50 50)"><rect x="17" y="21" width="66" height="58" rx="8" fill="#fffdf5"/>'
+                    + "".join(at(SYMBOLS["seven"], x, 42, 16) for x in (31, 50))
+                    + '<rect x="60" y="32" width="18" height="20" rx="4" fill="#94a3b8"/><path d="M61 47c4-4 5 2 9-3s5 1 8-4v8a4 4 0 0 1-4 4H64a4 4 0 0 1-3-2Z" fill="#fffdf5"/>'
+                    '<rect x="24" y="59" width="52" height="12" rx="4" fill="#f59e0b"/></g>' + at(CHIP.replace("{0}", "#f43f5e"), 76, 72, 26))
+        case "lottery":
+            return at(ticket("124", "#fbcfe8", "#9d174d"), 54, 38, 66, 10) + at(ticket("777"), 46, 62, 74, -9)
+        case "poker":
+            return (f'<g transform="translate(18 15) rotate(-12 20 28) scale(.4)">{card_shape(0)}</g>'
+                    f'<g transform="translate(43 15) rotate(10 20 28) scale(.4)">{card_shape(12 + 13)}</g>' + chip(33, 75, 25, VIOLET) + chip(55, 79, 25, CORAL, 30)
+                    + chip(74, 73, 22, AMBER, 50))
+        case "tictactoe":
+            return ('<path d="M38 16v68M62 16v68M16 38h68M16 62h68" stroke="#ccfbf1" stroke-width="5" stroke-linecap="round"/>'
+                    + at(cross(WHITE, "#115e59"), 26, 26, 20) + at(cross(WHITE, "#115e59"), 50, 50, 20) + at(cross(WHITE, "#115e59"), 74, 74, 20)
+                    + at(ring(GOLD, "#b45309"), 74, 26, 21) + at(ring(GOLD, "#b45309"), 26, 50, 21))
+        case "hangman":
+            return ('<path d="M38 40 50 66M62 40 50 66M50 34v32" stroke="#e2e8f0" stroke-width="1.6"/>' + at(balloon("#fbbf24"), 50, 25, 32)
+                    + at(balloon("#fb7185"), 32, 32, 30, -12) + at(balloon("#38bdf8"), 68, 32, 30, 12) + at(face("happy"), 50, 74, 36))
     # The lobby: a controller.
     return ('<path d="M30 30h40c14 0 21 14 23 34 1 12-11 16-18 7l-6-8H31l-6 8c-7 9-19 5-18-7 2-20 9-34 23-34Z" fill="#fff"/>'
             '<path d="M29 39v14M22 46h14" stroke="#4338ca" stroke-width="5.5" stroke-linecap="round"/>'
@@ -363,7 +462,31 @@ def cover(game: str) -> str:
         "trivia": (at(f'<circle cx="50" cy="50" r="48" fill="#fff" opacity=".12"/>{text("?", 50, 76, 78, "#fde047")}', 585, 110, 190)
                    + text("?", 462, 92, 70, "#ddd6fe", extra='transform="rotate(-16 462 80)" opacity=".7"')
                    + text("!", 690, 190, 70, "#ddd6fe", extra='transform="rotate(14 690 180)" opacity=".7"')),
-        "lobby": "".join(at(logo(name), 408 + i % 5 * 66, 76 + i // 5 * 66, 56) for i, name in enumerate(NAMES)),
+        "baccarat": "".join(f'<g transform="translate({x} {y}) rotate({turn} 50 70) scale(.95)">{shape}</g>' for x, y, turn, shape in (
+            (440, 46, -12, card_shape(7 + 39)), (500, 38, -4, card_shape(0)), (580, 38, 5, card_shape(12 + 13)), (640, 48, 13, back_shape(100, 141)))),
+        "videopoker": "".join(f'<g transform="translate({408 + i * 58} {58 - abs(i - 2) * -7}) rotate({-14 + i * 7} 42 60) scale(.8)">{card_shape(card)}</g>'
+                              for i, card in enumerate((9 + 13, 10 + 13, 11 + 13, 12 + 13, 13))),
+        "tower": (at(turret(), 585, 128, 250) + at(turret(), 462, 168, 130, 0, 'opacity=".45"') + at(turret(), 694, 172, 120, 0, 'opacity=".45"')),
+        "keno": "".join(lotto(x, y, size, number, colour) for x, y, size, number, colour in (
+            (448, 70, 74, 7, "#f43f5e"), (530, 128, 92, 23, "#fbbf24"), (614, 62, 84, 40, "#22c55e"), (668, 150, 76, 12, "#38bdf8"), (440, 172, 58, 31, "#a3e635"),
+            (606, 186, 50, 5, "#ec4899"))),
+        "scratch": ('<g transform="rotate(-6 570 110)"><rect x="436" y="34" width="262" height="158" rx="18" fill="#fffdf5"/>' + "".join(
+            f'<rect x="{450 + i * 82}" y="50" width="72" height="84" rx="10" fill="{"#94a3b8" if i == 2 else "#fef3c7"}"/>'
+            + ("" if i == 2 else at(SYMBOLS["gem"], 486 + i * 82, 92, 56)) for i in range(3))
+            + '<path d="M616 118c14-16 20 6 36-12s22 4 32-10v28a10 10 0 0 1-10 10H624a10 10 0 0 1-9-8Z" fill="#fef3c7"/>'
+            '<rect x="450" y="146" width="236" height="32" rx="10" fill="#f59e0b"/>' + text("3 × THE SAME WINS", 568, 168, 17, "#451a03") + "</g>"),
+        "lottery": (at(ticket("042", "#fbcfe8", "#9d174d"), 600, 76, 190, 12) + at(ticket("124", "#bae6fd", "#075985"), 520, 110, 190, -4)
+                    + at(ticket("777"), 590, 152, 200, -12)),
+        "poker": (f'<g transform="translate(452 30) rotate(-10 52 74) scale(1.02)">{card_shape(0)}</g><g transform="translate(536 28) rotate(8 52 74) scale(1.02)">'
+                  f'{card_shape(12 + 13)}</g>' + "".join(chip(672, 182 - i * 13, 62, colour, i * 20) for i, colour in enumerate((VIOLET, CORAL, AMBER, TEAL, VIOLET)))
+                  + chip(430, 186, 52, CORAL, 30)),
+        "tictactoe": ('<path d="M526 22v180M602 22v180M456 72h216M456 146h216" stroke="#ccfbf1" stroke-width="9" stroke-linecap="round" opacity=".8"/>' + "".join(
+            at(cross(WHITE, "#115e59") if kind else ring(GOLD, "#b45309"), x, y, 52) for x, y, kind in (
+                (488, 40, 1), (564, 109, 1), (640, 180, 1), (564, 40, 0), (488, 180, 0), (640, 109, 0)))),
+        "hangman": ("".join(f'<path d="M{x} {y + 30} 572 128" stroke="#e2e8f0" stroke-width="2"/>' for x, y in ((470, 62), (522, 44), (580, 36), (636, 50), (682, 76)))
+                    + "".join(at(balloon(BALLOONS[i]), x, y, 74) for i, (x, y) in enumerate(((470, 62), (682, 76), (522, 44), (636, 50), (580, 36))))
+                    + at(face("happy"), 572, 164, 104)),
+        "lobby": "".join(at(logo(name), 400 + i % 7 * 45 + (i > 13) * 45, 62 + i // 7 * 47, 39) for i, name in enumerate(NAMES)),
     }[game]
     title = {"lobby": "Games"}.get(game, NAMES.get(game))
     size = 50 if len(title) < 11 else 38 if len(title) < 16 else 30
@@ -523,6 +646,118 @@ def stage() -> str:
             f'<rect width="{W}" height="{H}" fill="url(#l)"/><path d="M400 0H{W}V{H}H320Z" fill="url(#r)"/>'
             f'<path d="M400 0 320 {H}" stroke="#fff" stroke-width="6"/>{sky(55, W, H, 40)}'
             '<circle cx="360" cy="200" r="42" fill="#fff"/>' + text("VS", 360, 214, 38, INK))
+
+
+def baccarat_table() -> str:
+    parts = [f'<defs><radialGradient id="felt" cy=".35" r=".8"><stop stop-color="#9a5b12"/><stop offset="1" stop-color="#3b1d06"/></radialGradient></defs>'
+             f'<rect width="{W}" height="{H}" fill="#1f1005"/><rect x="9" y="9" width="{W - 18}" height="{H - 18}" rx="26" fill="url(#felt)" stroke="#d9a441" stroke-width="2"/>']
+    for (x, y), name in zip(layout.BACCARAT_AT, ("PLAYER", "BANKER"), strict=True):
+        parts.append(f'<rect x="{x - 14}" y="40" width="308" height="300" rx="22" fill="#000" opacity=".24"/>' + text(name, x + 140, 82, 26, GOLD, extra='letter-spacing="4"'))
+        parts += [f'<rect x="{x + i * 97}" y="{y}" width="86" height="122" rx="10" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2" stroke-dasharray="6 6"/>' for i in range(3)]
+    return "".join(parts)
+
+
+def video_table() -> str:
+    return (f'<defs>{gradient("g", "#1e3a8a", "#0b1030", 60)}{glow("l", SKY, .3)}</defs><rect width="{W}" height="{H}" fill="url(#g)"/>'
+            f'<circle cx="360" cy="290" r="300" fill="url(#l)"/>{sky(61, W, H, 30)}<rect x="18" y="14" width="{W - 36}" height="178" rx="20" fill="#000" opacity=".36"/>'
+            '<rect x="534" y="208" width="168" height="174" rx="20" fill="#000" opacity=".3"/>')
+
+
+def tower_scene() -> str:
+    x, y = layout.TOWER_AT
+    wide, top = layout.TOWER_WIDE, y - 7 * layout.FLOOR
+    bricks = "".join(f'<rect x="{x - 10 + (i * 61 + j * 30) % (wide - 24)}" y="{top - 4 + j * 42}" width="26" height="6" rx="2" fill="#fff" opacity=".07"/>' for i in range(5) for j in range(8))
+    return (f'<defs>{gradient("g", "#7c2d12", "#1c0a24", 70)}{glow("l", "#fb923c", .5)}</defs><rect width="{W}" height="{H}" fill="url(#g)"/>'
+            f'<circle cx="520" cy="60" r="260" fill="url(#l)"/>{sky(71, W, 220, 40)}<path d="M{x - 14} 400V{top - 14}h{wide + 28}V400Z" fill="#431407"/>'
+            + "".join(f'<rect x="{x - 14 + i * 52}" y="{top - 32}" width="32" height="22" rx="3" fill="#431407"/>' for i in range(7)) + bricks
+            + f'<rect x="18" y="20" width="236" height="360" rx="24" fill="#000" opacity=".3"/>{at(turret(), 60, 64, 62)}' + text("Tower", 96, 76, 30, anchor="start"))
+
+
+def door(kind: str, doors: int) -> str:
+    _, _, wide = layout.door(doors, 0, 0)
+    high, middle = layout.FLOOR - 6, wide / 2
+    fill, edge = {"closed": ("#7c4a2d", "#57301a"), "next": ("#fb923c", "#c2410c"), "safe": ("#15803d", "#14532d"), "trap": ("#e11d48", "#881337"),
+                  "ghost": ("#4a2a1a", "#381d10"), "hole": ("#4a1326", "#380d1c")}[kind]
+    inside = {"closed": f'<circle cx="{middle}" cy="{high / 2 - 1}" r="4" fill="#fff" opacity=".25"/>',
+              "next": text("?", middle, high / 2 + 7, 21), "safe": at('<path d="m18 52 22 22 42-46" stroke="#fff" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/>', middle, high / 2 - 1, 24),
+              "trap": star(middle, high / 2 - 1, 16, 9, 9, fill=AMBER) + at(BOMB, middle, high / 2 - 1, 23), "ghost": "",
+              "hole": at(BOMB, middle, high / 2 - 1, 22, 0, 'opacity=".6"')}[kind]
+    return f'<rect width="{wide}" height="{high}" rx="9" fill="{edge}"/><rect width="{wide}" height="{high - 4}" rx="9" fill="{fill}"/>{inside}'
+
+
+def keno_board(kind: str) -> str:
+    one, two, ink = {"plain": ("#3b3f78", "#2b2e5e", "#c7cbf5"), "picked": ("#fbbf24", "#b45309", "#451a03"), "drawn": ("#64748b", "#475569", "#e2e8f0"),
+                     "hit": ("#22c55e", "#15803d", "#ffffff")}[kind]
+    parts = [f'<rect width="{W}" height="{H}" fill="#1a1b3d"/><rect x="14" y="14" width="488" height="372" rx="22" fill="#111230"/>'
+             '<rect x="514" y="14" width="192" height="372" rx="22" fill="#252856"/>' + text("KENO", 610, 54, 27, GOLD, extra='letter-spacing="5"')]
+    size = layout.BALL
+    for number in range(1, 41):
+        x, y = layout.ball(number)
+        parts.append(f'<rect x="{x}" y="{y}" width="{size}" height="{size}" rx="16" fill="{two}"/><rect x="{x}" y="{y}" width="{size}" height="{size - 5}" rx="16" fill="{one}"/>'
+                     + (f'<rect x="{x + 2}" y="{y + 1}" width="{size - 4}" height="{size - 8}" rx="14" fill="none" stroke="{GOLD}" stroke-width="3"/>' if kind == "hit" else "")
+                     + text(str(number), x + size / 2, y + 33, 22, ink))
+    return "".join(parts)
+
+
+def scratch_card() -> str:
+    x, y = layout.FOILS_AT
+    rows = "".join(at(SYMBOLS[key], 536, 84 + i * 42, 30) + text("3×", 560, 91 + i * 42, 15, "#92400e", "start")
+                   + text(f"×{pays // 100}", 688, 92 + i * 42, 20, "#b45309" if i else RED, "end") for i, (key, (pays, _)) in enumerate(scratch.PRIZES.items()))
+    return (f'<defs>{gradient("g", "#fde047", "#f97316", 40)}</defs><rect width="{W}" height="{H}" fill="url(#g)"/>'
+            + "".join(f'<path d="M360 200 {360 + 700 * math.cos(a * math.pi / 8):.0f} {200 + 700 * math.sin(a * math.pi / 8):.0f} {360 + 700 * math.cos((a + .5) * math.pi / 8):.0f} '
+                      f'{200 + 700 * math.sin((a + .5) * math.pi / 8):.0f}Z" fill="#fff" opacity=".13"/>' for a in range(16))
+            + f'<rect x="{x - 16}" y="{y - 14}" width="452" height="324" rx="20" fill="#7c2d12"/>' + text("LUCKY NINE", 246, 46, 30, "#7c2d12", extra='letter-spacing="3"')
+            + '<rect x="496" y="18" width="208" height="364" rx="20" fill="#fffdf5"/>' + text("FIND THREE", 600, 50, 17, "#92400e", extra='letter-spacing="2"') + rows)
+
+
+def foil(name: str | None) -> str:
+    wide, high = layout.FOIL
+    if name:
+        return f'<rect width="{wide}" height="{high}" rx="12" fill="#fffdf5"/>{at(SYMBOLS[name], wide / 2, high / 2, 66)}'
+    return (f'<defs>{gradient("f", "#cbd5e1", "#64748b", 30)}</defs><rect width="{wide}" height="{high}" rx="12" fill="url(#f)"/>'
+            + "".join(f'<path d="M{i * 22 - 30} {high}l40-{high}" stroke="#fff" stroke-opacity=".16" stroke-width="7"/>' for i in range(8))
+            + star(wide / 2, high / 2, 21, 9, fill="#fff", opacity=".6"))
+
+
+def lottery_scene(winners: bool) -> str:
+    base = (f'<defs>{gradient("g", "#9d174d", "#2e1065", 40)}{glow("l", "#f9a8d4", .4)}</defs><rect width="{W}" height="{H}" fill="url(#g)"/>'
+            f'<circle cx="{360 if winners else 540}" cy="180" r="280" fill="url(#l)"/>{sky(81, W, H, 50)}')
+    if winners:
+        steps = "".join(f'<rect x="{x}" y="{y}" width="190" height="{400 - y}" rx="14" fill="{fill}"/>' + text(str(n), x + 95, y + 62, 46, "#fff", extra='opacity=".9"')
+                        for x, y, fill, n in ((65, 272, "#64748b", 2), (265, 232, "#d97706", 1), (465, 300, "#92400e", 3)))
+        return base + steps + text("THE WINNERS", 360, 46, 27, GOLD, extra='letter-spacing="5"')
+    balls = "".join(lotto(x, y, 50, n, c) for x, y, n, c in ((498, 240, 7, "#f43f5e"), (546, 258, 23, "#fbbf24"), (594, 240, 12, "#22c55e"), (522, 198, 40, "#38bdf8"), (572, 196, 5, "#a78bfa"),
+                                                          (546, 148, 31, "#fb923c"), (484, 170, 18, "#a3e635"), (610, 176, 36, "#ec4899")))
+    return (base + '<path d="M470 352h152l20 32H450Z" fill="#be185d"/><rect x="520" y="300" width="52" height="58" fill="#9d174d"/>'
+            f'<circle cx="546" cy="192" r="128" fill="#fff" opacity=".12"/>{balls}<circle cx="546" cy="192" r="128" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="7"/>'
+            '<path d="M454 128a110 110 0 0 1 52-46" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="9" stroke-linecap="round"/>'
+            '<rect x="24" y="24" width="372" height="352" rx="26" fill="#000" opacity=".3"/>' + at(ticket("777"), 80, 76, 92, -9) + text("Lottery", 140, 88, 36, anchor="start"))
+
+
+def poker_table() -> str:
+    return (f'<defs><radialGradient id="felt" cy=".4" r=".7"><stop stop-color="#0f8a63"/><stop offset="1" stop-color="#064032"/></radialGradient>{gradient("g", "#1e1b3a", "#0b0c1d", 70)}</defs>'
+            f'<rect width="{W}" height="{H}" fill="url(#g)"/><rect x="62" y="42" width="596" height="316" rx="158" fill="#3d210b"/><rect x="70" y="48" width="580" height="304" rx="152" fill="#8a5a2b"/>'
+            '<rect x="82" y="60" width="556" height="280" rx="140" fill="url(#felt)"/><rect x="104" y="82" width="512" height="236" rx="118" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2.5"/>'
+            + "".join(f'<rect x="{layout.BOARD_AT[0] + i * layout.BOARD_STEP}" y="{layout.BOARD_AT[1]}" width="{layout.SMALL_CARD[0]}" height="{layout.SMALL_CARD[1]}" rx="6" fill="#000" opacity=".16"/>' for i in range(5)))
+
+
+def poker_hand() -> str:
+    return (f'<defs>{gradient("g", "#0f8a63", "#06281f", 50)}</defs><rect width="{W}" height="250" fill="url(#g)"/>{sky(91, W, 250, 20)}'
+            '<rect x="356" y="26" width="340" height="198" rx="22" fill="#000" opacity=".28"/>')
+
+
+def marks_board() -> str:
+    (x, y), step, size = layout.MARKS_AT, layout.MARK_STEP, layout.MARK
+    return (f'<defs>{gradient("g", "#115e59", "#0b1226", 60)}</defs><rect width="{W}" height="{H}" fill="url(#g)"/>{sky(101, W, H, 40)}' + "".join(
+        f'<rect x="{x + c * step}" y="{y + r * step}" width="{size}" height="{size}" rx="20" fill="#042f2e"/><rect x="{x + c * step}" y="{y + r * step}" width="{size}" height="{size - 6}" rx="20" '
+        f'fill="#134e4a"/>' for c in range(3) for r in range(3)))
+
+
+def balloon_sky() -> str:
+    cloud = '<path d="M20 64a16 16 0 0 1 4-31 22 22 0 0 1 42-5 17 17 0 0 1 16 36Z" fill="#fff"/>'
+    return (f'<defs>{gradient("g", "#38bdf8", "#1e3a8a", 80)}</defs><rect width="{W}" height="{H}" fill="url(#g)"/>'
+            + at(cloud, 60, 330, 130, 0, 'opacity=".25"') + at(cloud, 640, 60, 150, 0, 'opacity=".2"') + at(cloud, 330, 360, 120, 0, 'opacity=".18"')
+            + '<path d="M0 372q120-22 240-4t250-6 230 8v40H0Z" fill="#166534"/><rect x="262" y="24" width="436" height="318" rx="26" fill="#0b1030" opacity=".5"/>')
 
 
 CATEGORIES = {
@@ -691,6 +926,66 @@ def hands(paint: Painter):
     save(paint.draw(hidden, size, size), "rps/hidden", 32)
 
 
+def baccarat_cards(paint: Painter):
+    wide, high = layout.CARD_SMALLER
+    images = {"baccarat/table": paint.draw(baccarat_table(), W, H)}
+    behind = f'<rect width="{wide}" height="{high}" fill="#5a320c"/>'
+    for card in cards.DECK:
+        images[f"baccarat/{card}"] = paint.draw(behind + card_shape(card, wide, high), wide, high)
+    images["baccarat/back"] = paint.draw(behind + back_shape(wide, high), wide, high)
+    save_together(images)
+
+
+def poker_parts(paint: Painter):
+    save(paint.draw(poker_table(), W, H), "poker/table")
+    save(paint.draw(poker_hand(), W, 250), "poker/hand")
+    save(paint.draw(video_table(), W, H), "videopoker/table")
+    wide, high = layout.SMALL_CARD
+    for card in cards.DECK:
+        save(paint.draw(small_card(card), wide, high), f"smallcards/{card}", 32)
+    save(paint.draw(back_shape(wide, high), wide, high), "smallcards/back", 32)
+    button = '<circle cx="13" cy="13" r="12" fill="#fff"/><circle cx="13" cy="13" r="10" fill="none" stroke="#1b1c36" stroke-width="1.5"/>' + text("D", 13, 18.5, 15, INK)
+    save(paint.draw(button, 26, 26), "poker/dealer", 32)
+
+
+def tower(paint: Painter):
+    save(paint.draw(tower_scene(), W, H), "tower/scene")
+    for doors in (2, 3, 4):
+        for kind in ("closed", "next", "safe", "trap", "ghost", "hole"):
+            save(paint.draw(door(kind, doors), layout.door(doors, 0, 0)[2], layout.FLOOR - 6), f"tower/{kind}{doors}", 48)
+
+
+def keno(paint: Painter):
+    save_together({f"keno/{kind}": paint.draw(keno_board(kind), W, H) for kind in ("plain", "picked", "drawn", "hit")}, 250)
+
+
+def scratch_cards(paint: Painter):
+    save(paint.draw(scratch_card(), W, H), "scratch/card")
+    save(paint.draw(foil(None), *layout.FOIL), "scratch/foil", 64)
+    for name in scratch.PRIZES:
+        save(paint.draw(foil(name), *layout.FOIL), f"scratch/{name}", 64)
+
+
+def lottery(paint: Painter):
+    save(paint.draw(lottery_scene(False), W, H), "lottery/pot")
+    save(paint.draw(lottery_scene(True), W, H), "lottery/winners")
+
+
+def marks(paint: Painter):
+    save(paint.draw(marks_board(), W, H), "tictactoe/board")
+    size = layout.MARK
+    for index, shape in enumerate((cross(), ring())):
+        save(paint.draw(at(shape, size / 2, size / 2, 84), size, size), f"tictactoe/mark{index}", 48)
+
+
+def balloons(paint: Painter):
+    save(paint.draw(balloon_sky(), W, H), "hangman/sky")
+    for index, colour in enumerate(BALLOONS):
+        save(paint.draw(at(balloon(colour), 35, 35, 66), 70, 70), f"hangman/balloon{index}", 48)
+    for mood in ("happy", "sad"):
+        save(paint.draw(at(face(mood), 55, 55, 104), 110, 110), f"hangman/{mood}", 64)
+
+
 def page_logos(_):
     """The same logos inside the dashboard page, as shapes."""
     markup = "\n".join(
@@ -703,7 +998,8 @@ def page_logos(_):
 
 PARTS = {
     "logos": logos, "covers": covers, "cards": playing_cards, "slots": slot_machine, "roulette": roulette_table,
-    "crash": crash, "mines": mines, "plinko": plinko_boards, "connect4": connect, "rps": hands, "page": page_logos,
+    "crash": crash, "mines": mines, "plinko": plinko_boards, "connect4": connect, "rps": hands, "baccarat": baccarat_cards, "poker": poker_parts, "tower": tower, "keno": keno, "scratch": scratch_cards,
+    "lottery": lottery, "tictactoe": marks, "hangman": balloons, "page": page_logos,
 }
 
 
