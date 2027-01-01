@@ -7,6 +7,7 @@ import re
 from aiohttp import web
 
 from .errors import GuardError
+from .raid import MAX_SHOWN
 from .service import GuardService
 from .settings_form import SettingsError, SettingsForm
 
@@ -48,6 +49,13 @@ class Endpoints:
             ("GET", "/accounts", self.accounts),
             ("POST", "/accounts/trust", self.trust),
             ("POST", "/notice", self.notice),
+            ("GET", "/raid", self.raid),
+            ("GET", "/raid/members", self.raid_members),
+            ("POST", "/raid/start", self.raid_start),
+            ("POST", "/raid/end", self.raid_end),
+            ("POST", "/raid/restore", self.raid_restore),
+            ("POST", "/raid/remove", self.raid_remove),
+            ("POST", "/raid/unban", self.raid_unban),
             ("GET", "/settings", self.settings),
             ("PUT", "/settings", self.save_settings),
         )
@@ -74,6 +82,35 @@ class Endpoints:
 
     async def notice(self, request) -> dict:
         return {"channel": await self.service.place_notice()}
+
+    async def raid(self, request) -> dict:
+        return await self.service.raid.overview()
+
+    async def raid_members(self, request) -> dict:
+        return await self.service.raid.members(_id(request.query.get("id"), "id"))
+
+    async def raid_start(self, request) -> dict:
+        await self.service.raid.turn_on(DASHBOARD)
+        return await self.service.raid.overview()
+
+    async def raid_end(self, request) -> dict:
+        result = await self.service.raid.end(DASHBOARD, _id((await _read(request)).get("id"), "id"))
+        return {**await self.service.raid.overview(), **result}
+
+    async def raid_restore(self, request) -> dict:
+        await self.service.raid.restore_again(_id((await _read(request)).get("id"), "id"))
+        return {}
+
+    async def raid_remove(self, request) -> dict:
+        body = await _read(request)
+        if not isinstance(keep := body.get("keep", []), list) or len(keep) > MAX_SHOWN:
+            raise GuardError("'keep' must be a list of IDs.")
+        return {"count": await self.service.raid.remove(
+            _id(body.get("id"), "id"), body.get("how"), _id(body.get("last"), "last"),
+            [_id(user_id, "keep") for user_id in keep])}
+
+    async def raid_unban(self, request) -> dict:
+        return {"count": await self.service.raid.unban(_id((await _read(request)).get("id"), "id"))}
 
     async def settings(self, request) -> dict:
         return await self.form.describe()

@@ -515,7 +515,7 @@
           "key": "alert_role_id",
           "type": "role",
           "label": "Role to notify",
-          "description": "Notified when a staff account is stopped, but not for every account in the trap.",
+          "description": "Notified when a staff account is stopped or many members join at once, but not for every account in the trap.",
           "value": "7201",
           "choices": [
             {
@@ -699,6 +699,70 @@
           "value": 5,
           "min": 0,
           "max": 100
+        },
+        {
+          "key": "raid_start",
+          "type": "select",
+          "label": "When many members join at once",
+          "description": "You can always turn raid mode on by hand.",
+          "value": "auto",
+          "choices": [
+            {
+              "value": "auto",
+              "label": "Turn raid mode on"
+            },
+            {
+              "value": "alert",
+              "label": "Only send an alert"
+            },
+            {
+              "value": "off",
+              "label": "Do nothing"
+            }
+          ]
+        },
+        {
+          "key": "raid_joins",
+          "type": "int",
+          "label": "Members who join",
+          "description": "This many within the time below count as a rush.",
+          "value": 10,
+          "min": 3,
+          "max": 1000
+        },
+        {
+          "key": "raid_seconds",
+          "type": "int",
+          "label": "Within how many seconds",
+          "description": "",
+          "value": 60,
+          "min": 10,
+          "max": 600
+        },
+        {
+          "key": "raid_minutes",
+          "type": "int",
+          "label": "Minutes until raid mode ends by itself",
+          "description": "Everything is then put back as it was. Staff can end it earlier.",
+          "value": 30,
+          "min": 5,
+          "max": 1430
+        },
+        {
+          "key": "raid_invites",
+          "type": "bool",
+          "label": "Pause invites during raid mode",
+          "description": "Nobody new can join. The links stay and work again afterwards.",
+          "value": true
+        },
+        {
+          "key": "raid_slowmode",
+          "type": "int",
+          "label": "Slow mode during raid mode, in seconds",
+          "description": "How long members wait between two messages, in every channel they can write in. 0 changes nothing.",
+          "value": 10,
+          "min": 0,
+          "max": 21600
         }
       ]
     },
@@ -742,7 +806,7 @@
           "key": "alert_role_id",
           "type": "role",
           "label": "Role to notify",
-          "description": "Notified when a staff account is stopped, but not for every account in the trap.",
+          "description": "Notified when a staff account is stopped or many members join at once, but not for every account in the trap.",
           "value": "7201",
           "choices": [
             {
@@ -926,6 +990,70 @@
           "value": 5,
           "min": 0,
           "max": 100
+        },
+        {
+          "key": "raid_start",
+          "type": "select",
+          "label": "When many members join at once",
+          "description": "You can always turn raid mode on by hand.",
+          "value": "auto",
+          "choices": [
+            {
+              "value": "auto",
+              "label": "Turn raid mode on"
+            },
+            {
+              "value": "alert",
+              "label": "Only send an alert"
+            },
+            {
+              "value": "off",
+              "label": "Do nothing"
+            }
+          ]
+        },
+        {
+          "key": "raid_joins",
+          "type": "int",
+          "label": "Members who join",
+          "description": "This many within the time below count as a rush.",
+          "value": 10,
+          "min": 3,
+          "max": 1000
+        },
+        {
+          "key": "raid_seconds",
+          "type": "int",
+          "label": "Within how many seconds",
+          "description": "",
+          "value": 60,
+          "min": 10,
+          "max": 600
+        },
+        {
+          "key": "raid_minutes",
+          "type": "int",
+          "label": "Minutes until raid mode ends by itself",
+          "description": "Everything is then put back as it was. Staff can end it earlier.",
+          "value": 30,
+          "min": 5,
+          "max": 1430
+        },
+        {
+          "key": "raid_invites",
+          "type": "bool",
+          "label": "Pause invites during raid mode",
+          "description": "Nobody new can join. The links stay and work again afterwards.",
+          "value": true
+        },
+        {
+          "key": "raid_slowmode",
+          "type": "int",
+          "label": "Slow mode during raid mode, in seconds",
+          "description": "How long members wait between two messages, in every channel they can write in. 0 changes nothing.",
+          "value": 10,
+          "min": 0,
+          "max": 21600
         }
       ],
       "problem": ""
@@ -1062,6 +1190,337 @@
       "text": "",
       "error": null,
       "notes": []
+    },
+    "GET /raid": {
+      "connected": true,
+      "current": 4,
+      "start": "auto",
+      "joins": 10,
+      "seconds": 60,
+      "minutes": 30,
+      "invites": true,
+      "slowmode": 10,
+      "job": {
+        "raid": 4,
+        "how": "ban",
+        "running": false,
+        "total": 1,
+        "done": 1,
+        "failed": 0
+      },
+      "raids": [
+        {
+          "id": 4,
+          "state": "on",
+          "cause": "rush",
+          "started_at": 1797500000,
+          "until_at": 1797501800,
+          "ended_at": 0,
+          "started_by": "Server Guard",
+          "ended_by": "",
+          "problem": "No slow mode in #announcements. The bot needs Manage Channels there.",
+          "counts": {
+            "here": 7,
+            "banned": 1,
+            "left": 1
+          },
+          "joined": 9,
+          "slowed": 14,
+          "paused": true,
+          "unrestored": false
+        },
+        {
+          "id": 3,
+          "state": "over",
+          "cause": "button",
+          "started_at": 1796636000,
+          "until_at": 1797501800,
+          "ended_at": 1796637800,
+          "started_by": "Sam",
+          "ended_by": "Sam",
+          "problem": "Slow mode could not be put back in #memes. The bot needs Manage Channels there, and tries again by itself.",
+          "counts": {
+            "kicked": 12,
+            "left": 3
+          },
+          "joined": 15,
+          "slowed": 1,
+          "paused": false,
+          "unrestored": true
+        },
+        {
+          "id": 2,
+          "state": "over",
+          "cause": "rush",
+          "started_at": 1795772000,
+          "until_at": 1797501800,
+          "ended_at": 1795773800,
+          "started_by": "Server Guard",
+          "ended_by": "",
+          "problem": "",
+          "counts": {
+            "banned": 212,
+            "here": 2
+          },
+          "joined": 214,
+          "slowed": 0,
+          "paused": false,
+          "unrestored": false
+        }
+      ]
+    },
+    "GET /raid/members": {
+      "members": [
+        {
+          "id": "1234567890123457000",
+          "name": "nitro-gift-01",
+          "joined_at": 1797500000,
+          "created_at": 1797413600,
+          "status": "here",
+          "roles": [],
+          "obstacle": ""
+        },
+        {
+          "id": "1234567890123457001",
+          "name": "nitro-gift-02",
+          "joined_at": 1797500003,
+          "created_at": 1797327200,
+          "status": "here",
+          "roles": [],
+          "obstacle": ""
+        },
+        {
+          "id": "1234567890123457002",
+          "name": "kai",
+          "joined_at": 1797500006,
+          "created_at": 1797240800,
+          "status": "here",
+          "roles": [],
+          "obstacle": ""
+        },
+        {
+          "id": "1234567890123457003",
+          "name": "AVeryLongMemberNameWithoutAnySpaces <img src=x onerror=alert(1)>",
+          "joined_at": 1797500009,
+          "created_at": 1797154400,
+          "status": "here",
+          "roles": [],
+          "obstacle": ""
+        },
+        {
+          "id": "1234567890123457004",
+          "name": "nitro-gift-03",
+          "joined_at": 1797500012,
+          "created_at": 1797068000,
+          "status": "here",
+          "roles": [],
+          "obstacle": ""
+        },
+        {
+          "id": "1234567890123457005",
+          "name": "nitro-gift-04",
+          "joined_at": 1797500015,
+          "created_at": 1796981600,
+          "status": "here",
+          "roles": [],
+          "obstacle": ""
+        },
+        {
+          "id": "1234567890123457006",
+          "name": "noor",
+          "joined_at": 1797500018,
+          "created_at": 1796895200,
+          "status": "here",
+          "roles": [
+            "Moderator"
+          ],
+          "obstacle": "Staff or trusted"
+        },
+        {
+          "id": "1234567890123457007",
+          "name": "nitro-gift-05",
+          "joined_at": 1797500021,
+          "created_at": 1796808800,
+          "status": "banned",
+          "roles": [],
+          "obstacle": ""
+        },
+        {
+          "id": "1234567890123457008",
+          "name": "lee",
+          "joined_at": 1797500024,
+          "created_at": 1796722400,
+          "status": "left",
+          "roles": [],
+          "obstacle": ""
+        }
+      ],
+      "last": 9,
+      "total": 9
+    },
+    "POST /raid/start": {
+      "connected": true,
+      "current": 4,
+      "start": "auto",
+      "joins": 10,
+      "seconds": 60,
+      "minutes": 30,
+      "invites": true,
+      "slowmode": 10,
+      "job": {
+        "raid": 4,
+        "how": "ban",
+        "running": false,
+        "total": 1,
+        "done": 1,
+        "failed": 0
+      },
+      "raids": [
+        {
+          "id": 4,
+          "state": "on",
+          "cause": "rush",
+          "started_at": 1797500000,
+          "until_at": 1797501800,
+          "ended_at": 0,
+          "started_by": "Server Guard",
+          "ended_by": "",
+          "problem": "No slow mode in #announcements. The bot needs Manage Channels there.",
+          "counts": {
+            "here": 7,
+            "banned": 1,
+            "left": 1
+          },
+          "joined": 9,
+          "slowed": 14,
+          "paused": true,
+          "unrestored": false
+        },
+        {
+          "id": 3,
+          "state": "over",
+          "cause": "button",
+          "started_at": 1796636000,
+          "until_at": 1797501800,
+          "ended_at": 1796637800,
+          "started_by": "Sam",
+          "ended_by": "Sam",
+          "problem": "Slow mode could not be put back in #memes. The bot needs Manage Channels there, and tries again by itself.",
+          "counts": {
+            "kicked": 12,
+            "left": 3
+          },
+          "joined": 15,
+          "slowed": 1,
+          "paused": false,
+          "unrestored": true
+        },
+        {
+          "id": 2,
+          "state": "over",
+          "cause": "rush",
+          "started_at": 1795772000,
+          "until_at": 1797501800,
+          "ended_at": 1795773800,
+          "started_by": "Server Guard",
+          "ended_by": "",
+          "problem": "",
+          "counts": {
+            "banned": 212,
+            "here": 2
+          },
+          "joined": 214,
+          "slowed": 0,
+          "paused": false,
+          "unrestored": false
+        }
+      ]
+    },
+    "POST /raid/end": {
+      "connected": true,
+      "current": 4,
+      "start": "auto",
+      "joins": 10,
+      "seconds": 60,
+      "minutes": 30,
+      "invites": true,
+      "slowmode": 10,
+      "job": {
+        "raid": 4,
+        "how": "ban",
+        "running": false,
+        "total": 1,
+        "done": 1,
+        "failed": 0
+      },
+      "raids": [
+        {
+          "id": 4,
+          "state": "on",
+          "cause": "rush",
+          "started_at": 1797500000,
+          "until_at": 1797501800,
+          "ended_at": 0,
+          "started_by": "Server Guard",
+          "ended_by": "",
+          "problem": "No slow mode in #announcements. The bot needs Manage Channels there.",
+          "counts": {
+            "here": 7,
+            "banned": 1,
+            "left": 1
+          },
+          "joined": 9,
+          "slowed": 14,
+          "paused": true,
+          "unrestored": false
+        },
+        {
+          "id": 3,
+          "state": "over",
+          "cause": "button",
+          "started_at": 1796636000,
+          "until_at": 1797501800,
+          "ended_at": 1796637800,
+          "started_by": "Sam",
+          "ended_by": "Sam",
+          "problem": "Slow mode could not be put back in #memes. The bot needs Manage Channels there, and tries again by itself.",
+          "counts": {
+            "kicked": 12,
+            "left": 3
+          },
+          "joined": 15,
+          "slowed": 1,
+          "paused": false,
+          "unrestored": true
+        },
+        {
+          "id": 2,
+          "state": "over",
+          "cause": "rush",
+          "started_at": 1795772000,
+          "until_at": 1797501800,
+          "ended_at": 1795773800,
+          "started_by": "Server Guard",
+          "ended_by": "",
+          "problem": "",
+          "counts": {
+            "banned": 212,
+            "here": 2
+          },
+          "joined": 214,
+          "slowed": 0,
+          "paused": false,
+          "unrestored": false
+        }
+      ],
+      "problem": ""
+    },
+    "POST /raid/restore": {},
+    "POST /raid/remove": {
+      "count": 5
+    },
+    "POST /raid/unban": {
+      "count": 1
     }
   },
   "empty": {
@@ -1132,6 +1591,25 @@
     "GET /incidents?kind=staff&before=0": {
       "incidents": [],
       "more": false
+    },
+    "GET /raid": {
+      "connected": true,
+      "current": 0,
+      "start": "auto",
+      "joins": 10,
+      "seconds": 60,
+      "minutes": 30,
+      "invites": true,
+      "slowmode": 10,
+      "job": {
+        "raid": 0,
+        "how": "ban",
+        "running": false,
+        "total": 1,
+        "done": 1,
+        "failed": 0
+      },
+      "raids": []
     }
   }
 }

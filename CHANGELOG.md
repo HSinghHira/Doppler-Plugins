@@ -4,6 +4,12 @@ Versions belong to each plugin, not to the repository.
 
 ## Server Guard
 
+### 1.1.0
+
+- **Raid mode** pauses invites and turns slow mode on. It starts when many members join at once, or with a button. Afterwards everything is put back as it was, also if the bot restarts in between.
+- Kick or ban everybody who joined in a raid at once. On the page you can keep members you know, and take bans back.
+- **Raid** tab on the page, and `/guard raid on`, `off` and `remove`.
+
 ### 1.0.0
 
 - A trap channel for hacked accounts. Whoever writes there is timed out, removed or banned, and their recent messages are deleted in all channels.

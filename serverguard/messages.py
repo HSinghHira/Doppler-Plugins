@@ -80,6 +80,64 @@ def buttons(incident: dict) -> discord.ui.View | None:
     return view
 
 
+def raid_alert(raid: dict) -> discord.Embed:
+    """`raid` with the number of members by what became of them."""
+    counts, on = raid["counts"], raid["state"] == "on"
+    title, colour = {
+        "on": ("🚧 Raid mode is on", RED), "noticed": ("🚧 Many members are joining", RED),
+        "over": ("🚧 The raid is over" if raid["started_by"] else "🚧 The rush is over", GREEN),
+    }[raid["state"]]
+    total = sum(counts.values())
+    text = f"{total} {'member' if total == 1 else 'members'} joined"
+    text += " at once." if raid["cause"] == "rush" else " in the last minutes."
+    if raid["started_by"]:
+        text += f" Turned on by {plain(raid['started_by'])}."
+    embed = discord.Embed(title=title, description=text, colour=colour)
+    if on:
+        done, saved = [], raid["saved"]
+        if "invites" in saved or saved.get("paused"):
+            done.append("Invites are paused.")
+        if saved.get("channels"):
+            done.append(f"Slow mode of {saved['slow']} seconds in {len(saved['channels'])} channels.")
+        embed.add_field(name="Now", value="\n".join([*done, f"Ends <t:{raid['until_at']}:R>."]), inline=False)
+    gone = [f"{counts[key]} {name}" for key, name in (
+        ("banned", "banned"), ("kicked", "kicked"), ("unbanned", "unbanned again"), ("left", "left by themselves"),
+        ("here", "still here")) if counts.get(key)]
+    if gone:
+        embed.add_field(name="Who joined", value=", ".join(gone), inline=False)
+    if raid["state"] == "over" and raid["ended_by"]:
+        embed.add_field(name="Ended by", value=plain(raid["ended_by"]), inline=False)
+    if raid["problem"]:
+        embed.add_field(name="⚠️ Needs your attention", value=plain(raid["problem"], 900), inline=False)
+    return embed.set_footer(text=f"Raid #{raid['id']}")
+
+
+def _view(*entries) -> discord.ui.View | None:
+    view = discord.ui.View(timeout=None)
+    for label, emoji, style, custom_id in entries:
+        view.add_item(discord.ui.Button(label=label, emoji=emoji, style=style, custom_id=f"{PREFIX}{custom_id}"))
+    view.stop()     # The cog answers it. Otherwise discord.py would listen as well.
+    return view if entries else None
+
+
+def raid_buttons(raid: dict) -> discord.ui.View | None:
+    grey, blue = discord.ButtonStyle.secondary, discord.ButtonStyle.primary
+    entries = []
+    if raid["state"] == "on":
+        entries.append(("End raid mode", "✅", grey, f"raid-off:{raid['id']}"))
+    elif raid["state"] == "noticed":
+        entries.append(("Turn raid mode on", "🚧", blue, f"raid-on:{raid['id']}"))
+    if raid["counts"].get("here"):
+        entries.append(("Remove who joined", "🧹", grey, f"raid-ask:{raid['id']}"))
+    return _view(*entries)
+
+
+def removal_buttons(number: int, last: int) -> discord.ui.View:
+    red = discord.ButtonStyle.danger
+    return _view(("Ban them", "🔨", red, f"raid-ban:{number}:{last}"),
+                 ("Kick them", "👢", discord.ButtonStyle.secondary, f"raid-kick:{number}:{last}"))
+
+
 def notice() -> discord.Embed:
     """What warns members in the trap channel."""
     return discord.Embed(

@@ -245,9 +245,9 @@
     {
       "id": "serverguard",
       "name": "Server Guard",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "api_version": "2.1",
-      "description": "Catches hacked accounts with a trap channel, and stops a staff account that suddenly deletes channels or bans many people.",
+      "description": "Catches hacked accounts with a trap channel, and stops a staff account that suddenly deletes channels or bans many people, and holds off raids.",
       "author": "Hira",
       "icon": "🚨",
       "requirements": [],

@@ -12,6 +12,7 @@ import discord
 from .errors import GuardError
 from .messages import ACTS, alert, buttons, notice, plain, summary
 from .powers import Grip, give_back, names_of
+from .raid import RaidMode
 from .store import Store
 
 NOTICE, TRUSTED = "notice", "trusted"
@@ -40,10 +41,11 @@ class GuardService:
         self._cases: dict[int, dict] = {}   # What an account that was stopped just now has done.
         self._updates: dict[int, asyncio.Task] = {}
         self._locks = weakref.WeakValueDictionary()
-        self._closing = asyncio.Event()
+        self.closing = asyncio.Event()
         self._running = 0
         self._idle = asyncio.Event()
         self._idle.set()
+        self.raid = RaidMode(self)
 
     async def start(self):
         await self.store.migrate()
@@ -52,10 +54,12 @@ class GuardService:
             self.trusted = {int(user_id) for user_id in saved}
         except (ValueError, TypeError):
             self.log.warning("The list of trusted accounts could not be read, so nobody is trusted.")
+        await self.raid.start()
 
     async def stop(self, patience: float = 8.0):
         self.stopping = True
-        self._closing.set()
+        self.closing.set()
+        self.raid.cancel()
         try:
             await asyncio.wait_for(self._idle.wait(), patience)
         except TimeoutError:
@@ -90,7 +94,7 @@ class GuardService:
         # Without its own member, the server is unavailable.
         return guild if guild is not None and guild.me is not None else None
 
-    def _require_guild(self) -> discord.Guild:
+    def require_guild(self) -> discord.Guild:
         if self.guild is None:
             raise GuardError("The bot is not connected to Discord yet. Try again in a moment.", 503)
         return self.guild
@@ -103,6 +107,8 @@ class GuardService:
                 values[setting.key] = max(setting.min, min(values[setting.key], setting.max))
         if values["trap_action"] not in MEASURES:
             values["trap_action"] = "timeout"
+        if values["raid_start"] not in ("auto", "alert", "off"):
+            values["raid_start"] = "auto"
         return values
 
     def _ignored(self, guild, user_id: int) -> bool:
@@ -133,7 +139,7 @@ class GuardService:
             return
         if self._caught.get(author.id, 0) > time.monotonic():
             # It was on its way already when the account was stopped.
-            await self._clean(guild, author.id, 1)
+            await self.clean(guild, author.id, 1)
             return
         config = await self.config()
         trap, channel = config["trap_channel_id"], message.channel
@@ -169,7 +175,7 @@ class GuardService:
         await self.store.change(number, **result)
         if not (result["measure"] in ("softban", "ban") and minutes):
             # After a ban, Discord deletes the messages itself.
-            details["deleted"], missed = await self._clean(guild, member.id, minutes * 60, message)
+            details["deleted"], missed = await self.clean(guild, member.id, minutes * 60, message)
             if missed:
                 result["problem"] = " ".join(filter(None, (
                     result["problem"], f"Messages in {', '.join(missed)} could not be deleted. The bot needs Manage "
@@ -242,7 +248,7 @@ class GuardService:
                 result["problem"] = "The ban could not be taken back, so the account is still banned."
         return {**result, "measure": "ban", "saved": {"ban": True}}
 
-    async def _clean(self, guild, user_id: int, seconds: int, message=None) -> tuple[int, list[str]]:
+    async def clean(self, guild, user_id: int, seconds: int, message=None) -> tuple[int, list[str]]:
         """Delete what an account wrote lately, in every channel. Returns how much, and where it failed."""
         oldest, found = time.monotonic() - seconds, {}
         kept = [entry for entry in self._recent if entry[1] != user_id]
@@ -272,7 +278,7 @@ class GuardService:
 
     async def place_notice(self) -> str:
         """Put the warning into the trap channel, and take it out of the previous one. Returns the channel's name."""
-        guild, config = self._require_guild(), await self.config()
+        guild, config = self.require_guild(), await self.config()
         trap = config["trap_channel_id"]
         problem = self._unfit(guild, trap, config) if trap else ""
         if trap and not problem and await self.notice_posted():
@@ -299,7 +305,7 @@ class GuardService:
         channel_id, message_id = await self.notice()
         if not message_id or channel_id != await self.settings.get("trap_channel_id"):
             return False
-        channel = self._require_guild().get_channel(channel_id)
+        channel = self.require_guild().get_channel(channel_id)
         if channel is None:
             return False
         try:
@@ -414,7 +420,7 @@ class GuardService:
 
         async def update():
             try:
-                await asyncio.wait_for(self._closing.wait(), self.settle)
+                await asyncio.wait_for(self.closing.wait(), self.settle)
             except TimeoutError:
                 pass
             # From here on, another action needs another update.
@@ -441,15 +447,26 @@ class GuardService:
         guild, incident = self.guild, await self.store.get(number)
         if guild is None or incident is None:
             return
-        embed, view = alert(incident), buttons(incident)
-        if incident["message_id"]:
-            channel = guild.get_channel(incident["channel_id"])
+        embed = alert(incident)
+        place = await self.post_alert(incident["channel_id"], incident["message_id"], embed, buttons(incident), loud)
+        if place:
+            await self.store.change(number, channel_id=place[0], message_id=place[1])
+        if loud and not incident["message_id"] and config["tell_owner"]:
+            await self._tell_owner(guild, embed)
+
+    async def post_alert(self, channel_id: int, message_id: int, embed, view, loud: bool) -> tuple[int, int] | None:
+        """Returns where a new alert is."""
+        guild, config = self.guild, await self.config()
+        if guild is None:
+            return None
+        if message_id:
+            channel = guild.get_channel(channel_id)
             if channel is not None:
                 try:
-                    await channel.get_partial_message(incident["message_id"]).edit(embed=embed, view=view)
+                    await channel.get_partial_message(message_id).edit(embed=embed, view=view)
                 except discord.HTTPException:
                     pass    # The page shows it as well.
-            return
+            return None
         channel = guild.get_channel(config["log_channel_id"])
         if isinstance(channel, discord.TextChannel):
             role = guild.get_role(config["alert_role_id"]) if loud else None
@@ -461,9 +478,8 @@ class GuardService:
             except discord.HTTPException:
                 self.log.warning("An alert could not be posted in the channel for alerts.")
             else:
-                await self.store.change(number, channel_id=channel.id, message_id=posted.id)
-        if loud and config["tell_owner"]:
-            await self._tell_owner(guild, embed)
+                return channel.id, posted.id
+        return None
 
     async def _tell_owner(self, guild, embed: discord.Embed):
         owner = guild.get_member(guild.owner_id) if guild.owner_id else None
@@ -478,7 +494,7 @@ class GuardService:
 
     async def release(self, number: int, who: str, user=None) -> dict:
         """Undo what was done to an account. `user` is who asks in Discord, and has to be allowed to."""
-        guild, incident = self._require_guild(), await self.store.get(number)
+        guild, incident = self.require_guild(), await self.store.get(number)
         if incident is None:
             raise GuardError("That entry does not exist any more.", 404)
         if user is not None:
@@ -597,8 +613,14 @@ class GuardService:
                 if blocked and mine.manage_roles:
                     found.append(f"{len(blocked)} {'account' if len(blocked) == 1 else 'accounts'} with staff "
                                  "permissions cannot be stopped. Accounts shows which ones and why.")
+        if any(config[f"max_{kind}"] for kind in ACTS) or trap:
             if extra := names_of(guild.default_role.permissions):
                 found.append(f"@everyone has {', '.join(extra)}, so every hacked account can use that. Take it away.")
+        if config["raid_start"] == "auto":
+            if config["raid_invites"] and not mine.manage_guild:
+                found.append("The bot needs Manage Server to pause invites in raid mode.")
+            if config["raid_slowmode"] and not mine.manage_channels:
+                found.append("The bot needs Manage Channels to slow the chat down in raid mode.")
         return found
 
     async def overview(self) -> dict:
@@ -669,7 +691,7 @@ class GuardService:
         return {"connected": True, "accounts": found}
 
     async def trust(self, user_id: int, trusted: bool):
-        guild = self._require_guild()
+        guild = self.require_guild()
         if trusted and user_id not in self.trusted:
             if guild.get_member(user_id) is None:
                 raise GuardError("That account is not on the server.", 404)
@@ -682,7 +704,7 @@ class GuardService:
 
     async def status(self) -> str:
         """For the command."""
-        guild, config = self._require_guild(), await self.config()
+        guild, config = self.require_guild(), await self.config()
         lines, totals = [], await self.store.totals()
         if trap := config["trap_channel_id"]:
             length = f" for {config['trap_days']} days" if config["trap_action"] == "timeout" else ""
@@ -695,6 +717,14 @@ class GuardService:
             lines.append(f"🚨 A staff account {what} at {', '.join(limits)} within {config['window_minutes']} minutes.")
         else:
             lines.append("🚨 Staff accounts have no limits.")
+        if raid := self.raid.current:
+            lines.append(f"🚧 Raid mode is on until <t:{raid['until_at']}:t>." if raid["state"] == "on"
+                         else "🚧 Many members are joining right now. Raid mode is off.")
+        elif config["raid_start"] != "off":
+            lines.append(f"🚧 {'Raid mode starts' if config['raid_start'] == 'auto' else 'An alert is sent'} when "
+                         f"{config['raid_joins']} members join within {config['raid_seconds']} seconds.")
+        else:
+            lines.append("🚧 Raid mode only starts by hand.")
         lines.append(f"Caught in the trap: {totals['trap']}. Staff accounts noticed: {totals['staff']}. "
                      f"In force now: {totals['held']}.")
         problems = [f"⚠️ {plain(problem, 300)}" for problem in await self.problems()]

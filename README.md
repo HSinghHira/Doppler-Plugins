@@ -25,7 +25,7 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/automod.png"><img src="docs/screenshots/automod.png" width="440" alt="Moderation preview"></a></td>
 </tr>
 <tr>
-<td><h3>🚨 Server Guard</h3><hr>A trap channel catches hacked accounts that post scams everywhere, and limits stop a staff account that suddenly deletes channels or bans many people. One button gives the roles back.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-server-guard"><b>Set up Server Guard →</b></a></td>
+<td><h3>🚨 Server Guard</h3><hr>A trap channel catches hacked accounts that post scams everywhere, and limits stop a staff account that suddenly deletes channels or bans many people. During a raid, it pauses invites and removes everybody who joined at once.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-server-guard"><b>Set up Server Guard →</b></a></td>
 <td><a href="docs/screenshots/serverguard.png"><img src="docs/screenshots/serverguard.png" width="440" alt="Server Guard preview"></a></td>
 </tr>
 <tr>
@@ -784,8 +784,14 @@ Moderation stores the ID, name, reason, time and staff member of every warning a
 
 You can change each limit and the time, or only get an alert. Deleting several channels while tidying up counts too, so trust your account for that time, or press **Give the roles back** on the page afterwards.
 
+**Raid mode:** when 10 members join within a minute, the bot pauses all invites, turns on a slow mode of 10 seconds in every channel members can write in, and sends an alert. After 30 minutes, or when you end it, invites work again and each channel gets its own slow mode back. You can change all of this, only get an alert, or turn raid mode on yourself on the **Raid** tab. It needs Manage Server to pause invites and Manage Channels for slow mode.
+
+**Remove who joined:** the **Raid** tab lists everybody who came with the raid. Take the tick away from members you know, and ban or kick the rest with one button. Bans can be taken back there, kicks cannot. If you turn raid mode on by hand, whoever joined in the last 10 minutes is listed too. Staff and trusted accounts always stay. This needs Ban Members or Kick Members.
+
 | Command | Who can use it |
 |---|---|
+| `/guard raid on`, `/guard raid off` | Manage Server. With `minutes`, you choose when it ends by itself. |
+| `/guard raid remove` | Ban Members or Kick Members. Shows who would be removed from the last raid, and asks first. |
 | `/guard status` | Timeout Members. Shows what is protected and any problems. |
 | `/guard release` | Gives an account back what was taken. Staff roles need an administrator, ending a timeout needs Timeout Members, and unbanning needs Ban Members. Nobody can release themselves. |
 
@@ -798,9 +804,13 @@ The button below each alert and the page do the same as `/guard release`.
 - Only messages sent while the plugin was running can be deleted after a timeout. With a ban, Discord deletes them itself.
 - The trap ignores bots, the owner and trusted accounts. The rules channel and the channels for Discord's own messages cannot be the trap.
 - What happens while the bot is offline is not seen, and the counts start again after a restart.
-- Doppler's official **Server Protect** watches new accounts and join bursts. You can use both.
+- While invites are paused, members you know cannot join either. If you expect many people at once, such as after an announcement, set **When many members join at once** to only send an alert.
+- What staff change during a raid stays: if you pause invites yourself or choose another slow mode for a channel, raid mode does not undo it.
+- If the bot is offline when raid mode ends, Discord opens the invites at that time by itself. Slow mode is put back when the bot returns.
+- **Verifier** also notices join rushes, and holds those members until staff approve them. The two work together: Server Guard stops more from coming, and members it removes disappear from Verifier's waiting list.
+- Doppler's official **Server Protect** also reacts to join bursts. Its lockdown deletes your invite links for good and kicks whoever joins. If you use both, keep its raid mode on "Alert only".
 
-Server Guard stores up to 500 entries with the account's ID and name, what it did, up to 300 characters of the message in the trap, the roles that were taken and who released it. It remembers the IDs of recent messages, not their text, only until the bot restarts. Releases from the dashboard are recorded as "Dashboard".
+Server Guard stores up to 500 entries with the account's ID and name, what it did, up to 300 characters of the message in the trap, the roles that were taken and who released it. For each of the last 10 raids, it stores who joined, when, and what became of them, for 30 days. It remembers the IDs of recent messages, not their text, only until the bot restarts. Releases from the dashboard are recorded as "Dashboard".
 
 ## Set up Server Log
 

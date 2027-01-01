@@ -25,7 +25,8 @@ class GuardPlugin(Plugin):
         ),
         PluginSetting(
             "alert_role_id", SettingType.ROLE, default=0, label="Role to notify",
-            description="Notified when a staff account is stopped, but not for every account in the trap.",
+            description="Notified when a staff account is stopped or many members join at once, but not for every "
+                        "account in the trap.",
         ),
         PluginSetting(
             "tell_owner", SettingType.BOOL, default=True, label="Also send the owner of the server a direct message",
@@ -71,6 +72,33 @@ class GuardPlugin(Plugin):
         limit("kicks", 10, "Kicked members"),
         limit("channels_created", 15, "New channels"),
         limit("webhooks_created", 5, "New webhooks"),
+        PluginSetting(
+            "raid_start", SettingType.SELECT, default="auto", label="When many members join at once",
+            choices=(("auto", "Turn raid mode on"), ("alert", "Only send an alert"), ("off", "Do nothing")),
+            description="You can always turn raid mode on by hand.",
+        ),
+        PluginSetting(
+            "raid_joins", SettingType.INT, default=10, min=3, max=1000, label="Members who join",
+            description="This many within the time below count as a rush.",
+        ),
+        PluginSetting(
+            "raid_seconds", SettingType.INT, default=60, min=10, max=600, label="Within how many seconds",
+        ),
+        PluginSetting(
+            "raid_minutes", SettingType.INT, default=30, min=5, max=1430,
+            label="Minutes until raid mode ends by itself",
+            description="Everything is then put back as it was. Staff can end it earlier.",
+        ),
+        PluginSetting(
+            "raid_invites", SettingType.BOOL, default=True, label="Pause invites during raid mode",
+            description="Nobody new can join. The links stay and work again afterwards.",
+        ),
+        PluginSetting(
+            "raid_slowmode", SettingType.INT, default=10, min=0, max=21600,
+            label="Slow mode during raid mode, in seconds",
+            description="How long members wait between two messages, in every channel they can write in. 0 changes "
+                        "nothing.",
+        ),
         PluginSetting(NOTICE, SettingType.STRING, default="", hidden=True),
         PluginSetting(TRUSTED, SettingType.STRING, default="[]", hidden=True),
         MEMORY,

@@ -77,6 +77,11 @@ label.check { color: #dbdee1; font-size: 13px; font-weight: 400; letter-spacing:
 .report .done { margin-top: 6px; color: #fff; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .tags span { padding: 2px 8px; background: #1e1f22; border: 1px solid #3f4147; border-radius: 4px; overflow-wrap: anywhere; font-size: 12px; }
+.people { max-height: 420px; margin-top: 8px; overflow-y: auto; }
+.person { display: flex; gap: 10px; align-items: flex-start; padding: 8px 4px; border-top: 1px solid #3f4147; }
+.person > div, .person > label { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; color: #fff; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.person .hint { font-weight: 400; }
+.person input { margin-top: 2px; }
 .group { margin: 28px 0 14px; padding-bottom: 6px; border-bottom: 1px solid #3f4147; }
 .group:first-child { margin-top: 0; }
 .limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-top: 16px; }
@@ -91,6 +96,7 @@ label.check { color: #dbdee1; font-size: 13px; font-weight: 400; letter-spacing:
 <div class="bar">
   <div class="tabs" role="tablist" aria-label="Server Guard sections">
     <button type="button" role="tab" id="tab-incidents" aria-controls="view-incidents" aria-selected="true">Overview</button>
+    <button type="button" role="tab" id="tab-raid" aria-controls="view-raid" aria-selected="false" tabindex="-1">Raid</button>
     <button type="button" role="tab" id="tab-accounts" aria-controls="view-accounts" aria-selected="false" tabindex="-1">Accounts</button>
     <button type="button" role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1">Settings</button>
   </div>
@@ -124,6 +130,31 @@ label.check { color: #dbdee1; font-size: 13px; font-weight: 400; letter-spacing:
     </div>
     <div id="incidents"></div>
     <button type="button" id="more" hidden>Show more</button>
+  </div>
+</div>
+
+<div id="view-raid" role="tabpanel" aria-labelledby="tab-raid" hidden>
+  <p id="raid-loading" class="card">Loading…</p>
+  <div id="raid-content" hidden>
+    <div class="card">
+      <div class="head"><h2>Raid mode</h2><span class="badge" id="raid-badge"></span></div>
+      <p id="raid-text"></p>
+      <p class="notice warning" id="raid-problem" hidden></p>
+      <div class="actions" style="margin-top: 12px"><button type="button" class="primary" id="raid-start">Turn raid mode on</button>
+        <button type="button" class="primary" id="raid-end">End raid mode</button></div>
+      <p class="hint" id="raid-hint" style="margin-top: 8px"></p>
+    </div>
+    <div class="card" id="raid-people" hidden>
+      <div class="head"><h2 id="raid-title"></h2></div>
+      <p class="notice" id="raid-job" role="status" hidden></p>
+      <p class="hint" id="raid-explain">Everybody with a tick is removed. Take the tick away from members you know.</p>
+      <div class="people" id="raid-members"></div>
+      <div class="actions" style="margin-top: 12px">
+        <button type="button" class="danger" id="raid-ban"></button><button type="button" class="danger" id="raid-kick"></button>
+        <button type="button" id="raid-all"></button><button type="button" id="raid-unban">Take the bans back</button>
+      </div>
+    </div>
+    <div class="card"><div class="head"><h2>Last raids</h2></div><div id="raid-list"></div></div>
   </div>
 </div>
 
@@ -341,6 +372,173 @@ $('trap-notice').addEventListener('click', () => run(async () => {
   say(`The warning is in #${channel}.`);
 }));
 
+// --------------------------------------------------------------------- raid
+
+let raids = null;           // the server's last answer
+let chosenRaid = 0;
+let people = { members: [], last: 0, total: 0 };
+let kept = new Set();       // the members whose tick was taken away
+let raidTimer;
+
+const count = (number, one, many = `${one}s`) => `${number.toLocaleString('en-US')} ${number === 1 ? one : many}`;
+const FATES = { here: 'Still here', left: 'Left', kicked: 'Kicked', banned: 'Banned', unbanned: 'Unbanned' };
+
+async function loadRaid() {
+  clearTimeout(raidTimer);
+  try {
+    raids = await doppler.call('GET', '/raid');
+    if (!raids.raids.some((raid) => raid.id === chosenRaid)) { chosenRaid = raids.raids[0]?.id || 0; kept = new Set(); }
+    people = chosenRaid && raids.connected ? await doppler.call('GET', `/raid/members?id=${chosenRaid}`) : { members: [], last: 0, total: 0 };
+  } catch (error) {
+    raids = null;
+    $('raid-content').hidden = true;
+    $('raid-loading').hidden = false;
+    $('raid-loading').textContent = 'This could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  $('raid-loading').hidden = true;
+  $('raid-content').hidden = false;
+  drawRaid();
+  if (raids.job.running) raidTimer = setTimeout(followRaid, 2000);
+}
+
+// While members are being removed, and every now and then.
+function followRaid() {
+  if (view !== 'raid' || document.hidden || busy) { raidTimer = setTimeout(followRaid, 3000); return; }
+  loadRaid().catch(() => {});
+}
+
+function drawRaid() {
+  const now = raids.raids.find((raid) => raid.id === raids.current);
+  const on = now?.state === 'on';
+  badge($('raid-badge'), on ? 'On' : now ? 'Many are joining' : 'Off', on ? 'red' : now ? 'bad' : '');
+  const does = [raids.invites ? 'pauses all invites' : '', raids.slowmode ? `lets members write only every ${count(raids.slowmode, 'second')}` : ''].filter(Boolean).join(' and ') || 'only keeps a list of who joins';
+  const starts = raids.start === 'off' ? 'It only starts when you turn it on.' : `${raids.start === 'auto' ? 'It starts by itself' : 'You get an alert'} when ${count(raids.joins, 'member')} join within ${count(raids.seconds, 'second')}.`;
+  $('raid-text').textContent = on ? [`Turned on by ${now.started_by}. It ends ${time(now.until_at)} by itself.`, now.paused ? 'Invites are paused.' : '', now.slowed ? `Slow mode is on in ${count(now.slowed, 'channel')}.` : ''].filter(Boolean).join(' ')
+    : now ? `${count(now.joined, 'member')} joined since ${time(now.started_at)}. Raid mode is not on yet.` : `Raid mode ${does}. ${starts}`;
+  $('raid-problem').hidden = !now?.problem;
+  $('raid-problem').textContent = now?.problem || '';
+  $('raid-start').hidden = on;
+  $('raid-end').hidden = !on;
+  $('raid-start').dataset.off = $('raid-end').dataset.off = raids.connected ? '' : '1';
+  $('raid-hint').textContent = !raids.connected ? 'The bot is not connected to Discord yet. Use Refresh in a moment.'
+    : on ? 'Ending it opens the invites and puts slow mode back to what it was.' : `It ends by itself after ${count(raids.minutes, 'minute')}, and everything is put back. Whoever joined in the last 10 minutes is listed too.`;
+  drawPeople();
+  $('raid-list').replaceChildren(...(raids.raids.length ? raids.raids.map(raidCard) : [el('p', { className: 'hint', text: 'There has been no raid.' })]));
+  updateControls();
+}
+
+const removable = (person) => person.status === 'here' && !person.obstacle;
+
+function drawPeople() {
+  const raid = raids.raids.find((entry) => entry.id === chosenRaid);
+  $('raid-people').hidden = !raid || !raids.connected;
+  if (!raid) return;
+  const { job } = raids;
+  $('raid-title').textContent = `Who joined in raid #${raid.id}`;
+  $('raid-job').hidden = job.raid !== raid.id;
+  const what = { ban: 'banned', kick: 'kicked', unban: 'unbanned' }[job.how];
+  $('raid-job').className = `notice ${job.running ? '' : job.failed ? 'warning' : 'good'}`;
+  $('raid-job').textContent = `${job.done} of ${count(job.total, 'member')} ${what}.${job.failed ? ` Discord refused ${job.failed}.` : ''}${job.running ? ' Going on…' : ''}`;
+  $('raid-members').replaceChildren(...(people.members.length ? people.members.map(personRow) : [el('p', { className: 'hint', text: 'Nobody joined yet.' })]));
+  if (people.total > people.members.length) $('raid-members').append(el('p', { className: 'hint', text: `And ${people.total - people.members.length} more, who are shown once these are removed.` }));
+  drawChoice();
+}
+
+function personRow(person) {
+  const about = [`Joined ${time(person.joined_at)}`, `account from ${new Date(person.created_at * 1000).toLocaleDateString([], { dateStyle: 'medium' })}`, person.roles.length ? person.roles.map((name) => `@${name}`).join(', ') : '', person.obstacle, `ID ${person.id}`].filter(Boolean).join(' · ');
+  const hint = el('div', { className: 'hint', text: about });
+  const state = el('span', { className: `badge ${person.status === 'here' ? 'bad' : ''}`, text: person.obstacle ? 'Stays' : FATES[person.status] });
+  if (!removable(person)) return el('div', { className: 'person' }, el('div', {}, person.name, hint), state);
+  const box = el('input', { type: 'checkbox', id: `person-${person.id}`, checked: !kept.has(person.id), on: { change: () => {
+    if (box.checked) kept.delete(person.id); else kept.add(person.id);
+    drawChoice();
+  } } });
+  return el('div', { className: 'person' }, box, el('label', { htmlFor: box.id }, person.name, hint), state);
+}
+
+const ticked = () => people.members.filter((person) => removable(person) && !kept.has(person.id));
+
+function drawChoice() {
+  const able = people.members.filter(removable);
+  const number = ticked().length;
+  $('raid-explain').hidden = !able.length;
+  for (const how of ['ban', 'kick']) {
+    $(`raid-${how}`).hidden = !able.length;
+    $(`raid-${how}`).textContent = `${how === 'ban' ? 'Ban' : 'Kick'} ${count(number, 'member')}`;
+    $(`raid-${how}`).dataset.off = number && !raids.job.running ? '' : '1';
+  }
+  $('raid-all').hidden = able.length < 2;
+  $('raid-all').textContent = number ? 'Take all ticks away' : 'Tick all';
+  $('raid-unban').hidden = !people.members.some((person) => person.status === 'banned');
+  $('raid-unban').dataset.off = raids.job.running ? '1' : '';
+  updateControls();
+}
+
+function raidCard(raid) {
+  const fates = Object.entries(FATES).filter(([key]) => raid.counts[key]).map(([key, name]) => `${raid.counts[key]} ${name.toLowerCase()}`).join(', ');
+  const about = [time(raid.started_at), raid.cause === 'rush' ? 'Many joined at once' : 'Turned on by hand', raid.ended_at ? (raid.ended_by ? `ended by ${raid.ended_by}` : 'ended by itself') : ''].filter(Boolean).join(' · ');
+  const state = { on: ['On', 'red'], noticed: ['Joining now', 'bad'], over: ['Over', ''] }[raid.state];
+  const look = button(raid.id === chosenRaid ? 'Shown above' : 'Show who joined', () => {
+    if (kept.size && !confirm('Forget the ticks you have taken away?')) return;
+    chosenRaid = raid.id;
+    kept = new Set();
+    run(loadRaid);
+  });
+  look.dataset.off = raid.id === chosenRaid ? '1' : '';
+  look.setAttribute('aria-label', `${look.textContent}: raid #${raid.id}`);
+  const again = raid.unrestored ? button('Put slow mode back now', () => run(async () => {
+    await doppler.call('POST', '/raid/restore', { id: String(raid.id) });
+    say('Trying again. Use Refresh in a moment.');
+  })) : null;
+  return el('div', { className: 'report' },
+    el('div', { className: 'top' },
+      el('div', {}, el('b', { text: `Raid #${raid.id}: ${count(raid.joined, 'member')} joined` }), el('div', { className: 'hint', text: about })),
+      el('span', { className: `badge ${state[1]}`, text: state[0] })),
+    fates ? el('div', { className: 'done', text: fates }) : null,
+    raid.problem && raid.state === 'over' ? el('p', { className: 'notice warning', text: raid.problem }) : null,
+    el('div', { className: 'actions' }, look, again || ''));
+}
+
+$('raid-start').addEventListener('click', () => {
+  const effects = [raids.invites ? 'Nobody can join' : '', raids.slowmode ? 'members can only write slowly' : ''].filter(Boolean).join(', and ');
+  if (!confirm(`Turn raid mode on? ${effects ? `${effects} until it ends.` : 'It only keeps a list of who joins.'}`)) return;
+  run(async () => {
+    await doppler.call('POST', '/raid/start', {});
+    chosenRaid = 0;
+    await loadRaid();
+    say('Raid mode is on.');
+  });
+});
+$('raid-end').addEventListener('click', () => run(async () => {
+  const { problem } = await doppler.call('POST', '/raid/end', { id: String(raids.current) });
+  await loadRaid();
+  if (problem) say(problem, 'warning');
+  else say('Raid mode is over. Everything is being put back.');
+}));
+for (const how of ['ban', 'kick']) {
+  $(`raid-${how}`).addEventListener('click', () => {
+    const number = ticked().length;
+    if (!confirm(how === 'ban' ? `Ban ${count(number, 'member')}? You can take this back here.` : `Kick ${count(number, 'member')}? This cannot be taken back. They can join again with an invite.`)) return;
+    run(async () => {
+      const keep = people.members.filter((person) => kept.has(person.id)).map((person) => person.id);
+      await doppler.call('POST', '/raid/remove', { id: String(chosenRaid), how, last: String(people.last), keep });
+      await loadRaid();
+    });
+  });
+}
+$('raid-all').addEventListener('click', () => {
+  kept = ticked().length ? new Set(people.members.filter(removable).map((person) => person.id)) : new Set();
+  drawPeople();
+});
+$('raid-unban').addEventListener('click', () => {
+  if (!confirm('Unban everybody from this raid who was banned here? They need a new invite to come back.')) return;
+  run(async () => {
+    await doppler.call('POST', '/raid/unban', { id: String(chosenRaid) });
+    await loadRaid();
+  });
+});
+
 // ----------------------------------------------------------------- accounts
 
 async function loadAccounts() {
@@ -382,7 +580,7 @@ function accountCard(account) {
 // ----------------------------------------------------------------- settings
 
 // The setting that starts each group.
-const GROUPS = { log_channel_id: 'Alerts', trap_channel_id: 'Trap channel', staff_action: 'Limits for staff' };
+const GROUPS = { log_channel_id: 'Alerts', trap_channel_id: 'Trap channel', staff_action: 'Limits for staff', raid_start: 'Raid mode' };
 
 // What saving means for members, if it is more than they would expect.
 function settingsQuestion(values) {
@@ -503,8 +701,8 @@ $('settings-save').addEventListener('click', saveSettings);
 
 // --------------------------------------------------------------------- page
 
-const LOADERS = { incidents: loadIncidents, accounts: loadAccounts, settings: loadSettings };
-const DIRTY = { incidents: () => false, accounts: () => false, settings: settingsDirty };
+const LOADERS = { incidents: loadIncidents, raid: loadRaid, accounts: loadAccounts, settings: loadSettings };
+const DIRTY = { incidents: () => false, raid: () => false, accounts: () => false, settings: settingsDirty };
 
 const load = (name) => run(LOADERS[name]);
 
@@ -542,6 +740,9 @@ setInterval(() => {
   if (!document.hidden && !busy && data && view === 'incidents' && listed.length <= 20
       && !$('view-incidents').contains(document.activeElement)) {
     loadIncidents().catch(() => {});
+  }
+  if (!document.hidden && !busy && raids?.current && !raids.job.running && view === 'raid' && !$('raid-people').contains(document.activeElement)) {
+    loadRaid().catch(() => {});
   }
 }, 30000);
 load('incidents');
