@@ -1,0 +1,1600 @@
+<!-- Runs in a sandboxed frame. It reaches the plugin only through window.doppler. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advanced Embeds</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 12px; background: #1e1f22; color: #dbdee1; font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+p { margin: 0; }
+.bar, .head, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar, .head { justify-content: space-between; }
+.bar { margin-bottom: 12px; }
+.tabs { display: flex; gap: 4px; padding: 4px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; }
+.card { background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+.head { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid #3f4147; }
+h2, label { margin: 0; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.hint { color: #a3a8b0; font-size: 12px; }
+input, select, textarea { width: 100%; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+textarea { min-height: 90px; resize: vertical; }
+input[type=color] { width: 56px; height: 36px; padding: 3px; }
+input[type=date], input[type=time] { color-scheme: dark; }
+button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #35373c; }
+button.primary, .tabs [aria-selected=true] { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+button.primary:hover:not(:disabled) { background: #4338ca; }
+button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+button.danger:hover:not(:disabled) { background: #991b1b; }
+.tabs button { border-color: transparent; background: transparent; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.notice { padding: 10px 12px; margin-top: 8px; border-left: 3px solid; background: #1e1f22; border-radius: 4px; overflow-wrap: anywhere; }
+.notice.error { border-color: #f87171; }
+.notice.warning { border-color: #fbbf24; }
+.notice.good { border-color: #4ade80; }
+.actions .grow { flex: 1 1 180px; min-width: 0; }
+.setting + .setting { margin-top: 16px; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; cursor: pointer; }
+input[type=number] { max-width: 160px; }
+.setting label { display: block; margin-bottom: 4px; }
+.setting label.check { display: flex; }
+#settings-actions { margin-top: 16px; }
+#settings-offline { margin-bottom: 16px; }
+#message { position: sticky; bottom: 8px; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; font-weight: 600; text-align: center; }
+#message.error { border-color: #f87171; color: #fca5a5; }
+#message.success { border-color: #4ade80; color: #86efac; }
+#message.warning { border-color: #fbbf24; color: #fcd34d; }
+.row { display: flex; justify-content: space-between; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; margin-bottom: 8px; text-align: left; font-weight: 400; }
+.row .what { min-width: 0; overflow-wrap: anywhere; }
+.row b { color: #fff; }
+.row small { display: block; color: #a3a8b0; font-size: 12px; }
+.badges { display: flex; flex: none; flex-wrap: wrap; gap: 4px; justify-content: flex-end; max-width: 45%; }
+.badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #3f4147; color: #dbdee1; }
+.badge.good { background: #14532d; color: #bbf7d0; }
+.badge.bad { background: #713f12; color: #fef08a; }
+.templates { margin-bottom: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.templates button { padding: 12px; text-align: left; font-weight: 400; }
+.templates b { display: block; color: #fff; }
+.editor { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.sticky { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+.field { margin-bottom: 12px; }
+.field > label:not(.check) { display: block; margin-bottom: 4px; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 12px; }
+.switch { display: flex; gap: 4px; padding: 4px; background: #1e1f22; border: 1px solid #3f4147; border-radius: 6px; }
+.switch button { flex: 1; border-color: transparent; background: transparent; }
+.switch [aria-pressed=true], .switch [aria-pressed=true]:hover:not(:disabled) { background: #4f46e5; color: #fff; }
+.check + .check { margin-top: 8px; }
+label.check { color: #dbdee1; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; cursor: pointer; }
+#toolbar { position: sticky; top: 0; z-index: 2; padding: 8px; }
+.tools { display: flex; flex-wrap: wrap; gap: 4px; }
+.tools button, .mini { padding: 4px 8px; min-width: 30px; font-size: 12px; }
+.tools .gap { width: 8px; }
+#picker { max-height: 190px; margin-top: 8px; overflow-y: auto; }
+#picker .found { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+#picker .found button { max-width: 100%; padding: 4px 8px; font-weight: 400; overflow-wrap: anywhere; }
+#picker img { width: 20px; height: 20px; vertical-align: middle; }
+details.part { margin-bottom: 8px; background: #232428; border: 1px solid #3f4147; border-radius: 6px; }
+details.part details.part { background: #1e1f22; }
+summary { display: flex; gap: 8px; align-items: center; padding: 8px 10px; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "▸"; color: #a3a8b0; }
+details[open] > summary::before { content: "▾"; }
+summary .title { flex: 1; min-width: 0; color: #fff; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inner { padding: 10px; border-top: 1px solid #3f4147; }
+.partbar { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; margin-bottom: 8px; }
+.add { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.picture-field { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.picture-field input { flex: 1 1 140px; min-width: 0; }
+.picture-field img { width: 36px; height: 36px; object-fit: cover; border-radius: 4px; }
+.role-line { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; margin-bottom: 6px; }
+.colour { display: flex; gap: 8px; align-items: center; }
+.message { display: flex; gap: 12px; padding: 12px; background: #313338; border-radius: 6px; }
+.message > div:last-child { min-width: 0; flex: 1; }
+.avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #4f46e5; color: #fff; display: grid; place-items: center; font-weight: 700; object-fit: cover; }
+.app { padding: 1px 5px; margin-left: 4px; border-radius: 3px; background: #4f46e5; color: #fff; font-size: 10px; font-weight: 700; }
+.md { overflow-wrap: anywhere; white-space: pre-wrap; }
+.md h3, .md h4, .md h5 { margin: 6px 0 2px; color: #fff; line-height: 1.3; }
+.md h3 { font-size: 19px; } .md h4 { font-size: 16px; } .md h5 { font-size: 14px; }
+.md blockquote { margin: 0; padding-left: 10px; border-left: 4px solid #4e5058; }
+.md ul, .md ol { margin: 0; padding-left: 20px; }
+.md code { padding: 1px 4px; background: #1e1f22; border-radius: 3px; font-size: 12px; }
+.md pre { margin: 4px 0; padding: 8px; background: #1e1f22; border: 1px solid #3f4147; border-radius: 4px; white-space: pre-wrap; }
+.md small { color: #a3a8b0; }
+.md img { width: 20px; height: 20px; vertical-align: -5px; }
+.mention { padding: 0 2px; border-radius: 3px; background: #3c4270; color: #c9cdfb; }
+.spoiler { padding: 0 2px; border-radius: 3px; background: #1e1f22; }
+.link { color: #7cc0ff; }
+.embed { display: flow-root; max-width: 520px; padding: 10px 14px; margin-top: 6px; background: #2b2d31; border-left: 4px solid #4e5058; border-radius: 4px; }
+.embed .title { color: #fff; font-size: 15px; font-weight: 700; }
+.embed .by, .embed .foot { display: flex; gap: 6px; align-items: center; overflow-wrap: anywhere; }
+.embed .by { color: #fff; font-weight: 600; }
+.embed .foot { margin-top: 8px; color: #b5bac1; font-size: 11px; }
+.embed .by img, .embed .foot img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+.fields { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.fields > div { flex: 1 1 100%; min-width: 0; }
+.fields > .inline { flex: 1 1 28%; }
+.fields b { color: #fff; }
+.thumb { float: right; width: 70px; height: 70px; margin-left: 10px; border-radius: 4px; object-fit: cover; }
+.big { display: block; max-width: 100%; max-height: 260px; margin-top: 8px; border-radius: 4px; }
+.nopicture { display: grid; place-items: center; padding: 4px; background: #1e1f22; border-radius: 4px; color: #a3a8b0; font-size: 11px; text-align: center; }
+.nopicture.big { height: 110px; }
+.group { padding: 12px; margin-top: 6px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; }
+.stack { display: grid; gap: 8px; min-width: 0; }
+.section { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; }
+.section > :first-child { flex: 1; min-width: 0; }
+.section .thumb { flex: none; float: none; margin: 0; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 4px; }
+.gallery .big { width: 100%; height: 110px; margin: 0; object-fit: cover; }
+.gallery.one { grid-template-columns: 1fr; }
+.gallery.one .big { height: auto; max-height: 260px; }
+.line { border: 0; border-top: 1px solid #4e5058; margin: 2px 0; width: 100%; }
+.line.hidden-line { border-color: transparent; }
+.line.large { margin: 10px 0; }
+.presses { display: flex; flex-wrap: wrap; gap: 8px; }
+.embed + .presses, .md + .presses, .presses + .presses { margin-top: 8px; }
+.presses button { max-width: 100%; border: 0; color: #fff; overflow-wrap: anywhere; }
+.presses .primary { background: #4f46e5; } .presses .secondary, .presses .url { background: #4e5058; }
+.presses .success { background: #1f7a3d; } .presses .danger { background: #b91c1c; }
+.presses .menu { width: 100%; background: #1e1f22; border: 1px solid #3f4147; color: #dbdee1; text-align: left; font-weight: 400; }
+.presses img { width: 16px; height: 16px; vertical-align: -3px; }
+#answer { margin-top: 8px; padding: 10px 12px; background: #313338; border-left: 3px solid #818cf8; border-radius: 4px; }
+.copy { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #3f4147; }
+.copy > div { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.copy code { color: #a3a8b0; font-size: 11px; user-select: all; }
+.over { color: #fca5a5; }
+ul.plain { margin: 4px 0 0; padding-left: 18px; }
+#data { min-height: 160px; font-family: ui-monospace, monospace; font-size: 12px; }
+#jump { display: none; }
+@media (max-width: 760px) {
+  #jump { display: block; }
+  .editor { grid-template-columns: minmax(0, 1fr); }
+  .sticky { position: static; max-height: none; overflow: visible; }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="tabs" role="tablist" aria-label="Advanced Embeds sections">
+    <button type="button" role="tab" id="tab-messages" aria-controls="view-messages" aria-selected="true">Messages</button>
+    <button type="button" role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1">Settings</button>
+  </div>
+  <button type="button" id="refresh">Refresh</button>
+</div>
+
+<div id="view-messages" role="tabpanel" aria-labelledby="tab-messages">
+  <p id="messages-state" class="card">Loading…</p>
+  <p id="offline" class="notice warning" style="margin: 0 0 12px" hidden>The bot is not connected to Discord yet. You can write messages, but not post them. Use Refresh in a moment.</p>
+
+  <div id="overview" hidden>
+    <div class="card">
+      <div class="head"><h2>Saved messages <span id="count" class="hint"></span></h2>
+        <div class="actions"><button type="button" id="open-import">Import</button><button type="button" id="new" class="primary">+ New message</button></div></div>
+      <div id="start" hidden>
+        <p class="hint" style="margin-bottom: 8px">Start with an empty message, or with an example that you change.</p>
+        <div class="templates" id="templates"></div>
+      </div>
+      <div id="import" style="margin-bottom: 16px" hidden>
+        <div class="field"><label for="import-text">Link to a Discord message, or JSON</label>
+          <textarea id="import-text" spellcheck="false" aria-describedby="import-hint"></textarea>
+          <p class="hint" id="import-hint">Works with messages of this server, and with the JSON of Discohook and other embed builders. Nothing is saved until you press Save.</p></div>
+        <button type="button" id="do-import" class="primary">Open in the editor</button>
+      </div>
+      <div class="field" id="search-field" style="margin-top: 12px"><label for="search">Search</label><input id="search" autocomplete="off"></div>
+      <div id="list"></div>
+    </div>
+  </div>
+
+  <div id="editor" hidden>
+    <div class="bar"><button type="button" id="back">← All messages</button><button type="button" id="jump">Preview ↓</button><span id="status" class="hint" role="status"></span></div>
+    <div id="problems" class="notice warning" style="margin: 0 0 12px" hidden></div>
+    <div class="editor">
+      <div>
+        <div class="card" id="basics"></div>
+        <div class="card" id="toolbar">
+          <div class="tools" id="tools" role="toolbar" aria-label="Formatting"></div>
+          <div id="picker" hidden></div>
+        </div>
+        <div id="parts"></div>
+      </div>
+      <div class="sticky">
+        <div class="card">
+          <div class="head"><h2>Preview</h2><label class="check"><input type="checkbox" id="pictures">Load pictures from websites</label></div>
+          <div class="message">
+            <div id="avatar" class="avatar" aria-hidden="true">D</div>
+            <div><b id="bot-name">Doppler</b><span class="app">APP</span><div id="preview"></div></div>
+          </div>
+          <div id="answer" hidden></div>
+          <div id="usage" class="hint" style="margin-top: 8px"></div>
+        </div>
+        <div class="card">
+          <div class="actions">
+            <button type="button" id="save" class="primary">Save</button>
+            <button type="button" id="save-update" class="primary">Save and update copies</button>
+            <button type="button" id="duplicate">Duplicate</button>
+            <button type="button" id="delete" class="danger">Delete</button>
+          </div>
+          <p id="save-hint" class="hint" style="margin-top: 8px"></p>
+        </div>
+        <div class="card" id="posting">
+          <div class="head"><h2>Post</h2></div>
+          <div class="field"><label for="channel">Channel</label><select id="channel"></select></div>
+          <div class="field forum"><label for="title">Title of the forum post</label><input id="title" autocomplete="off"></div>
+          <div class="field forum" id="tags"></div>
+          <div class="field">
+            <label class="check"><input type="checkbox" id="silent">Without a sound or pop-up</label>
+            <label class="check"><input type="checkbox" id="pin">Pin it</label>
+            <label class="check" id="publish-field"><input type="checkbox" id="publish">Publish to servers that follow this channel</label>
+          </div>
+          <button type="button" id="post" class="primary">Post</button>
+          <div id="copies" style="margin-top: 12px"></div>
+        </div>
+        <div class="card" id="more">
+          <div class="head"><h2>Earlier versions and export</h2></div>
+          <div class="field"><label for="version">Earlier version</label>
+            <div class="picture-field"><select id="version" style="flex: 1 1 140px; width: auto"></select><button type="button" id="load-version">Open</button></div></div>
+          <div class="actions"><button type="button" id="export-own">Export for this plugin</button><button type="button" id="export-discord">Export as Discord JSON</button></div>
+          <div id="exported" hidden><textarea id="data" readonly aria-label="Exported message" style="margin-top: 8px"></textarea>
+            <button type="button" id="copy-data">Copy</button> <span id="export-hint" class="hint"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="file" accept="image/*" aria-label="Picture file" hidden>
+</div>
+
+<div id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+  <p id="settings-state" class="card">Loading…</p>
+  <div class="card" id="settings-form" hidden>
+    <p id="settings-offline" class="hint" hidden>The bot is not connected to Discord, so channels and roles cannot be changed right now.</p>
+    <div id="settings-fields"></div>
+    <div class="actions" id="settings-actions">
+      <button type="button" id="settings-save" class="primary" data-off="1">Save settings</button>
+      <span id="settings-status" class="hint" role="status"></span>
+    </div>
+  </div>
+</div>
+
+<p id="message" role="status" aria-live="polite" hidden></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let busy = false;
+let view = 'messages';
+let bot = { name: 'Doppler', avatar: null };
+let data = null;          // the server's last answer: the list, limits, templates and placeholders
+let options = { channels: [], roles: [], emojis: [] };
+let current = null;       // what the server knows about the message in the editor, or null for a new one
+let draft = null;         // the message being edited, or null while the list is shown
+let adopt = null;         // a posted message that the imported one should belong to
+let savedDraft = '';      // JSON of the last saved version, to spot unsaved changes
+let steps = [], step = 0, typedAt = 0;     // for undo and redo
+let target = null;        // the text field that the toolbar writes into
+let picking = '';         // which list the toolbar shows
+const open = new Map();   // which parts are unfolded, by their uid
+const pictures = new Map();                // uploaded pictures that were loaded for the preview
+let settings = [];        // the settings as the server last described them
+let savedSettings = {};   // their saved values, to spot unsaved changes
+
+// ------------------------------------------------------------------ helpers
+
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name === 'text') node.textContent = value;
+    else if (name === 'on') for (const [event, handler] of Object.entries(value)) node.addEventListener(event, handler);
+    else if (name in node) node[name] = value;
+    else node.setAttribute(name, value);
+  }
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+
+function button(text, handler, className = '') {
+  return el('button', { type: 'button', text, className, on: { click: handler } });
+}
+
+let messageTimer;
+function say(text, kind = 'success') {
+  clearTimeout(messageTimer);
+  $('message').hidden = !text;
+  $('message').textContent = text;
+  $('message').className = kind;
+  if (kind === 'success') messageTimer = setTimeout(() => { $('message').hidden = true; }, 6000);
+}
+
+// Buttons whose state depends on something other than a running request.
+function updateControls() {
+  document.querySelectorAll('button, select, input, textarea').forEach((control) => {
+    control.disabled = busy || control.dataset.off === '1';
+  });
+}
+
+function setOff(control, off) {
+  control.dataset.off = off ? '1' : '';
+  updateControls();
+}
+
+// One request at a time, with the controls off until it finishes.
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  const focused = document.activeElement;
+  updateControls();
+  try {
+    await task();
+  } catch (error) {
+    say(error.message, 'error');
+  } finally {
+    busy = false;
+    updateControls();
+    // A disabled button loses focus, which would strand keyboard users.
+    if (focused !== document.body && focused?.isConnected && document.activeElement === document.body) focused.focus();
+  }
+}
+
+// ----------------------------------------------------------------- the draft
+
+const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+const clean = (value) => JSON.stringify(value, (key, inner) => (key === 'uid' ? undefined : inner));
+const copyOf = (value) => JSON.parse(JSON.stringify(value));
+const isDirty = () => draft !== null && clean(draft) !== savedDraft;
+const limits = () => data.limits;
+
+// Each part gets a name of its own on this page, so that it stays unfolded when it moves or is saved.
+function mark(value, before) {
+  if (Array.isArray(value)) value.forEach((one, index) => mark(one, before?.[index]));
+  else if (value && typeof value === 'object') {
+    value.uid = value.uid || before?.uid || uid();
+    for (const [key, inner] of Object.entries(value)) mark(inner, before?.[key]);
+  }
+  return value;
+}
+
+// A copy is a part of its own: its buttons are counted and found separately.
+function fresh(value) {
+  const copy = JSON.parse(clean(value));
+  const visit = (one) => {
+    if (one && typeof one === 'object') {
+      if ('key' in one) one.key = uid();
+      Object.values(one).forEach(visit);
+    }
+  };
+  visit(copy);
+  return mark(copy);
+}
+
+const MAKE = {
+  actions: () => ({ answer: '', show: '', needs: '', give: [], take: [], switch: [] }),
+  button: () => ({ kind: 'press', key: uid(), label: 'Button', emoji: '', disabled: false, style: 'primary', url: '', ...MAKE.actions() }),
+  option: () => ({ key: uid(), label: 'Entry', emoji: '', description: '', ...MAKE.actions() }),
+  buttons: () => ({ type: 'buttons', buttons: [MAKE.button()] }),
+  menu: () => ({ type: 'menu', key: uid(), placeholder: 'Choose something', options: [MAKE.option()] }),
+  text: () => ({ type: 'text', text: '' }),
+  section: () => ({ type: 'section', text: '', beside: 'picture', picture: '', alt: '' }),
+  gallery: () => ({ type: 'gallery', pictures: [MAKE.picture()] }),
+  picture: () => ({ url: '', alt: '', spoiler: false }),
+  line: () => ({ type: 'line', visible: true, large: false }),
+  group: () => ({ type: 'group', colour: '#5865f2', spoiler: false, blocks: [MAKE.text()] }),
+  field: () => ({ name: '', value: '', inline: true }),
+  embed: () => ({ title: '', url: '', description: '', colour: '#5865f2', author: '', author_url: '', author_icon: '',
+    footer: '', footer_icon: '', thumbnail: '', image: '', timestamp: '', fields: [] }),
+};
+
+function emptyMessage() {
+  return { name: '', layout: 'classic', sender: { name: '', avatar: '' }, ping: { everyone: false, roles: false, users: false },
+    live: false, content: '', embeds: [MAKE.embed()], rows: [] };
+}
+
+function useDraft(spec, details, { saved = false, before = null } = {}) {
+  draft = mark(copyOf(spec), before);
+  current = details;
+  savedDraft = saved ? clean(draft) : '';
+  steps = [JSON.stringify(draft)];
+  step = 0;
+}
+
+// Typing in one go is one step back, not one for every letter.
+function changed(typing = false) {
+  const now = JSON.stringify(draft);
+  if (now !== steps[step]) {
+    const soon = typing && Date.now() - typedAt < 700 && step > 0;
+    steps = steps.slice(0, soon ? step : step + 1);
+    steps.push(now);
+    if (steps.length > 100) steps.shift();
+    step = steps.length - 1;
+  }
+  typedAt = typing ? Date.now() : 0;
+  if (!typing) drawParts();
+  drawPreview();
+  drawStatus();
+}
+
+function travel(by) {
+  if (!steps[step + by]) return;
+  step += by;
+  draft = JSON.parse(steps[step]);
+  typedAt = 0;
+  drawParts();
+  drawPreview();
+  drawStatus();
+}
+
+// ------------------------------------------------------- changing the layout
+
+function toCards(spec) {
+  const text = (value) => ({ type: 'text', text: value });
+  const blocks = spec.content.trim() ? [text(spec.content)] : [];
+  for (const embed of spec.embeds) {
+    const inside = [];
+    const title = embed.title && (embed.url ? `## [${embed.title}](${embed.url})` : `## ${embed.title}`);
+    const top = [embed.author && `-# ${embed.author}`, title, embed.description].filter(Boolean).join('\n');
+    if (top && embed.thumbnail) inside.push({ ...MAKE.section(), text: top, picture: embed.thumbnail });
+    else if (top) inside.push(text(top));
+    else if (embed.thumbnail) inside.push({ type: 'gallery', pictures: [{ ...MAKE.picture(), url: embed.thumbnail }] });
+    if (embed.fields.length) inside.push(text(embed.fields.map((field) => `**${field.name}**\n${field.value}`).join('\n\n')));
+    if (embed.image) inside.push({ type: 'gallery', pictures: [{ ...MAKE.picture(), url: embed.image }] });
+    const foot = [embed.footer, embed.timestamp === 'now' ? '{now}' : embed.timestamp && `<t:${Date.parse(embed.timestamp) / 1000}:f>`];
+    if (foot.some(Boolean)) inside.push(text(`-# ${foot.filter(Boolean).join(' • ')}`));
+    if (inside.length) blocks.push({ ...MAKE.group(), colour: embed.colour, blocks: inside });
+  }
+  return [...blocks, ...spec.rows];
+}
+
+function toEmbeds(blocks) {
+  const result = { content: '', embeds: [], rows: [] };
+  const read = (block, embed) => {
+    if (block.type === 'group') {
+      const inner = { ...MAKE.embed(), colour: block.colour };
+      result.embeds.push(inner);
+      block.blocks.forEach((one) => read(one, inner));
+    } else if (block.type === 'buttons' || block.type === 'menu') result.rows.push(block);
+    else if (block.type === 'line') return;
+    else if (block.type === 'gallery') {
+      for (const { url } of block.pictures) {
+        if (embed && !embed.image) embed.image = url;
+        else result.embeds.push({ ...MAKE.embed(), image: url });
+      }
+    } else {
+      if (embed) embed.description = [embed.description, block.text].filter(Boolean).join('\n\n');
+      else result.content = [result.content, block.text].filter(Boolean).join('\n\n');
+      if (block.type === 'section' && block.beside === 'button') result.rows.push({ type: 'buttons', buttons: [block.button] });
+      else if (block.picture && embed && !embed.thumbnail) embed.thumbnail = block.picture;
+      else if (block.picture) result.embeds.push({ ...MAKE.embed(), image: block.picture });
+    }
+  };
+  blocks.forEach((block) => read(block, null));
+  return result;
+}
+
+function setLayout(layout) {
+  if (layout === draft.layout) return;
+  const { content, embeds, rows, blocks, ...rest } = draft;
+  const body = layout === 'cards' ? { blocks: toCards({ content, embeds, rows }) } : toEmbeds(blocks);
+  draft = mark({ ...rest, layout, ...copyOf(body) });
+  changed();
+  say('The message was converted. Use Undo if you want it back.');
+}
+
+// ------------------------------------------------------------ editor: fields
+
+let ids = 0;
+function field(label, control, hint = '') {
+  ids += 1;
+  const input = control.matches('input, select, textarea') ? control : control.querySelector('input, select, textarea');
+  input.id = input.id || `f${ids}`;
+  const note = hint ? el('p', { className: 'hint', id: `h${ids}`, text: hint }) : null;
+  if (note) input.setAttribute('aria-describedby', note.id);
+  return el('div', { className: 'field' }, el('label', { htmlFor: input.id, text: label }), control, note);
+}
+
+function textBox(object, key, { most, area = false, placeholder = '', after = null } = {}) {
+  const control = el(area ? 'textarea' : 'input', { value: object[key] || '', placeholder, autocomplete: 'off' });
+  if (most) control.maxLength = most;
+  control.addEventListener('focus', () => { target = control; });
+  control.addEventListener('input', () => { object[key] = control.value; after?.(); changed(true); });
+  return control;
+}
+
+function tick(object, key, label) {
+  return el('label', { className: 'check' },
+    el('input', { type: 'checkbox', checked: object[key], on: { change: (event) => { object[key] = event.target.checked; changed(); } } }), label);
+}
+
+function choice(value, choices, apply) {
+  const control = el('select', { on: { change: () => { apply(control.value); changed(); } } },
+    ...choices.map(([name, text, off]) => el('option', { value: name, text, disabled: Boolean(off) })));
+  if (value && !choices.some(([name]) => name === value)) control.append(el('option', { value, text: 'Deleted' }));
+  control.value = value;
+  return control;
+}
+
+function colourField(object) {
+  const none = !object.colour;
+  return field('Colour', el('div', { className: 'colour' },
+    el('input', { type: 'color', value: object.colour || '#4e5058', on: {
+      input: (event) => { object.colour = event.target.value; changed(true); }, change: () => changed() } }),
+    textColour(object), none ? null : button('None', () => { object.colour = ''; changed(); }, 'mini')));
+}
+
+function textColour(object) {
+  const control = el('input', { value: object.colour, placeholder: 'None', maxLength: 7, 'aria-label': 'Colour as code', autocomplete: 'off' });
+  control.style.maxWidth = '100px';
+  control.addEventListener('change', () => {
+    const value = control.value.trim().replace(/^#?/, '#').toLowerCase();
+    if (value !== '#' && !/^#[0-9a-f]{6}$/.test(value)) { say('A colour looks like #5865F2.', 'error'); control.value = object.colour; return; }
+    object.colour = value === '#' ? '' : value;
+    changed();
+  });
+  return control;
+}
+
+function pictureField(label, object, key, hint = '') {
+  const value = object[key];
+  const upload = button('Upload', () => chooseFile(object, key), 'mini');
+  if (value.startsWith('upload:')) {
+    const shown = el('input', { value: 'Uploaded picture', readOnly: true });
+    return field(label, el('div', { className: 'picture-field' }, shown, pictureOf(value, 'small'), upload,
+      button('Remove', () => { object[key] = ''; changed(); }, 'mini')), hint);
+  }
+  const control = el('input', { value, placeholder: 'https://…', autocomplete: 'off', maxLength: limits().address });
+  control.addEventListener('input', () => { object[key] = control.value.trim(); changed(true); });
+  control.addEventListener('paste', (event) => {
+    const [file] = event.clipboardData.files;
+    if (file) { event.preventDefault(); uploadFile(file, object, key); }
+  });
+  const icon = value ? null : button('Server icon', () => { object[key] = '{server_icon}'; changed(); }, 'mini');
+  return field(label, el('div', { className: 'picture-field' }, control, upload, icon), hint);
+}
+
+// ------------------------------------------------------------ editor: parts
+
+// The bar on top of each part. `list` holds it, so that it can move, be copied and be removed.
+function partBar(list, index, name, extra = []) {
+  const item = list[index];
+  const make = (text, label, handler, off = false) => {
+    const node = el('button', { type: 'button', text, className: 'mini', title: label, 'aria-label': `${label}: ${name}`, on: { click: handler } });
+    node.dataset.ref = `${item.uid}${label}`;
+    node.dataset.off = off ? '1' : '';
+    return node;
+  };
+  const move = (by) => { list.splice(index, 1); list.splice(index + by, 0, item); changed(); };
+  return el('div', { className: 'partbar' }, ...extra,
+    make('↑', 'Move up', () => move(-1), index === 0), make('↓', 'Move down', () => move(1), index === list.length - 1),
+    make('Copy', 'Copy', () => { list.splice(index + 1, 0, fresh(item)); changed(); }),
+    make('Remove', 'Remove', () => { list.splice(index, 1); changed(); }));
+}
+
+function part(item, title, unfolded, ...children) {
+  const node = el('details', { className: 'part', open: open.get(item.uid) ?? unfolded },
+    el('summary', {}, el('span', { className: 'title', text: title })), el('div', { className: 'inner' }, ...children));
+  node.addEventListener('toggle', () => open.set(item.uid, node.open));
+  return node;
+}
+
+function adders(list, kinds, most) {
+  return el('div', { className: 'add' }, ...kinds.map(([kind, text]) => {
+    const node = button(`+ ${text}`, () => {
+      const item = mark(MAKE[kind]());
+      open.set(item.uid, true);
+      for (const inner of [...(item.buttons || []), ...(item.options || [])]) open.set(inner.uid, true);
+      list.push(item);
+      changed();
+    });
+    node.dataset.off = list.length >= most ? '1' : '';
+    return node;
+  }));
+}
+
+const short = (text, fallback) => {
+  const line = (text || '').replace(/[*_#`>|~]/g, '').split('\n').find((one) => one.trim()) || '';
+  return line.trim().slice(0, 60) || fallback;
+};
+
+function actionFields(item) {
+  const MODES = [['switch', 'Give, or take back'], ['give', 'Only give'], ['take', 'Only take away']];
+  const roleChoices = options.roles.map((role) => [role.id, `@${role.name}${role.problem ? ' (not possible)' : ''}`, role.problem]);
+  const lines = MODES.flatMap(([mode]) => item[mode].map((id, index) => [mode, id, index]));
+  const used = new Set(lines.map(([, id]) => id));
+  const roleLine = ([mode, id, index]) => {
+    const role = choice(id, roleChoices.filter(([other]) => other === id || !used.has(other)), (value) => { item[mode][index] = value; });
+    role.setAttribute('aria-label', 'Role');
+    const how = choice(mode, MODES, (value) => { item[mode].splice(index, 1); item[value].push(id); });
+    how.setAttribute('aria-label', 'What happens with the role');
+    return el('div', { className: 'role-line' }, role, how, button('✕', () => { item[mode].splice(index, 1); changed(); }, 'mini'));
+  };
+  const add = choice('', [['', '+ Add a role'], ...roleChoices.filter(([id]) => !used.has(id))], (value) => { if (value) item.switch.push(value); });
+  add.setAttribute('aria-label', 'Add a role');
+  const others = data.messages.map((message) => [message.id, message.name]);
+  return [
+    field('Private answer', textBox(item, 'answer', { area: true, most: limits().answer }), 'Only whoever presses it sees this. {user} mentions them.'),
+    field('Open a saved message', choice(item.show, [['', 'None'], ...others], (value) => { item.show = value; }),
+      'Only whoever presses it sees it. Its own buttons turn the page, so you can build a menu with several pages.'),
+    el('div', { className: 'field' }, el('h2', { text: 'Roles' }), ...lines.map(roleLine), add),
+    field('Only for members with', choice(item.needs, [['', 'Everybody'], ...options.roles.map((role) => [role.id, `@${role.name}`])],
+      (value) => { item.needs = value; })),
+  ];
+}
+
+const pressCount = (item) => {
+  const times = current?.presses[item.key];
+  return times ? el('p', { className: 'hint', text: `Pressed ${times.toLocaleString()} ${times === 1 ? 'time' : 'times'}.` }) : null;
+};
+
+function buttonFields(item) {
+  const styles = [['primary', 'Blue'], ['secondary', 'Grey'], ['success', 'Green'], ['danger', 'Red']];
+  const link = item.kind === 'link';
+  return [
+    pressCount(item),
+    el('div', { className: 'pair' },
+      field('Text', textBox(item, 'label', { most: limits().label })),
+      field('Emoji', textBox(item, 'emoji', { most: 64, placeholder: '🎉' })),
+      field('When pressed', choice(item.kind, [['press', 'Does something'], ['link', 'Opens a website']], (value) => {
+        const wanted = { ...MAKE.button(), ...item, kind: value };
+        Object.assign(item, wanted);
+      })),
+      link ? null : field('Colour', choice(item.style, styles, (value) => { item.style = value; }))),
+    ...(link ? [field('Website', textBox(item, 'url', { most: 512, placeholder: 'https://…' }))] : actionFields(item)),
+    tick(item, 'disabled', 'Turned off. It is shown, but cannot be pressed.'),
+  ];
+}
+
+function rowFields(row) {
+  if (row.type === 'buttons') {
+    return [
+      ...row.buttons.map((item, index) => part(item, `Button: ${item.emoji} ${item.label}`.trim(), false,
+        partBar(row.buttons, index, 'button'), ...buttonFields(item))),
+      adders(row.buttons, [['button', 'Button']], limits().buttons),
+    ];
+  }
+  return [
+    field('Text on the menu', textBox(row, 'placeholder', { most: limits().placeholder })),
+    ...row.options.map((item, index) => part(item, `Entry: ${item.emoji} ${item.label}`.trim(), false,
+      partBar(row.options, index, 'entry'), pressCount(item),
+      el('div', { className: 'pair' }, field('Text', textBox(item, 'label', { most: limits().option_label })),
+        field('Emoji', textBox(item, 'emoji', { most: 64 }))),
+      field('Line below', textBox(item, 'description', { most: limits().option_text })), ...actionFields(item))),
+    adders(row.options, [['option', 'Entry']], limits().options),
+  ];
+}
+
+const ROWS = [['buttons', 'Row of buttons'], ['menu', 'Menu']];
+const BLOCKS = [['text', 'Text'], ['section', 'Text with picture or button'], ['gallery', 'Pictures'], ['line', 'Line'], ...ROWS];
+const NAMES = { text: 'Text', section: 'Text with picture or button', gallery: 'Pictures', line: 'Line', buttons: 'Buttons', menu: 'Menu', group: 'Card' };
+
+function embedFields(embed) {
+  const time = embed.timestamp === 'now' ? 'now' : embed.timestamp ? 'fixed' : '';
+  const local = () => {
+    const at = new Date(embed.timestamp);
+    return new Date(at - at.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  };
+  const extra = (title, filled, ...children) => {
+    const key = { uid: `${embed.uid}${title}` };
+    return part(key, title, filled, ...children);
+  };
+  return [
+    field('Title', textBox(embed, 'title', { most: limits().title })),
+    field('Text', textBox(embed, 'description', { area: true, most: limits().description })),
+    colourField(embed),
+    extra(`Fields (${embed.fields.length})`, embed.fields.length > 0,
+      ...embed.fields.map((item, index) => part(item, short(item.name, 'Field'), false, partBar(embed.fields, index, 'field'),
+        field('Name', textBox(item, 'name', { most: limits().field_name })),
+        field('Text', textBox(item, 'value', { area: true, most: limits().field_value })), tick(item, 'inline', 'Next to other fields'))),
+      adders(embed.fields, [['field', 'Field']], limits().fields)),
+    extra('Pictures', Boolean(embed.image || embed.thumbnail), pictureField('Large picture', embed, 'image'),
+      pictureField('Small picture in the corner', embed, 'thumbnail')),
+    extra('Author, footer and link', Boolean(embed.author || embed.footer || embed.url || embed.timestamp),
+      field('Link of the title', textBox(embed, 'url', { most: limits().address, placeholder: 'https://…' })),
+      field('Author', textBox(embed, 'author', { most: limits().author })),
+      field('Link of the author', textBox(embed, 'author_url', { most: limits().address, placeholder: 'https://…' })),
+      pictureField('Picture of the author', embed, 'author_icon', 'Only shown with an author.'),
+      field('Footer', textBox(embed, 'footer', { area: true, most: limits().footer })),
+      pictureField('Picture of the footer', embed, 'footer_icon', 'Only shown with a footer.'),
+      field('Time in the footer', choice(time, [['', 'None'], ['now', 'When it is posted'], ['fixed', 'A date and time']], (value) => {
+        embed.timestamp = value === 'fixed' ? new Date(Math.floor(Date.now() / 60000) * 60000).toISOString().replace('Z', '+00:00') : value;
+      })),
+      time === 'fixed' ? field('Date and time', el('input', { type: 'datetime-local', value: local(), style: 'color-scheme: dark', on: {
+        change: (event) => { if (event.target.value) { embed.timestamp = new Date(event.target.value).toISOString().replace('Z', '+00:00'); changed(); } } } })) : null),
+  ];
+}
+
+function blockFields(block) {
+  if (block.type === 'buttons' || block.type === 'menu') return rowFields(block);
+  if (block.type === 'text') return [field('Text', textBox(block, 'text', { area: true, most: limits().card_text }))];
+  if (block.type === 'line') return [tick(block, 'visible', 'Visible. Otherwise it is only space.'), tick(block, 'large', 'With more space')];
+  if (block.type === 'gallery') {
+    return [
+      ...block.pictures.map((item, index) => part(item, `Picture ${index + 1}`, true, partBar(block.pictures, index, 'picture'),
+        pictureField('Picture', item, 'url'), field('Description, for people who cannot see it', textBox(item, 'alt', { most: limits().alt })),
+        tick(item, 'spoiler', 'Hide it until somebody presses it'))),
+      adders(block.pictures, [['picture', 'Picture']], limits().gallery),
+    ];
+  }
+  if (block.type === 'section') {
+    const beside = choice(block.beside, [['picture', 'A picture'], ['button', 'A button']], (value) => {
+      block.beside = value;
+      if (value === 'button' && !block.button) { block.button = mark(MAKE.button()); open.set(block.button.uid, true); }
+      if (value === 'picture') Object.assign(block, { picture: block.picture || '', alt: block.alt || '' });
+    });
+    return [
+      field('Text', textBox(block, 'text', { area: true, most: limits().card_text })), field('On the right', beside),
+      ...(block.beside === 'button' ? [part(block.button, `Button: ${block.button.emoji} ${block.button.label}`.trim(), true, ...buttonFields(block.button))]
+        : [pictureField('Picture', block, 'picture'), field('Description, for people who cannot see it', textBox(block, 'alt', { most: limits().alt }))]),
+    ];
+  }
+  return [colourField(block), tick(block, 'spoiler', 'Hide it until somebody presses it'), el('div', { className: 'field' }),
+    ...blockList(block.blocks, false)];
+}
+
+function blockList(blocks, outside) {
+  const around = (block, index) => {
+    if (!outside) return [];
+    return [block.type === 'group'
+      ? button('Take out of the card', () => { blocks.splice(index, 1, ...block.blocks); changed(); }, 'mini')
+      : button('Put into a card', () => { blocks.splice(index, 1, mark({ ...MAKE.group(), blocks: [block] })); changed(); }, 'mini')];
+  };
+  const title = (block) => {
+    const about = block.text ?? block.placeholder ?? block.blocks?.find((one) => one.text)?.text;
+    return about ? `${NAMES[block.type]}: ${short(about, 'empty')}` : NAMES[block.type];
+  };
+  return [
+    ...blocks.map((block, index) => part(block, title(block), true, partBar(blocks, index, NAMES[block.type], around(block, index)), ...blockFields(block))),
+    adders(blocks, outside ? [['group', 'Card'], ...BLOCKS] : BLOCKS, limits().parts),
+  ];
+}
+
+const HINTS = {
+  classic: 'A text with up to 10 embeds, and buttons or menus below. What most bots post.',
+  cards: 'Discord\'s newer layout. Texts, pictures and buttons in any order, also inside a card.',
+};
+
+function drawBasics() {
+  const layouts = el('div', { className: 'switch', role: 'group', 'aria-label': 'Layout' }, ...[['classic', 'Embeds'], ['cards', 'Cards']].map(([layout, text]) => {
+    const node = button(text, () => setLayout(layout));
+    node.setAttribute('aria-pressed', String(draft.layout === layout));
+    node.dataset.ref = `layout${layout}`;
+    return node;
+  }));
+  const name = textBox(draft, 'name', { most: limits().name });
+  name.addEventListener('focus', () => { target = null; });
+  const pings = ['everyone', 'roles', 'users'].some((who) => draft.ping[who]);
+  $('basics').replaceChildren(
+    field('Name', name, 'To find it again. Members do not see it.'),
+    el('div', { className: 'field' }, el('h2', { text: 'Layout' }), layouts, el('p', { className: 'hint', text: HINTS[draft.layout] })),
+    part({ uid: 'sender' }, 'Sender, pings and live numbers', Boolean(draft.sender.name || draft.sender.avatar || pings || draft.live),
+      el('div', { className: 'pair' }, field('Post as', textBox(draft.sender, 'name', { most: limits().sender, placeholder: bot.name })),
+        field('With this picture', textBox(draft.sender, 'avatar', { most: limits().address, placeholder: 'https://…' }))),
+      el('p', { className: 'hint', style: 'margin-bottom: 12px', text: 'Needs Manage Webhooks. Copies that are posted already keep their name.' }),
+      el('div', { className: 'field' }, el('h2', { text: 'Mentions in the text notify' }), tick(draft.ping, 'users', 'Members'),
+        tick(draft.ping, 'roles', 'Roles'), tick(draft.ping, 'everyone', '@everyone and @here'),
+        el('p', { className: 'hint', text: 'Otherwise mentions are shown without notifying anybody. Mentions inside embeds never notify.' })),
+      tick(draft, 'live', 'Live: keep numbers such as {members} up to date in posted copies')));
+}
+
+function drawParts() {
+  const ref = document.activeElement?.dataset?.ref;
+  target = null;
+  drawBasics();
+  const nodes = draft.layout === 'cards' ? [el('div', { className: 'card' }, el('div', { className: 'head' }, el('h2', { text: 'Blocks' })), ...blockList(draft.blocks, true))]
+    : [
+      el('div', { className: 'card' }, field('Message text, above the embeds', textBox(draft, 'content', { area: true, most: limits().content }))),
+      el('div', { className: 'card' }, el('div', { className: 'head' }, el('h2', { text: 'Embeds' })),
+        ...draft.embeds.map((embed, index) => part(embed, `Embed ${index + 1}: ${short(embed.title || embed.description || embed.author, 'empty')}`, true,
+          partBar(draft.embeds, index, `embed ${index + 1}`), ...embedFields(embed))),
+        adders(draft.embeds, [['embed', 'Embed']], limits().embeds)),
+      el('div', { className: 'card' }, el('div', { className: 'head' }, el('h2', { text: 'Buttons and menus' })),
+        ...draft.rows.map((row, index) => part(row, NAMES[row.type], true, partBar(draft.rows, index, NAMES[row.type]), ...rowFields(row))),
+        adders(draft.rows, ROWS, limits().rows)),
+    ];
+  $('parts').replaceChildren(...nodes);
+  updateControls();
+  if (ref) document.querySelector(`[data-ref="${ref}"]`)?.focus();
+}
+
+// ------------------------------------------------------------------- toolbar
+
+function write(before, after = '', line = false) {
+  if (!target?.isConnected) { say('Click into a text first, then choose what to insert.', 'warning'); return; }
+  const { selectionStart: from, selectionEnd: to, value } = target;
+  const chosen = value.slice(from, to);
+  // Marks for a line belong at its start, whatever is selected.
+  const start = line ? value.lastIndexOf('\n', from - 1) + 1 : from;
+  const text = line ? value.slice(start, to).split('\n').map((one) => before + one).join('\n') : before + chosen + after;
+  const whole = value.slice(0, start) + text + value.slice(to);
+  if (target.maxLength > 0 && whole.length > target.maxLength) { say('There is no room left in this text.', 'warning'); return; }
+  target.value = whole;
+  target.focus();
+  const end = start + text.length;
+  target.setSelectionRange(line || chosen ? end : start + before.length, line || chosen ? end : start + before.length);
+  target.dispatchEvent(new Event('input'));
+}
+
+const TOOLS = [
+  ['B', 'Bold', () => write('**', '**')], ['I', 'Italic', () => write('*', '*')], ['U', 'Underlined', () => write('__', '__')],
+  ['S', 'Struck through', () => write('~~', '~~')], ['▒', 'Spoiler', () => write('||', '||')], ['<>', 'Code', () => write('`', '`')], null,
+  ['H', 'Heading', () => write('## ', '', true)], ['•', 'List', () => write('- ', '', true)], ['❝', 'Quote', () => write('> ', '', true)],
+  ['ᴀ', 'Small text', () => write('-# ', '', true)], ['🔗', 'Link', () => write('[', '](https://)')], null,
+  ['{…}', 'Placeholder', () => pick('words')], ['@', 'Mention', () => pick('mentions')], ['😀', 'Emoji', () => pick('emojis')],
+  ['🕒', 'Time', () => pick('time')], null,
+];
+const COMMON = '😀 😂 😍 😎 🤔 😢 😡 👍 👎 👏 🙏 👋 💪 🎉 🎁 🎮 🎵 🎬 🏆 🥇 ⭐ 🌟 ✨ 🔥 ❤️ 💙 💚 💜 ✅ ❌ ⚠️ ❓ ❗ 📢 📣 📌 📅 📜 📖 📝 📊 🔔 🔒 🔗 💬 💡 🛠️ 🐛 🚀 🌐 🛒 💰 👑 🛡️ 👥 🙋 ➡️ ⬅️ ⬆️ ⬇️ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣'.split(' ');
+
+function drawTools() {
+  $('tools').replaceChildren(...TOOLS.map((tool) => (tool ? Object.assign(button(tool[0], tool[2]), { title: tool[1], ariaLabel: tool[1] }) : el('span', { className: 'gap' }))),
+    Object.assign(button('↶ Undo', () => travel(-1)), { id: 'undo' }), Object.assign(button('↷ Redo', () => travel(1)), { id: 'redo' }));
+}
+
+function pick(what) {
+  picking = picking === what ? '' : what;
+  $('picker').hidden = !picking;
+  if (!picking) return;
+  if (picking === 'time') {
+    const when = el('input', { type: 'datetime-local', style: 'color-scheme: dark' });
+    const at = new Date(Date.now() + 3600000);
+    when.value = new Date(at - at.getTimezoneOffset() * 60000).toISOString().slice(0, 13) + ':00';
+    const how = el('select', {}, ...[['F', 'Friday, 1 January 2027 18:00'], ['f', '1 January 2027 18:00'], ['D', '1 January 2027'], ['t', '18:00'], ['R', 'in 2 hours, counting down']]
+      .map(([value, text]) => el('option', { value, text })));
+    $('picker').replaceChildren(el('p', { className: 'hint', text: 'Everybody sees this time in their own time zone.' }),
+      el('div', { className: 'pair' }, field('Time', when), field('Shown as', how)),
+      button('Insert', () => { const time = Date.parse(when.value); if (time) write(`<t:${Math.floor(time / 1000)}:${how.value}>`); }));
+    return;
+  }
+  const search = el('input', { autocomplete: 'off', placeholder: 'Search', 'aria-label': 'Search' });
+  const found = el('div', { className: 'found' });
+  const entries = {
+    words: data.placeholders.map(({ word, about }) => [`${word} ${about}`, () => write(word)]),
+    mentions: [
+      ...options.roles.map((role) => [`@${role.name}`, () => write(`<@&${role.id}>`)]),
+      ...options.channels.map((channel) => [`#${channel.name}`, () => write(`<#${channel.id}>`)]),
+      ...options.roles.map((role) => [`Number of members with @${role.name}`, () => write(`{count:${role.id}}`)]),
+      ['@everyone', () => write('@everyone')], ['@here', () => write('@here')],
+    ],
+    emojis: [...options.emojis.map((emoji) => [emoji.name, () => write(emoji.code), emoji.url]), ...COMMON.map((emoji) => [emoji, () => write(emoji)])],
+  }[picking];
+  const draw = () => {
+    const wanted = search.value.trim().toLowerCase();
+    found.replaceChildren(...entries.filter(([name]) => name.toLowerCase().includes(wanted)).slice(0, 120).map(([name, insert, url]) => {
+      const node = button(url ? '' : name, insert);
+      if (url) { node.title = name; node.append(el('img', { src: url, alt: name, loading: 'lazy' })); }
+      return node;
+    }));
+  };
+  search.addEventListener('input', draw);
+  draw();
+  $('picker').replaceChildren(search, found);
+}
+
+// ------------------------------------------------------------------- uploads
+
+let uploadTo = null;
+function chooseFile(object, key) {
+  uploadTo = [object.uid, key];
+  $('file').click();
+}
+
+$('file').addEventListener('change', () => {
+  const [file] = $('file').files;
+  $('file').value = '';
+  const find = (one) => {
+    if (!one || typeof one !== 'object') return null;
+    return one.uid === uploadTo[0] ? one : Object.values(one).map(find).find(Boolean) || null;
+  };
+  const object = find(draft);
+  if (file && object) uploadFile(file, object, uploadTo[1]);
+});
+
+// Discord takes four kinds of pictures. Others, and large ones, are redrawn first.
+async function prepare(file) {
+  const fits = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(file.type) && file.size <= limits().upload;
+  if (fits) return file;
+  if (file.type === 'image/gif') throw new Error('This moving picture is too large. It can have at most 2 MB.');
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error('The browser cannot read this file as a picture.');
+  }
+  for (let size = 2048; size >= 512; size /= 2) {
+    const scale = Math.min(1, size / Math.max(bitmap.width, bitmap.height));
+    const canvas = el('canvas', { width: Math.max(1, Math.round(bitmap.width * scale)), height: Math.max(1, Math.round(bitmap.height * scale)) });
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => { canvas.toBlob(resolve, 'image/webp', 0.9); });
+    if (blob && blob.size <= limits().upload) return blob;
+  }
+  throw new Error('The picture is too large. It can have at most 2 MB.');
+}
+
+const asAddress = (blob) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result);
+  reader.onerror = () => reject(new Error('The file could not be read.'));
+  reader.readAsDataURL(blob);
+});
+
+function uploadFile(file, object, key) {
+  run(async () => {
+    say('Uploading…', 'warning');
+    const address = await asAddress(await prepare(file));
+    const { name } = await doppler.call('POST', '/pictures', { data: address.split(',')[1] });
+    pictures.set(name, address);
+    object[key] = `upload:${name}`;
+    changed();
+    say('The picture is uploaded.');
+  });
+}
+
+// ------------------------------------------------------------------- preview
+
+function fill(text) {
+  const server = data.server || { name: 'Your server', members: 0, boosts: 0, roles: 0, channels: 0 };
+  const now = Math.floor(Date.now() / 1000);
+  const values = { server: server.name, now: `<t:${now}:f>`, updated: `<t:${now}:f>`, today: `<t:${now}:D>`, user: '@Member', user_name: 'Member' };
+  for (const key of ['members', 'boosts', 'roles', 'channels']) values[key] = server[key].toLocaleString('en-US');
+  return (text || '').replace(/\{(\w+)(?::(\d{15,20}))?\}/g, (whole, word, id) => {
+    if (word === 'count' && id) return (options.roles.find((role) => role.id === id)?.members ?? 0).toLocaleString('en-US');
+    return !id && Object.hasOwn(values, word) ? values[word] : whole;
+  });
+}
+
+// Places that show no formatting, such as buttons and footers.
+const plain = (text) => fill(text).replace(/<t:(\d+):(\w)>/g, (whole, time, style) => showTime(Number(time), style));
+
+function showTime(seconds, style) {
+  const at = new Date(seconds * 1000);
+  if (Number.isNaN(at.getTime())) return 'Invalid date';
+  if (style === 'R') {
+    const away = seconds - Date.now() / 1000;
+    const [unit, size] = [['year', 31536000], ['month', 2592000], ['day', 86400], ['hour', 3600], ['minute', 60], ['second', 1]].find(([, length]) => Math.abs(away) >= length) || ['second', 1];
+    return new Intl.RelativeTimeFormat([], { numeric: 'auto' }).format(Math.round(away / size), unit);
+  }
+  const shapes = { t: { timeStyle: 'short' }, T: { timeStyle: 'medium' }, d: { dateStyle: 'short' }, D: { dateStyle: 'long' }, F: { dateStyle: 'full', timeStyle: 'short' } };
+  return at.toLocaleString([], shapes[style] || { dateStyle: 'long', timeStyle: 'short' });
+}
+
+const INLINE = [
+  [/`([^`\n]+)`/, (found) => el('code', { text: found[1] })],
+  [/\|\|([\s\S]+?)\|\|/, (found) => el('span', { className: 'spoiler' }, ...inline(found[1]))],
+  [/\*\*([\s\S]+?)\*\*(?!\*)/, (found) => el('b', {}, ...inline(found[1]))],
+  [/__([\s\S]+?)__(?!_)/, (found) => el('u', {}, ...inline(found[1]))],
+  [/~~([\s\S]+?)~~/, (found) => el('s', {}, ...inline(found[1]))],
+  [/\*(?=\S)([^*]+?)\*/, (found) => el('i', {}, ...inline(found[1]))],
+  [/(?<!\w)_([^_]+?)_(?!\w)/, (found) => el('i', {}, ...inline(found[1]))],
+  [/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/, (found) => el('span', { className: 'link', title: found[2] }, ...inline(found[1]))],
+  [/<@&(\d+)>/, (found) => mention(`@${options.roles.find((role) => role.id === found[1])?.name || 'deleted role'}`)],
+  [/<#(\d+)>/, (found) => mention(`#${options.channels.find((channel) => channel.id === found[1])?.name || 'unknown'}`)],
+  [/<@!?(\d+)>/, () => mention('@member')],
+  [/@(?:everyone|here|Member\b)/, (found) => mention(found[0])],
+  [/<t:(-?\d{1,13})(?::(\w))?>/, (found) => el('span', { className: 'spoiler', text: showTime(Number(found[1]), found[2] || 'f') })],
+  [/<a?:(\w+):(\d+)>/, (found) => emojiOf(found[0])],
+  [/https?:\/\/[^\s<>]+/, (found) => el('span', { className: 'link', text: found[0] })],
+];
+const mention = (text) => el('span', { className: 'mention', text });
+
+function emojiOf(code) {
+  const found = /^<(a?):(\w+):(\d+)>$/.exec(code);
+  if (!found) return document.createTextNode(code);
+  const known = options.emojis.find((emoji) => emoji.code === code);
+  return known ? el('img', { src: known.url, alt: found[2] }) : document.createTextNode(`:${found[2]}:`);
+}
+
+function inline(text) {
+  const nodes = [];
+  let rest = text;
+  while (rest) {
+    let first = null;
+    for (const [pattern, make] of INLINE) {
+      const found = pattern.exec(rest);
+      if (found && (!first || found.index < first.found.index)) first = { found, make };
+    }
+    if (!first) break;
+    nodes.push(rest.slice(0, first.found.index), first.make(first.found));
+    rest = rest.slice(first.found.index + first.found[0].length);
+  }
+  return [...nodes, rest].filter((node) => node !== '');
+}
+
+function formatted(template) {
+  const root = el('div', { className: 'md' });
+  const pieces = fill(template).split(/```(?:\w*\n)?([\s\S]*?)```/);
+  pieces.forEach((piece, index) => {
+    if (index % 2) { root.append(el('pre', { text: piece.replace(/\n$/, '') })); return; }
+    let list = null, lines = [];
+    const flush = () => { if (lines.length) root.append(el('div', {}, ...inline(lines.join('\n')))); lines = []; };
+    for (const line of piece.replace(/^\n|\n$/g, '').split('\n')) {
+      const heading = /^(#{1,3}) +(.+)/.exec(line), small = /^-# +(.+)/.exec(line), quote = /^> ?(.*)/.exec(line);
+      const item = /^\s*(?:([-*])|(\d+)\.) +(.+)/.exec(line);
+      if (!item) list = null;
+      if (heading || small || quote || item) flush();
+      if (heading) root.append(el(`h${heading[1].length + 2}`, {}, ...inline(heading[2])));
+      else if (small) root.append(el('div', {}, el('small', {}, ...inline(small[1]))));
+      else if (quote) root.append(el('blockquote', {}, ...inline(quote[1]), quote[1] ? '' : '\u200b'));
+      else if (item) {
+        const tag = item[1] ? 'ul' : 'ol';
+        if (list?.localName !== tag) { list = el(tag, {}); if (item[2]) list.start = Number(item[2]); root.append(list); }
+        list.append(el('li', {}, ...inline(item[3])));
+      } else lines.push(line);
+    }
+    flush();
+  });
+  return root;
+}
+
+// Websites would learn who is looking at this page, so their pictures wait until they are asked for.
+function pictureOf(value, className) {
+  if (!value) return null;
+  const nothing = (text) => el('span', { className: `nopicture ${className}`, text });
+  let address = value;
+  if (value === '{server_icon}') {
+    address = data.server?.icon;
+    if (!address) return nothing('Server icon');
+  } else if (value === '{user_avatar}') return nothing('Member\'s picture');
+  else if (value.startsWith('upload:')) {
+    const name = value.slice(7);
+    if (!pictures.has(name)) { pictures.set(name, null); loadPicture(name); }
+    address = pictures.get(name);
+    if (!address) return nothing(address === '' ? 'This picture no longer exists' : 'Loading…');
+  } else if (!/^https?:\/\/[^\s/]+\.[^\s/]+/.test(value)) return nothing('Not an address');
+  else if (!$('pictures').checked && !/^https:\/\/(cdn|media)\.discordapp\.(com|net)\//.test(value)) return nothing('Picture from a website');
+  const image = el('img', { className, src: address, alt: '', referrerPolicy: 'no-referrer' });
+  image.addEventListener('error', () => image.replaceWith(nothing('This picture cannot be loaded')));
+  return image;
+}
+
+async function loadPicture(name) {
+  try {
+    pictures.set(name, (await doppler.call('GET', `/picture?name=${name}`)).data);
+  } catch {
+    pictures.set(name, '');
+  }
+  if (draft) { drawParts(); drawPreview(); }
+}
+
+function showEmbed(embed) {
+  const node = el('div', { className: 'embed' });
+  node.style.borderColor = embed.colour || '#4e5058';
+  const time = embed.timestamp && showTime((embed.timestamp === 'now' ? Date.now() : Date.parse(embed.timestamp)) / 1000, 'f');
+  const foot = [embed.footer && plain(embed.footer), time].filter(Boolean).join(' • ');
+  const add = (...nodes) => node.append(...nodes.filter(Boolean));
+  add(pictureOf(embed.thumbnail, 'thumb'),
+    embed.author && el('div', { className: 'by' }, pictureOf(embed.author_icon, ''), el('span', { text: plain(embed.author) })),
+    embed.title && el('div', { className: embed.url ? 'title link' : 'title' }, formatted(embed.title)),
+    embed.description && formatted(embed.description),
+    embed.fields.length && el('div', { className: 'fields' }, ...embed.fields.map((one) => el('div', { className: one.inline ? 'inline' : '' },
+      el('b', {}, formatted(one.name)), formatted(one.value)))),
+    pictureOf(embed.image, 'big'), foot && el('div', { className: 'foot' }, embed.footer ? pictureOf(embed.footer_icon, '') : null, el('span', { text: foot })));
+  return node;
+}
+
+function showRow(row) {
+  if (row.type === 'menu') {
+    return el('div', { className: 'presses' }, button(`${plain(row.placeholder) || 'Make a selection'} ▾`, () => showEntries(row), 'menu'));
+  }
+  return el('div', { className: 'presses' }, ...row.buttons.map(showButton));
+}
+
+function showButton(item) {
+  const link = item.kind === 'link';
+  const node = button('', () => showAnswer(item), link ? 'url' : item.style);
+  node.append(...[item.emoji && emojiOf(item.emoji), item.emoji && item.label && ' ', plain(item.label), link && ' ↗'].filter(Boolean));
+  node.dataset.off = item.disabled ? '1' : '';
+  return node;
+}
+
+function showBlock(block) {
+  if (block.type === 'text') return formatted(block.text);
+  if (block.type === 'line') return el('hr', { className: `line${block.visible ? '' : ' hidden-line'}${block.large ? ' large' : ''}` });
+  if (block.type === 'gallery') {
+    const shown = block.pictures.map((one) => pictureOf(one.url, 'big')).filter(Boolean);
+    return el('div', { className: shown.length === 1 ? 'gallery one' : 'gallery' }, ...shown);
+  }
+  if (block.type === 'section') {
+    return el('div', { className: 'section' }, formatted(block.text),
+      block.beside === 'button' ? el('div', { className: 'presses' }, showButton(block.button)) : pictureOf(block.picture, 'thumb'));
+  }
+  if (block.type !== 'group') return showRow(block);
+  const node = el('div', { className: 'group stack' }, ...block.blocks.map(showBlock));
+  if (block.colour) node.style.borderLeft = `4px solid ${block.colour}`;
+  return node;
+}
+
+// What a press would do, without doing it.
+function showAnswer(item) {
+  const name = (id) => `@${options.roles.find((role) => role.id === id)?.name || 'deleted role'}`;
+  const nodes = [el('small', { className: 'hint', text: item.kind === 'link' ? `Opens ${item.url || '…'}` : 'Only whoever presses it sees:' })];
+  if (item.kind !== 'link') {
+    if (item.answer) nodes.push(formatted(item.answer));
+    for (const [key, words] of [['give', 'Gives'], ['take', 'Takes away'], ['switch', 'Gives or takes back']]) {
+      if (item[key].length) nodes.push(el('div', { text: `${words} ${item[key].map(name).join(', ')}` }));
+    }
+    if (item.show) nodes.push(el('div', { text: `Opens the message “${data.messages.find((one) => one.id === item.show)?.name || 'deleted'}”` }));
+    if (item.needs) nodes.push(el('small', { className: 'hint', text: `Only for members with ${name(item.needs)}` }));
+    if (nodes.length === 1) nodes.push(el('div', { text: 'Nothing happens yet. Choose it in the editor.' }));
+  }
+  $('answer').hidden = false;
+  $('answer').replaceChildren(...nodes);
+}
+
+function showEntries(row) {
+  $('answer').hidden = false;
+  $('answer').replaceChildren(el('div', { className: 'stack' }, ...row.options.map((item) => {
+    const node = button('', () => showAnswer(item));
+    node.style.textAlign = 'left';
+    node.append(...[item.emoji && emojiOf(item.emoji), ' ', plain(item.label)].filter(Boolean),
+      item.description ? el('small', { className: 'hint', style: 'display: block; font-weight: 400', text: plain(item.description) }) : '');
+    return node;
+  })));
+}
+
+const size = (embed) => ['title', 'description', 'author', 'footer'].reduce((sum, key) => sum + embed[key].length, 0)
+  + embed.fields.reduce((sum, one) => sum + one.name.length + one.value.length, 0);
+
+function countParts(blocks) {
+  const count = { buttons: (one) => 1 + one.buttons.length, menu: () => 2, section: () => 3, group: (one) => 1 + countParts(one.blocks) };
+  return blocks.reduce((sum, block) => sum + (count[block.type]?.(block) ?? 1), 0);
+}
+
+const countText = (blocks) => blocks.reduce((sum, block) => sum + (block.text || '').length + (block.blocks ? countText(block.blocks) : 0), 0);
+
+function drawPreview() {
+  const cards = draft.layout === 'cards';
+  const nodes = cards ? [el('div', { className: 'stack' }, ...draft.blocks.map(showBlock))]
+    : [draft.content ? formatted(draft.content) : null, ...draft.embeds.filter((embed) => size(embed) || embed.image || embed.thumbnail).map(showEmbed), ...draft.rows.map(showRow)];
+  const shown = nodes.filter((node) => node?.childNodes.length);
+  $('preview').replaceChildren(...(shown.length ? shown : [el('p', { className: 'hint', text: 'Your message appears here.' })]));
+  $('answer').hidden = true;
+  const avatar = draft.sender.avatar.startsWith('http') || draft.sender.avatar === '{server_icon}' ? pictureOf(draft.sender.avatar, 'avatar') : null;
+  const own = bot.avatar ? el('img', { className: 'avatar', src: bot.avatar, alt: '' }) : el('div', { className: 'avatar', text: bot.name.slice(0, 1).toUpperCase() });
+  const face = avatar?.localName === 'img' ? avatar : own;
+  face.id = 'avatar';
+  $('avatar').replaceWith(face);
+  $('bot-name').textContent = draft.sender.name || bot.name;
+  const use = (now, most, what) => el('span', { className: now > most ? 'over' : '', text: `${now.toLocaleString()} of ${most.toLocaleString()} ${what}. ` });
+  const everything = JSON.stringify(draft, (key, value) => (['answer', 'name'].includes(key) ? undefined : value));
+  $('usage').replaceChildren(...(cards ? [use(countText(draft.blocks), limits().card_text, 'characters'), use(countParts(draft.blocks), limits().parts, 'parts')]
+    : [use(draft.embeds.reduce((sum, embed) => sum + size(embed), 0), limits().embed_total, 'characters in embeds')]),
+  /\{user(_name|_avatar)?\}/.test(everything) ? el('span', { text: 'Members only see their own name or picture when a button opens this message. In a posted one it stays as it is written here.' }) : '');
+  updateControls();
+}
+
+// ------------------------------------------------------------- list and editor
+
+async function loadMessages() {
+  const [overview, choices, identity] = await Promise.allSettled([doppler.call('GET', '/overview'), doppler.call('GET', '/options'), doppler.bot()]);
+  if (identity.status === 'fulfilled') {
+    bot = { name: identity.value.global_name || identity.value.username || 'Doppler', avatar: identity.value.avatar_url };
+  }
+  // Without a connection to Discord there are no channels, but messages can still be written.
+  const failed = [overview, choices].find((result) => result.status === 'rejected');
+  if (overview.status === 'rejected' || (failed && overview.value.connected)) {
+    data = draft = null;
+    $('overview').hidden = $('editor').hidden = $('offline').hidden = true;
+    $('messages-state').hidden = false;
+    $('messages-state').textContent = 'The messages could not be loaded. Use Refresh to try again.';
+    throw failed.reason;
+  }
+  data = overview.value;
+  options = choices.status === 'fulfilled' ? choices.value : { channels: [], roles: [], emojis: [] };
+  $('messages-state').hidden = true;
+  $('offline').hidden = data.connected;
+  if (draft && current && data.messages.some((message) => message.id === current.id)) await openMessage(current.id);
+  else showList();
+}
+
+function showList() {
+  draft = current = adopt = null;
+  $('editor').hidden = true;
+  $('overview').hidden = false;
+  $('start').hidden = data.messages.length > 0;
+  $('import').hidden = true;
+  $('search-field').hidden = data.messages.length < 6;
+  $('count').textContent = data.messages.length ? `${data.messages.length} of ${data.limits.messages}` : '';
+  const empty = { title: 'Empty message', icon: '📄', about: 'An embed without anything in it.', message: null };
+  $('templates').replaceChildren(...[empty, ...data.templates].map((one) => el('button', { type: 'button', on: { click: () => create(one.message) } },
+    el('b', { text: `${one.icon} ${one.title}` }), el('span', { className: 'hint', text: one.about }))));
+  setOff($('new'), data.messages.length >= data.limits.messages);
+  drawList();
+}
+
+function drawList() {
+  const wanted = $('search-field').hidden ? '' : $('search').value.trim().toLowerCase();
+  const found = data.messages.filter((one) => `${one.name} ${one.excerpt}`.toLowerCase().includes(wanted));
+  $('list').replaceChildren(...found.map(listRow));
+  if (wanted && !found.length) $('list').append(el('p', { className: 'hint', text: 'Nothing found.' }));
+  updateControls();
+}
+
+function listRow(one) {
+  const badge = (text, kind = '') => el('span', { className: `badge ${kind}`, text });
+  const posted = one.posts === 1 ? 'Posted once' : one.posts ? `Posted in ${one.posts} places` : 'Not posted';
+  return el('button', { type: 'button', className: 'row', on: { click: () => run(() => { say(''); return openMessage(one.id); }) } },
+    el('span', { className: 'what' }, el('b', { text: one.name }), el('small', { text: plain(one.excerpt).replace(/[*_`|~]{2}|(^|\s)(#{1,3}|-#) /g, '$1').replace(/<@&\d+>/g, '@role') }),
+      el('small', { text: `${one.layout === 'cards' ? 'Cards' : 'Embeds'} · ${posted} · Changed ${showTime(one.changed_at, 'R')}` })),
+    el('span', { className: 'badges' }, one.live ? badge('Live', 'good') : null, one.outdated ? badge('Copies out of date', 'bad') : null,
+      one.trouble ? badge('Needs attention', 'bad') : null));
+}
+
+async function openMessage(id) {
+  const details = await doppler.call('GET', `/message?id=${id}`);
+  adopt = null;
+  useDraft(details.spec, details, { saved: true, before: current?.id === id ? draft : null });
+  drawEditor();
+}
+
+function create(message, name = '') {
+  say('');
+  adopt = null;
+  useDraft({ ...(message ? fresh(message) : emptyMessage()), name }, null);
+  drawEditor();
+}
+
+function drawEditor() {
+  $('overview').hidden = true;
+  $('editor').hidden = false;
+  drawTools();
+  picking = '';
+  $('picker').hidden = $('exported').hidden = true;
+  drawParts();
+  drawPreview();
+  drawDetails();
+  drawStatus();
+}
+
+function drawDetails() {
+  $('problems').hidden = !current?.problems.length;
+  $('problems').replaceChildren(el('ul', { className: 'plain' }, ...(current?.problems || []).map((text) => el('li', { text }))));
+  $('duplicate').hidden = $('delete').hidden = $('more').hidden = !current;
+  drawChannels();
+  const versions = (current?.versions || []).filter(({ revision }) => revision !== current.revision);
+  $('version').replaceChildren(...(versions.length ? versions.map(({ revision, saved_at }) => el('option', { value: String(revision), text: showTime(saved_at, 'f') }))
+    : [el('option', { value: '', text: 'None yet' })]));
+  setOff($('load-version'), !versions.length);
+  const copies = current?.posts || [];
+  $('copies').replaceChildren(...(copies.length ? [el('h2', { text: `Posted copies (${copies.length})` }), ...copies.map(copyRow)] : []));
+  updateControls();
+}
+
+function copyRow(copy) {
+  const remove = button('Delete', () => {
+    if (!confirm(`Delete this copy in ${copy.channel ? `#${copy.channel}` : 'Discord'}? Members can then no longer see it.`)) return;
+    run(async () => {
+      current = await doppler.call('POST', '/posts/delete', { id: copy.id });
+      drawDetails();
+      drawStatus();
+      say('The copy is deleted.');
+    });
+  }, 'mini');
+  return el('div', { className: 'copy' }, el('div', {}, el('b', { text: copy.channel ? `#${copy.channel}` : 'A closed thread or hidden channel' }), ` ${showTime(copy.posted_at, 'f')} `,
+    copy.outdated ? el('span', { className: 'badge bad', text: 'Out of date' }) : null, el('br'), el('code', { text: copy.url }),
+    copy.problem ? el('p', { className: 'over', text: copy.problem }) : null), remove);
+}
+
+function drawChannels() {
+  const before = $('channel').value;
+  const groups = new Map();
+  for (const one of options.channels) {
+    const group = one.category || 'Without a category';
+    if (!groups.has(group)) groups.set(group, el('optgroup', { label: group }));
+    groups.get(group).append(el('option', { value: one.id, disabled: one.missing.length > 0,
+      text: `${one.forum ? '🗂️ ' : '#'}${one.name}${one.missing.length ? ` – the bot needs ${one.missing.join(', ')}` : ''}` }));
+  }
+  $('channel').replaceChildren(el('option', { value: '', text: options.channels.length ? 'Choose a channel' : 'No channels available' }), ...groups.values());
+  $('channel').value = options.channels.some((one) => one.id === before) ? before : '';
+  drawPlace();
+}
+
+const place = () => options.channels.find((one) => one.id === $('channel').value);
+
+function drawPlace() {
+  const channel = place();
+  document.querySelectorAll('.forum').forEach((node) => { node.hidden = !channel?.forum; });
+  $('title').maxLength = limits().post_title;
+  $('title').placeholder = draft.name;
+  $('publish-field').hidden = !channel?.news;
+  $('tags').hidden = !channel?.tags.length;
+  $('tags').replaceChildren(el('h2', { text: channel?.needs_tag ? 'Tags (at least one)' : 'Tags' }),
+    ...(channel?.tags || []).map((tag) => el('label', { className: 'check' }, el('input', { type: 'checkbox', value: tag.id }), tag.name)));
+  drawStatus();
+}
+
+function drawStatus() {
+  if (!draft) return;
+  const dirty = isDirty(), copies = current?.posts || [];
+  const behind = copies.filter((copy) => copy.outdated).length;
+  $('status').textContent = dirty ? (current ? 'Unsaved changes' : 'Not saved yet') : 'Saved';
+  setOff($('save'), !dirty);
+  $('save-update').hidden = !copies.length;
+  $('save-update').textContent = dirty ? 'Save and update copies' : 'Update copies';
+  setOff($('save-update'), !dirty && !behind && !copies.some((copy) => copy.problem) || !data.connected);
+  $('save-hint').textContent = copies.length ? 'Save alone does not change what members see. Update copies does, without notifying anybody.'
+    : adopt ? 'Once it is saved, you can change the original message with Update copies.' : '';
+  $('post').textContent = dirty ? 'Save and post' : 'Post';
+  const channel = place();
+  setOff($('post'), !channel || !data.connected || copies.length >= limits().posts);
+  setOff($('undo'), step === 0);
+  setOff($('redo'), step >= steps.length - 1);
+}
+
+// Everything that talks to Discord uses the saved version, so what is open is saved first.
+async function save() {
+  if (!isDirty()) return '';
+  const body = { message: JSON.parse(clean(draft)) };
+  if (current) Object.assign(body, { id: current.id, revision: current.revision });
+  else if (adopt) body.adopt = adopt;
+  const before = draft;
+  const { message, kept } = await doppler.call('POST', '/messages/save', body);
+  adopt = null;
+  useDraft(message.spec, message, { saved: true, before });
+  await refreshList();
+  drawEditor();
+  return kept ? ` ${kept} ${kept === 1 ? 'picture' : 'pictures'} from Discord messages ${kept === 1 ? 'is' : 'are'} now kept with your bot.` : '';
+}
+
+async function refreshList() {
+  data = await doppler.call('GET', '/overview');
+}
+
+async function refreshDetails() {
+  current = await doppler.call('GET', `/message?id=${current.id}`);
+  await refreshList();
+  drawDetails();
+  drawStatus();
+}
+
+$('save').addEventListener('click', () => run(async () => {
+  const kept = await save();
+  const behind = current.posts.filter((copy) => copy.outdated).length;
+  say(behind ? `Saved.${kept} Members still see the old version until you update the copies.` : `Saved.${kept}`, behind ? 'warning' : 'success');
+}));
+
+$('save-update').addEventListener('click', () => run(async () => {
+  await save();
+  const { changed: done, failed, left } = await doppler.call('POST', '/messages/update', { id: current.id });
+  await refreshDetails();
+  const words = [`${done} ${done === 1 ? 'copy is' : 'copies are'} up to date.`, ...failed, left ? `${left} are left, because Discord is slow. Press the button again.` : ''];
+  say(words.filter(Boolean).join(' '), failed.length || left ? 'warning' : 'success');
+}));
+
+$('post').addEventListener('click', () => {
+  const channel = place();
+  const { ping } = draft;
+  const text = draft.layout === 'cards' ? JSON.stringify(draft.blocks) : draft.content;
+  const loud = (ping.everyone && /@(everyone|here)/.test(text)) || (ping.roles && /<@&\d+>/.test(text));
+  if (loud && !confirm(`This notifies everybody who is mentioned in #${channel.name}. Post it?`)) return;
+  const body = { channel_id: channel.id, silent: $('silent').checked, pin: $('pin').checked, publish: channel.news && $('publish').checked,
+    title: $('title').value, tags: [...document.querySelectorAll('#tags input:checked')].map((box) => box.value) };
+  run(async () => {
+    await save();
+    const { warnings } = await doppler.call('POST', '/messages/post', { id: current.id, ...body });
+    await refreshDetails();
+    say([`Posted in #${channel.name}.`, ...warnings].join(' '), warnings.length ? 'warning' : 'success');
+  });
+});
+
+$('delete').addEventListener('click', () => {
+  const copies = current.posts.length;
+  if (!confirm(`Delete “${draft.name || current.spec.name}” and its earlier versions? This cannot be undone.`)) return;
+  const posts = copies > 0 && confirm(`Delete its ${copies === 1 ? 'posted copy' : `${copies} posted copies`} in Discord as well? With Cancel they stay, but their buttons stop working.`);
+  run(async () => {
+    const { name } = await doppler.call('POST', '/messages/delete', { id: current.id, posts });
+    draft = null;
+    await refreshList();
+    showList();
+    say(`“${name}” is deleted.`);
+  });
+});
+
+const leave = () => !isDirty() || confirm('Discard your unsaved changes?');
+
+$('duplicate').addEventListener('click', () => {
+  if (!leave()) return;
+  const taken = new Set(data.messages.map((one) => one.name.toLowerCase()));
+  const base = current.spec.name.slice(0, 70);
+  let name = `${base} copy`;
+  for (let number = 2; taken.has(name.toLowerCase()); number += 1) name = `${base} copy ${number}`;
+  create(current.spec, name);
+  say('This is a copy. It is not saved yet.', 'warning');
+});
+
+$('back').addEventListener('click', () => {
+  if (!leave()) return;
+  say('');
+  showList();
+});
+
+$('new').addEventListener('click', () => { $('start').hidden = !$('start').hidden; $('import').hidden = true; });
+$('open-import').addEventListener('click', () => { $('import').hidden = !$('import').hidden; $('start').hidden = true; });
+$('search').addEventListener('input', drawList);
+$('jump').addEventListener('click', () => $('preview').closest('.card').scrollIntoView());
+$('channel').addEventListener('change', drawPlace);
+$('pictures').addEventListener('change', () => drawPreview());
+
+$('do-import').addEventListener('click', () => run(async () => {
+  const answer = await doppler.call('POST', '/import', { text: $('import-text').value });
+  $('import-text').value = '';
+  create(answer.spec, answer.spec.name);
+  adopt = answer.adopt;
+  drawStatus();
+  if (answer.lost.length) say(`Opened. Left out: ${answer.lost.join(' ')}`, 'warning');
+  else say('Opened. Press Save to keep it.');
+}));
+
+$('load-version').addEventListener('click', () => {
+  if (!leave()) return;
+  run(async () => {
+    const { spec } = await doppler.call('GET', `/version?id=${current.id}&revision=${$('version').value}`);
+    draft = mark(spec, draft);
+    changed();
+    say('This is the earlier version. Press Save to use it, or Undo.', 'warning');
+  });
+});
+
+for (const kind of ['own', 'discord']) {
+  $(`export-${kind}`).addEventListener('click', () => run(async () => {
+    const answer = await doppler.call('GET', `/export?id=${current.id}`);
+    $('exported').hidden = false;
+    $('data').value = answer[kind];
+    const pictures = answer.uploads ? ' Uploaded pictures are not part of it.' : '';
+    $('export-hint').textContent = (isDirty() ? 'The last saved version.' : '') + pictures
+      + (kind === 'discord' ? ' Other builders can read it, but not what the buttons do.' : '');
+  }));
+}
+
+$('copy-data').addEventListener('click', () => {
+  $('data').focus();
+  $('data').select();
+  // The newer way to copy is not allowed in this frame.
+  if (document.execCommand('copy')) say('Copied.');
+  else say('It is selected. Press Ctrl+C to copy it.', 'warning');
+});
+
+document.addEventListener('keydown', (event) => {
+  if (!draft || view !== 'messages' || busy || !(event.ctrlKey || event.metaKey)) return;
+  const key = event.key.toLowerCase();
+  if (key === 's') { event.preventDefault(); if (isDirty()) $('save').click(); }
+  else if (key === 'z' || key === 'y') {
+    event.preventDefault();
+    travel(key === 'y' || event.shiftKey ? 1 : -1);
+  }
+});
+
+// ----------------------------------------------------------------- settings
+
+function settingValue(field) {
+  const control = $(`setting-${field.key}`);
+  if (field.type === 'bool') return control.checked;
+  if (field.type === 'int') return control.value === '' ? null : Number(control.value);
+  return control.value;
+}
+
+// Only what was changed is sent, so a deleted channel does not get in the way of the rest.
+function changedSettings() {
+  return Object.fromEntries(settings.map((field) => [field.key, settingValue(field)])
+    .filter(([key, value]) => value !== savedSettings[key]));
+}
+
+const settingsDirty = () => Object.keys(changedSettings()).length > 0;
+
+function settingChoices(field) {
+  const options = field.choices.map((choice) => [choice.group || '', el('option', { value: choice.value, text: choice.label })]);
+  const nodes = [];
+  for (const [group, option] of options) {
+    const last = nodes.at(-1);
+    if (!group) nodes.push(option);
+    else if (last?.label === group && last.tagName === 'OPTGROUP') last.append(option);
+    else nodes.push(el('optgroup', { label: group }, option));
+  }
+  return nodes;
+}
+
+function drawSetting(field, connected) {
+  const id = `setting-${field.key}`;
+  const hint = el('p', { className: 'hint', id: `${id}-hint`, text: field.description });
+  const options = { id, 'aria-describedby': hint.id };
+  if (field.type === 'bool') {
+    const box = el('input', { ...options, type: 'checkbox', checked: field.value });
+    return el('div', { className: 'setting' }, el('label', { className: 'check' }, box, field.label), hint);
+  }
+  let control;
+  if (field.choices) {
+    control = el('select', options, ...settingChoices(field));
+    control.dataset.off = !connected && field.type !== 'select' ? '1' : '';
+  } else if (field.type === 'text') {
+    control = el('textarea', options);
+  } else {
+    control = el('input', { ...options, autocomplete: 'off', type: field.type === 'int' ? 'number' : 'text' });
+    if (field.type === 'int') for (const limit of ['min', 'max']) if (field[limit] !== null) control[limit] = field[limit];
+  }
+  control.value = field.value;
+  return el('div', { className: 'setting' }, el('label', { htmlFor: id, text: field.label }), control, hint);
+}
+
+function drawSettingsStatus() {
+  const dirty = settingsDirty();
+  $('settings-status').textContent = dirty ? 'Unsaved changes' : '';
+  setOff($('settings-save'), !dirty);
+}
+
+function useSettings(data) {
+  settings = data.fields;
+  $('settings-fields').replaceChildren(...settings.map((field) => drawSetting(field, data.connected)));
+  savedSettings = Object.fromEntries(settings.map((field) => [field.key, settingValue(field)]));
+  $('settings-offline').hidden = data.connected;
+  drawSettingsStatus();
+}
+
+async function loadSettings() {
+  let data;
+  try {
+    data = await doppler.call('GET', '/settings');
+  } catch (error) {
+    settings = [];
+    $('settings-form').hidden = true;
+    $('settings-state').hidden = false;
+    $('settings-state').textContent = 'The settings could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  $('settings-state').hidden = true;
+  $('settings-form').hidden = false;
+  useSettings(data);
+}
+
+function saveSettings() {
+  const values = changedSettings();
+  if (busy || !Object.keys(values).length) return;
+  run(async () => {
+    const data = await doppler.call('PUT', '/settings', { values });
+    useSettings(data);
+    say('Settings saved.');
+  });
+}
+
+$('settings-fields').addEventListener('input', drawSettingsStatus);
+$('settings-fields').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing && event.target.tagName === 'INPUT') saveSettings();
+});
+$('settings-save').addEventListener('click', saveSettings);
+
+// --------------------------------------------------------------------- page
+
+const LOADERS = { messages: loadMessages, settings: loadSettings };
+const DIRTY = { messages: isDirty, settings: settingsDirty };
+
+const load = (name) => run(LOADERS[name]);
+
+function show(name) {
+  if (busy) return undefined;
+  view = name;
+  for (const other of Object.keys(LOADERS)) {
+    const selected = other === name;
+    $(`view-${other}`).hidden = !selected;
+    $(`tab-${other}`).setAttribute('aria-selected', String(selected));
+    $(`tab-${other}`).tabIndex = selected ? 0 : -1;
+  }
+  say('');
+  // Unsaved edits must stay.
+  return DIRTY[name]() ? undefined : load(name);
+}
+
+for (const name of Object.keys(LOADERS)) $(`tab-${name}`).addEventListener('click', () => show(name));
+document.querySelector('.tabs').addEventListener('keydown', (event) => {
+  const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!by || busy) return;
+  const names = Object.keys(LOADERS);
+  const name = names[(names.indexOf(view) + by + names.length) % names.length];
+  $(`tab-${name}`).focus();
+  show(name);
+});
+$('refresh').addEventListener('click', () => {
+  if (DIRTY[view]() && !confirm('Discard your unsaved changes?')) return;
+  if (view === 'messages' && !current) draft = null;
+  say('');
+  load(view);
+});
+load('messages');
+</script>
+</body>
+</html>

@@ -35,6 +35,7 @@ RESERVED = frozenset("""
     poll polls
     guard
     backup
+    embed-builder
     stats stats-admin
 """.split())
 

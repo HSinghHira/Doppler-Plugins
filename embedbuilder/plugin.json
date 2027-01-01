@@ -1,0 +1,18 @@
+{
+  "id": "embedbuilder",
+  "name": "Advanced Embed Builder",
+  "version": "1.0.0",
+  "api_version": "2.1",
+  "description": "Design messages with embeds, cards, pictures, buttons and menus on the dashboard, post them anywhere, and change them later. Buttons can answer privately, open other messages and give roles.",
+  "author": "Hira",
+  "icon": "🧱",
+  "entrypoint": "plugin.py",
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "Advanced Embeds",
+    "entry": "page.html",
+    "icon": "🧱"
+  }
+}

@@ -65,7 +65,7 @@
     {
       "id": "customcommands",
       "name": "Custom Commands",
-      "version": "1.1.4",
+      "version": "1.1.5",
       "api_version": "2.1",
       "description": "Make slash commands of your own, and use ready-made ones such as /clear, which empties a channel.",
       "author": "Hira",
@@ -84,6 +84,18 @@
       "icon": "🪙",
       "requirements": [],
       "path": "economy",
+      "services": []
+    },
+    {
+      "id": "embedbuilder",
+      "name": "Advanced Embed Builder",
+      "version": "1.0.0",
+      "api_version": "2.1",
+      "description": "Design messages with embeds, cards, pictures, buttons and menus on the dashboard, post them anywhere, and change them later. Buttons can answer privately, open other messages and give roles.",
+      "author": "Hira",
+      "icon": "🧱",
+      "requirements": [],
+      "path": "embedbuilder",
       "services": []
     },
     {
@@ -233,7 +245,7 @@
     {
       "id": "serverbackup",
       "name": "Server Backup",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "api_version": "2.1",
       "description": "Saves your roles, channels and permissions on a schedule, shows what has changed since, and brings back what was deleted.",
       "author": "Hira",

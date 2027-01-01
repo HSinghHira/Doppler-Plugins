@@ -20,6 +20,7 @@ LISTS = {
     "applications": "the positions and the message to apply",
     "customcommands": "commands that use a channel or role",
     "economy": "the shop, items, role income, boosts and places without coins",
+    "embedbuilder": "roles on buttons and the posted copies",
     "events": "the events and their messages",
     "githubissues": "the message to report",
     "giveaways": "running giveaways",
