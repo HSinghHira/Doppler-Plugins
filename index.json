@@ -27,6 +27,18 @@
       "services": []
     },
     {
+      "id": "counting",
+      "name": "Counting Game",
+      "version": "1.0.0",
+      "api_version": "2.1",
+      "description": "Members count up together in one channel, one number each. A wrong number costs the server its count.",
+      "author": "Hira",
+      "icon": "🔢",
+      "requirements": [],
+      "path": "counting",
+      "services": []
+    },
+    {
       "id": "fancychannels",
       "name": "Fancy Channels",
       "version": "1.0.0",

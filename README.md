@@ -33,6 +33,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/levels.png"><img src="docs/screenshots/levels.png" width="440" alt="Levels preview"></a></td>
 </tr>
 <tr>
+<td><h3>🔢 Counting Game</h3><hr>Members count up together in one channel, taking turns. A wrong number costs the server its count, or as much of it as you choose. With a record, a leaderboard and sums.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-counting-game"><b>Set up Counting Game →</b></a></td>
+<td><a href="docs/screenshots/counting.png"><img src="docs/screenshots/counting.png" width="440" alt="Counting Game preview"></a></td>
+</tr>
+<tr>
 <td><h3>🎨 Reaction Roles</h3><hr>Members react to a message to get a role. Make role questions and polls on its dashboard page, with emoji reactions, buttons or a dropdown menu.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-reaction-roles"><b>Set up Reaction Roles →</b></a></td>
 <td><a href="docs/screenshots/reactionroles.png"><img src="docs/screenshots/reactionroles.png" width="440" alt="Reaction Roles preview"></a></td>
 </tr>
@@ -257,6 +261,40 @@ The **Leaderboard** tab shows everybody's level, XP and messages. **Edit XP** gi
 - Without a trusted source there is no page. The settings are then in Doppler's own form, rewards are set with commands, and cards use the standard design.
 
 Levels stores each member's ID, XP, number of messages, when they last earned XP and which roles it gave them. It never stores what they write. Members who leave are remembered until you press **Forget members who left**. It also stores the card designs and the backgrounds you upload.
+
+## Set up Counting Game
+
+1. Create a text channel for the game. Give the bot View Channel, Send Messages, Read Message History, Add Reactions and, to post the rules, Embed Links in it.
+2. On the **Counting** page, open **Settings**, choose the **counting channel** and save.
+3. Decide what a wrong number costs, then press **Post in the channel** under **Game** to post the rules. Somebody writes `1`, and the game is on.
+
+A message counts when it is nothing but the next number, such as `43` or `1,043`, or a sum with that result, such as `6*7+1`. Everything else is chat. A wrong number is a mistake. A wrong sum is not, so that `24/7` or `10/10` in a chat do no harm.
+
+| Setting | At first |
+|---|---|
+| After a wrong number | Start again from 1. Or go back to the last full hundred or ten, or lose nothing. |
+| Second chances | None. Up to 10 mistakes can be forgiven before the count is lost. |
+| Two numbers in a row by the same member | Do not count. They can also be a mistake, or be allowed. |
+| Pause after a mistake | Off. Up to a week in which the member's numbers do not count. |
+| Accept sums | On, with `+`, `-`, `*`, `/`, `^` and brackets |
+| Celebrate every | 100 numbers |
+| React to numbers | On |
+| Say when the last number is deleted or edited | On |
+| Delete everything else in the channel | Off. Needs Manage Messages. |
+
+| Command | Who can use it |
+|---|---|
+| `/counting status` | Everyone. Shows the next number, the record and the rules. |
+| `/counting top`, `/counting stats` | Everyone. Shows the best counters, or one member's numbers. |
+| `/counting-admin set` | Manage Server. Goes on from another number, for example to undo a mistake or to move here from another bot. |
+| `/counting-admin rules` | Manage Server. Posts the rules in the counting channel. |
+
+- When two members write the same number within 5 seconds, the later one is ignored rather than punished.
+- Numbers written while the bot was offline are counted when it is back, and wrong ones cost nothing. It reads up to 2,000 messages.
+- The page shows the last mistakes. The newest one that cost something has an **Undo** button.
+- **Moderation** counts 6 messages within 5 seconds as spam, and **Levels** gives XP for counting. Leave the channel out of both if you do not want that.
+
+Counting Game stores the ID of everybody who counted, with how many numbers were right and wrong and the highest one, and the last 50 mistakes. **Reset statistics** on the page deletes that. It does not store messages.
 
 ## Set up Reaction Roles
 

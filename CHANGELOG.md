@@ -2,6 +2,18 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Counting Game
+
+### 1.0.0
+
+- Members count up together in one channel. The bot reacts to every number, celebrates milestones and keeps the record.
+- Choose what a wrong number costs: everything, back to the last full hundred or ten, or nothing. Optional second chances and a pause for whoever made the mistake.
+- Sums such as `6*7` count, too.
+- Two members who write the same number at once are not punished, and the bot says so when the last number is deleted or edited.
+- Numbers written while the bot was away are counted when it is back.
+- Dashboard page with the next number, the best counters and the last mistakes, which can be undone.
+- `/counting status`, `top` and `stats`, and `/counting-admin set` and `rules` for staff.
+
 ## Rules Writer
 
 ### 1.0.0

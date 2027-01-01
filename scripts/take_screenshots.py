@@ -36,6 +36,7 @@ PAGES = {
     "serverstats": (),
     "freegames": (),
     "ruleswriter": ("text=Server Rules",),
+    "counting": (),
 }
 WITHOUT_PAGE = ("autorole", "serverlog")
 
