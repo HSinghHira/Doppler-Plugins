@@ -30,6 +30,7 @@ LISTS = {
     "reminders": "reminders in channels",
     "ruleswriter": "the posted rules",
     "scheduled": "the channel of each message",
+    "serverguard": "the warning in the trap channel, and roles to give back",
     "serverstats": "counters for a role",
     "socialalerts": "the channel and role of each alert",
     "sticky": "the channel of each message",
