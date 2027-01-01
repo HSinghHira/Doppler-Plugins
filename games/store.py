@@ -117,16 +117,25 @@ MIGRATIONS = (
         places TEXT NOT NULL
     );
     """,
+    # Games without coins: wins in a row, the best multiplier in hundredths, and draws with free tickets.
+    """
+    ALTER TABLE totals ADD COLUMN streak INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE totals ADD COLUMN longest INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE totals ADD COLUMN times INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE draws ADD COLUMN free INTEGER NOT NULL DEFAULT 0;
+    """,
 )
+WITHOUT_SWITCH = 3      # Up to this version, games with coins had no switch of their own.
 ROUND = ("id", "user_id", "game", "stake", "payout", "moving", "state", "result", "detail", "at",
          "worth", "draw", "tickets")
-DRAW = ("id", "due", "state", "pot", "tickets", "members", "winners")
-TOTAL = ("user_id", "game", "played", "won", "lost", "staked", "returned", "best", "points")
+DRAW = ("id", "due", "state", "pot", "tickets", "members", "winners", "free")
+TOTAL = ("user_id", "game", "played", "won", "lost", "staked", "returned", "best", "points",
+         "streak", "longest", "times")
 QUESTION = ("id", "question", "answer", "wrong1", "wrong2", "wrong3")
 # What the leaderboard can be sorted by.
 SORTS = {
     "profit": "SUM(returned) - SUM(staked)", "won": "SUM(won)", "best": "MAX(best)", "played": "SUM(played)",
-    "points": "SUM(points)",
+    "points": "SUM(points)", "streak": "MAX(longest)", "times": "MAX(times)",
 }
 
 
@@ -137,6 +146,14 @@ def _rows(names: tuple, rows) -> list[dict]:
 class Store:
     def __init__(self, db):
         self.db = db
+
+    async def habits(self) -> dict | None:
+        """What an older version was used for, or None when there was none."""
+        (version,) = await self.db.fetchone("PRAGMA user_version")
+        if not 1 <= version <= WITHOUT_SWITCH:
+            return None
+        (prizes,) = await self.db.fetchone("SELECT COUNT(*) FROM rounds WHERE stake = 0 AND payout > 0")
+        return {"prizes": prizes > 0}
 
     async def migrate(self):
         (version,) = await self.db.fetchone("PRAGMA user_version")
@@ -266,8 +283,8 @@ class Store:
         found = _rows(DRAW, rows)
         return {**found[0], "winners": json.loads(found[0]["winners"])} if found else None
 
-    async def open_draw(self, due: int) -> int:
-        return await self.db.execute("INSERT INTO draws (due) VALUES (?)", (due,))
+    async def open_draw(self, due: int, free: bool) -> int:
+        return await self.db.execute("INSERT INTO draws (due, free) VALUES (?, ?)", (due, int(free)))
 
     async def drawn(self, draw_id: int, pot: int, tickets: int, members: int, winners: list):
         await self.db.execute("UPDATE draws SET state = 'drawn', pot = ?, tickets = ?, members = ?, winners = ? "
@@ -286,7 +303,7 @@ class Store:
         """One round for each member who has tickets."""
         return _rows(ROUND, await self.db.fetchall(
             f"SELECT {', '.join(ROUND)} FROM rounds WHERE draw = ? AND state = 'ticket' "  # noqa: S608
-            "AND stake > 0 ORDER BY id", (draw_id,)))
+            "AND tickets > 0 ORDER BY id", (draw_id,)))
 
     async def bought(self, round_id: int, draw_id: int, tickets: int):
         """The coins were taken, so the tickets count."""
@@ -362,26 +379,34 @@ class Store:
     # ----------------------------------------------------------------- totals
 
     async def count(self, user_id: int, game: str, *, won: bool = False, lost: bool = False, staked: int = 0,
-                    returned: int = 0, points: int = 0):
+                    returned: int = 0, points: int = 0, times: int = 0):
         await self.db.execute(
-            "INSERT INTO totals (user_id, game, played, won, lost, staked, returned, best, points) "
-            "VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?) ON CONFLICT (user_id, game) DO UPDATE SET played = played + 1, "
-            "won = won + excluded.won, lost = lost + excluded.lost, staked = staked + excluded.staked, "
-            "returned = returned + excluded.returned, best = MAX(best, excluded.best), points = points + "
-            "excluded.points",
-            (user_id, game, int(won), int(lost), staked, returned, max(0, returned - staked), points),
+            "INSERT INTO totals (user_id, game, played, won, lost, staked, returned, best, points, streak, longest, "
+            "times) VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (user_id, game) DO UPDATE SET "
+            "played = played + 1, won = won + excluded.won, lost = lost + excluded.lost, "
+            "staked = staked + excluded.staked, returned = returned + excluded.returned, "
+            "best = MAX(best, excluded.best), points = points + excluded.points, "
+            "streak = CASE WHEN excluded.won THEN streak + 1 WHEN excluded.lost THEN 0 ELSE streak END, "
+            "longest = MAX(longest, CASE WHEN excluded.won THEN streak + 1 ELSE 0 END), "
+            "times = MAX(times, excluded.times)",
+            (user_id, game, int(won), int(lost), staked, returned, max(0, returned - staked), points, int(won),
+             int(won), times if won else 0),
         )
 
     async def totals(self, user_id: int) -> list[dict]:
         return _rows(TOTAL, await self.db.fetchall(
             f"SELECT {', '.join(TOTAL)} FROM totals WHERE user_id = ? ORDER BY played DESC", (user_id,)))  # noqa: S608
 
+    async def total(self, user_id: int, game: str) -> dict | None:
+        return next((row for row in await self.totals(user_id) if row["game"] == game), None)
+
     async def standings(self, sort: str, game: str = "") -> list[dict]:
         """Everybody who has something to show, the best first."""
-        names = ("user_id", "played", "won", "lost", "staked", "returned", "best", "points", "value")
+        names = ("user_id", "played", "won", "lost", "staked", "returned", "best", "points", "longest", "times",
+                 "value")
         rows = await self.db.fetchall(
             "SELECT user_id, SUM(played), SUM(won), SUM(lost), SUM(staked), SUM(returned), "  # noqa: S608
-            "MAX(best), SUM(points), "
+            "MAX(best), SUM(points), MAX(longest), MAX(times), "
             f"{SORTS[sort]} AS value FROM totals {'WHERE game = ?' if game else ''} GROUP BY user_id "
             "ORDER BY value DESC, SUM(played) DESC, user_id", (game,) if game else ())
         return _rows(names, rows)

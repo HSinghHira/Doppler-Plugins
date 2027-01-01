@@ -64,8 +64,11 @@ def video_poker(game: videopoker.VideoPoker, stake: int, words: str, tone: str) 
         if kind == now:
             canvas.box(x - 10, y - 21, 212, 50, 12, GOLD if tone != "lost" else MUTED, 0.3)
         canvas.text(videopoker.label(kind), x, y - 6, 15, GOLD if kind == now else MUTED, room=194)
-        canvas.text(f"{stake * pays // 100:,}", x, y + 15, 17, WHITE, room=120)
-        canvas.text(times(pays), x + 192, y + 15, 15, GOLD if kind == now else MUTED, "right")
+        if stake:
+            canvas.text(f"{stake * pays // 100:,}", x, y + 15, 17, WHITE, room=120)
+            canvas.text(times(pays), x + 192, y + 15, 15, GOLD if kind == now else MUTED, "right")
+        else:
+            canvas.text(times(pays), x, y + 15, 17, WHITE, room=120)
     left, top = layout.HOLD_AT
     for place, card in enumerate(game.cards):
         held = place in game.held
@@ -115,7 +118,7 @@ def _kind(number: int, chosen, drawn) -> str:
     return ("hit" if number in drawn else "picked") if number in chosen else "drawn" if number in drawn else "plain"
 
 
-def keno(chosen, drawn, words: str, tone: str) -> bytes:
+def keno(chosen, drawn, words: str, tone: str, label: str = "Pays") -> bytes:
     """The board, and beside it what so many hits pay."""
     across, _, palette, _, pixels = indexed("keno/plain")
     data = bytearray(pixels)
@@ -125,7 +128,7 @@ def keno(chosen, drawn, words: str, tone: str) -> bytes:
     canvas.data = colours(bytes(data), palette)
     hits = len(set(chosen) & set(drawn))
     canvas.text("Hits", 532, 92, 13, MUTED)
-    canvas.text("Pays", 688, 92, 13, MUTED, "right")
+    canvas.text(label, 688, 92, 13, MUTED, "right")
     for index, (count, pays) in enumerate(sorted(lots.PAYS.get(len(chosen), {}).items(), reverse=True)):
         y = 118 + index * 30
         if drawn and count == hits:
@@ -177,12 +180,12 @@ def lottery(facts) -> bytes:
     return canvas.png()
 
 
-def lottery_winners(winners: list[tuple[str, int]]) -> bytes:
+def lottery_winners(winners: list[tuple[str, str]]) -> bytes:
     """Names and prizes above their steps, the first prize in the middle."""
     canvas = Canvas("lottery/winners")
     for (x, y), (name, prize) in zip(((360, 232), (160, 272), (560, 300)), winners, strict=False):
         canvas.text(name, x, y - 52, 24, WHITE, "center", 184)
-        canvas.text(f"{prize:,}", x, y - 22, 22, GOLD, "center", 184)
+        canvas.text(prize, x, y - 22, 22, GOLD, "center", 184)
     return canvas.png()
 
 

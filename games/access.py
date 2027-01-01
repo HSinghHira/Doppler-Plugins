@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, fields
 
-from .catalog import BETTING, GAMES
+from .catalog import BETTING, CASINO, GAMES
 
 MAX_COINS = 1_000_000_000
 # The lowest and highest value of each number in the settings.
@@ -35,6 +35,8 @@ def ids(text: str) -> list[int]:
 
 @dataclass(frozen=True)
 class Config:
+    gambling: bool              # Whether games can be played for coins at all.
+    prizes: bool                # Whether Trivia, Hangman and Counting give coins.
     bet_min: int
     bet_max: int
     bet_first: int
@@ -85,6 +87,11 @@ class Config:
         for key, choices in CHOICES.items():
             if values[key] not in dict(choices):
                 numbers[key] = choices[0][0]
+        # One place decides what the two switches turn off, so that no game can forget to ask.
+        if not values["gambling"]:
+            numbers |= {"stakes": False, "private": False, "bet_role_id": 0, "pot_extra": 0, "wins_channel_id": 0}
+        if not values["prizes"]:
+            numbers |= {"trivia_coins": 0, "hangman_coins": 0, "counting_coins": 0}
         known = {field.name for field in fields(cls)}
         return cls(**{key: value for key, value in {
             **values, **numbers,
@@ -99,3 +106,14 @@ class Config:
 
     def may_bet(self, member) -> bool:
         return not self.bet_role_id or any(role.id == self.bet_role_id for role in member.roles)
+
+
+async def keep_habits(settings, habits: dict | None):
+    """Servers that already played for coins before there was a switch go on doing so."""
+    if habits is None:
+        return
+    values = await settings.all()
+    if values["stakes"] or any(values[f"on_{game.id}"] for game in GAMES.values() if game.kind == CASINO):
+        await settings.set("gambling", True)
+    if habits["prizes"]:
+        await settings.set("prizes", True)

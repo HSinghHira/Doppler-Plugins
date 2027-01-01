@@ -16,7 +16,7 @@ class ScratchTable(Table):
     card: scratch.Card | None = None
 
     def play_label(self):
-        return "Buy a card"
+        return "Take a card" if self.free else "Buy a card"
 
     async def begin(self, interaction):
         self.card = scratch.Card(self.rng)
@@ -54,7 +54,7 @@ class ScratchTable(Table):
                          EMOJIS[name] if place in card.open else "🪙", off=place in card.open)
                   for place, name in enumerate(card.fields)]
         rows = [*(fields[at:at + 3] for at in (0, 3, 6)), [Button("all", "Scratch everything", GREEN, "✨")]]
-        return Screen(self.game, f"{self.who()} · The card cost {currency.text(self.bet.stake)}",
+        return Screen(self.game, self.head(currency, "The card cost"),
                       await asyncio.to_thread(scenes.scratch, card, False), rows, alt=self._alt(False))
 
     async def result(self):

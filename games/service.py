@@ -10,11 +10,12 @@ from weakref import WeakValueDictionary
 import discord
 
 from . import questions
-from .access import MAX_COINS, Config
+from .access import MAX_COINS, Config, keep_habits
 from .bank import Bank
 from .catalog import BETTING, CASINO, GAMES
 from .counting import Counting
 from .errors import GameError
+from .fun import Fun
 from .guard import operation
 from .lobby import Lobby
 from .logos import Logos
@@ -39,6 +40,7 @@ class GamesService:
         self.rng = random.SystemRandom()
         self.store = Store(plugin.ctx.db)
         self.bank, self.logos, self.lobby = Bank(self), Logos(plugin.bot, plugin.log), Lobby(self)
+        self.fun = Fun(self)
         self.lottery, self.counting = Lottery(self), Counting(self)
         self.stopping = False
         self.running, self.idle = 0, asyncio.Event()    # For guard.py.
@@ -58,6 +60,7 @@ class GamesService:
         self._pruned = 0.0
 
     async def start(self):
+        await keep_habits(self.settings, await self.store.habits())
         await self.store.migrate()
         await self.bank.start()
         self.own_questions = await self.store.questions()
@@ -213,6 +216,8 @@ class GamesService:
             if opponent.bot or opponent.id == member.id:
                 raise GameError("Choose another member. To play against the bot, leave the opponent out.")
         if bet and bet.strip():
+            if not config.gambling:
+                raise GameError("Games on this server are played just for fun. Leave the bet out.")
             if kind == "quiz":
                 raise GameError(f"{GAMES[game].name} is played without a bet.")
             if kind == CASINO and game not in BETTING:
@@ -365,7 +370,7 @@ class GamesService:
         if guild is None:
             return []
         betting = [game for game in BETTING if game not in config.off]
-        if (betting or config.stakes) and "economy" not in self.bot.plugins.manifests:
+        if config.gambling and (betting or config.stakes) and "economy" not in self.bot.plugins.manifests:
             found.append("Members need coins to bet, and nothing gives them any yet. Install the Economy "
                          "plugin, where they earn coins by chatting, talking and with a daily reward.")
         if config.bet_role_id and guild.get_role(config.bet_role_id) is None:
@@ -412,10 +417,11 @@ class GamesService:
         channel = self.lobby.channel(config.lobby_channel_id)
         return {
             "connected": self.guild is not None,
+            "gambling": config.gambling, "prizes": config.prizes,
             "currency": (await self.currency()).describe(),
             "problems": await self.problems(),
             "games": [{
-                "id": game.id, "name": game.name, "kind": game.kind, "about": game.about,
+                "id": game.id, "name": game.name, "kind": game.kind, "about": game.describe(config.gambling),
                 "on": game.id not in config.off, "bets": game.id in BETTING,
                 "most": values.get(f"most_{game.id}", 0), "returns": self._returns(game.id),
                 **counted.get(game.id, empty),
@@ -436,6 +442,13 @@ class GamesService:
             await self.settings.set(f"most_{game}", most)
         if on is not None:
             await self.lobby.refresh()
+
+    @operation
+    async def switch(self, key: str, on: bool):
+        """Gambling or coins as prizes. Rounds that are running end the way they began."""
+        await self.settings.set(key, on)
+        await self.config()
+        await self.lobby.refresh()
 
     def describe(self, user_id: int) -> dict:
         member = self.guild.get_member(user_id) if self.guild else None

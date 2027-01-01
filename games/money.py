@@ -39,6 +39,10 @@ def short(amount: int) -> str:
     return str(amount)
 
 
+def chips(count: int) -> str:
+    return f"{count:,} chip{'s' * (count != 1)}"
+
+
 def amount(words: str, balance: int, highest: int) -> int:
     """What somebody typed as a bet: 250, 1,000, 2.5k, half or all."""
     words = words.strip().casefold()

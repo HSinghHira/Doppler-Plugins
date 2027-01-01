@@ -38,7 +38,7 @@ class HigherLowerTable(Table):
         if game.lost:
             await self.settle(0, f"Wrong after {game.right} right guesses")
             return await self.finish(interaction)
-        limit = (await self.service.config()).win_max
+        limit = await self.most()
         if game.finished or limit and self.bet.stake * game.worth // 100 >= limit:
             return await self._out(interaction)
         return await self.show(interaction)
@@ -57,7 +57,8 @@ class HigherLowerTable(Table):
     async def _picture(self, over: bool, words: str):
         higher, lower = (pictures.times(after) if (after := self.round.after(guess)) else "–"
                          for guess in ("higher", "lower"))
-        return await asyncio.to_thread(pictures.higher_lower, self.round, over, higher, lower, words)
+        return await asyncio.to_thread(pictures.higher_lower, self.round, over, higher, lower, words,
+                                       "Result" if over else "Multiplier" if self.free else "Your bet is worth")
 
     async def playing(self):
         game, currency = self.round, await self.service.currency()
@@ -67,15 +68,18 @@ class HigherLowerTable(Table):
             Button("higher", f"Higher · {chances['higher']}%", GREEN, "🔼", off=not chances["higher"]),
             Button("lower", f"Lower · {chances['lower']}%", RED, "🔽", off=not chances["lower"]),
             Button("skip", f"Skip ({game.skips})", GREY, "⏭️", off=not game.skips),
-            Button("out", f"Cash out {now:,}", GREY, "💰", off=not game.right),
+            Button("out", f"{'Stop with' if self.free else 'Cash out'} {self.amount(now)}", GREY, self.stop,
+                   off=not game.right),
         ]]
-        text = f"{self.who()} · Bet: {currency.text(self.bet.stake)}" + (f"\n{self.note}" if self.note else "")
+        text = self.head(currency) + (f"\n{self.note}" if self.note else "")
         return Screen(self.game, text, await self._picture(False, self.worth(game.worth, self.bet.stake)), rows,
                       f"{game.right} right so far. An ace is the lowest, a king the highest.",
                       alt=f"The card is {cards.name(game.card)}")
 
     async def result(self):
         words = f"{self.paid:,}" if self.paid else f"−{self.bet.stake:,}"
+        if self.free:
+            words = self.amount(self.paid) if self.paid else "Wrong"
         text = await self.verdict()
         if self.round.lost:
             text = f"❌ {cards.name(self.round.card)} was wrong. {text}"

@@ -13,6 +13,7 @@ from .table import Table
 class BlackjackTable(Table):
     game = "blackjack"
     round: Blackjack | None = None
+    multiplied = False
 
     async def begin(self, interaction):
         self.round = Blackjack(self.rng, self.bet.stake)
@@ -47,17 +48,18 @@ class BlackjackTable(Table):
 
     async def playing(self):
         game, currency = self.round, await self.service.currency()
-        choices, balance = game.choices(), await self.service.economy.balance(self.owner)
-        extra = game.hand.stake
+        choices, extra = game.choices(), game.hand.stake
+        balance = extra if self.free else await self.service.economy.balance(self.owner)
         rows = [[
             Button("hit", "Hit", GREEN, "🃏"), Button("stand", "Stand", BLUE, "✋"),
             Button("double", "Double", GREY, "⏫", off=not choices["double"] or balance < extra),
             Button("split", "Split", GREY, "✂️", off=not choices["split"] or balance < extra),
         ]]
-        text = f"{self.who()} · Bet: {currency.text(self.bet.stake)}"
+        text = self.head(currency)
         if len(game.hands) > 1:
             text += f"\nHand {game.at + 1} of {len(game.hands)} is next."
         return Screen(self.game, text, await asyncio.to_thread(pictures.blackjack, game), rows,
+                      "Double takes exactly one more card and counts twice" if self.free else
                       "Doubling or splitting costs as much as your bet again", alt=self._alt())
 
     async def result(self):

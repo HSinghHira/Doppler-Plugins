@@ -4,7 +4,7 @@ from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
 from .access import CHOICES, LIMITS
 from .auto_setup import MEMORY, AutoSetup
-from .catalog import BETTING, CASINO, GAMES
+from .catalog import BETTING, GAMES
 from .cog import GamesCog
 from .endpoints import register
 from .recipe import GamesSetup
@@ -27,10 +27,18 @@ def _choice(key: str, label: str, description: str) -> PluginSetting:
 
 class GamesPlugin(Plugin):
     SETTINGS = (
+        PluginSetting(
+            "gambling", SettingType.BOOL, default=False, label="Gambling with server coins (18+ servers only)",
+            description="Only allowed on servers where every member is 18 or older. Members can lose the coins they "
+                        "bet, and gambling can be addictive. Without it, all games are played just for fun.",
+        ),
+        PluginSetting(
+            "prizes", SettingType.BOOL, default=False, label="Coins as prizes",
+            description="Trivia, Hangman and the Counting podium give coins. Nobody can lose any.",
+        ),
         # On the page, these are in the Games tab.
         *(PluginSetting(
-            f"on_{game.id}", SettingType.BOOL, default=game.kind != CASINO and game.id != "counting", label=game.name,
-            description=game.about + (" Played for coins." if game.kind == CASINO else ""),
+            f"on_{game.id}", SettingType.BOOL, default=game.id != "counting", label=game.name, description=game.about,
         ) for game in GAMES.values()),
         *(_number(f"most_{game}", 0, f"{GAMES[game].name}: highest bet", "0 uses the highest bet below.")
           for game in BETTING),
@@ -42,10 +50,10 @@ class GamesPlugin(Plugin):
                 "0 means no limit."),
         _number("win_max", 100_000, "Most a round can pay",
                 "Protects your server's coins from a single lucky round. 0 means no limit."),
-        _number("edge", 3, "Share the house keeps, in percent",
-                "In Crash, Mines, Tower and Higher or Lower. With 3, 97% of all bets go back to members in the "
-                "long run. The other games have fixed odds, which the Games tab shows."),
-        _number("wait", 2, "Seconds between two rounds", "For games with coins."),
+        _number("edge", 3, "Advantage of the house, in percent",
+                "In Crash, Mines, Tower and Higher or Lower. A higher number makes them a little harder. With 3, "
+                "97% of all bets go back to members in the long run."),
+        _number("wait", 2, "Seconds between two rounds", "In the games under Cards and luck."),
         PluginSetting(
             "bet_role_id", SettingType.ROLE, default=0, label="Role needed to bet",
             description="Everybody can bet without one. Games without bets are open to all.",

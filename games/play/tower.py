@@ -18,7 +18,8 @@ class TowerTable(Table):
 
     def options(self):
         return [Menu("level", "How risky?", tuple(
-            (key, name, f"{doors} doors, {traps} trap{'s' * (traps > 1)}. The top pays "
+            (key, name, f"{doors} doors, {traps} trap{'s' * (traps > 1)}. The top "
+                        f"{'is' if self.free else 'pays'} "
                         f"{pictures.times(tower.multiplier(key, tower.FLOORS, self.service.edge))}")
             for key, (name, doors, traps) in tower.LEVELS.items()), self.level)]
 
@@ -46,7 +47,7 @@ class TowerTable(Table):
         if not game.enter(door):
             await self.settle(0, f"Fell from floor {len(game.way)}, {tower.LEVELS[game.level][0].lower()}")
             return await self.finish(interaction)
-        limit = (await self.service.config()).win_max
+        limit = await self.most()
         if game.on_top or limit and self.bet.stake * game.worth // 100 >= limit:
             return await self._out(interaction)     # More is not possible.
         return await self.show(interaction)
@@ -68,7 +69,7 @@ class TowerTable(Table):
         facts = [("Level", name, WHITE)]
         if over:
             facts += [("Floors", f"{game.climbed} of {tower.FLOORS}", WHITE),
-                      ("You get", f"{self.paid:,}", GREEN if self.paid else RED)]
+                      ("Result" if self.free else "You get", self.amount(self.paid), GREEN if self.paid else RED)]
         else:
             facts += [("Worth now", self.worth(game.worth, stake), GREEN if game.climbed else WHITE),
                       ("With the next floor", self.worth(game.next, stake), GOLD),
@@ -77,12 +78,12 @@ class TowerTable(Table):
 
     async def playing(self):
         currency, game = await self.service.currency(), self.round
-        now = currency.plain(self.bet.stake * game.worth // 100)
+        now = self.out(currency, self.bet.stake * game.worth // 100)
         rows = [[Button(f"d{door}", f"Door {door + 1}", BLUE, "🚪") for door in range(game.doors)],
-                [Button("out", f"Cash out {now}", OUT, "💰", off=not game.climbed),
+                [Button("out", now, OUT, self.stop, off=not game.climbed),
                  Button("any", "Any door", GREY, "🎲")]]
         return Screen(
-            self.game, f"{self.who()} · Bet: {currency.text(self.bet.stake)}\n"
+            self.game, f"{self.head(currency)}\n"
                        f"Which door on floor {game.climbed + 1}?",
             await self._picture(False), rows, alt=f"{game.climbed} floors climbed, worth {pictures.times(game.worth)}")
 

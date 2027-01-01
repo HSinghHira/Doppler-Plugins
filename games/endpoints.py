@@ -62,6 +62,7 @@ class Endpoints:
         return (
             ("GET", "/overview", self.overview),
             ("POST", "/game", self.change_game),
+            ("POST", "/switch", self.switch),
             ("GET", "/standings", self.standings),
             ("POST", "/forget", self.forget),
             ("GET", "/history", self.history),
@@ -100,6 +101,17 @@ class Endpoints:
             if type(most) is not int or not low <= most <= high:
                 raise GameError(f"The highest bet must be a whole number from {low} to {high:,}.")
         await self.service.change_game(game, on, most)
+        return await self.service.overview()
+
+    async def switch(self, request) -> dict:
+        """Gambling needs somebody to confirm that it is allowed here."""
+        body = await _read(request)
+        key, on = body.get("key"), body.get("on")
+        if key not in ("gambling", "prizes") or not isinstance(on, bool):
+            raise GameError("Say what to turn on or off.")
+        if key == "gambling" and on and body.get("adults") is not True:
+            raise GameError("Confirm first that everybody on this server is 18 or older.")
+        await self.service.switch(key, on)
         return await self.service.overview()
 
     # ---------------------------------------------------------------- members
@@ -259,6 +271,6 @@ def register(plugin, service: GamesService) -> bool:
         plugin.log.warning("The Games page is off, because this plugin's source is not marked as trusted.")
         return False
     form.hide_generated_form()
-    for key in [key for key in form.fields if key.startswith(("on_", "most_"))]:
+    for key in [key for key in form.fields if key.startswith(("on_", "most_")) or key in ("gambling", "prizes")]:
         del form.fields[key]    # The Games tab changes them.
     return True

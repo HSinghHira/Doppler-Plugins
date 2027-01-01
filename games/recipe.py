@@ -16,6 +16,11 @@ class GamesSetup(Recipe):
               needs=(*POSTING, "attach_files", "read_message_history", "add_reactions")),
     )
 
+    async def wanted(self):
+        """Without bets, nobody wins coins, so there would be nothing to tell."""
+        gambling = (await self.service.config()).gambling
+        return tuple(piece for piece in self.pieces if gambling or piece.key != "wins")
+
     async def message(self):
         config = await self.service.config()
         return config.lobby_channel_id, config.lobby_message_id

@@ -23,12 +23,16 @@ class KenoTable(Table):
     def options(self):
         return [Menu("lucky", "How many numbers?", tuple(
             (str(count), f"{count} lucky number{'s' * (count > 1)}",
-             f"All of them right pays {pictures.times(max(pays.values()))}") for count, pays in keno.PAYS.items()),
+             f"All of them right {'is' if self.free else 'pays'} {pictures.times(max(pays.values()))}")
+            for count, pays in keno.PAYS.items()),
             str(len(self.numbers)))]
 
     async def choose(self, action, value):
         if value.isdigit() and 1 <= int(value) <= keno.MOST:
             self.numbers = self._lucky(int(value))
+
+    def _label(self) -> str:
+        return "Multiplier" if self.free else "Pays"
 
     def _typed(self, text: str) -> list[int]:
         numbers = sorted({int(part) for part in re.findall(r"[0-9]{1,6}", text)})
@@ -58,7 +62,7 @@ class KenoTable(Table):
         return screen
 
     def cover(self):
-        return scenes.keno(self.numbers, [], str(len(self.numbers)), "")
+        return scenes.keno(self.numbers, [], str(len(self.numbers)), "", self._label())
 
     def play_label(self):
         return "Draw"
@@ -74,8 +78,9 @@ class KenoTable(Table):
 
     async def result(self):
         text = f"**{self._hits()} of {len(self.numbers)}** numbers are right" + (
-            f", which pays {pictures.times(self.times)}." if self.times else ".")
-        picture = await asyncio.to_thread(scenes.keno, self.numbers, self.drawn, f"{self.paid:,}", self.tone())
+            f", which {'makes' if self.free else 'pays'} {pictures.times(self.times)}." if self.times else ".")
+        picture = await asyncio.to_thread(scenes.keno, self.numbers, self.drawn, self.amount(self.paid), self.tone(),
+                                          self._label())
         return Screen(
             self.game, f"{text}\n{await self.verdict()}", picture, below=await self.have(),
             alt=f"Your numbers: {', '.join(map(str, self.numbers))}. Drawn: {', '.join(map(str, sorted(self.drawn)))}")

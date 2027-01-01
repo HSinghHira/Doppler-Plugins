@@ -83,6 +83,23 @@ thead th { border-top: 0; color: #a3a8b0; font-size: 12px; }
 .group { margin: 4px 0 2px; }
 .group h2 { color: #fff; font-size: 14px; letter-spacing: 0; text-transform: none; }
 .group p { margin-bottom: 8px; }
+.switches { display: grid; gap: 12px; margin-bottom: 16px; }
+.switches .card { margin: 0; }
+.switch { display: flex; gap: 14px; align-items: flex-start; }
+.switch > div { flex: 1 1 0; min-width: 0; }
+.switch b { display: block; color: #fff; font-size: 15px; }
+.switch p + p { margin-top: 4px; }
+.gambling { padding: 16px; background: #2f2317; border: 2px solid #b45309; border-radius: 8px; }
+.gambling.on { background: #341a1d; border-color: #dc2626; }
+.gambling .switch b { font-size: 17px; }
+.gambling ul { margin: 10px 0 0; padding-left: 20px; color: #f3d9b0; font-size: 13px; }
+.gambling.on ul { color: #fecaca; }
+.gambling li + li { margin-top: 3px; }
+.adults { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border: 3px solid #ef4444; border-radius: 50%; background: #fff; color: #b91c1c; font-size: 16px; font-weight: 800; letter-spacing: -.5px; }
+.gambling input[role=switch]:checked { background: #dc2626; }
+#settings-more { margin-bottom: 14px; }
+.ask { margin-top: 14px; padding-top: 14px; border-top: 1px solid #b45309; }
+.ask .check { color: #fff; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; }
 .game { display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; }
 .game.on { border-color: #6366f1; }
 .game:not(.on) .logo { filter: grayscale(.85); opacity: .6; }
@@ -177,8 +194,10 @@ dl { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
       <button type="button" id="members-go">Search</button>
       <select id="members-sort" aria-label="Sort by">
         <option value="profit">Won the most coins</option>
-        <option value="best">Largest win</option>
         <option value="won">Most rounds won</option>
+        <option value="streak">Longest win streak</option>
+        <option value="times">Best multiplier</option>
+        <option value="best">Largest win</option>
         <option value="played">Most rounds played</option>
         <option value="points">Trivia points</option>
       </select>
@@ -191,7 +210,7 @@ dl { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
   <div class="card">
     <div class="head"><h2>Start over</h2></div>
     <button type="button" id="forget-all">Delete all statistics</button>
-    <p class="hint spaced">Members keep their coins, and the limits they gave themselves.</p>
+    <p class="hint spaced">Members keep their coins, and the limits they gave themselves for bets.</p>
   </div>
 </div>
 
@@ -327,6 +346,7 @@ dl { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
   <p id="settings-state" class="card">Loading…</p>
   <div id="settings-form" class="card" hidden>
     <div class="head"><h2>Settings</h2></div>
+    <p id="settings-more" class="hint" hidden></p>
     <p id="settings-offline" class="hint" hidden>The bot is not connected to Discord, so roles and channels cannot be changed right now.</p>
     <div id="settings-fields"></div>
     <div class="actions" id="settings-actions">
@@ -432,12 +452,19 @@ const when = (seconds) => new Date(seconds * 1000).toLocaleString([], { dateStyl
 const number = (value) => value.toLocaleString('en-US');
 const signed = (value) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${number(Math.abs(value))}`;
 
+function drawTrouble(data) {
+  const notes = data.connected ? data.problems : ['The bot is not connected to Discord yet. Use Refresh in a moment.'];
+  $('trouble').replaceChildren(...notes.map((text) => el('p', { className: 'notice warning', style: 'margin: 0 0 12px', text })));
+}
+
 async function loadOverview() {
   const data = await doppler.call('GET', '/overview');
   currency = data.currency;
   games = data.games;
-  const notes = data.connected ? data.problems : ['The bot is not connected to Discord yet. Use Refresh in a moment.'];
-  $('trouble').replaceChildren(...notes.map((text) => el('p', { className: 'notice warning', style: 'margin: 0 0 12px', text })));
+  coinsOn = { gambling: data.gambling, prizes: data.prizes };
+  drawTrouble(data);
+  for (const sort of ['profit', 'best']) $('members-sort').querySelector(`[value=${sort}]`).hidden = !data.gambling;
+  if (!data.gambling && ['profit', 'best'].includes($('members-sort').value)) $('members-sort').value = 'won';
   for (const name of ['members', 'history']) {
     const choice = $(`${name}-game`);
     const before = choice.value;
@@ -529,10 +556,63 @@ function onEnter(input, handler) {
 // -------------------------------------------------------------------- games
 
 const KINDS = {
-  casino: ['Casino', 'Played for coins, and only for coins of this server. Lower and upper limits are under Settings.'],
+  casino: ['Cards and luck', 'Played just for fun, without coins.'],
   friends: ['With friends', 'Against other members, or against the bot.'],
   quiz: ['For everybody', 'The whole channel can join in.'],
 };
+
+// What the two switches at the top of the Games tab say.
+let coinsOn = { gambling: false, prizes: false };
+
+function switchRow(key, name, on, nodes, label = name) {
+  const toggle = el('input', { type: 'checkbox', role: 'switch', checked: on, id: `switch-${key}`, 'aria-label': label });
+  return [el('div', {}, el('b', { text: name }), ...nodes), toggle];
+}
+
+function setSwitch(key, on, answer, more = {}) {
+  run(async () => {
+    try {
+      drawGames(await doppler.call('POST', '/switch', { key, on, ...more }));
+    } catch (error) {
+      $(`switch-${key}`).checked = !on;
+      throw error;
+    }
+    say(answer);
+  });
+}
+
+function gamblingCard(on) {
+  const [words, toggle] = switchRow('gambling', 'Gambling', on, [
+    el('p', { text: on ? 'On. Members bet this server’s coins and can lose them.' : 'Off. All games are played just for fun, and nobody can win or lose coins by betting.' })], 'Gambling with server coins, only for servers where everybody is 18 or older');
+  const sure = el('input', { type: 'checkbox', id: 'gambling-sure' });
+  const start = button('Turn on gambling', () => setSwitch('gambling', true, 'Gambling is on. Look at the limits under Settings.', { adults: true }), 'danger');
+  start.dataset.off = '1';
+  sure.addEventListener('change', () => setOff(start, !sure.checked));
+  const stay = button('Keep it off', () => { ask.hidden = true; toggle.checked = false; toggle.focus(); });
+  const ask = el('div', { className: 'ask', hidden: true },
+    el('label', { className: 'check' }, sure, 'I confirm that every member of this server is 18 or older.'),
+    el('p', { className: 'hint spaced', text: 'All games under Cards and luck that are on are then played for coins. You can turn off single ones below.' }),
+    el('div', { className: 'actions spaced' }, start, stay));
+  toggle.addEventListener('change', () => {
+    if (!toggle.checked && on) { setSwitch('gambling', false, 'Gambling is off. All games are played just for fun.'); return; }
+    sure.checked = false;
+    start.dataset.off = '1';
+    updateControls();
+    ask.hidden = !toggle.checked;
+    if (toggle.checked) sure.focus();
+  });
+  return el('section', { className: `gambling${on ? ' on' : ''}`, 'aria-label': 'Gambling' },
+    el('div', { className: 'switch' }, el('span', { className: 'adults', 'aria-hidden': 'true', text: '18+' }), words, toggle),
+    el('ul', {}, ...['Only allowed on servers where every member is 18 or older. Never turn it on where children or teenagers can join.',
+      'Gambling can be addictive, also without real money. Most servers are better off without it.',
+      'The coins have no value outside this server. Never sell them or exchange them for money or prizes.'].map((text) => el('li', { text }))), ask);
+}
+
+function prizesCard(on) {
+  const [words, toggle] = switchRow('prizes', 'Coins as prizes', on, [el('p', { className: 'hint', text: 'Trivia, Hangman and the Counting podium give coins. No bets, and nobody can lose any. How many is under Settings.' })]);
+  toggle.addEventListener('change', () => setSwitch('prizes', toggle.checked, toggle.checked ? 'Members get coins as prizes.' : 'Games give no coins as prizes.'));
+  return el('div', { className: 'card switch' }, words, toggle);
+}
 
 async function loadGames() {
   try {
@@ -545,18 +625,25 @@ async function loadGames() {
 }
 
 function drawGames(data) {
+  // Also after a switch, when only this tab is drawn again.
+  coinsOn = { gambling: data.gambling, prizes: data.prizes };
+  drawTrouble(data);
   const nodes = Object.entries(KINDS).flatMap(([kind, [title, text]]) => [
-    el('div', { className: 'group' }, el('h2', { text: title }), el('p', { className: 'hint', text })),
+    el('div', { className: 'group' }, el('h2', { text: title }), el('p', { className: 'hint', text: kind === 'casino' && data.gambling ? 'Played for coins of this server. Lower and upper limits are under Settings.' : text })),
     el('div', { className: 'games' }, ...data.games.filter((game) => game.kind === kind).map((game) => gameCard(game, data))),
   ]);
   const playing = data.playing ? ` ${count(data.playing, 'round')} running right now.` : '';
-  $('games').replaceChildren(el('p', { className: 'hint', style: 'margin-bottom: 12px', text: `${data.games.filter((game) => game.on).length} of ${data.games.length} games are on. Members start them with /game or in the lobby.${playing}` }),
+  $('games').replaceChildren(el('div', { className: 'switches' }, gamblingCard(data.gambling), prizesCard(data.prizes)), el('p', { className: 'hint', style: 'margin-bottom: 12px', text: `${data.games.filter((game) => game.on).length} of ${data.games.length} games are on. Members start them with /game or in the lobby.${playing}` }),
     ...nodes);
   updateControls();
 }
 
 // What the next lottery is about.
-function ticketLine({ pot, tickets, members, due, last }) {
+function ticketLine({ free, pot, tickets, members, due, last }) {
+  if (free) {
+    const names = last.length ? ` Last time, ${last.map((one) => one.name).join(', ')} won.` : '';
+    return el('p', { className: 'hint', text: (tickets ? `${count(tickets, 'free ticket')} so far. The draw is on ${when(due)}.` : 'Nobody has a ticket yet.') + names });
+  }
   const now = tickets ? `${number(pot)} in the pot, from ${count(tickets, 'ticket')} of ${count(members, 'member')}. The draw is on ${when(due)}.` : 'No tickets sold yet.';
   const won = last.length ? ` Last time, ${last.map((one) => `${one.name} won ${number(one.prize)}`).join(', ')}.` : '';
   return el('p', { className: 'hint', text: now + won });
@@ -565,9 +652,9 @@ function ticketLine({ pot, tickets, members, due, last }) {
 function gameCard(game, { bet_max: usual, lottery }) {
   const toggle = el('input', { type: 'checkbox', role: 'switch', checked: game.on, 'aria-label': game.name });
   toggle.addEventListener('change', () => changeGame(game, { on: toggle.checked }, `${game.name} is ${toggle.checked ? 'on' : 'off'}.`));
-  const facts = [game.returns && `${game.returns} of bets go back`, game.played ? `${number(game.played)} played by ${count(game.players, 'member')}` : 'not played yet'];
+  const facts = [coinsOn.gambling && game.returns && `${game.returns} of bets go back`, game.played ? `${number(game.played)} played by ${count(game.players, 'member')}` : 'not played yet'];
   let most = null;
-  if (game.bets) {
+  if (game.bets && coinsOn.gambling) {
     const input = el('input', { type: 'number', id: `most-${game.id}`, min: 1, max: 1000000000, step: 1, value: game.most || '', placeholder: `${number(usual)}`, autocomplete: 'off' });
     input.dataset.saved = input.value;
     const save = button('Save', () => saveMost(game, input));
@@ -624,6 +711,7 @@ function saveMost(game, input) {
 const VALUES = {
   profit: (member) => [signed(member.value), currency.name], best: (member) => [number(member.value), currency.name],
   won: (member) => [number(member.value), 'won'], played: (member) => [number(member.value), 'played'], points: (member) => [number(member.value), 'points'],
+  streak: (member) => [number(member.value), 'in a row'], times: (member) => [`${(member.value / 100).toLocaleString('en-US')}×`, 'best'],
 };
 
 async function loadMembers() {
@@ -649,7 +737,7 @@ function memberRow(member, sort) {
   if (!member.present) rounds.dataset.off = '1';
   const forget = button('Forget', () => forgetMember(member));
   forget.setAttribute('aria-label', `Delete the statistics of ${member.name}`);
-  const facts = [`${number(member.played)} played`, `${number(member.won)} won`, `${number(member.lost)} lost`, member.staked ? `${coins(member.staked)} bet` : ''];
+  const facts = [`${number(member.played)} played`, `${number(member.won)} won`, `${number(member.lost)} lost`, coinsOn.gambling && member.staked ? `${coins(member.staked)} bet` : member.longest > 1 ? `${number(member.longest)} in a row` : ''];
   return el('div', { className: 'row' }, el('span', { className: 'rank', text: `#${member.rank}` }),
     el('div', { className: 'who' }, el('b', { text: member.name }), el('small', { text: facts.filter(Boolean).join(' · ') }),
       member.present ? null : el('small', { className: 'bad', text: 'This member left the server.' })),
@@ -744,21 +832,27 @@ async function loadStatistics() {
 
 const card = (title, ...nodes) => el('div', { className: 'card' }, el('div', { className: 'head' }, el('h2', { text: title })), ...nodes);
 
+// Coins are left out where nobody has bet or won any.
+const moneyShown = (rows) => rows.some((one) => one.staked || one.returned);
+
 function totals(days) {
   const sum = (key) => days.reduce((total, one) => total + one[key], 0);
   const [bets, back] = [sum('staked'), sum('returned')];
-  const facts = [['Rounds', number(sum('rounds'))], ['Most members on a day', number(Math.max(...days.map((one) => one.players)))],
+  const facts = [['Rounds', number(sum('rounds'))], ['Most members on a day', number(Math.max(...days.map((one) => one.players)))]];
+  if (!moneyShown(days)) return card(`Last ${days.length} days`, el('dl', {}, ...facts.map(([name, value]) => el('div', {}, el('dt', { text: name }), el('dd', { text: value })))));
+  facts.push(
     [`Bets in ${currency.name}`, number(bets)], ['Paid out', number(back)],
-    [back > bets ? 'Won by members' : 'Kept by the house', number(Math.abs(bets - back))], ['Went back', bets ? `${(back / bets * 100).toFixed(1)}%` : '–']];
+    [back > bets ? 'Won by members' : 'Kept by the house', number(Math.abs(bets - back))], ['Went back', bets ? `${(back / bets * 100).toFixed(1)}%` : '–']);
   return card(`Last ${days.length} days`, el('dl', {}, ...facts.map(([name, value]) => el('div', {}, el('dt', { text: name }), el('dd', { text: value })))),
     el('p', { className: 'hint spaced', text: 'Trivia rewards count as paid out. Over a few rounds, luck can move these numbers far away from the odds.' }));
 }
 
 function perGame(played) {
-  const head = ['Game', 'Rounds', 'Members', 'Bets', 'Paid out', 'Went back'];
+  const money = moneyShown(played);
+  const head = ['Game', 'Rounds', 'Members', ...(money ? ['Bets', 'Paid out', 'Went back'] : [])];
   const rows = [...played].sort((one, other) => other.played - one.played).map((game) => el('tr', {}, el('th', { scope: 'row', text: game.name }),
-    ...[game.played, game.players, game.staked, game.returned].map((value) => el('td', { text: number(value) })),
-    el('td', { text: game.staked ? `${(game.returned / game.staked * 100).toFixed(1)}%` : '–' })));
+    ...[game.played, game.players, ...(money ? [game.staked, game.returned] : [])].map((value) => el('td', { text: number(value) })),
+    money ? el('td', { text: game.staked ? `${(game.returned / game.staked * 100).toFixed(1)}%` : '–' }) : null));
   return card('Each game, all time', el('div', { className: 'scroll', tabindex: 0, role: 'region', 'aria-label': 'Numbers for each game' },
     el('table', {}, el('thead', {}, el('tr', {}, ...head.map((text) => el('th', { scope: 'col', text })))), el('tbody', {}, ...rows))));
 }
@@ -833,9 +927,10 @@ function chart(title, days) {
     point(Math.max(0, Math.min(days.length - 1, (chosen ?? (step > 0 ? -1 : days.length)) + step)));
   });
   new ResizeObserver(paint).observe(box);
-  const rows = [...days].reverse().map((one) => el('tr', {}, el('th', { scope: 'row', text: day(one.day) }), ...['rounds', 'players', 'staked', 'returned'].map((key) => el('td', { text: number(one[key]) }))));
+  const money = moneyShown(days);
+  const rows = [...days].reverse().map((one) => el('tr', {}, el('th', { scope: 'row', text: day(one.day) }), ...['rounds', 'players', ...(money ? ['staked', 'returned'] : [])].map((key) => el('td', { text: number(one[key]) }))));
   return card(title, box, el('details', {}, el('summary', { text: 'Show as a table' }), el('div', { className: 'scroll' }, el('table', {},
-    el('thead', {}, el('tr', {}, ...['Day (UTC)', 'Rounds', 'Members', 'Bets', 'Paid out'].map((text) => el('th', { scope: 'col', text })))), el('tbody', {}, ...rows)))));
+    el('thead', {}, el('tr', {}, ...['Day (UTC)', 'Rounds', 'Members', ...(money ? ['Bets', 'Paid out'] : [])].map((text) => el('th', { scope: 'col', text })))), el('tbody', {}, ...rows)))));
 }
 
 // ---------------------------------------------------------------- questions
@@ -1194,6 +1289,15 @@ const GROUPS = {
   bet_min: 'Bets', loss_day: 'Protection', edge: 'Odds and speed', bet_role_id: 'Who plays, and how', trivia_seconds: 'Trivia and Hangman', counting_channel_id: 'Counting', ticket_price: 'Lottery', wins_channel_id: 'Large wins',
 };
 
+// These only matter while one of the two switches is on.
+const NEEDS = {
+  gambling: ['bet_min', 'bet_max', 'bet_first', 'loss_day', 'win_max', 'bet_role_id', 'stakes', 'private', 'ticket_price', 'ticket_most', 'pot_extra', 'wins_channel_id', 'wins_from'],
+  prizes: ['trivia_coins', 'hangman_coins', 'trivia_day', 'counting_coins'],
+};
+const matters = (field) => !Object.entries(NEEDS).some(([key, fields]) => !coinsOn[key] && fields.includes(field.key));
+// Where the first setting of a group is not shown, the next one gets its heading.
+const STANDS_IN = { draw_hours: 'Lottery' };
+
 function drawSetting(field, connected) {
   const id = `setting-${field.key}`;
   const hint = el('p', { className: 'hint', id: `${id}-hint`, text: field.description });
@@ -1223,14 +1327,18 @@ function drawSettingsStatus() {
 }
 
 function useSettings(data) {
-  settings = data.fields;
+  settings = data.fields.filter(matters);
   $('settings-fields').replaceChildren(...settings.map((field) => {
     const node = drawSetting(field, data.connected);
-    if (GROUPS[field.key]) node.prepend(el('h2', { className: 'settings-group', text: GROUPS[field.key] }));
+    const group = GROUPS[field.key] || (coinsOn.gambling ? '' : STANDS_IN[field.key]);
+    if (group) node.prepend(el('h2', { className: 'settings-group', text: group }));
     return node;
   }));
   savedSettings = Object.fromEntries(settings.map((field) => [field.key, settingValue(field)]));
   $('settings-offline').hidden = data.connected;
+  const off = [!coinsOn.gambling && 'bets', !coinsOn.prizes && 'prizes'].filter(Boolean);
+  $('settings-more').hidden = !off.length;
+  $('settings-more').textContent = `Settings for ${off.join(' and ')} appear here once you turn them on under Games.`;
   drawSettingsStatus();
 }
 

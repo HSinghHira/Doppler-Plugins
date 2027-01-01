@@ -8,15 +8,16 @@ import discord
 from . import canvas, money
 from .catalog import CASINO, FRIENDS, GAMES, QUIZ
 from .errors import GameError
+from .pictures import times
 from .screen import BLUE, GREY, Button, Form, Menu, Screen, reply
-from .store import SORTS
 
 MISSING = (("view_channel", "View Channel"), ("send_messages", "Send Messages"), ("embed_links", "Embed Links"),
            ("attach_files", "Attach Files"))
-HEADINGS = {CASINO: "For coins", FRIENDS: "With a friend or the bot", QUIZ: "For everybody"}
+HEADINGS = {CASINO: "Cards and luck", FRIENDS: "With a friend or the bot", QUIZ: "For everybody"}
 EXPLAINED = 10      # With more games than this, the lobby only shows their names.
 BOARDS = {"profit": "Most coins won", "best": "Largest wins", "won": "Most games won", "played": "Most games played",
-          "points": "Best at Trivia"}
+          "points": "Best at Trivia", "streak": "Most wins in a row", "times": "Best multipliers"}
+FOR_COINS = ("profit", "best")       # Boards that only make sense with bets.
 BREAKS = {1: "1 day", 7: "7 days", 30: "30 days", 365: "1 year"}
 
 
@@ -32,23 +33,26 @@ class Lobby:
         on, logos = [game for game in GAMES.values() if game.id not in config.off], self.service.logos.ready
         parts = []
         for kind, heading in HEADINGS.items():
+            heading = "For coins, 18+ only" if kind == CASINO and config.gambling else heading
             games = [game for game in on if game.kind == kind]
             names = [f"{logos.get(game.id) or game.emoji} **{game.name}**" for game in games]
             if len(on) <= EXPLAINED:
                 parts += ["\n".join([f"**{heading}**", *(
-                    f"{name} · {game.about}" for name, game in zip(names, games, strict=True))])] if games else []
+                    f"{name} · {game.describe(config.gambling)}" for name, game in zip(names, games, strict=True)
+                    )])] if games else []
             elif games:
                 parts.append(f"**{heading}**\n" + " · ".join(names))
         buttons = [Button(f"go-{game.id}", game.name, GREY, logos.get(game.id) or game.emoji) for game in on]
         rows = [buttons[at:at + 5] for at in range(0, len(buttons), 5)]
         rows.append([Button("mine", "My results", BLUE, "📊"), Button("top", "Leaderboard", BLUE, "🏆"),
-                     Button("limits", "My limits", BLUE, "🛟")])
+                     *([Button("limits", "My limits", BLUE, "🛟")] if config.gambling else [])])
         return Screen("lobby", "\n\n".join(parts) or "No game is turned on right now.",
                       await asyncio.to_thread(canvas.file, "covers/lobby"), rows,
                       "Or type /game and its name", alt="Games: pick a game and have fun")
 
     async def results(self, member) -> Screen:
         currency, rows = await self.service.currency(), await self.store.totals(member.id)
+        gambling = (await self.service.config()).gambling
         lines = []
         for row in rows:
             if row["game"] not in GAMES:
@@ -57,16 +61,20 @@ class Lobby:
             logo = self.service.logos.ready.get(game.id) or game.emoji
             line = f"{logo} **{game.name}** · {row['played']:,} played · " \
                    f"{row['won']:,} won"
-            if row["staked"]:
+            if gambling and row["staked"]:
                 change = row["returned"] - row["staked"]
                 line += f" · {'+' if change > 0 else '−' if change < 0 else '±'}{abs(change):,}"
+            if not gambling and row["times"]:
+                line += f" · best {times(row['times'])}"
+            if row["longest"] > 1:
+                line += f" · {row['longest']:,} in a row"
             if row["points"]:
                 line += f" · {row['points']:,} points"
             lines.append(line)
         staked, returned = (sum(row[key] for row in rows) for key in ("staked", "returned"))
         best = max((row["best"] for row in rows), default=0)
         below = ""
-        if staked:
+        if gambling and staked:
             change = returned - staked
             word = "ahead" if change >= 0 else "behind"
             below = f"Together {currency.plain(abs(change))} {word} · Largest win: {best:,}"
@@ -75,18 +83,21 @@ class Lobby:
 
     async def board(self, guild, sort: str) -> Screen:
         medals, lines = {0: "🥇", 1: "🥈", 2: "🥉"}, []
-        sort = sort if sort in SORTS else "profit"
+        gambling = (await self.service.config()).gambling
+        boards = {key: name for key, name in BOARDS.items() if gambling or key not in FOR_COINS}
+        sort = sort if sort in boards else next(iter(boards))
         for row in await self.store.standings(sort):
             member = guild.get_member(row["user_id"])
             if member is None or row["value"] <= 0:
                 continue
             place = len(lines)
             medal = medals.get(place, f"**#{place + 1}**")
-            lines.append(f"{medal} {money.plain(member.display_name)} · {row['value']:,}")
+            lines.append(f"{medal} {money.plain(member.display_name)} · "
+                         + (times(row["value"]) if sort == "times" else f"{row['value']:,}"))
             if len(lines) == 10:
                 break
         return Screen("lobby", f"**{BOARDS[sort]}**\n" + ("\n".join(lines) or "Nobody yet. Be the first!"), rows=[
-            Menu("top", "What to show", tuple((key, name, "") for key, name in BOARDS.items()), sort)])
+            Menu("top", "What to show", tuple((key, name, "") for key, name in boards.items()), sort)])
 
     async def limits(self, member) -> Screen:
         """What a member set for themselves, to stay in control."""
@@ -128,6 +139,8 @@ class Lobby:
             await self.show(interaction, await self.results(member))
         elif action == "top":
             await self.show(interaction, await self.board(interaction.guild, value), fresh=not value)
+        elif action in ("limits", "daily", "break") and not (await self.service.config()).gambling:
+            await reply(interaction, "Games on this server are played just for fun, so there is nothing to limit.")
         elif action == "limits":
             await self.show(interaction, await self.limits(member))
         elif action == "daily":

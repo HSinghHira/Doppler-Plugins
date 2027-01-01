@@ -42,6 +42,8 @@ class LotteryBooth(Session):
     async def _buy(self, interaction, count: int):
         have = await self.service.lottery.buy(interaction.user, count)
         await self.show(interaction)
+        if not (await self.service.config()).gambling:
+            return await reply(interaction, "🎟️ You have a ticket for the next draw. Good luck!")
         tickets = f"{count:,} ticket{'s' * (count != 1)}"
         await reply(interaction, f"🎟️ You bought {tickets} and have {have:,} now. Good luck!")
 
@@ -49,13 +51,17 @@ class LotteryBooth(Session):
         have, total = await self.service.lottery.share(member)
         if not have:
             return "You have no tickets for the next draw yet."
+        if (await self.service.lottery.describe())["free"]:
+            return f"🎟️ You have a ticket. {total:,} member{'s take' if total != 1 else ' takes'} part so far."
         return f"🎟️ You have {have:,} of {total:,} tickets. The first prize is yours with a chance of " \
                f"{100 * have / total:.1f}%."
 
     async def screen(self):
         now, config = await self.service.lottery.describe(), await self.service.config()
         currency = await self.service.currency()
-        lines = ["70% of the pot go to the first prize, 20% to the second and 10% to the third. "
+        free, paid = now["free"], config.gambling
+        lines = ["Every member can have one free ticket, and up to three win." if free else
+                 "70% of the pot go to the first prize, 20% to the second and 10% to the third. "
                  "Everybody can win once per draw."]
         if now["due"]:
             lines.append(f"\n⏳ The draw is <t:{now['due']}:R>.")
@@ -64,14 +70,21 @@ class LotteryBooth(Session):
             lines.append(f"\nThe draw is {hours} after the first ticket.")
         if now["last"]:
             lines.append("**Last winners:** " + " · ".join(
-                f"{sign} {money.plain(winner['name'])} {currency.text(winner['prize'])}"
+                f"{sign} {money.plain(winner['name'])}" + (f" {currency.text(winner['prize'])}" if winner["prize"]
+                                                          else "")
                 for sign, winner in zip("🥇🥈🥉", now["last"], strict=False)))
         members = f" from {now['members']:,} member{'s' * (now['members'] != 1)}" if now["members"] else ""
         facts = [("In the pot", f"{now['pot']:,}", GOLD), ("Tickets", f"{now['tickets']:,}{members}", WHITE),
                  ("One ticket", f"{config.ticket_price:,}", WHITE)]
-        rows = [[*(Button(f"b{count}", f"{count} for {count * config.ticket_price:,}", GREEN, "🎟️",
-                          off=count > config.ticket_most) for count in COUNTS), Button("other", "More…", GREY, "✏️")],
-                [Button("mine", "My tickets", BLUE), Button("look", "Refresh", GREY, "🔄")]]
+        if free:
+            facts = [("Tickets", f"{now['tickets']:,}", GOLD), ("Winners", "Up to 3", WHITE),
+                     ("One ticket", "Free", WHITE)]
+        get = [Button("b1", "Get my free ticket", GREEN, "🎟️")] if not paid else [*(
+            Button(f"b{count}", f"{count} for {count * config.ticket_price:,}", GREEN, "🎟️",
+                   off=count > config.ticket_most) for count in COUNTS), Button("other", "More…", GREY, "✏️")]
+        rows = [get, [Button("mine", "My tickets", BLUE), Button("look", "Refresh", GREY, "🔄")]]
         return Screen(self.game, "\n".join(lines), await asyncio.to_thread(scenes.lottery, facts), rows,
-                      "If only one member takes part, they get their coins back",
-                      alt=f"{now['pot']:,} in the pot from {now['tickets']:,} tickets")
+                      "A draw needs at least two members" if free else
+                      "🔞 For adults only · If only one member takes part, they get their coins back",
+                      alt=f"{now['tickets']:,} tickets so far" if free else
+                      f"{now['pot']:,} in the pot from {now['tickets']:,} tickets")

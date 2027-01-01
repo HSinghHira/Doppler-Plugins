@@ -318,7 +318,7 @@ def board_movie(risk: str, way: list[int]) -> tuple[bytes, float]:
 
 # ------------------------------------------------------------------ Higher or Lower
 
-def higher_lower(game, over: bool, higher: str, lower: str, words: str) -> bytes:
+def higher_lower(game, over: bool, higher: str, lower: str, words: str, label: str) -> bytes:
     canvas = Canvas("higherlower/table")
     wide, high = layout.BIG_CARD
     for index, card in reversed(list(enumerate(game.cards[-7:-1][::-1]))):
@@ -330,7 +330,7 @@ def higher_lower(game, over: bool, higher: str, lower: str, words: str) -> bytes
         canvas.text(higher, 144, 208, 22, GREEN if higher != "–" else MUTED, "center", 150)
         canvas.text(lower, 576, 208, 22, GREEN if lower != "–" else MUTED, "center", 150)
     canvas.box(400, 306, 292, 72, 20, DARK, 0.55)
-    canvas.text("Your bet is worth" if not over else "Result", 420, 326, 13, MUTED)
+    canvas.text(label, 420, 326, 13, MUTED)
     tone = RED if game.lost else GREEN if over and game.worth >= 100 else GOLD
     canvas.text(words, 420, 354, 24, tone, room=252)
     return canvas.png()

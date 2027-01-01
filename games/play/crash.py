@@ -52,7 +52,7 @@ class CrashTable(Table):
 
     async def _end(self) -> tuple[int, float]:
         """Where the flight ends if nobody presses anything: the target, the highest win or the explosion."""
-        limit = (await self.service.config()).win_max
+        limit = await self.most()
         stops = [self.target or crash.HIGHEST, crash.HIGHEST]
         if limit:
             stops.append(max(101, -(-limit * 100 // self.bet.stake)))
@@ -97,14 +97,17 @@ class CrashTable(Table):
         now = self.bet.stake * self.reached // 100
         below = f"Gets out automatically at {pictures.times(self.target)}" if self.target else \
             "You get what the rocket has reached when you press, or a little more than the picture shows"
-        picture = await asyncio.to_thread(pictures.crash, self.reached, "flying", f"Worth {currency.plain(now)}")
-        return Screen(self.game, f"{self.who()} · Bet: {currency.text(self.bet.stake)}", picture,
+        words = "Get out in time!" if self.free else f"Worth {currency.plain(now)}"
+        picture = await asyncio.to_thread(pictures.crash, self.reached, "flying", words)
+        return Screen(self.game, self.head(currency), picture,
                       [[Button("out", "Get out!", GREEN, "🪂")]], below,
                       alt=f"The rocket is at {pictures.times(self.reached)}")
 
     async def result(self):
         saved = self.paid > 0
-        words = f"You got out with {self.paid:,}" if saved else "The rocket exploded"
+        words = "The rocket exploded"
+        if saved:
+            words = "You got out in time" if self.free else f"You got out with {self.paid:,}"
         picture = await asyncio.to_thread(pictures.crash, self.reached, "saved" if saved else "crashed", words,
                                           self.service.recent("crash"))
         text = await self.verdict()

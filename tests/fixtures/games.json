@@ -11,9 +11,7 @@
         "name": "coins",
         "symbol": ""
       },
-      "problems": [
-        "Members need coins to bet, and nothing gives them any yet. Install the Economy plugin, where they earn coins by chatting, talking and with a daily reward."
-      ],
+      "problems": [],
       "games": [
         {
           "id": "blackjack",
@@ -25,8 +23,8 @@
           "most": 0,
           "returns": "Up to 99.5%",
           "played": 412,
-          "staked": 61800,
-          "returned": 60940,
+          "staked": 0,
+          "returned": 0,
           "players": 23
         },
         {
@@ -39,8 +37,8 @@
           "most": 0,
           "returns": "96.4%",
           "played": 903,
-          "staked": 96310,
-          "returned": 91200,
+          "staked": 0,
+          "returned": 0,
           "players": 31
         },
         {
@@ -53,8 +51,8 @@
           "most": 500,
           "returns": "97.3%",
           "played": 236,
-          "staked": 48200,
-          "returned": 46310,
+          "staked": 0,
+          "returned": 0,
           "players": 18
         },
         {
@@ -81,15 +79,15 @@
           "most": 0,
           "returns": "97%",
           "played": 318,
-          "staked": 39700,
-          "returned": 38450,
+          "staked": 0,
+          "returned": 0,
           "players": 20
         },
         {
           "id": "plinko",
           "name": "Plinko",
           "kind": "casino",
-          "about": "Drop a ball through the pegs. The edges pay the most.",
+          "about": "Drop a ball through the pegs. The edges count the most.",
           "on": false,
           "bets": true,
           "most": 0,
@@ -109,8 +107,8 @@
           "most": 0,
           "returns": "97%",
           "played": 147,
-          "staked": 15300,
-          "returned": 15120,
+          "staked": 0,
+          "returned": 0,
           "players": 11
         },
         {
@@ -131,14 +129,14 @@
           "id": "videopoker",
           "name": "Video Poker",
           "kind": "casino",
-          "about": "Five cards, one change, and a hand that pays.",
+          "about": "Five cards and one change. Two pairs or better win.",
           "on": true,
           "bets": true,
           "most": 0,
           "returns": "Up to 97.3%",
           "played": 164,
-          "staked": 18200,
-          "returned": 17400,
+          "staked": 0,
+          "returned": 0,
           "players": 12
         },
         {
@@ -151,8 +149,8 @@
           "most": 0,
           "returns": "97%",
           "played": 221,
-          "staked": 25100,
-          "returned": 24380,
+          "staked": 0,
+          "returned": 0,
           "players": 17
         },
         {
@@ -165,8 +163,8 @@
           "most": 0,
           "returns": "95.9 to 96.4%",
           "played": 98,
-          "staked": 7600,
-          "returned": 7310,
+          "staked": 0,
+          "returned": 0,
           "players": 9
         },
         {
@@ -187,14 +185,14 @@
           "id": "lottery",
           "name": "Lottery",
           "kind": "casino",
-          "about": "Everybody buys tickets, and three members share the pot.",
+          "about": "Everybody gets a free ticket, and up to three members win.",
           "on": true,
           "bets": false,
           "most": 0,
           "returns": "95%",
           "played": 46,
-          "staked": 20700,
-          "returned": 19665,
+          "staked": 0,
+          "returned": 0,
           "players": 27
         },
         {
@@ -292,7 +290,7 @@
           "returns": "",
           "played": 540,
           "staked": 0,
-          "returned": 5400,
+          "returned": 0,
           "players": 27
         }
       ],
@@ -301,22 +299,22 @@
         {
           "day": 1796256000,
           "rounds": 55,
-          "staked": 6050,
-          "returned": 5720,
+          "staked": 0,
+          "returned": 0,
           "players": 9
         },
         {
           "day": 1796342400,
           "rounds": 38,
-          "staked": 4180,
-          "returned": 3952,
+          "staked": 0,
+          "returned": 0,
           "players": 16
         },
         {
           "day": 1796428800,
           "rounds": 75,
-          "staked": 8250,
-          "returned": 7800,
+          "staked": 0,
+          "returned": 0,
           "players": 12
         },
         {
@@ -336,176 +334,176 @@
         {
           "day": 1796688000,
           "rounds": 33,
-          "staked": 3630,
-          "returned": 3432,
+          "staked": 0,
+          "returned": 0,
           "players": 5
         },
         {
           "day": 1796774400,
           "rounds": 76,
-          "staked": 8360,
-          "returned": 7904,
+          "staked": 0,
+          "returned": 0,
           "players": 13
         },
         {
           "day": 1796860800,
           "rounds": 62,
-          "staked": 6820,
-          "returned": 6448,
+          "staked": 0,
+          "returned": 0,
           "players": 17
         },
         {
           "day": 1796947200,
           "rounds": 32,
-          "staked": 3520,
-          "returned": 3328,
+          "staked": 0,
+          "returned": 0,
           "players": 8
         },
         {
           "day": 1797033600,
           "rounds": 91,
-          "staked": 10010,
-          "returned": 9464,
+          "staked": 0,
+          "returned": 0,
           "players": 13
         },
         {
           "day": 1797120000,
           "rounds": 71,
-          "staked": 7810,
-          "returned": 7384,
+          "staked": 0,
+          "returned": 0,
           "players": 9
         },
         {
           "day": 1797206400,
           "rounds": 47,
-          "staked": 5170,
-          "returned": 4888,
+          "staked": 0,
+          "returned": 0,
           "players": 18
         },
         {
           "day": 1797292800,
           "rounds": 38,
-          "staked": 4180,
-          "returned": 3952,
+          "staked": 0,
+          "returned": 0,
           "players": 9
         },
         {
           "day": 1797379200,
           "rounds": 52,
-          "staked": 5720,
-          "returned": 5408,
+          "staked": 0,
+          "returned": 0,
           "players": 19
         },
         {
           "day": 1797465600,
           "rounds": 28,
-          "staked": 3080,
-          "returned": 2912,
+          "staked": 0,
+          "returned": 0,
           "players": 18
         },
         {
           "day": 1797552000,
           "rounds": 107,
-          "staked": 11770,
-          "returned": 11128,
+          "staked": 0,
+          "returned": 0,
           "players": 17
         },
         {
           "day": 1797638400,
           "rounds": 58,
-          "staked": 6380,
-          "returned": 6032,
+          "staked": 0,
+          "returned": 0,
           "players": 17
         },
         {
           "day": 1797724800,
           "rounds": 59,
-          "staked": 6490,
-          "returned": 6136,
+          "staked": 0,
+          "returned": 0,
           "players": 8
         },
         {
           "day": 1797811200,
           "rounds": 46,
-          "staked": 5060,
-          "returned": 4784,
+          "staked": 0,
+          "returned": 0,
           "players": 9
         },
         {
           "day": 1797897600,
           "rounds": 62,
-          "staked": 6820,
-          "returned": 6448,
+          "staked": 0,
+          "returned": 0,
           "players": 15
         },
         {
           "day": 1797984000,
           "rounds": 72,
-          "staked": 7920,
-          "returned": 7488,
+          "staked": 0,
+          "returned": 0,
           "players": 6
         },
         {
           "day": 1798070400,
           "rounds": 102,
-          "staked": 11220,
-          "returned": 10608,
+          "staked": 0,
+          "returned": 0,
           "players": 10
         },
         {
           "day": 1798156800,
           "rounds": 110,
-          "staked": 12100,
-          "returned": 11440,
+          "staked": 0,
+          "returned": 0,
           "players": 11
         },
         {
           "day": 1798243200,
           "rounds": 89,
-          "staked": 9790,
-          "returned": 9256,
+          "staked": 0,
+          "returned": 0,
           "players": 8
         },
         {
           "day": 1798329600,
           "rounds": 47,
-          "staked": 5170,
-          "returned": 4888,
+          "staked": 0,
+          "returned": 0,
           "players": 8
         },
         {
           "day": 1798416000,
           "rounds": 85,
-          "staked": 9350,
-          "returned": 8840,
+          "staked": 0,
+          "returned": 0,
           "players": 9
         },
         {
           "day": 1798502400,
           "rounds": 36,
-          "staked": 3960,
-          "returned": 3744,
+          "staked": 0,
+          "returned": 0,
           "players": 19
         },
         {
           "day": 1798588800,
           "rounds": 95,
-          "staked": 10450,
-          "returned": 9880,
+          "staked": 0,
+          "returned": 0,
           "players": 18
         },
         {
           "day": 1798675200,
           "rounds": 63,
-          "staked": 6930,
-          "returned": 6552,
+          "staked": 0,
+          "returned": 0,
           "players": 5
         },
         {
           "day": 1798761600,
           "rounds": 62,
-          "staked": 6820,
-          "returned": 6448,
+          "staked": 0,
+          "returned": 0,
           "players": 14
         }
       ],
@@ -517,24 +515,27 @@
       },
       "lottery": {
         "due": 1798858800,
-        "tickets": 184,
-        "members": 21,
-        "pot": 8740,
+        "tickets": 9,
+        "members": 9,
+        "pot": 0,
         "last": [
           {
             "name": "Robin",
-            "prize": 6405
+            "prize": 0
           },
           {
             "name": "Kim",
-            "prize": 1830
+            "prize": 0
           },
           {
             "name": "Alex",
-            "prize": 915
+            "prize": 0
           }
-        ]
-      }
+        ],
+        "free": true
+      },
+      "gambling": false,
+      "prizes": false
     },
     "POST /game": {
       "connected": true,
@@ -542,9 +543,7 @@
         "name": "coins",
         "symbol": ""
       },
-      "problems": [
-        "Members need coins to bet, and nothing gives them any yet. Install the Economy plugin, where they earn coins by chatting, talking and with a daily reward."
-      ],
+      "problems": [],
       "games": [
         {
           "id": "blackjack",
@@ -556,8 +555,8 @@
           "most": 0,
           "returns": "Up to 99.5%",
           "played": 412,
-          "staked": 61800,
-          "returned": 60940,
+          "staked": 0,
+          "returned": 0,
           "players": 23
         },
         {
@@ -570,8 +569,8 @@
           "most": 0,
           "returns": "96.4%",
           "played": 903,
-          "staked": 96310,
-          "returned": 91200,
+          "staked": 0,
+          "returned": 0,
           "players": 31
         },
         {
@@ -584,8 +583,8 @@
           "most": 500,
           "returns": "97.3%",
           "played": 236,
-          "staked": 48200,
-          "returned": 46310,
+          "staked": 0,
+          "returned": 0,
           "players": 18
         },
         {
@@ -612,15 +611,15 @@
           "most": 0,
           "returns": "97%",
           "played": 318,
-          "staked": 39700,
-          "returned": 38450,
+          "staked": 0,
+          "returned": 0,
           "players": 20
         },
         {
           "id": "plinko",
           "name": "Plinko",
           "kind": "casino",
-          "about": "Drop a ball through the pegs. The edges pay the most.",
+          "about": "Drop a ball through the pegs. The edges count the most.",
           "on": false,
           "bets": true,
           "most": 0,
@@ -640,8 +639,8 @@
           "most": 0,
           "returns": "97%",
           "played": 147,
-          "staked": 15300,
-          "returned": 15120,
+          "staked": 0,
+          "returned": 0,
           "players": 11
         },
         {
@@ -662,14 +661,14 @@
           "id": "videopoker",
           "name": "Video Poker",
           "kind": "casino",
-          "about": "Five cards, one change, and a hand that pays.",
+          "about": "Five cards and one change. Two pairs or better win.",
           "on": true,
           "bets": true,
           "most": 0,
           "returns": "Up to 97.3%",
           "played": 164,
-          "staked": 18200,
-          "returned": 17400,
+          "staked": 0,
+          "returned": 0,
           "players": 12
         },
         {
@@ -682,8 +681,8 @@
           "most": 0,
           "returns": "97%",
           "played": 221,
-          "staked": 25100,
-          "returned": 24380,
+          "staked": 0,
+          "returned": 0,
           "players": 17
         },
         {
@@ -696,8 +695,8 @@
           "most": 0,
           "returns": "95.9 to 96.4%",
           "played": 98,
-          "staked": 7600,
-          "returned": 7310,
+          "staked": 0,
+          "returned": 0,
           "players": 9
         },
         {
@@ -718,14 +717,14 @@
           "id": "lottery",
           "name": "Lottery",
           "kind": "casino",
-          "about": "Everybody buys tickets, and three members share the pot.",
+          "about": "Everybody gets a free ticket, and up to three members win.",
           "on": true,
           "bets": false,
           "most": 0,
           "returns": "95%",
           "played": 46,
-          "staked": 20700,
-          "returned": 19665,
+          "staked": 0,
+          "returned": 0,
           "players": 27
         },
         {
@@ -823,7 +822,7 @@
           "returns": "",
           "played": 540,
           "staked": 0,
-          "returned": 5400,
+          "returned": 0,
           "players": 27
         }
       ],
@@ -832,22 +831,22 @@
         {
           "day": 1796256000,
           "rounds": 55,
-          "staked": 6050,
-          "returned": 5720,
+          "staked": 0,
+          "returned": 0,
           "players": 9
         },
         {
           "day": 1796342400,
           "rounds": 38,
-          "staked": 4180,
-          "returned": 3952,
+          "staked": 0,
+          "returned": 0,
           "players": 16
         },
         {
           "day": 1796428800,
           "rounds": 75,
-          "staked": 8250,
-          "returned": 7800,
+          "staked": 0,
+          "returned": 0,
           "players": 12
         },
         {
@@ -867,176 +866,176 @@
         {
           "day": 1796688000,
           "rounds": 33,
-          "staked": 3630,
-          "returned": 3432,
+          "staked": 0,
+          "returned": 0,
           "players": 5
         },
         {
           "day": 1796774400,
           "rounds": 76,
-          "staked": 8360,
-          "returned": 7904,
+          "staked": 0,
+          "returned": 0,
           "players": 13
         },
         {
           "day": 1796860800,
           "rounds": 62,
-          "staked": 6820,
-          "returned": 6448,
+          "staked": 0,
+          "returned": 0,
           "players": 17
         },
         {
           "day": 1796947200,
           "rounds": 32,
-          "staked": 3520,
-          "returned": 3328,
+          "staked": 0,
+          "returned": 0,
           "players": 8
         },
         {
           "day": 1797033600,
           "rounds": 91,
-          "staked": 10010,
-          "returned": 9464,
+          "staked": 0,
+          "returned": 0,
           "players": 13
         },
         {
           "day": 1797120000,
           "rounds": 71,
-          "staked": 7810,
-          "returned": 7384,
+          "staked": 0,
+          "returned": 0,
           "players": 9
         },
         {
           "day": 1797206400,
           "rounds": 47,
-          "staked": 5170,
-          "returned": 4888,
+          "staked": 0,
+          "returned": 0,
           "players": 18
         },
         {
           "day": 1797292800,
           "rounds": 38,
-          "staked": 4180,
-          "returned": 3952,
+          "staked": 0,
+          "returned": 0,
           "players": 9
         },
         {
           "day": 1797379200,
           "rounds": 52,
-          "staked": 5720,
-          "returned": 5408,
+          "staked": 0,
+          "returned": 0,
           "players": 19
         },
         {
           "day": 1797465600,
           "rounds": 28,
-          "staked": 3080,
-          "returned": 2912,
+          "staked": 0,
+          "returned": 0,
           "players": 18
         },
         {
           "day": 1797552000,
           "rounds": 107,
-          "staked": 11770,
-          "returned": 11128,
+          "staked": 0,
+          "returned": 0,
           "players": 17
         },
         {
           "day": 1797638400,
           "rounds": 58,
-          "staked": 6380,
-          "returned": 6032,
+          "staked": 0,
+          "returned": 0,
           "players": 17
         },
         {
           "day": 1797724800,
           "rounds": 59,
-          "staked": 6490,
-          "returned": 6136,
+          "staked": 0,
+          "returned": 0,
           "players": 8
         },
         {
           "day": 1797811200,
           "rounds": 46,
-          "staked": 5060,
-          "returned": 4784,
+          "staked": 0,
+          "returned": 0,
           "players": 9
         },
         {
           "day": 1797897600,
           "rounds": 62,
-          "staked": 6820,
-          "returned": 6448,
+          "staked": 0,
+          "returned": 0,
           "players": 15
         },
         {
           "day": 1797984000,
           "rounds": 72,
-          "staked": 7920,
-          "returned": 7488,
+          "staked": 0,
+          "returned": 0,
           "players": 6
         },
         {
           "day": 1798070400,
           "rounds": 102,
-          "staked": 11220,
-          "returned": 10608,
+          "staked": 0,
+          "returned": 0,
           "players": 10
         },
         {
           "day": 1798156800,
           "rounds": 110,
-          "staked": 12100,
-          "returned": 11440,
+          "staked": 0,
+          "returned": 0,
           "players": 11
         },
         {
           "day": 1798243200,
           "rounds": 89,
-          "staked": 9790,
-          "returned": 9256,
+          "staked": 0,
+          "returned": 0,
           "players": 8
         },
         {
           "day": 1798329600,
           "rounds": 47,
-          "staked": 5170,
-          "returned": 4888,
+          "staked": 0,
+          "returned": 0,
           "players": 8
         },
         {
           "day": 1798416000,
           "rounds": 85,
-          "staked": 9350,
-          "returned": 8840,
+          "staked": 0,
+          "returned": 0,
           "players": 9
         },
         {
           "day": 1798502400,
           "rounds": 36,
-          "staked": 3960,
-          "returned": 3744,
+          "staked": 0,
+          "returned": 0,
           "players": 19
         },
         {
           "day": 1798588800,
           "rounds": 95,
-          "staked": 10450,
-          "returned": 9880,
+          "staked": 0,
+          "returned": 0,
           "players": 18
         },
         {
           "day": 1798675200,
           "rounds": 63,
-          "staked": 6930,
-          "returned": 6552,
+          "staked": 0,
+          "returned": 0,
           "players": 5
         },
         {
           "day": 1798761600,
           "rounds": 62,
-          "staked": 6820,
-          "returned": 6448,
+          "staked": 0,
+          "returned": 0,
           "players": 14
         }
       ],
@@ -1048,24 +1047,27 @@
       },
       "lottery": {
         "due": 1798858800,
-        "tickets": 184,
-        "members": 21,
-        "pot": 8740,
+        "tickets": 9,
+        "members": 9,
+        "pot": 0,
         "last": [
           {
             "name": "Robin",
-            "prize": 6405
+            "prize": 0
           },
           {
             "name": "Kim",
-            "prize": 1830
+            "prize": 0
           },
           {
             "name": "Alex",
-            "prize": 915
+            "prize": 0
           }
-        ]
-      }
+        ],
+        "free": true
+      },
+      "gambling": false,
+      "prizes": false
     },
     "GET /standings": {
       "total": 31,
@@ -1076,77 +1078,82 @@
           "played": 203,
           "won": 96,
           "lost": 90,
-          "staked": 24100,
-          "returned": 32350,
-          "best": 4900,
+          "staked": 0,
+          "returned": 0,
+          "best": 0,
           "points": 1840,
-          "value": 8250,
+          "value": 96,
           "id": "1234567890123456701",
           "present": true,
-          "name": "Robin"
+          "name": "Robin",
+          "longest": 9,
+          "times": 3600
         },
         {
           "rank": 2,
           "played": 177,
           "won": 81,
           "lost": 83,
-          "staked": 21800,
-          "returned": 24920,
-          "best": 2450,
+          "staked": 0,
+          "returned": 0,
+          "best": 0,
           "points": 920,
-          "value": 3120,
+          "value": 81,
           "id": "1234567890123456702",
           "present": true,
-          "name": "Kim"
+          "name": "Kim",
+          "longest": 6,
+          "times": 1240
         },
         {
           "rank": 3,
           "played": 151,
           "won": 70,
           "lost": 66,
-          "staked": 17900,
-          "returned": 18310,
-          "best": 1000,
+          "staked": 0,
+          "returned": 0,
+          "best": 0,
           "points": 2210,
-          "value": 410,
+          "value": 70,
           "id": "1234567890123456703",
           "present": true,
-          "name": "Alex"
+          "name": "Alex",
+          "longest": 4,
+          "times": 500
         },
         {
           "rank": 4,
           "played": 98,
           "won": 41,
           "lost": 50,
-          "staked": 9900,
-          "returned": 8640,
-          "best": 600,
+          "staked": 0,
+          "returned": 0,
+          "best": 0,
           "points": 0,
-          "value": -1260,
+          "value": 41,
           "id": "1234567890123456704",
           "present": true,
-          "name": "<img src=x onerror=alert(1)>_AVeryLongMemberNameWithoutAnySpaces"
+          "name": "<img src=x onerror=alert(1)>_AVeryLongMemberNameWithoutAnySpaces",
+          "longest": 12,
+          "times": 2486
         },
         {
           "rank": 5,
           "played": 40,
           "won": 12,
           "lost": 25,
-          "staked": 4200,
-          "returned": 1300,
-          "best": 300,
+          "staked": 0,
+          "returned": 0,
+          "best": 0,
           "points": 100,
-          "value": -2900,
+          "value": 12,
           "id": "1234567890123456705",
           "present": false,
-          "name": "Member 1234567890123456705"
+          "name": "Member 1234567890123456705",
+          "longest": 3,
+          "times": 900
         }
       ]
-    },
-    "GET /standings?sort=profit&game=&search=nobody&page=1": {
-      "total": 0,
-      "per_page": 25,
-      "members": []
     },
     "POST /forget": {},
     "GET /history": {
@@ -1616,8 +1623,8 @@
         {
           "key": "edge",
           "type": "int",
-          "label": "Share the house keeps, in percent",
-          "description": "In Crash, Mines, Tower and Higher or Lower. With 3, 97% of all bets go back to members in the long run. The other games have fixed odds, which the Games tab shows.",
+          "label": "Advantage of the house, in percent",
+          "description": "In Crash, Mines, Tower and Higher or Lower. A higher number makes them a little harder. With 3, 97% of all bets go back to members in the long run.",
           "min": 0,
           "max": 20,
           "value": 3
@@ -1626,7 +1633,7 @@
           "key": "wait",
           "type": "int",
           "label": "Seconds between two rounds",
-          "description": "For games with coins.",
+          "description": "In the games under Cards and luck.",
           "min": 0,
           "max": 300,
           "value": 2
@@ -2019,8 +2026,8 @@
         {
           "key": "edge",
           "type": "int",
-          "label": "Share the house keeps, in percent",
-          "description": "In Crash, Mines, Tower and Higher or Lower. With 3, 97% of all bets go back to members in the long run. The other games have fixed odds, which the Games tab shows.",
+          "label": "Advantage of the house, in percent",
+          "description": "In Crash, Mines, Tower and Higher or Lower. A higher number makes them a little harder. With 3, 97% of all bets go back to members in the long run.",
           "min": 0,
           "max": 20,
           "value": 3
@@ -2029,7 +2036,7 @@
           "key": "wait",
           "type": "int",
           "label": "Seconds between two rounds",
-          "description": "For games with coins.",
+          "description": "In the games under Cards and luck.",
           "min": 0,
           "max": 300,
           "value": 2
@@ -2759,6 +2766,545 @@
       "mistakes": [],
       "other": false,
       "now": 1798800000
+    },
+    "POST /switch": {
+      "connected": true,
+      "currency": {
+        "name": "coins",
+        "symbol": ""
+      },
+      "problems": [
+        "Members need coins to bet, and nothing gives them any yet. Install the Economy plugin, where they earn coins by chatting, talking and with a daily reward."
+      ],
+      "games": [
+        {
+          "id": "blackjack",
+          "name": "Blackjack",
+          "kind": "casino",
+          "about": "Get closer to 21 than the dealer, without going over.",
+          "on": true,
+          "bets": true,
+          "most": 0,
+          "returns": "Up to 99.5%",
+          "played": 412,
+          "staked": 61800,
+          "returned": 60940,
+          "players": 23
+        },
+        {
+          "id": "slots",
+          "name": "Slots",
+          "kind": "casino",
+          "about": "Three reels, five lines, and a star that stands for anything.",
+          "on": true,
+          "bets": true,
+          "most": 0,
+          "returns": "96.4%",
+          "played": 903,
+          "staked": 96310,
+          "returned": 91200,
+          "players": 31
+        },
+        {
+          "id": "roulette",
+          "name": "Roulette",
+          "kind": "casino",
+          "about": "Place chips on numbers and colours, then spin the wheel.",
+          "on": true,
+          "bets": true,
+          "most": 500,
+          "returns": "97.3%",
+          "played": 236,
+          "staked": 48200,
+          "returned": 46310,
+          "players": 18
+        },
+        {
+          "id": "crash",
+          "name": "Crash",
+          "kind": "casino",
+          "about": "The multiplier grows until the rocket explodes. Get out in time.",
+          "on": false,
+          "bets": true,
+          "most": 0,
+          "returns": "97%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "mines",
+          "name": "Mines",
+          "kind": "casino",
+          "about": "Open tiles with gems, and stop before you hit a bomb.",
+          "on": true,
+          "bets": true,
+          "most": 0,
+          "returns": "97%",
+          "played": 318,
+          "staked": 39700,
+          "returned": 38450,
+          "players": 20
+        },
+        {
+          "id": "plinko",
+          "name": "Plinko",
+          "kind": "casino",
+          "about": "Drop a ball through the pegs. The edges count the most.",
+          "on": false,
+          "bets": true,
+          "most": 0,
+          "returns": "97.1 to 97.9%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "higherlower",
+          "name": "Higher or Lower",
+          "kind": "casino",
+          "about": "Is the next card higher or lower?",
+          "on": true,
+          "bets": true,
+          "most": 0,
+          "returns": "97%",
+          "played": 147,
+          "staked": 15300,
+          "returned": 15120,
+          "players": 11
+        },
+        {
+          "id": "baccarat",
+          "name": "Baccarat",
+          "kind": "casino",
+          "about": "Player, banker or a tie? Closest to nine wins.",
+          "on": false,
+          "bets": true,
+          "most": 0,
+          "returns": "95.2 to 98.9%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "videopoker",
+          "name": "Video Poker",
+          "kind": "casino",
+          "about": "Five cards and one change. Two pairs or better win.",
+          "on": true,
+          "bets": true,
+          "most": 0,
+          "returns": "Up to 97.3%",
+          "played": 164,
+          "staked": 18200,
+          "returned": 17400,
+          "players": 12
+        },
+        {
+          "id": "tower",
+          "name": "Tower",
+          "kind": "casino",
+          "about": "Climb floor by floor, and do not open the wrong door.",
+          "on": true,
+          "bets": true,
+          "most": 0,
+          "returns": "97%",
+          "played": 221,
+          "staked": 25100,
+          "returned": 24380,
+          "players": 17
+        },
+        {
+          "id": "keno",
+          "name": "Keno",
+          "kind": "casino",
+          "about": "Choose up to eight numbers. Ten are drawn.",
+          "on": true,
+          "bets": true,
+          "most": 0,
+          "returns": "95.9 to 96.4%",
+          "played": 98,
+          "staked": 7600,
+          "returned": 7310,
+          "players": 9
+        },
+        {
+          "id": "scratch",
+          "name": "Scratch Cards",
+          "kind": "casino",
+          "about": "Scratch nine fields and find three of a kind.",
+          "on": false,
+          "bets": true,
+          "most": 0,
+          "returns": "96%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "lottery",
+          "name": "Lottery",
+          "kind": "casino",
+          "about": "Everybody buys tickets, and three members share the pot.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "95%",
+          "played": 46,
+          "staked": 20700,
+          "returned": 19665,
+          "players": 27
+        },
+        {
+          "id": "poker",
+          "name": "Poker",
+          "kind": "friends",
+          "about": "Texas Hold'em for two to six, with bots if you like.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "",
+          "played": 57,
+          "staked": 0,
+          "returned": 0,
+          "players": 14
+        },
+        {
+          "id": "tictactoe",
+          "name": "Tic-Tac-Toe",
+          "kind": "friends",
+          "about": "Three in a row wins, against a friend or the bot.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "",
+          "played": 143,
+          "staked": 0,
+          "returned": 0,
+          "players": 22
+        },
+        {
+          "id": "rps",
+          "name": "Rock Paper Scissors",
+          "kind": "friends",
+          "about": "Against a friend or the bot.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "",
+          "played": 96,
+          "staked": 0,
+          "returned": 0,
+          "players": 14
+        },
+        {
+          "id": "connect4",
+          "name": "Connect 4",
+          "kind": "friends",
+          "about": "Four in a row wins, against a friend or the bot.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "",
+          "played": 61,
+          "staked": 0,
+          "returned": 0,
+          "players": 12
+        },
+        {
+          "id": "hangman",
+          "name": "Hangman",
+          "kind": "quiz",
+          "about": "Guess the word letter by letter, alone or together.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "",
+          "played": 208,
+          "staked": 0,
+          "returned": 0,
+          "players": 30
+        },
+        {
+          "id": "counting",
+          "name": "Counting",
+          "kind": "quiz",
+          "about": "Count up together, and get onto the podium every 100 numbers.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "",
+          "played": 31,
+          "staked": 0,
+          "returned": 0,
+          "players": 14
+        },
+        {
+          "id": "trivia",
+          "name": "Trivia",
+          "kind": "quiz",
+          "about": "A quiz for everybody in the channel.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "",
+          "played": 540,
+          "staked": 0,
+          "returned": 5400,
+          "players": 27
+        }
+      ],
+      "bet_max": 1000,
+      "days": [
+        {
+          "day": 1796256000,
+          "rounds": 55,
+          "staked": 6050,
+          "returned": 5720,
+          "players": 9
+        },
+        {
+          "day": 1796342400,
+          "rounds": 38,
+          "staked": 4180,
+          "returned": 3952,
+          "players": 16
+        },
+        {
+          "day": 1796428800,
+          "rounds": 75,
+          "staked": 8250,
+          "returned": 7800,
+          "players": 12
+        },
+        {
+          "day": 1796515200,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1796601600,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1796688000,
+          "rounds": 33,
+          "staked": 3630,
+          "returned": 3432,
+          "players": 5
+        },
+        {
+          "day": 1796774400,
+          "rounds": 76,
+          "staked": 8360,
+          "returned": 7904,
+          "players": 13
+        },
+        {
+          "day": 1796860800,
+          "rounds": 62,
+          "staked": 6820,
+          "returned": 6448,
+          "players": 17
+        },
+        {
+          "day": 1796947200,
+          "rounds": 32,
+          "staked": 3520,
+          "returned": 3328,
+          "players": 8
+        },
+        {
+          "day": 1797033600,
+          "rounds": 91,
+          "staked": 10010,
+          "returned": 9464,
+          "players": 13
+        },
+        {
+          "day": 1797120000,
+          "rounds": 71,
+          "staked": 7810,
+          "returned": 7384,
+          "players": 9
+        },
+        {
+          "day": 1797206400,
+          "rounds": 47,
+          "staked": 5170,
+          "returned": 4888,
+          "players": 18
+        },
+        {
+          "day": 1797292800,
+          "rounds": 38,
+          "staked": 4180,
+          "returned": 3952,
+          "players": 9
+        },
+        {
+          "day": 1797379200,
+          "rounds": 52,
+          "staked": 5720,
+          "returned": 5408,
+          "players": 19
+        },
+        {
+          "day": 1797465600,
+          "rounds": 28,
+          "staked": 3080,
+          "returned": 2912,
+          "players": 18
+        },
+        {
+          "day": 1797552000,
+          "rounds": 107,
+          "staked": 11770,
+          "returned": 11128,
+          "players": 17
+        },
+        {
+          "day": 1797638400,
+          "rounds": 58,
+          "staked": 6380,
+          "returned": 6032,
+          "players": 17
+        },
+        {
+          "day": 1797724800,
+          "rounds": 59,
+          "staked": 6490,
+          "returned": 6136,
+          "players": 8
+        },
+        {
+          "day": 1797811200,
+          "rounds": 46,
+          "staked": 5060,
+          "returned": 4784,
+          "players": 9
+        },
+        {
+          "day": 1797897600,
+          "rounds": 62,
+          "staked": 6820,
+          "returned": 6448,
+          "players": 15
+        },
+        {
+          "day": 1797984000,
+          "rounds": 72,
+          "staked": 7920,
+          "returned": 7488,
+          "players": 6
+        },
+        {
+          "day": 1798070400,
+          "rounds": 102,
+          "staked": 11220,
+          "returned": 10608,
+          "players": 10
+        },
+        {
+          "day": 1798156800,
+          "rounds": 110,
+          "staked": 12100,
+          "returned": 11440,
+          "players": 11
+        },
+        {
+          "day": 1798243200,
+          "rounds": 89,
+          "staked": 9790,
+          "returned": 9256,
+          "players": 8
+        },
+        {
+          "day": 1798329600,
+          "rounds": 47,
+          "staked": 5170,
+          "returned": 4888,
+          "players": 8
+        },
+        {
+          "day": 1798416000,
+          "rounds": 85,
+          "staked": 9350,
+          "returned": 8840,
+          "players": 9
+        },
+        {
+          "day": 1798502400,
+          "rounds": 36,
+          "staked": 3960,
+          "returned": 3744,
+          "players": 19
+        },
+        {
+          "day": 1798588800,
+          "rounds": 95,
+          "staked": 10450,
+          "returned": 9880,
+          "players": 18
+        },
+        {
+          "day": 1798675200,
+          "rounds": 63,
+          "staked": 6930,
+          "returned": 6552,
+          "players": 5
+        },
+        {
+          "day": 1798761600,
+          "rounds": 62,
+          "staked": 6820,
+          "returned": 6448,
+          "players": 14
+        }
+      ],
+      "playing": 2,
+      "lobby": {
+        "posted": true,
+        "channel_id": "1234567890123457287",
+        "channel": "games"
+      },
+      "lottery": {
+        "due": 1798858800,
+        "tickets": 184,
+        "members": 21,
+        "pot": 8740,
+        "last": [
+          {
+            "name": "Robin",
+            "prize": 6405
+          },
+          {
+            "name": "Kim",
+            "prize": 1830
+          },
+          {
+            "name": "Alex",
+            "prize": 915
+          }
+        ],
+        "free": false
+      },
+      "gambling": true,
+      "prizes": false
+    },
+    "GET /standings?sort=won&game=&search=nobody&page=1": {
+      "total": 0,
+      "per_page": 25,
+      "members": []
     }
   },
   "empty": {
@@ -2844,7 +3390,7 @@
           "id": "plinko",
           "name": "Plinko",
           "kind": "casino",
-          "about": "Drop a ball through the pegs. The edges pay the most.",
+          "about": "Drop a ball through the pegs. The edges count the most.",
           "on": false,
           "bets": true,
           "most": 0,
@@ -2886,7 +3432,7 @@
           "id": "videopoker",
           "name": "Video Poker",
           "kind": "casino",
-          "about": "Five cards, one change, and a hand that pays.",
+          "about": "Five cards and one change. Two pairs or better win.",
           "on": false,
           "bets": true,
           "most": 0,
@@ -2942,7 +3488,7 @@
           "id": "lottery",
           "name": "Lottery",
           "kind": "casino",
-          "about": "Everybody buys tickets, and three members share the pot.",
+          "about": "Everybody gets a free ticket, and up to three members win.",
           "on": false,
           "bets": false,
           "most": 0,
@@ -3272,11 +3818,14 @@
       },
       "lottery": {
         "due": 0,
-        "tickets": 0,
-        "members": 0,
+        "tickets": 9,
+        "members": 9,
         "pot": 0,
-        "last": []
-      }
+        "last": [],
+        "free": true
+      },
+      "gambling": false,
+      "prizes": false
     },
     "GET /standings": {
       "total": 0,

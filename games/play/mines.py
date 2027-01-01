@@ -43,7 +43,7 @@ class MinesTable(Table):
         tile = game.pick() if action == "any" else int(action[1:]) if action[:1] == "t" and action[1:].isdigit() else -1
         if not 0 <= tile < mines.TILES or tile in game.opened:
             raise GameError("That tile is open already.")
-        limit = (await self.service.config()).win_max
+        limit = await self.most()
         if not game.open(tile):
             await self.settle(0, f"Hit a bomb after {len(game.opened)} gems, with {game.bombs} bombs")
             return await self.finish(interaction)
@@ -69,7 +69,7 @@ class MinesTable(Table):
         facts = [("Bombs", str(game.bombs), WHITE)]
         if over:
             facts += [("Gems", str(len(game.opened)), WHITE),
-                      ("You get", f"{self.paid:,}", GREEN if self.paid else RED)]
+                      ("Result" if self.free else "You get", self.amount(self.paid), GREEN if self.paid else RED)]
         else:
             facts += [("Worth now", self.worth(game.worth, stake), GREEN if game.opened else WHITE),
                       ("With the next gem", self.worth(game.next, stake), GOLD),
@@ -90,10 +90,10 @@ class MinesTable(Table):
         currency, game = await self.service.currency(), self.round
         now = self.bet.stake * game.worth // 100
         rows = [*self._tiles(), [
-            Button("out", f"Cash out {currency.plain(now)}", OUT, "💰", off=not game.opened),
+            Button("out", self.out(currency, now), OUT, self.stop, off=not game.opened),
             Button("any", "Any tile", BOOM, "🎲"),
         ]]
-        return Screen(self.game, f"{self.who()} · Bet: {currency.text(self.bet.stake)}", await self._picture(False),
+        return Screen(self.game, self.head(currency), await self._picture(False),
                       rows,
                       alt=f"{len(game.opened)} gems found, worth {pictures.times(game.worth)}")
 

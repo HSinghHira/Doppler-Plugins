@@ -39,14 +39,27 @@ class Lottery:
             if draw and (draw["state"] != "open" or draw["due"] <= time.time()):
                 raise GameError("The winners are being drawn right now. Try again in a moment.")
             if draw is None:
-                draw_id = await self.store.open_draw(int(time.time()) + config.draw_hours * 3600)
+                draw_id = await self.store.open_draw(int(time.time()) + config.draw_hours * 3600, not config.gambling)
                 try:
-                    return await self.bank.buy(member, draw_id, count, config)
+                    return await self._give(member, draw_id, count, config)
                 except BaseException:
                     if not await self.store.tickets(draw_id):
                         await self.store.drop_draw(draw_id)
                     raise
-            return await self.bank.buy(member, draw["id"], count, config)
+            if bool(draw["free"]) is config.gambling:
+                raise GameError(f"The tickets for this draw were {'free' if draw['free'] else 'paid for'}, so it ends "
+                                f"the way it began. You can get one for the draw after <t:{draw['due']}:f>.")
+            return await self._give(member, draw["id"], count, config)
+
+    async def _give(self, member, draw_id: int, count: int, config) -> int:
+        """For coins, or a single free one."""
+        if config.gambling:
+            return await self.bank.buy(member, draw_id, count, config)
+        async with self.service.lock(member.id):
+            if any(row["user_id"] == member.id for row in await self.store.tickets(draw_id)):
+                raise GameError("You have your free ticket already. Good luck!")
+            await self.store.bought(await self.store.begin(member.id, "lottery", 0), draw_id, 1)
+            return 1
 
     async def share(self, member) -> tuple[int, int]:
         """A member's tickets, and everybody's."""
@@ -58,6 +71,7 @@ class Lottery:
         draw, last, config = await self.store.draw(), await self.store.last_draw(), await self.service.config()
         rows = await self.store.tickets(draw["id"]) if draw and draw["state"] == "open" else []
         return {
+            "free": bool(draw["free"]) if draw else not config.gambling,
             "due": draw["due"] if draw else 0, "tickets": sum(row["tickets"] for row in rows), "members": len(rows),
             "pot": lottery.pot(sum(row["stake"] for row in rows)) + config.pot_extra,
             "last": [{"name": self.service.describe(user)["name"], "prize": prize}
@@ -92,8 +106,10 @@ class Lottery:
         worth = {row["id"]: row["stake"] for row in rows}
         pot = 0
         if len(rows) > 1:
-            pot = lottery.pot(spent) + config.pot_extra
+            pot = 0 if draw["free"] else lottery.pot(spent) + config.pot_extra
             chosen = lottery.draw({row["user_id"]: row["tickets"] for row in rows}, self.service.rng)
+            if draw["free"]:
+                chosen = chosen[:len(rows) - 1]     # A draw that everybody wins would be none.
             winners = [list(pair) for pair in zip(chosen, lottery.prizes(pot, len(chosen)), strict=True)]
             prizes = dict(winners)
             worth = {row["id"]: prizes.get(row["user_id"], 0) for row in rows}
@@ -109,9 +125,14 @@ class Lottery:
             bet, count = Bet(row["id"], row["user_id"], "lottery", row["stake"]), f"{row['tickets']:,} tickets"
             async with self.service.lock(bet.user_id):
                 if not draw["winners"]:
-                    await self.bank.refund(bet, f"Nobody else bought tickets. {count}")
+                    await self.bank.refund(bet, f"Nobody else took part. {count}")
                     continue
                 place = places.get(bet.user_id)
+                if draw["free"]:
+                    words = f"{f'Place {place}' if place else 'No win'} of {draw['members']:,} members"
+                    await self.store.finish(bet.id, 0, "won" if place else "lost", words)
+                    await self.store.count(bet.user_id, "lottery", won=bool(place), lost=not place)
+                    continue
                 detail = f"Prize {place} of a pot of {draw['pot']:,}" if place else "No prize"
                 await self.bank.settle(bet, row["worth"], f"{detail}, with {count} of {draw['tickets']:,}",
                                        capped=False)
@@ -128,9 +149,11 @@ class Lottery:
         currency, guild = await self.service.currency(), self.service.guild
         found = [(guild.get_member(user), self.service.describe(user)["name"], prize)
                  for user, prize in draw["winners"]]
-        lines = [f"{sign} {member.mention if member else plain(name)} wins {currency.text(prize)}"
+        lines = [f"{sign} {member.mention if member else plain(name)} wins"
+                 + ("" if draw["free"] else f" {currency.text(prize)}")
                  for sign, (member, name, prize) in zip("🥇🥈🥉", found, strict=False)]
-        picture = await asyncio.to_thread(scenes.lottery_winners, [(name, prize) for _, name, prize in found])
+        picture = await asyncio.to_thread(scenes.lottery_winners, [
+            (name, "" if draw["free"] else f"{prize:,}") for _, name, prize in found])
         view, file = Screen(
             "lottery", "\n".join(lines), picture,
             below=f"{draw['tickets']:,} tickets from {draw['members']:,} members. Get yours for the next draw with "

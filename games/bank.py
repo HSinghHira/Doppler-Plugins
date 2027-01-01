@@ -148,7 +148,7 @@ class Bank:
         result = "won" if payout > bet.stake else "push" if payout == bet.stake else "lost"
         await self._pay(bet, payout, result, detail)
         await self.store.count(bet.user_id, bet.game, won=result == "won", lost=result == "lost", staked=bet.stake,
-                               returned=payout)
+                               returned=payout, times=payout * 100 // bet.stake if bet.stake else 0)
         return payout
 
     async def refund(self, bet: Bet, detail: str):

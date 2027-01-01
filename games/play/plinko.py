@@ -29,8 +29,9 @@ class PlinkoTable(Table):
         return "Drop the ball"
 
     def cover(self):
-        return pictures.board(self.risk, None, [("Bet", f"{self.stake:,}", WHITE),
-                                                ("Risk", plinko.RISKS[self.risk].split()[0], WHITE)])
+        return pictures.board(self.risk, None, [
+            *([] if self.free else [("Bet", f"{self.stake:,}", WHITE)]),
+            ("Risk", plinko.RISKS[self.risk].split()[0], WHITE)])
 
     async def begin(self, interaction):
         self.way = plinko.drop(self.rng)
@@ -42,6 +43,8 @@ class PlinkoTable(Table):
         tone = {"won": GREEN, "push": GOLD, "lost": RED}[self.tone()]
         facts = [("Bet", f"{self.bet.stake:,}", WHITE), ("Risk", plinko.RISKS[self.risk].split()[0], WHITE),
                  ("Landed on", pictures.times(self.times), tone), ("You get", f"{self.paid:,}", tone)]
+        if self.free:
+            facts = facts[1:-1]
         picture = await asyncio.to_thread(pictures.board, self.risk, self.way, facts)
         return Screen(self.game, f"The ball landed on **{pictures.times(self.times)}**.\n{await self.verdict()}",
                       picture,

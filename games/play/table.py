@@ -7,6 +7,7 @@ import discord
 from .. import canvas, money
 from ..catalog import GAMES
 from ..errors import GameError
+from ..fun import BASE
 from ..pictures import times
 from ..screen import GREEN, GREY, Button, Menu, Screen
 from .session import Session
@@ -15,11 +16,16 @@ BET, PLAY, MOVIE, OVER = "bet", "play", "movie", "over"
 
 
 class Table(Session):
-    """A round goes from BET to PLAY, maybe to MOVIE while the result is shown, and to OVER."""
+    """A round goes from BET to PLAY, maybe to MOVIE while the result is shown, and to OVER.
+
+    `free` rounds have no coins. They start with 100, so that amounts are multipliers in hundredths.
+    """
+
+    multiplied = True       # Whether the multiplier says something about a win.
 
     def __init__(self, service, key, owner, stake: int = 0):
         super().__init__(service, key, owner)
-        self.stake = stake
+        self.stake, self.free = stake, False
         self.phase, self.bet, self.paid, self.detail = BET, None, 0, ""
 
     # ---------------------------------------------------------- for the games
@@ -68,6 +74,11 @@ class Table(Session):
     async def prepare(self, stake: int | None):
         """The first bet: what was typed, or the usual one."""
         config = await self.service.config()
+        self.free = not config.gambling
+        self.bank = self.service.fun if self.free else self.service.bank
+        if self.free:
+            self.stake = BASE
+            return
         balance = await self.service.economy.balance(self.owner)
         self.stake = stake if stake is not None else min(config.bet_first, config.highest(self.game))
         if stake is None and config.bet_min <= balance < self.stake:
@@ -83,6 +94,11 @@ class Table(Session):
         return await self.choosing()
 
     async def choosing(self) -> Screen:
+        if self.free:
+            text = "\n\n".join(filter(None, (GAMES[self.game].explain(False), await self.summary(None))))
+            return Screen(self.game, text, await asyncio.to_thread(self.cover), [
+                *self.options(), [Button("play", self.play_label(), GREEN, "▶️", off=not self.ready())],
+            ], await self.have(), alt=f"{GAMES[self.game].name}: ready to play")
         currency, config = await self.service.currency(), await self.service.config()
         balance = await self.service.economy.balance(self.owner)
         room = await self.bank.room(self.owner, config)
@@ -94,10 +110,10 @@ class Table(Session):
             *self.options(),
             [Button("play", self.play_label(), GREEN, "▶️", off=self.cost > balance or not self.ready()),
              Button("half", "½"), Button("double", "2×"), Button("bet", "Change bet", emoji="✏️")],
-        ], below, alt=f"{GAMES[self.game].name}: choose your bet")
+        ], f"🔞 For adults only · {below}", alt=f"{GAMES[self.game].name}: choose your bet")
 
     async def summary(self, currency) -> str:
-        return f"Your bet: {currency.text(self.stake)}"
+        return "" if self.free else f"Your bet: {currency.text(self.stake)}"
 
     def play_label(self) -> str:
         return "Play"
@@ -106,6 +122,9 @@ class Table(Session):
         return True
 
     def again(self, currency) -> list:
+        if self.free:
+            row = [Button("play", "Play again", GREEN, "🔁")]
+            return [[*row, Button("table", "Options", GREY, "⚙️")] if self.options() else row]
         return [[Button("play", f"Again for {currency.plain(self.cost)}"[:80], GREEN, "🔁"),
                  Button("table", "Change bet", GREY, "✏️")]]
 
@@ -114,10 +133,18 @@ class Table(Session):
             return await self.move(interaction, action, value)
         if self.phase == MOVIE:
             raise GameError("Wait for the result.")
+        if self.free is (await self.service.config()).gambling:
+            # Staff changed it since. Nobody should bet coins with a button that was free when they saw it.
+            self.phase = BET
+            await self.prepare(None)
+            await self.restart()
+            return await self.show(interaction)
         if action == "play":
             return await self.play(interaction)
         if action == "table":
             self.phase = BET
+        elif self.free and action in ("bet", "half", "double"):
+            raise GameError("There are no bets on this server.")
         elif action == "bet":
             async def typed(answer, text):
                 self.stake = await self.read(text)
@@ -132,6 +159,9 @@ class Table(Session):
         elif action in {menu.action for menu in self.options()}:
             await self.choose(action, value)
         await self.show(interaction)
+
+    async def restart(self):
+        """Forget what was bet on, because it was worth something else."""
 
     async def read(self, text: str) -> int:
         """A bet that was typed, checked right away."""
@@ -171,7 +201,11 @@ class Table(Session):
     async def finish(self, interaction=None):
         """Show the result and tell others about a large win."""
         await self.show(interaction)
-        await self.service.celebrate(self.owner, self.game, self.paid, self.bet.stake, self.detail)
+        await self.tell()
+
+    async def tell(self):
+        if not self.free:
+            await self.service.celebrate(self.owner, self.game, self.paid, self.bet.stake, self.detail)
 
     async def reveal(self, interaction, movie, alt: str):
         """Show an animation, and the result once it is over. The bet is settled already."""
@@ -180,7 +214,7 @@ class Table(Session):
         data, seconds = await asyncio.to_thread(movie)
         self.phase = MOVIE
         currency = await self.service.currency()
-        text = f"{self.who()} · Bet: {currency.text(self.bet.stake)}"
+        text = self.head(currency)
         try:
             await self.show(interaction, Screen(self.game, text, data, [], alt=alt))
         except discord.HTTPException:
@@ -192,7 +226,7 @@ class Table(Session):
             async with self.lock:
                 self.phase = OVER
                 await self.update()
-            await self.service.celebrate(self.owner, self.game, self.paid, self.bet.stake, self.detail)
+            await self.tell()
 
         self.start_task(later())
         return None
@@ -216,6 +250,12 @@ class Table(Session):
 
     async def verdict(self) -> str:
         """Won, lost or even, in one line."""
+        if self.free:
+            if self.paid == self.bet.stake:
+                return f"🤝 No win and no loss for {self.who()}."
+            if self.paid < self.bet.stake:
+                return f"{self.who()} does not win this time."
+            return f"🎉 {self.who()} wins" + (f" with **{self.amount(self.paid)}**!" if self.multiplied else "!")
         currency = await self.service.currency()
         change = self.paid - self.bet.stake
         if change > 0:
@@ -227,13 +267,41 @@ class Table(Session):
         return f"{self.who()} loses {currency.text(-change)}."
 
     async def have(self) -> str:
+        if self.free:
+            row = await self.store.total(self.owner.id, self.game)
+            if row is None:
+                return "Just for fun"
+            words = [f"{row['won']:,} of {row['played']:,} won", f"{row['streak']:,} in a row",
+                     f"longest streak {row['longest']:,}"]
+            return " · ".join(words + [f"best {times(row['times'])}"] * bool(self.multiplied and row["times"]))
         currency = await self.service.currency()
         return f"You have {currency.plain(await self.service.economy.balance(self.owner))} now"
 
     def tone(self) -> str:
         return "won" if self.paid > self.bet.stake else "push" if self.paid == self.bet.stake else "lost"
 
-    @staticmethod
-    def worth(hundredths: int, stake: int) -> str:
+    def head(self, currency, words: str = "Bet:") -> str:
+        """Who plays, and for how much."""
+        return self.who() if self.free else f"{self.who()} · {words} {currency.text(self.bet.stake)}"
+
+    def amount(self, value: int) -> str:
+        """Coins, or the multiplier that stands for them."""
+        return times(value * 100 // self.bet.stake) if self.free else f"{value:,}"
+
+    def out(self, currency, value: int) -> str:
+        """For the button that ends a round while it goes well."""
+        return f"Stop with {self.amount(value)}" if self.free else f"Cash out {currency.plain(value)}"
+
+    @property
+    def stop(self) -> str:
+        return "🏁" if self.free else "💰"
+
+    async def most(self) -> int:
+        """The highest win, or 0 when there is none."""
+        return 0 if self.free else (await self.service.config()).win_max
+
+    def worth(self, hundredths: int, stake: int) -> str:
         """For pictures: a multiplier and what it makes of the bet."""
+        if self.free:
+            return times(hundredths)
         return f"{times(hundredths)} · {stake * hundredths // 100:,}"

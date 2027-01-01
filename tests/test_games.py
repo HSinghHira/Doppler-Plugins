@@ -136,7 +136,8 @@ async def games(doppler, http):
     harness = Harness(doppler, http)
     doppler.install(ROOT / "games")
     assert await doppler.registry.load("games"), doppler.registry.errors
-    await harness.set(**{f"on_{game}": True for game in (*CASINO, "lottery")}, movies=False, wait=0, loss_day=0)
+    await harness.set(**{f"on_{game}": True for game in (*CASINO, "lottery")}, gambling=True, prizes=True,
+                      movies=False, wait=0, loss_day=0)
     return harness
 
 
@@ -158,14 +159,18 @@ def rules(games):
 # -------------------------------------------------------------------- playing, by pressing buttons
 
 
-async def test_casino_games_start_switched_off(doppler, http):
+async def test_a_new_server_has_games_but_no_gambling(doppler, http):
     harness = Harness(doppler, http)
     doppler.install(ROOT / "games")
     assert await doppler.registry.load("games"), doppler.registry.errors
+    await harness.set(stakes=True)
     config = await harness.service.config()
-    assert config.off == {*CASINO, "lottery", "counting"} and not config.stakes
+    assert config.off == {"counting"} and not config.gambling and not config.prizes and not config.stakes
+    assert config.trivia_coins == config.hangman_coins == config.counting_coins == 0
     robin = await harness.member()
-    assert "turned off" in (await harness.command(robin, play="slots", bet="10")).last
+    assert "just for fun" in (await harness.command(robin, play="slots", bet="10")).last
+    await harness.set(on_slots=False)
+    assert "turned off" in (await harness.command(robin, play="slots")).last
     assert await harness.coins(robin) == 1000
 
 

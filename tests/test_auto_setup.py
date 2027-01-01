@@ -500,3 +500,10 @@ async def test_games_can_make_the_counting_channel(server):
     assert not any("Counting" in step for step in (await server.setup.plan({}))["steps"])
     await server.undo()
     assert "counting" in (await service.config()).off
+
+
+async def test_games_offers_a_channel_for_wins_only_with_bets(server):
+    await server.load("games")
+    for gambling in (False, True):
+        await server.plugin.settings.set("gambling", gambling)
+        assert any(row["key"] == "wins" for row in (await server.setup.plan())["rows"]) is gambling

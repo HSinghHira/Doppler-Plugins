@@ -42,7 +42,8 @@ class VideoPokerTable(Table):
     async def _picture(self):
         worth = self.paid if self.round.over else self.bet.stake * self.round.worth // 100
         tone = self.tone() if self.round.over else "won" if worth else ""
-        return await asyncio.to_thread(scenes.video_poker, self.round, self.bet.stake, f"{worth:,}", tone)
+        return await asyncio.to_thread(scenes.video_poker, self.round, 0 if self.free else self.bet.stake,
+                                       self.amount(worth), tone)
 
     def _alt(self) -> str:
         return f"Your cards: {' '.join(map(cards.name, self.round.cards))}, {self._hand()}"
@@ -54,7 +55,7 @@ class VideoPokerTable(Table):
         new = 5 - len(game.held)
         label = f"Change {new} card{'s' * (new != 1)}" if new else "Keep all five"
         return Screen(
-            self.game, f"{self.who()} · Bet: {currency.text(self.bet.stake)}\nChoose the cards you want to hold.",
+            self.game, f"{self.head(currency)}\nChoose the cards you want to hold.",
             await self._picture(), [holds, [Button("draw", label, GREEN, "🔄")]], "Cards can be changed once",
             alt=self._alt())
 
