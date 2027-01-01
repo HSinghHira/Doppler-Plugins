@@ -2,6 +2,18 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Server Guard
+
+### 1.0.0
+
+- A trap channel for hacked accounts. Whoever writes there is timed out, removed or banned, and their recent messages are deleted in all channels.
+- Limits for deleted channels and roles, bans, kicks, new channels and new webhooks. An account that reaches one loses its staff roles and is timed out.
+- Alerts in a private channel and as a direct message to the owner, with a button to give everything back.
+- Bans and kicks with the bot's commands count for whoever used them. What the plugins here do by themselves does not count.
+- Dashboard page with what happened, everybody with staff permissions and whether they can be stopped, and the settings.
+- **Auto Setup** and **Check permissions** buttons.
+- `/guard status` and `/guard release`.
+
 ## Reminders
 
 ### 1.0.0
@@ -147,6 +159,10 @@ Versions belong to each plugin, not to the repository.
 - Dashboard page with the reports, forms, panel, connection and settings.
 
 ## Custom Commands
+
+### 1.1.2
+
+- The name of Server Guard's command is no longer available for your own.
 
 ### 1.1.1
 

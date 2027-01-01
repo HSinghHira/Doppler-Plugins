@@ -25,6 +25,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/automod.png"><img src="docs/screenshots/automod.png" width="440" alt="Moderation preview"></a></td>
 </tr>
 <tr>
+<td><h3>🚨 Server Guard</h3><hr>A trap channel catches hacked accounts that post scams everywhere, and limits stop a staff account that suddenly deletes channels or bans many people. One button gives the roles back.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-server-guard"><b>Set up Server Guard →</b></a></td>
+<td><a href="docs/screenshots/serverguard.png"><img src="docs/screenshots/serverguard.png" width="440" alt="Server Guard preview"></a></td>
+</tr>
+<tr>
 <td><h3>👋 Welcome</h3><hr>Welcomes new members when they join or once they are verified, with image cards you design on its dashboard page, and says goodbye when they leave.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-welcome"><b>Set up Welcome →</b></a></td>
 <td><a href="docs/screenshots/welcome.png"><img src="docs/screenshots/welcome.png" width="440" alt="Welcome preview"></a></td>
 </tr>
@@ -178,6 +182,7 @@ Auto Role and Server Log have no page. Run `/autorole setup` or `/serverlog setu
 | Reaction Roles | #roles, and roles for Announcements, Events, Giveaways and Free Games | A message with a button for each role |
 | Social Alerts | #social-alerts and a role to notify | An introduction. You then add the first alert. |
 | Moderation | #mod-log and a Staff role | An introduction |
+| Server Guard | #guard-alerts, #do-not-write-here and a Staff role | An introduction, and the warning in the trap channel |
 | Server Log | #server-log, which only administrators and the staff role you name can see | An introduction |
 | Custom Commands | #command-log and a Staff role | An introduction |
 | Giveaways | #giveaways and a role to notify | An introduction |
@@ -752,6 +757,46 @@ Each filter can delete the message, warn the member or do both, and have channel
 **What it cannot do:** it does not recognise deliberate misspellings, text in pictures, thread titles or member names.
 
 Moderation stores the ID, name, reason, time and staff member of every warning and punishment for 365 days, which you can change. Until version 2.0.0, violations were only counted in memory. Without a trusted source there is no page: the commands work and the settings are in Doppler's own form, but the choices for single filters are not available.
+
+## Set up Server Guard
+
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
+
+1. In **Server Settings > Roles**, give the bot View Audit Log, Manage Roles, Timeout Members and Manage Messages, and Ban Members if caught accounts should be removed or banned. Move its role above your staff roles. It cannot stop anybody whose role is above its own.
+2. On the **Server Guard** page, open **Settings** and choose a private **channel for alerts**. The bot needs View Channel, Send Messages and Embed Links there.
+3. Create a text channel that members can see and write in, and choose it as the **trap channel**. Use it for nothing else. The bot posts a warning in it when you save.
+4. Open **Accounts**. It shows everybody with staff permissions, and who cannot be stopped and why. If you have another bot that bans raiders or creates many channels, press **Trust** next to it.
+
+**Trap channel:** hacked accounts usually post their scam in every channel. Whoever writes in the trap is timed out for 7 days, and what they wrote in the last hour is deleted in all channels. They get a direct message that explains it. You can choose to remove or ban them instead. Accounts with staff roles always lose those roles and are timed out, so that you can undo it.
+
+**Limits for staff:** when one account reaches a limit within 10 minutes, it loses all roles with staff permissions and is timed out. The alert shows what it did, and the owner of the server gets a direct message.
+
+| Action | Limit at first |
+|---|---|
+| Deleted channels, deleted roles | 4 of each |
+| Banned members, kicked or pruned members | 10 of each |
+| New channels | 15 |
+| New webhooks | 5 |
+
+You can change each limit and the time, or only get an alert. Deleting several channels while tidying up counts too, so trust your account for that time, or press **Give the roles back** on the page afterwards.
+
+| Command | Who can use it |
+|---|---|
+| `/guard status` | Timeout Members. Shows what is protected and any problems. |
+| `/guard release` | Gives an account back what was taken. Staff roles need an administrator, ending a timeout needs Timeout Members, and unbanning needs Ban Members. Nobody can release themselves. |
+
+The button below each alert and the page do the same as `/guard release`.
+
+- **It limits damage, but does not prevent it.** Discord reports an action only after it has happened, so a few more channels can be gone before the account is stopped. Server Guard cannot bring them back.
+- Nobody can stop the owner of a server. If their account reaches a limit, there is only an alert.
+- What Doppler's own plugins do is not counted, such as Auto Setup, Fancy Channels or Temp Voice Channels. When staff use `/ban` or `/kick`, it counts for them. Bans and kicks from a page in the dashboard do not count.
+- Other bots cannot lose their own role, so the role loses its staff permissions instead. They are not timed out.
+- Only messages sent while the plugin was running can be deleted after a timeout. With a ban, Discord deletes them itself.
+- The trap ignores bots, the owner and trusted accounts. The rules channel and the channels for Discord's own messages cannot be the trap.
+- What happens while the bot is offline is not seen, and the counts start again after a restart.
+- Doppler's official **Server Protect** watches new accounts and join bursts. You can use both.
+
+Server Guard stores up to 500 entries with the account's ID and name, what it did, up to 300 characters of the message in the trap, the roles that were taken and who released it. It remembers the IDs of recent messages, not their text, only until the bot restarts. Releases from the dashboard are recorded as "Dashboard".
 
 ## Set up Server Log
 

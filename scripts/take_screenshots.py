@@ -51,6 +51,7 @@ PAGES = {
     "events": ("text=Weekly game night",),
     "economy": ("#tab-shop",),
     "reminders": (),
+    "serverguard": (),
     "polls": ("text=What should we do on Saturday?",),
 }
 WITHOUT_PAGE = ("autorole", "serverlog")
