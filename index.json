@@ -53,13 +53,25 @@
     {
       "id": "customcommands",
       "name": "Custom Commands",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "api_version": "2.1",
       "description": "Make slash commands of your own, and use ready-made ones such as /clear, which empties a channel.",
       "author": "Hira",
       "icon": "🧰",
       "requirements": [],
       "path": "customcommands",
+      "services": []
+    },
+    {
+      "id": "economy",
+      "name": "Economy",
+      "version": "1.0.0",
+      "api_version": "2.2",
+      "description": "Members earn coins by chatting, in voice channels and with a daily reward, pay each other, and buy roles in a shop, for good or for some days.",
+      "author": "Hira",
+      "icon": "🪙",
+      "requirements": [],
+      "path": "economy",
       "services": []
     },
     {

@@ -1,0 +1,18 @@
+{
+  "id": "economy",
+  "name": "Economy",
+  "version": "1.0.0",
+  "api_version": "2.2",
+  "description": "Members earn coins by chatting, in voice channels and with a daily reward, pay each other, and buy roles in a shop, for good or for some days.",
+  "author": "Hira",
+  "icon": "🪙",
+  "entrypoint": "plugin.py",
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "Economy",
+    "entry": "page.html",
+    "icon": "🪙"
+  }
+}
