@@ -86,7 +86,8 @@ class Harness:
         """A message the bot has not heard of yet, `after` seconds after the previous one."""
         self.clock += timedelta(seconds=after)
         channel = channel or self.channel
-        message = Message(channel, author, str(content), discord.utils.time_snowflake(self.clock) + fakes.next_id() % 999)
+        message_id = discord.utils.time_snowflake(self.clock) + fakes.next_id() % 999
+        message = Message(channel, author, str(content), message_id)
         channel.written.append(message)
         channel.last_message_id = message.id
         return message
