@@ -1,0 +1,23 @@
+[animals]
+elephant, giraffe, penguin, crocodile, butterfly, kangaroo, hedgehog, octopus, squirrel, flamingo, dolphin, cheetah, tortoise, jellyfish, chameleon, woodpecker, polar bear, guinea pig, seahorse, platypus, hamster, grasshopper, porcupine, ostrich, sea lion, dragonfly, rhinoceros, goldfish, ladybird, mosquito
+
+[food]
+pancake, spaghetti, avocado, pineapple, cheesecake, blueberry, mushroom, popcorn, sandwich, broccoli, cinnamon, croissant, hazelnut, ice cream, lasagne, marmalade, omelette, peppermint, raspberry, strawberry, watermelon, zucchini, chocolate, cauliflower, dumpling, maple syrup, orange juice, pretzel, pumpkin, coconut
+
+[countries]
+australia, argentina, bangladesh, canada, denmark, ethiopia, finland, germany, hungary, iceland, jamaica, kazakhstan, luxembourg, madagascar, new zealand, norway, philippines, portugal, singapore, south africa, switzerland, thailand, ukraine, uruguay, vietnam, zimbabwe, costa rica, sri lanka, morocco, indonesia
+
+[jobs]
+architect, astronaut, baker, carpenter, dentist, electrician, firefighter, gardener, hairdresser, journalist, librarian, mechanic, musician, nurse, optician, photographer, pilot, plumber, police officer, scientist, shoemaker, surgeon, tailor, teacher, translator, veterinarian, waiter, blacksmith, lifeguard, bus driver
+
+[home]
+armchair, bathtub, blanket, bookshelf, candle, ceiling, chimney, curtain, dishwasher, doorbell, fireplace, hallway, kettle, lampshade, letterbox, microwave, mirror, pillow, refrigerator, scissors, staircase, teapot, toothbrush, umbrella, vacuum cleaner, wardrobe, washing machine, windowsill, light bulb, alarm clock
+
+[nature]
+avalanche, blizzard, canyon, desert, earthquake, glacier, hurricane, island, lightning, meadow, northern lights, peninsula, rainbow, sunflower, thunderstorm, tornado, volcano, waterfall, coral reef, full moon, snowflake, rainforest, sandstorm, mountain, lagoon, oak tree, seashell, sunrise, riverbank, tsunami
+
+[sports]
+archery, badminton, basketball, bowling, boxing, climbing, cricket, cycling, diving, fencing, figure skating, football, gymnastics, handball, hockey, horse riding, judo, marathon, pole vault, rowing, rugby, sailing, skateboarding, snowboarding, surfing, swimming, table tennis, trampoline, volleyball, wrestling
+
+[technology]
+algorithm, battery, bluetooth, browser, calculator, camera, computer, database, download, encryption, headphones, internet, joystick, keyboard, laptop, loudspeaker, microphone, notification, password, printer, processor, robot, satellite, screenshot, smartphone, software, telescope, touchscreen, video game, website
