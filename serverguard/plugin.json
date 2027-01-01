@@ -1,0 +1,18 @@
+{
+  "id": "serverguard",
+  "name": "Server Guard",
+  "version": "1.0.0",
+  "api_version": "2.1",
+  "description": "Catches hacked accounts with a trap channel, and stops a staff account that suddenly deletes channels or bans many people.",
+  "author": "Hira",
+  "icon": "🚨",
+  "entrypoint": "plugin.py",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "Server Guard",
+    "entry": "page.html",
+    "icon": "🚨"
+  },
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins"
+}
