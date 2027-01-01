@@ -31,6 +31,7 @@ RESERVED = frozenset("""
     balance daily pay richest shop economy-admin
     apply application application-admin
     event events
+    remind reminders
 """.split())
 
 

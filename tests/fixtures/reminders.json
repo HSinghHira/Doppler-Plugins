@@ -1,0 +1,361 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "problems": [],
+      "zone": "Europe/Berlin",
+      "reminders": [
+        {
+          "id": "1",
+          "member_id": "1234567890123457157",
+          "member": "Robin",
+          "direct": true,
+          "channel": null,
+          "text": null,
+          "at": 1830000600,
+          "repeat": "",
+          "problem": ""
+        },
+        {
+          "id": "2",
+          "member_id": "1234567890123457158",
+          "member": "Kim",
+          "direct": false,
+          "channel": "raid-planning",
+          "text": "Raid starts in an hour. Bring potions!",
+          "at": 1830003600,
+          "repeat": "",
+          "problem": ""
+        },
+        {
+          "id": "3",
+          "member_id": "1234567890123457159",
+          "member": "Alex <img src=x onerror=alert(1)>",
+          "direct": false,
+          "channel": "general",
+          "text": "Water the plants",
+          "at": 1830009000,
+          "repeat": "Every day",
+          "problem": ""
+        },
+        {
+          "id": "4",
+          "member_id": "1234567890123457160",
+          "member": "Sam",
+          "direct": true,
+          "channel": null,
+          "text": null,
+          "at": 1830086400,
+          "repeat": "Every week",
+          "problem": ""
+        },
+        {
+          "id": "5",
+          "member_id": "1234567890123457161",
+          "member": "AVeryLongMemberNameWithoutAnySpaces",
+          "direct": false,
+          "channel": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "text": "Look at the open suggestions Look at the open suggestions Look at the open suggestions Look at the open suggestions Look at the open suggestions Look at the open suggestions Look at the open suggestions Look at the open suggestions Look at the open suggestions ",
+          "at": 1830172800,
+          "repeat": "",
+          "problem": ""
+        },
+        {
+          "id": "6",
+          "member_id": "1234567890123457162",
+          "member": "Noor",
+          "direct": true,
+          "channel": null,
+          "text": null,
+          "at": 1830200000,
+          "repeat": "",
+          "problem": "Discord did not take it. The bot tries again within 5 minutes."
+        },
+        {
+          "id": "7",
+          "member_id": "1234567890123457163",
+          "member": null,
+          "direct": true,
+          "channel": null,
+          "text": null,
+          "at": 1830400000,
+          "repeat": "",
+          "problem": ""
+        },
+        {
+          "id": "8",
+          "member_id": "1234567890123457164",
+          "member": "Jules",
+          "direct": false,
+          "channel": null,
+          "text": "",
+          "at": 1830900000,
+          "repeat": "Every month",
+          "problem": ""
+        }
+      ],
+      "total": 58,
+      "per_page": 50,
+      "counts": {
+        "waiting": 58,
+        "members": 23,
+        "repeating": 14,
+        "channels": 9
+      }
+    },
+    "POST /reminders/delete": {},
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "timezone",
+          "type": "string",
+          "label": "Time zone",
+          "description": "Such as Europe/Berlin or America/New_York. It counts for members who did not choose their own with /reminders timezone. Reminders that exist already keep their time.",
+          "value": "Europe/Berlin"
+        },
+        {
+          "key": "channel_id",
+          "type": "channel",
+          "label": "Channel for members without direct messages",
+          "description": "Optional. If a member does not accept direct messages, the bot mentions them here, and only they can open the reminder. Without a channel, they do not get it.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456001",
+              "label": "#reminders",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456002",
+              "label": "#general",
+              "group": "Community"
+            }
+          ],
+          "value": "1234567890123456001"
+        },
+        {
+          "key": "public",
+          "type": "bool",
+          "label": "Allow reminders in channels",
+          "description": "Members can then be reminded in a channel in which they may write, where others see it too. The filters of the Moderation plugin apply.",
+          "value": true
+        },
+        {
+          "key": "repeats",
+          "type": "bool",
+          "label": "Allow reminders that repeat",
+          "description": "Once a day at the most. Turning it off keeps those that exist.",
+          "value": true
+        },
+        {
+          "key": "most",
+          "type": "int",
+          "label": "Reminders for each member",
+          "description": "How many a member can have waiting at the same time.",
+          "min": 1,
+          "max": 100,
+          "value": 25
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "timezone",
+          "type": "string",
+          "label": "Time zone",
+          "description": "Such as Europe/Berlin or America/New_York. It counts for members who did not choose their own with /reminders timezone. Reminders that exist already keep their time.",
+          "value": "Europe/Berlin"
+        },
+        {
+          "key": "channel_id",
+          "type": "channel",
+          "label": "Channel for members without direct messages",
+          "description": "Optional. If a member does not accept direct messages, the bot mentions them here, and only they can open the reminder. Without a channel, they do not get it.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456001",
+              "label": "#reminders",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456002",
+              "label": "#general",
+              "group": "Community"
+            }
+          ],
+          "value": "1234567890123456001"
+        },
+        {
+          "key": "public",
+          "type": "bool",
+          "label": "Allow reminders in channels",
+          "description": "Members can then be reminded in a channel in which they may write, where others see it too. The filters of the Moderation plugin apply.",
+          "value": true
+        },
+        {
+          "key": "repeats",
+          "type": "bool",
+          "label": "Allow reminders that repeat",
+          "description": "Once a day at the most. Turning it off keeps those that exist.",
+          "value": true
+        },
+        {
+          "key": "most",
+          "type": "int",
+          "label": "Reminders for each member",
+          "description": "How many a member can have waiting at the same time.",
+          "min": 1,
+          "max": 100,
+          "value": 25
+        }
+      ]
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "#reminders"
+        ],
+        "settings": [
+          "Channel for members without direct messages"
+        ]
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "channel",
+          "label": "Channel for members without direct messages",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #reminders"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457240",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457241",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457242",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457243",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457237",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457238",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457239",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #reminders. Members can read it and write there.",
+        "Fill in these settings: Channel for members without direct messages.",
+        "Post a short explanation in each new channel for members."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "3ed9e8161735757ecc13eced849fb7d657cffed13bb8e2f0f4f2da15cfb35833"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #reminders."
+        },
+        {
+          "level": "good",
+          "text": "#reminders is set up properly."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "problems": [
+        "3 reminders could not be delivered in the last 30 days. Choose a channel in the settings for members without direct messages."
+      ],
+      "zone": "UTC",
+      "reminders": [],
+      "total": 0,
+      "per_page": 50,
+      "counts": {
+        "waiting": 0,
+        "members": 0,
+        "repeating": 0,
+        "channels": 0
+      }
+    }
+  }
+}
