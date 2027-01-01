@@ -1,0 +1,1277 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "notices": [
+        "Event Team: Move the bot's own role above @Head Moderator in Server Settings > Roles."
+      ],
+      "counts": {
+        "waiting": 3,
+        "accepted": 1,
+        "rejected": 1,
+        "withdrawn": 1,
+        "left": 1
+      },
+      "positions": [
+        {
+          "id": "1",
+          "name": "Moderator",
+          "emoji": "🛡️",
+          "description": "Keeps the chat friendly and helps when there is trouble.",
+          "open": true,
+          "roles": [
+            "1234567890123456804"
+          ],
+          "min_days": 14,
+          "accepted": "Welcome to the team! Please read the handbook in #staff-chat first.",
+          "questions": [
+            {
+              "label": "How old are you?",
+              "hint": "",
+              "kind": "choice",
+              "required": true,
+              "options": [
+                "Under 16",
+                "16 or 17",
+                "18 or older"
+              ]
+            },
+            {
+              "label": "What is your time zone?",
+              "hint": "For example CET or UTC+5:30",
+              "kind": "short",
+              "required": true,
+              "options": []
+            },
+            {
+              "label": "When are you usually online?",
+              "hint": "",
+              "kind": "short",
+              "required": true,
+              "options": []
+            },
+            {
+              "label": "Why do you want to be a moderator?",
+              "hint": "",
+              "kind": "long",
+              "required": true,
+              "options": []
+            },
+            {
+              "label": "What have you moderated before?",
+              "hint": "",
+              "kind": "long",
+              "required": false,
+              "options": []
+            },
+            {
+              "label": "Two members insult each other.",
+              "hint": "What do you do?",
+              "kind": "long",
+              "required": true,
+              "options": []
+            },
+            {
+              "label": "A friend of yours breaks a rule.",
+              "hint": "What do you do?",
+              "kind": "long",
+              "required": true,
+              "options": []
+            }
+          ],
+          "waiting": 2
+        },
+        {
+          "id": "2",
+          "name": "Helper",
+          "emoji": "🤝",
+          "description": "Answers questions and welcomes new members.",
+          "open": true,
+          "roles": [
+            "1234567890123456805"
+          ],
+          "min_days": 7,
+          "accepted": "",
+          "questions": [
+            {
+              "label": "What is your time zone?",
+              "hint": "For example CET or UTC+5:30",
+              "kind": "short",
+              "required": true,
+              "options": []
+            },
+            {
+              "label": "Why do you want to help?",
+              "hint": "",
+              "kind": "long",
+              "required": true,
+              "options": []
+            },
+            {
+              "label": "What do you know a lot about?",
+              "hint": "",
+              "kind": "long",
+              "required": false,
+              "options": []
+            }
+          ],
+          "waiting": 1
+        },
+        {
+          "id": "3",
+          "name": "Event Team",
+          "emoji": "🎉",
+          "description": "Plans game nights and quizzes.",
+          "open": false,
+          "roles": [
+            "1234567890123456803"
+          ],
+          "min_days": 0,
+          "accepted": "",
+          "questions": [
+            {
+              "label": "Which games do you play?",
+              "hint": "",
+              "kind": "long",
+              "required": true,
+              "options": []
+            },
+            {
+              "label": "How many evenings a month?",
+              "hint": "",
+              "kind": "choice",
+              "required": true,
+              "options": [
+                "1 or 2",
+                "3 or 4",
+                "More"
+              ]
+            }
+          ],
+          "waiting": 0
+        }
+      ],
+      "panel": {
+        "channel_id": "1234567890123456702",
+        "title": "Join our team",
+        "text": "Choose what you would like to do and fill in the form. Only staff can read your answers.",
+        "posted": true
+      },
+      "channels": [
+        {
+          "id": "1234567890123456701",
+          "name": "lobby",
+          "category": "Community",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "join-the-team",
+          "category": "Community",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456703",
+          "name": "applications",
+          "category": "Staff",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456704",
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "category": "Staff",
+          "missing": [
+            "Send Messages",
+            "Embed Links"
+          ]
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456801",
+          "name": "Owner",
+          "problem": "@Owner has Administrator. The bot does not give such roles. Give it by hand.",
+          "never": true
+        },
+        {
+          "id": "1234567890123456802",
+          "name": "Doppler",
+          "problem": "@Doppler is managed by Discord or an integration, so nobody can be given it.",
+          "never": true
+        },
+        {
+          "id": "1234567890123456803",
+          "name": "Head Moderator",
+          "problem": "Move the bot's own role above @Head Moderator in Server Settings > Roles.",
+          "never": false
+        },
+        {
+          "id": "1234567890123456804",
+          "name": "Moderator",
+          "problem": null,
+          "never": false
+        },
+        {
+          "id": "1234567890123456805",
+          "name": "Helper",
+          "problem": null,
+          "never": false
+        },
+        {
+          "id": "1234567890123456806",
+          "name": "Event Team",
+          "problem": null,
+          "never": false
+        },
+        {
+          "id": "1234567890123456807",
+          "name": "Verified",
+          "problem": null,
+          "never": false
+        }
+      ],
+      "emojis": [
+        "🛡️",
+        "🔨",
+        "🤝",
+        "🎧",
+        "🎉",
+        "🎨",
+        "📝",
+        "📣",
+        "🌍",
+        "🎮",
+        "💻",
+        "🧩"
+      ],
+      "limits": {
+        "positions": 10,
+        "name": 40,
+        "description": 200,
+        "accepted": 1000,
+        "roles": 3,
+        "days": 3650,
+        "questions": 10,
+        "per_form": 5,
+        "question": 45,
+        "hint": 100,
+        "options": 10,
+        "option": 80,
+        "panel_title": 200,
+        "panel_text": 2000,
+        "note": 500
+      }
+    },
+    "GET /applications?filter=waiting": {
+      "applications": [
+        {
+          "id": "7",
+          "position_id": "1",
+          "position": "Moderator",
+          "name": "Robin",
+          "user_id": "1234567890123457007",
+          "joined_at": 1781420000,
+          "account_at": 1720940000,
+          "answers": [
+            {
+              "question": "How old are you?",
+              "answer": "18 or older"
+            },
+            {
+              "question": "What is your time zone?",
+              "answer": "CET"
+            },
+            {
+              "question": "When are you usually online?",
+              "answer": "Evenings and most weekends"
+            },
+            {
+              "question": "Why do you want to be a moderator?",
+              "answer": "I am here every day anyway and like it when everybody feels welcome. I would mostly help in the evenings, when no moderator is online."
+            },
+            {
+              "question": "What have you moderated before?",
+              "answer": "Two years on a Minecraft server with 400 members."
+            },
+            {
+              "question": "Two members insult each other.",
+              "answer": "I move the talk to a private thread, ask both what happened and warn whoever broke the rules."
+            },
+            {
+              "question": "A friend of yours breaks a rule.",
+              "answer": "The same as for everybody else. If I am too close to it, I ask another moderator to decide."
+            }
+          ],
+          "status": "waiting",
+          "state": "Waiting for staff",
+          "note": "",
+          "decided_by": "",
+          "created_at": 1798613600,
+          "decided_at": 0
+        },
+        {
+          "id": "6",
+          "position_id": "2",
+          "position": "Helper",
+          "name": "Charlie <img src=x onerror=alert(1)>",
+          "user_id": "1234567890123457006",
+          "joined_at": 1795244000,
+          "account_at": 1720940000,
+          "answers": [
+            {
+              "question": "What is your time zone?",
+              "answer": "UTC+5:30"
+            },
+            {
+              "question": "Why do you want to help?",
+              "answer": "I know the setup guide by heart and answer questions in #help already.\n\nSee https://example.test/my_guide"
+            },
+            {
+              "question": "What do you know a lot about?",
+              "answer": ""
+            }
+          ],
+          "status": "waiting",
+          "state": "Waiting for staff",
+          "note": "",
+          "decided_by": "",
+          "created_at": 1798527200,
+          "decided_at": 0
+        },
+        {
+          "id": "5",
+          "position_id": "1",
+          "position": "Moderator",
+          "name": "AVeryLongMemberNameWithoutAnySpacesAVeryLongMemberNameWithoutAnySpaces",
+          "user_id": "1234567890123457005",
+          "joined_at": 1797404000,
+          "account_at": 1720940000,
+          "answers": [
+            {
+              "question": "How old are you?",
+              "answer": "16 or 17"
+            },
+            {
+              "question": "What is your time zone?",
+              "answer": "EST"
+            },
+            {
+              "question": "When are you usually online?",
+              "answer": "After school"
+            },
+            {
+              "question": "Why do you want to be a moderator?",
+              "answer": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+            },
+            {
+              "question": "What have you moderated before?",
+              "answer": ""
+            },
+            {
+              "question": "Two members insult each other.",
+              "answer": "Ban both."
+            },
+            {
+              "question": "A friend of yours breaks a rule.",
+              "answer": "Nothing."
+            }
+          ],
+          "status": "waiting",
+          "state": "Waiting for staff",
+          "note": "",
+          "decided_by": "",
+          "created_at": 1798440800,
+          "decided_at": 0
+        }
+      ],
+      "more": false
+    },
+    "GET /applications?filter=accepted": {
+      "applications": [
+        {
+          "id": "4",
+          "position_id": "2",
+          "position": "Helper",
+          "name": "Alex",
+          "user_id": "1234567890123457004",
+          "joined_at": 1781420000,
+          "account_at": 1720940000,
+          "answers": [
+            {
+              "question": "What is your time zone?",
+              "answer": "CET"
+            },
+            {
+              "question": "Why do you want to help?",
+              "answer": "To give something back."
+            },
+            {
+              "question": "What do you know a lot about?",
+              "answer": "Linux"
+            }
+          ],
+          "status": "accepted",
+          "state": "Accepted",
+          "note": "Great to have you!",
+          "decided_by": "Sam",
+          "created_at": 1797663200,
+          "decided_at": 1797749600
+        }
+      ],
+      "more": false
+    },
+    "GET /applications?filter=rejected": {
+      "applications": [
+        {
+          "id": "3",
+          "position_id": "1",
+          "position": "Moderator",
+          "name": "Noa",
+          "user_id": "1234567890123457003",
+          "joined_at": 1781420000,
+          "account_at": 1720940000,
+          "answers": [],
+          "status": "rejected",
+          "state": "Rejected",
+          "note": "Please try again when you have been here for longer.",
+          "decided_by": "Dashboard",
+          "created_at": 1787468000,
+          "decided_at": 1787554400
+        }
+      ],
+      "more": false
+    },
+    "GET /applications?filter=all": {
+      "applications": [
+        {
+          "id": "7",
+          "position_id": "1",
+          "position": "Moderator",
+          "name": "Robin",
+          "user_id": "1234567890123457007",
+          "joined_at": 1781420000,
+          "account_at": 1720940000,
+          "answers": [
+            {
+              "question": "How old are you?",
+              "answer": "18 or older"
+            },
+            {
+              "question": "What is your time zone?",
+              "answer": "CET"
+            },
+            {
+              "question": "When are you usually online?",
+              "answer": "Evenings and most weekends"
+            },
+            {
+              "question": "Why do you want to be a moderator?",
+              "answer": "I am here every day anyway and like it when everybody feels welcome. I would mostly help in the evenings, when no moderator is online."
+            },
+            {
+              "question": "What have you moderated before?",
+              "answer": "Two years on a Minecraft server with 400 members."
+            },
+            {
+              "question": "Two members insult each other.",
+              "answer": "I move the talk to a private thread, ask both what happened and warn whoever broke the rules."
+            },
+            {
+              "question": "A friend of yours breaks a rule.",
+              "answer": "The same as for everybody else. If I am too close to it, I ask another moderator to decide."
+            }
+          ],
+          "status": "waiting",
+          "state": "Waiting for staff",
+          "note": "",
+          "decided_by": "",
+          "created_at": 1798613600,
+          "decided_at": 0
+        },
+        {
+          "id": "6",
+          "position_id": "2",
+          "position": "Helper",
+          "name": "Charlie <img src=x onerror=alert(1)>",
+          "user_id": "1234567890123457006",
+          "joined_at": 1795244000,
+          "account_at": 1720940000,
+          "answers": [
+            {
+              "question": "What is your time zone?",
+              "answer": "UTC+5:30"
+            },
+            {
+              "question": "Why do you want to help?",
+              "answer": "I know the setup guide by heart and answer questions in #help already.\n\nSee https://example.test/my_guide"
+            },
+            {
+              "question": "What do you know a lot about?",
+              "answer": ""
+            }
+          ],
+          "status": "waiting",
+          "state": "Waiting for staff",
+          "note": "",
+          "decided_by": "",
+          "created_at": 1798527200,
+          "decided_at": 0
+        },
+        {
+          "id": "5",
+          "position_id": "1",
+          "position": "Moderator",
+          "name": "AVeryLongMemberNameWithoutAnySpacesAVeryLongMemberNameWithoutAnySpaces",
+          "user_id": "1234567890123457005",
+          "joined_at": 1797404000,
+          "account_at": 1720940000,
+          "answers": [
+            {
+              "question": "How old are you?",
+              "answer": "16 or 17"
+            },
+            {
+              "question": "What is your time zone?",
+              "answer": "EST"
+            },
+            {
+              "question": "When are you usually online?",
+              "answer": "After school"
+            },
+            {
+              "question": "Why do you want to be a moderator?",
+              "answer": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+            },
+            {
+              "question": "What have you moderated before?",
+              "answer": ""
+            },
+            {
+              "question": "Two members insult each other.",
+              "answer": "Ban both."
+            },
+            {
+              "question": "A friend of yours breaks a rule.",
+              "answer": "Nothing."
+            }
+          ],
+          "status": "waiting",
+          "state": "Waiting for staff",
+          "note": "",
+          "decided_by": "",
+          "created_at": 1798440800,
+          "decided_at": 0
+        },
+        {
+          "id": "4",
+          "position_id": "2",
+          "position": "Helper",
+          "name": "Alex",
+          "user_id": "1234567890123457004",
+          "joined_at": 1781420000,
+          "account_at": 1720940000,
+          "answers": [
+            {
+              "question": "What is your time zone?",
+              "answer": "CET"
+            },
+            {
+              "question": "Why do you want to help?",
+              "answer": "To give something back."
+            },
+            {
+              "question": "What do you know a lot about?",
+              "answer": "Linux"
+            }
+          ],
+          "status": "accepted",
+          "state": "Accepted",
+          "note": "Great to have you!",
+          "decided_by": "Sam",
+          "created_at": 1797663200,
+          "decided_at": 1797749600
+        },
+        {
+          "id": "3",
+          "position_id": "1",
+          "position": "Moderator",
+          "name": "Noa",
+          "user_id": "1234567890123457003",
+          "joined_at": 1781420000,
+          "account_at": 1720940000,
+          "answers": [],
+          "status": "rejected",
+          "state": "Rejected",
+          "note": "Please try again when you have been here for longer.",
+          "decided_by": "Dashboard",
+          "created_at": 1787468000,
+          "decided_at": 1787554400
+        },
+        {
+          "id": "2",
+          "position_id": "2",
+          "position": "Helper",
+          "name": "Kim",
+          "user_id": "1234567890123457002",
+          "joined_at": 1781420000,
+          "account_at": 1720940000,
+          "answers": [
+            {
+              "question": "What is your time zone?",
+              "answer": "GMT"
+            },
+            {
+              "question": "Why do you want to help?",
+              "answer": "Just because."
+            },
+            {
+              "question": "What do you know a lot about?",
+              "answer": ""
+            }
+          ],
+          "status": "withdrawn",
+          "state": "Withdrawn",
+          "note": "",
+          "decided_by": "",
+          "created_at": 1796972000,
+          "decided_at": 1797058400
+        },
+        {
+          "id": "1",
+          "position_id": "1",
+          "position": "Moderator",
+          "name": "Jo",
+          "user_id": "1234567890123457001",
+          "joined_at": null,
+          "account_at": null,
+          "answers": [
+            {
+              "question": "How old are you?",
+              "answer": "Under 16"
+            },
+            {
+              "question": "What is your time zone?",
+              "answer": "CET"
+            },
+            {
+              "question": "When are you usually online?",
+              "answer": "Always"
+            },
+            {
+              "question": "Why do you want to be a moderator?",
+              "answer": "Fun"
+            },
+            {
+              "question": "What have you moderated before?",
+              "answer": ""
+            },
+            {
+              "question": "Two members insult each other.",
+              "answer": "Mute"
+            },
+            {
+              "question": "A friend of yours breaks a rule.",
+              "answer": "Mute"
+            }
+          ],
+          "status": "left",
+          "state": "Left the server",
+          "note": "",
+          "decided_by": "",
+          "created_at": 1795244000,
+          "decided_at": 1795330400
+        }
+      ],
+      "more": true
+    },
+    "GET /applications?filter=all&before=1": {
+      "applications": [
+        {
+          "id": "0",
+          "position_id": "1",
+          "position": "Moderator",
+          "name": "Lee",
+          "user_id": "1234567890123457001",
+          "joined_at": null,
+          "account_at": null,
+          "answers": [
+            {
+              "question": "How old are you?",
+              "answer": "Under 16"
+            },
+            {
+              "question": "What is your time zone?",
+              "answer": "CET"
+            },
+            {
+              "question": "When are you usually online?",
+              "answer": "Always"
+            },
+            {
+              "question": "Why do you want to be a moderator?",
+              "answer": "Fun"
+            },
+            {
+              "question": "What have you moderated before?",
+              "answer": ""
+            },
+            {
+              "question": "Two members insult each other.",
+              "answer": "Mute"
+            },
+            {
+              "question": "A friend of yours breaks a rule.",
+              "answer": "Mute"
+            }
+          ],
+          "status": "left",
+          "state": "Left the server",
+          "note": "",
+          "decided_by": "",
+          "created_at": 1795244000,
+          "decided_at": 1795330400
+        }
+      ],
+      "more": false
+    },
+    "POST /applications/accept": {
+      "warning": "Robin does not accept direct messages, so please tell them yourself."
+    },
+    "POST /applications/reject": {
+      "warning": null
+    },
+    "POST /applications/delete": {},
+    "POST /positions/save": {
+      "id": "1"
+    },
+    "POST /positions/delete": {
+      "__status": 409,
+      "message": "2 applications are waiting for this position. Decide first. Until then, you can close the position."
+    },
+    "POST /panel": {
+      "channel": "join-the-team"
+    },
+    "POST /panel/delete": {},
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "review_channel_id",
+          "type": "channel",
+          "label": "Channel for new applications",
+          "description": "A private channel where staff accept or reject them. They can always do so on this page, too.",
+          "value": "1234567890123456703",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#lobby",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#join-the-team",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#applications",
+              "group": "Staff"
+            },
+            {
+              "value": "1234567890123456704",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "staff_role_id",
+          "type": "role",
+          "label": "Role that decides",
+          "description": "May accept and reject applications. People with Manage Server always may.",
+          "value": "1234567890123456803",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@Owner"
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "@Doppler"
+            },
+            {
+              "value": "1234567890123456803",
+              "label": "@Head Moderator"
+            },
+            {
+              "value": "1234567890123456804",
+              "label": "@Moderator"
+            },
+            {
+              "value": "1234567890123456805",
+              "label": "@Helper"
+            },
+            {
+              "value": "1234567890123456806",
+              "label": "@Event Team"
+            },
+            {
+              "value": "1234567890123456807",
+              "label": "@Verified"
+            }
+          ]
+        },
+        {
+          "key": "ping_staff",
+          "type": "bool",
+          "label": "Notify that role about new applications",
+          "description": "",
+          "value": "true"
+        },
+        {
+          "key": "needed_role_id",
+          "type": "role",
+          "label": "Who can apply",
+          "description": "Only members with this role. Without one, everybody can. With Verifier, choose its verified role.",
+          "value": "1234567890123456807",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@Owner"
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "@Doppler"
+            },
+            {
+              "value": "1234567890123456803",
+              "label": "@Head Moderator"
+            },
+            {
+              "value": "1234567890123456804",
+              "label": "@Moderator"
+            },
+            {
+              "value": "1234567890123456805",
+              "label": "@Helper"
+            },
+            {
+              "value": "1234567890123456806",
+              "label": "@Event Team"
+            },
+            {
+              "value": "1234567890123456807",
+              "label": "@Verified"
+            }
+          ]
+        },
+        {
+          "key": "wait_days",
+          "type": "int",
+          "label": "Days to wait after a rejection",
+          "description": "Before the same member can apply for the same position again. 0 turns this off.",
+          "value": "30",
+          "min": 0,
+          "max": 365
+        },
+        {
+          "key": "tell_member",
+          "type": "bool",
+          "label": "Tell members what was decided",
+          "description": "Sends them a direct message. Without it, they can look with /application mine.",
+          "value": "true"
+        },
+        {
+          "key": "announce_channel_id",
+          "type": "channel",
+          "label": "Channel that welcomes new staff",
+          "description": "Everybody who is accepted is named here. Leave it empty to announce nothing.",
+          "value": "0",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#lobby",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#join-the-team",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#applications",
+              "group": "Staff"
+            },
+            {
+              "value": "1234567890123456704",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "keep_days",
+          "type": "int",
+          "label": "Days to keep answers",
+          "description": "Counted from the decision. After that, the answers are deleted here and in the channel, and only the decision is kept. 0 keeps them for good.",
+          "value": "90",
+          "min": 0,
+          "max": 3650
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "review_channel_id",
+          "type": "channel",
+          "label": "Channel for new applications",
+          "description": "A private channel where staff accept or reject them. They can always do so on this page, too.",
+          "value": "1234567890123456703",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#lobby",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#join-the-team",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#applications",
+              "group": "Staff"
+            },
+            {
+              "value": "1234567890123456704",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "staff_role_id",
+          "type": "role",
+          "label": "Role that decides",
+          "description": "May accept and reject applications. People with Manage Server always may.",
+          "value": "1234567890123456803",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@Owner"
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "@Doppler"
+            },
+            {
+              "value": "1234567890123456803",
+              "label": "@Head Moderator"
+            },
+            {
+              "value": "1234567890123456804",
+              "label": "@Moderator"
+            },
+            {
+              "value": "1234567890123456805",
+              "label": "@Helper"
+            },
+            {
+              "value": "1234567890123456806",
+              "label": "@Event Team"
+            },
+            {
+              "value": "1234567890123456807",
+              "label": "@Verified"
+            }
+          ]
+        },
+        {
+          "key": "ping_staff",
+          "type": "bool",
+          "label": "Notify that role about new applications",
+          "description": "",
+          "value": "true"
+        },
+        {
+          "key": "needed_role_id",
+          "type": "role",
+          "label": "Who can apply",
+          "description": "Only members with this role. Without one, everybody can. With Verifier, choose its verified role.",
+          "value": "1234567890123456807",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@Owner"
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "@Doppler"
+            },
+            {
+              "value": "1234567890123456803",
+              "label": "@Head Moderator"
+            },
+            {
+              "value": "1234567890123456804",
+              "label": "@Moderator"
+            },
+            {
+              "value": "1234567890123456805",
+              "label": "@Helper"
+            },
+            {
+              "value": "1234567890123456806",
+              "label": "@Event Team"
+            },
+            {
+              "value": "1234567890123456807",
+              "label": "@Verified"
+            }
+          ]
+        },
+        {
+          "key": "wait_days",
+          "type": "int",
+          "label": "Days to wait after a rejection",
+          "description": "Before the same member can apply for the same position again. 0 turns this off.",
+          "value": "30",
+          "min": 0,
+          "max": 365
+        },
+        {
+          "key": "tell_member",
+          "type": "bool",
+          "label": "Tell members what was decided",
+          "description": "Sends them a direct message. Without it, they can look with /application mine.",
+          "value": "true"
+        },
+        {
+          "key": "announce_channel_id",
+          "type": "channel",
+          "label": "Channel that welcomes new staff",
+          "description": "Everybody who is accepted is named here. Leave it empty to announce nothing.",
+          "value": "0",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#lobby",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#join-the-team",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#applications",
+              "group": "Staff"
+            },
+            {
+              "value": "1234567890123456704",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "keep_days",
+          "type": "int",
+          "label": "Days to keep answers",
+          "description": "Counted from the decision. After that, the answers are deleted here and in the channel, and only the decision is kept. 0 keeps them for good.",
+          "value": "90",
+          "min": 0,
+          "max": 3650
+        }
+      ]
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": false,
+      "notices": [],
+      "counts": {
+        "waiting": 0,
+        "accepted": 0,
+        "rejected": 0,
+        "withdrawn": 0,
+        "left": 0
+      },
+      "positions": [],
+      "panel": {
+        "channel_id": "",
+        "title": "Join our team",
+        "text": "Choose what you would like to do and fill in the form. Only staff can read your answers.",
+        "posted": false
+      },
+      "channels": [],
+      "roles": [],
+      "emojis": [
+        "🛡️",
+        "🔨",
+        "🤝",
+        "🎧",
+        "🎉",
+        "🎨",
+        "📝",
+        "📣",
+        "🌍",
+        "🎮",
+        "💻",
+        "🧩"
+      ],
+      "limits": {
+        "positions": 10,
+        "name": 40,
+        "description": 200,
+        "accepted": 1000,
+        "roles": 3,
+        "days": 3650,
+        "questions": 10,
+        "per_form": 5,
+        "question": 45,
+        "hint": 100,
+        "options": 10,
+        "option": 80,
+        "panel_title": 200,
+        "panel_text": 2000,
+        "note": 500
+      }
+    },
+    "GET /applications": {
+      "applications": [],
+      "more": false
+    },
+    "GET /settings": {
+      "connected": false,
+      "fields": [
+        {
+          "key": "review_channel_id",
+          "type": "channel",
+          "label": "Channel for new applications",
+          "description": "A private channel where staff accept or reject them. They can always do so on this page, too.",
+          "value": "0",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            }
+          ]
+        },
+        {
+          "key": "staff_role_id",
+          "type": "role",
+          "label": "Role that decides",
+          "description": "May accept and reject applications. People with Manage Server always may.",
+          "value": "0",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            }
+          ]
+        },
+        {
+          "key": "ping_staff",
+          "type": "bool",
+          "label": "Notify that role about new applications",
+          "description": "",
+          "value": "true"
+        },
+        {
+          "key": "needed_role_id",
+          "type": "role",
+          "label": "Who can apply",
+          "description": "Only members with this role. Without one, everybody can. With Verifier, choose its verified role.",
+          "value": "0",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            }
+          ]
+        },
+        {
+          "key": "wait_days",
+          "type": "int",
+          "label": "Days to wait after a rejection",
+          "description": "Before the same member can apply for the same position again. 0 turns this off.",
+          "value": "30",
+          "min": 0,
+          "max": 365
+        },
+        {
+          "key": "tell_member",
+          "type": "bool",
+          "label": "Tell members what was decided",
+          "description": "Sends them a direct message. Without it, they can look with /application mine.",
+          "value": "true"
+        },
+        {
+          "key": "announce_channel_id",
+          "type": "channel",
+          "label": "Channel that welcomes new staff",
+          "description": "Everybody who is accepted is named here. Leave it empty to announce nothing.",
+          "value": "0",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            }
+          ]
+        },
+        {
+          "key": "keep_days",
+          "type": "int",
+          "label": "Days to keep answers",
+          "description": "Counted from the decision. After that, the answers are deleted here and in the channel, and only the decision is kept. 0 keeps them for good.",
+          "value": "90",
+          "min": 0,
+          "max": 3650
+        }
+      ]
+    }
+  }
+}
