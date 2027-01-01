@@ -65,7 +65,7 @@
     {
       "id": "customcommands",
       "name": "Custom Commands",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "api_version": "2.1",
       "description": "Make slash commands of your own, and use ready-made ones such as /clear, which empties a channel.",
       "author": "Hira",
@@ -168,6 +168,18 @@
       "icon": "🏆",
       "requirements": [],
       "path": "levels",
+      "services": []
+    },
+    {
+      "id": "polls",
+      "name": "Polls",
+      "version": "1.0.0",
+      "api_version": "2.1",
+      "description": "Polls with one answer, several, a ranking or a rating. Anonymous if you like, planned ahead or repeating, and with the result announced at the end.",
+      "author": "Hira",
+      "icon": "🗳️",
+      "requirements": [],
+      "path": "polls",
       "services": []
     },
     {

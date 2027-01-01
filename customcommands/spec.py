@@ -32,6 +32,7 @@ RESERVED = frozenset("""
     apply application application-admin
     event events
     remind reminders
+    poll polls
 """.split())
 
 

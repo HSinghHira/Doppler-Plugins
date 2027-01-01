@@ -1,0 +1,18 @@
+{
+  "id": "polls",
+  "name": "Polls",
+  "version": "1.0.0",
+  "api_version": "2.1",
+  "description": "Polls with one answer, several, a ranking or a rating. Anonymous if you like, planned ahead or repeating, and with the result announced at the end.",
+  "author": "Hira",
+  "icon": "🗳️",
+  "entrypoint": "plugin.py",
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "Polls",
+    "entry": "page.html",
+    "icon": "🗳️"
+  }
+}
