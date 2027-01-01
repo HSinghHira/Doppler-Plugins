@@ -9,6 +9,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/tickets.png"><img src="docs/screenshots/tickets.png" width="440" alt="Tickets preview"></a></td>
 </tr>
 <tr>
+<td><h3>📋 Staff Applications</h3><hr>Members apply for your team with a form of your own questions. Staff accept or reject them with a button, and the bot gives the role and tells the member.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-staff-applications"><b>Set up Staff Applications →</b></a></td>
+<td><a href="docs/screenshots/applications.png"><img src="docs/screenshots/applications.png" width="440" alt="Staff Applications preview"></a></td>
+</tr>
+<tr>
 <td><h3>✅ Verifier</h3><hr>New members pass a short check inside Discord to get a role. Suspicious accounts are held for staff to approve or reject.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-verifier"><b>Set up Verifier →</b></a></td>
 <td><a href="docs/screenshots/verifier.png"><img src="docs/screenshots/verifier.png" width="440" alt="Verifier preview"></a></td>
 </tr>
@@ -157,6 +161,40 @@ There can be ten panels with ten ticket types each, as buttons or in a dropdown 
 **Transcripts** are off until you choose a **transcript channel** in the settings. After that, deleting a ticket first posts its conversation there as an HTML file, with who opened, claimed and closed it. Choose a channel that only staff can see, and give the bot View Channel, Send Messages, Embed Links and Attach Files there. If the transcript cannot be posted, the ticket is not deleted. It holds the newest 5,000 messages, and only the names of attachments, not the files. Threads or channels deleted by hand in Discord leave no transcript.
 
 Tickets stores who opened, claimed, closed and deleted each ticket, its subject and its type. It does not store the form's description or any messages; transcripts exist only in your channel. Actions from the dashboard are recorded as "Dashboard", because Doppler does not tell plugins who is signed in.
+
+## Set up Staff Applications
+
+1. In **Server Settings > Roles**, put the bot's own role above the roles it should give, and give the bot Manage Roles.
+2. On the **Applications** page, open **Settings**. Choose a private **channel for new applications** and the **role that decides**. The bot needs View Channel, Send Messages and Embed Links in the channel. Make the role mentionable, or give the bot Mention Everyone, so that it is notified.
+3. Open **Positions**. Moderator and Helper are there as examples, both closed. Change the questions, choose up to three roles, tick **Members can apply** and save.
+4. Under **Panel**, choose a channel and press **Post panel**. It has a button for each open position and changes by itself when you open or close one.
+
+There can be ten positions with ten questions each. Answers are one line, several lines or a choice from a list. Discord shows five questions at a time, so longer forms have a second part, and nothing is sent before the last one.
+
+| Command | Who can use it |
+|---|---|
+| `/apply` | Everyone, or the role you choose. Opens the form. |
+| `/application mine` | Everyone. Shows your last ten applications and what became of them. |
+| `/application withdraw` | Everyone. Takes back an application that staff have not decided about. |
+| `/application-admin status` | Manage Server. Shows the positions and problems. |
+| `/application-admin panel` | Manage Server. Posts the panel in the current channel and removes the previous one. |
+| `/application-admin open`, `close`, `role` | Manage Server. Opens or closes a position, or changes the role it gives. |
+
+**Who can apply:** each position can ask for a number of days on the server. A member can have one waiting application for each position, and send five in 24 hours. After a rejection they wait 30 days before they can apply for the same position again, which you can change. With Verifier, choose its verified role under **Who can apply**, so that nobody applies before the check.
+
+**Who decides:** the role from the settings and people with Manage Server, in the channel or on the page. Both buttons ask for an optional message to the member first.
+
+- Nobody can decide about their own application in Discord.
+- In Discord, nobody can accept somebody for a role with staff permissions that they do not have themselves, such as Kick Members. Administrators can always accept.
+- Roles with Administrator, Manage Server or Manage Roles are never given. Do that by hand.
+- If the role cannot be given, the application keeps waiting and the bot says what is wrong.
+- Members get the decision as a direct message. If they do not accept those, staff are told.
+- Accepting only gives roles. When somebody leaves the team, take the role away yourself.
+- If a member leaves the server, their waiting applications are closed.
+
+Without a trusted source there is no page. Applications then need the channel, and the questions of the two examples cannot be changed.
+
+Staff Applications stores who applied, their name and answers, and who decided what. Answers are deleted 90 days after the decision, also from the message in the channel, and only the decision is kept. You can change that in the settings. Decisions from the dashboard are recorded as "Dashboard".
 
 ## Set up Verifier
 

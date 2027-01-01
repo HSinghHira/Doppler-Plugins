@@ -27,6 +27,7 @@ WIDTH, HEIGHT = 960, 600
 PAGES = {
     "automod": (),
     "tickets": ("#tab-tickets", "text=Refund for a duplicate order"),
+    "applications": (),
     "verifier": ("#tab-members", "text=Robin"),
     "welcome": (),
     "levels": ("#tab-designer",),

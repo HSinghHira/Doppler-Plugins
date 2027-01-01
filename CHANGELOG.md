@@ -25,6 +25,19 @@ Versions belong to each plugin, not to the repository.
 - Dashboard page with all ideas, search, the panel and the settings.
 - `/suggestion top`, `mine` and `delete`.
 
+## Staff Applications
+
+### 1.0.0
+
+- Members apply with `/apply` or a button on a panel. Up to ten positions with ten questions each: one line, several lines or a choice.
+- Staff accept or reject with a button or on the page, with an optional message. The bot gives up to three roles and tells the member.
+- Nobody decides about themselves or gives away permissions they do not have, and the most powerful roles are never given.
+- Days on the server, a needed role, and a waiting time after a rejection.
+- Optional channel that welcomes new staff.
+- Answers are deleted some time after the decision.
+- Dashboard page with the applications, an editor for positions with a preview, the panel and the settings.
+- `/application mine` and `withdraw`, and `/application-admin status`, `panel`, `open`, `close` and `role`.
+
 ## Giveaways
 
 ### 1.0.0
@@ -61,6 +74,10 @@ Versions belong to each plugin, not to the repository.
 - Dashboard page with the reports, forms, panel, connection and settings.
 
 ## Custom Commands
+
+### 1.0.4
+
+- The names of Staff Applications' commands are no longer available for your own.
 
 ### 1.0.3
 
