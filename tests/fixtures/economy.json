@@ -1,0 +1,840 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "currency": {
+        "name": "coins",
+        "symbol": "🪙"
+      },
+      "problems": [
+        "Move the bot's own role above @Legend in Server Settings > Roles."
+      ]
+    },
+    "GET /members": {
+      "total": 31,
+      "coins": 52318,
+      "per_page": 25,
+      "max_coins": 1000000000,
+      "members": [
+        {
+          "id": "1234567890123456701",
+          "present": true,
+          "name": "Robin",
+          "username": "robin",
+          "rank": 1,
+          "balance": 18450
+        },
+        {
+          "id": "1234567890123456702",
+          "present": true,
+          "name": "Kim <img src=x onerror=alert(1)>",
+          "username": "kim",
+          "rank": 2,
+          "balance": 9320
+        },
+        {
+          "id": "1234567890123456703",
+          "present": true,
+          "name": "AVeryLongMemberNameWithoutAnySpaces",
+          "username": "long.name",
+          "rank": 3,
+          "balance": 7105
+        },
+        {
+          "id": "1234567890123456704",
+          "present": true,
+          "name": "Sam",
+          "username": "sam",
+          "rank": 4,
+          "balance": 2480
+        },
+        {
+          "id": "1234567890123456705",
+          "present": true,
+          "name": "Alex",
+          "username": "alex",
+          "rank": 5,
+          "balance": 615
+        },
+        {
+          "id": "1234567890123456706",
+          "present": true,
+          "name": "Jo",
+          "username": "jo",
+          "rank": 6,
+          "balance": 1
+        }
+      ]
+    },
+    "GET /members?q=nobody&page=1": {
+      "total": 0,
+      "coins": 52318,
+      "per_page": 25,
+      "max_coins": 1000000000,
+      "members": []
+    },
+    "POST /coins": {
+      "balance": 18500
+    },
+    "POST /reset": {},
+    "GET /shop": {
+      "connected": true,
+      "items": [
+        {
+          "role_id": "1234567890123456801",
+          "price": 500,
+          "description": "For everyone who is up too late",
+          "days": 0,
+          "places": 0,
+          "name": "Night Owl",
+          "color": "#9b59b6",
+          "problem": null,
+          "holders": 14
+        },
+        {
+          "role_id": "1234567890123456802",
+          "price": 1500,
+          "description": "Shown above everybody else in the member list",
+          "days": 7,
+          "places": 3,
+          "name": "Spotlight",
+          "color": "#f1c40f",
+          "problem": null,
+          "holders": 2
+        },
+        {
+          "role_id": "1234567890123456803",
+          "price": 2000,
+          "description": "Opens the private cinema channel",
+          "days": 30,
+          "places": 0,
+          "name": "Movie Club",
+          "color": "#e67e22",
+          "problem": null,
+          "holders": 6
+        },
+        {
+          "role_id": "1234567890123456804",
+          "price": 25000,
+          "description": "",
+          "days": 0,
+          "places": 1,
+          "name": "Legend",
+          "color": "#e74c3c",
+          "problem": "Move the bot's own role above @Legend in Server Settings > Roles.",
+          "holders": 0
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        }
+      ],
+      "max_items": 25,
+      "max_price": 1000000000,
+      "max_days": 365,
+      "max_places": 100000,
+      "max_description": 80
+    },
+    "POST /shop": {
+      "connected": true,
+      "items": [
+        {
+          "role_id": "1234567890123456801",
+          "price": 500,
+          "description": "For everyone who is up too late",
+          "days": 0,
+          "places": 0,
+          "name": "Night Owl",
+          "color": "#9b59b6",
+          "problem": null,
+          "holders": 14
+        },
+        {
+          "role_id": "1234567890123456802",
+          "price": 1500,
+          "description": "Shown above everybody else in the member list",
+          "days": 7,
+          "places": 3,
+          "name": "Spotlight",
+          "color": "#f1c40f",
+          "problem": null,
+          "holders": 2
+        },
+        {
+          "role_id": "1234567890123456803",
+          "price": 2000,
+          "description": "Opens the private cinema channel",
+          "days": 30,
+          "places": 0,
+          "name": "Movie Club",
+          "color": "#e67e22",
+          "problem": null,
+          "holders": 6
+        },
+        {
+          "role_id": "1234567890123456804",
+          "price": 25000,
+          "description": "",
+          "days": 0,
+          "places": 1,
+          "name": "Legend",
+          "color": "#e74c3c",
+          "problem": "Move the bot's own role above @Legend in Server Settings > Roles.",
+          "holders": 0
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        }
+      ],
+      "max_items": 25,
+      "max_price": 1000000000,
+      "max_days": 365,
+      "max_places": 100000,
+      "max_description": 80
+    },
+    "POST /shop/delete": {
+      "connected": true,
+      "items": [
+        {
+          "role_id": "1234567890123456802",
+          "price": 1500,
+          "description": "Shown above everybody else in the member list",
+          "days": 7,
+          "places": 3,
+          "name": "Spotlight",
+          "color": "#f1c40f",
+          "problem": null,
+          "holders": 2
+        },
+        {
+          "role_id": "1234567890123456803",
+          "price": 2000,
+          "description": "Opens the private cinema channel",
+          "days": 30,
+          "places": 0,
+          "name": "Movie Club",
+          "color": "#e67e22",
+          "problem": null,
+          "holders": 6
+        },
+        {
+          "role_id": "1234567890123456804",
+          "price": 25000,
+          "description": "",
+          "days": 0,
+          "places": 1,
+          "name": "Legend",
+          "color": "#e74c3c",
+          "problem": "Move the bot's own role above @Legend in Server Settings > Roles.",
+          "holders": 0
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456811",
+          "name": "Gold"
+        },
+        {
+          "id": "1234567890123456812",
+          "name": "Early Bird"
+        }
+      ],
+      "max_items": 25,
+      "max_price": 1000000000,
+      "max_days": 365,
+      "max_places": 100000,
+      "max_description": 80
+    },
+    "GET /purchases": {
+      "total": 4,
+      "per_page": 25,
+      "purchases": [
+        {
+          "id": "22",
+          "member": {
+            "id": "1234567890123456701",
+            "present": true,
+            "name": "Robin",
+            "username": "robin"
+          },
+          "price": 1500,
+          "role": "Spotlight",
+          "bought_at": 1798546000,
+          "expires_at": 1799300000,
+          "missing": false
+        },
+        {
+          "id": "21",
+          "member": {
+            "id": "1234567890123456702",
+            "present": true,
+            "name": "Kim <img src=x onerror=alert(1)>",
+            "username": "kim"
+          },
+          "price": 500,
+          "role": "Night Owl",
+          "bought_at": 1798553000,
+          "expires_at": 0,
+          "missing": false
+        },
+        {
+          "id": "20",
+          "member": {
+            "id": "1234567890123456703",
+            "present": true,
+            "name": "AVeryLongMemberNameWithoutAnySpaces",
+            "username": "long.name"
+          },
+          "price": 2000,
+          "role": "Movie Club",
+          "bought_at": 1798560000,
+          "expires_at": 1800700000,
+          "missing": true
+        },
+        {
+          "id": "19",
+          "member": {
+            "id": "1234567890123456709",
+            "present": false,
+            "name": "Member 1234567890123456709",
+            "username": ""
+          },
+          "price": 500,
+          "role": "Night Owl",
+          "bought_at": 1798567000,
+          "expires_at": 0,
+          "missing": false
+        }
+      ]
+    },
+    "POST /purchases/end": {},
+    "GET /history": {
+      "total": 61,
+      "days": 90,
+      "per_page": 25,
+      "entries": [
+        {
+          "at": 1798700000,
+          "kind": "buy",
+          "amount": -1500,
+          "note": "Spotlight",
+          "user": {
+            "id": "1234567890123456701",
+            "present": true,
+            "name": "Robin",
+            "username": "robin"
+          },
+          "other": null
+        },
+        {
+          "at": 1798694600,
+          "kind": "pay",
+          "amount": 250,
+          "note": "",
+          "user": {
+            "id": "1234567890123456701",
+            "present": true,
+            "name": "Robin",
+            "username": "robin"
+          },
+          "other": {
+            "id": "1234567890123456704",
+            "present": true,
+            "name": "Sam",
+            "username": "sam"
+          }
+        },
+        {
+          "at": 1798689200,
+          "kind": "daily",
+          "amount": 140,
+          "note": "5 days in a row",
+          "user": {
+            "id": "1234567890123456702",
+            "present": true,
+            "name": "Kim <img src=x onerror=alert(1)>",
+            "username": "kim"
+          },
+          "other": null
+        },
+        {
+          "at": 1798683800,
+          "kind": "staff",
+          "amount": 1000,
+          "note": "give",
+          "user": {
+            "id": "1234567890123456703",
+            "present": true,
+            "name": "AVeryLongMemberNameWithoutAnySpaces",
+            "username": "long.name"
+          },
+          "other": {
+            "id": "1234567890123456705",
+            "present": true,
+            "name": "Alex",
+            "username": "alex"
+          }
+        },
+        {
+          "at": 1798678400,
+          "kind": "staff",
+          "amount": -50,
+          "note": "take",
+          "user": {
+            "id": "1234567890123456706",
+            "present": true,
+            "name": "Jo",
+            "username": "jo"
+          },
+          "other": null
+        },
+        {
+          "at": 1798673000,
+          "kind": "expired",
+          "amount": 0,
+          "note": "Movie Club",
+          "user": {
+            "id": "1234567890123456704",
+            "present": true,
+            "name": "Sam",
+            "username": "sam"
+          },
+          "other": null
+        },
+        {
+          "at": 1798667600,
+          "kind": "refund",
+          "amount": 500,
+          "note": "Night Owl",
+          "user": {
+            "id": "1234567890123456705",
+            "present": true,
+            "name": "Alex",
+            "username": "alex"
+          },
+          "other": null
+        },
+        {
+          "at": 1798662200,
+          "kind": "interrupted",
+          "amount": 500,
+          "note": "Night Owl",
+          "user": {
+            "id": "1234567890123456706",
+            "present": true,
+            "name": "Jo",
+            "username": "jo"
+          },
+          "other": null
+        },
+        {
+          "at": 1798656800,
+          "kind": "ended",
+          "amount": 0,
+          "note": "Legend",
+          "user": {
+            "id": "1234567890123456702",
+            "present": true,
+            "name": "Kim <img src=x onerror=alert(1)>",
+            "username": "kim"
+          },
+          "other": null
+        },
+        {
+          "at": 1798651400,
+          "kind": "reset",
+          "amount": 0,
+          "note": "",
+          "user": null,
+          "other": null
+        }
+      ]
+    },
+    "GET /excluded": {
+      "connected": true,
+      "excluded": [
+        {
+          "id": "31",
+          "kind": "channel",
+          "name": "bot-commands",
+          "category": false,
+          "missing": false
+        },
+        {
+          "id": "32",
+          "kind": "role",
+          "name": "Muted",
+          "category": false,
+          "missing": false
+        }
+      ],
+      "channels": [
+        {
+          "id": "33",
+          "name": "Staff",
+          "category": true
+        },
+        {
+          "id": "34",
+          "name": "general",
+          "category": false
+        }
+      ],
+      "roles": [
+        {
+          "id": "35",
+          "name": "Gold"
+        }
+      ]
+    },
+    "POST /excluded": {
+      "connected": true,
+      "excluded": [
+        {
+          "id": "31",
+          "kind": "channel",
+          "name": "bot-commands",
+          "category": false,
+          "missing": false
+        },
+        {
+          "id": "32",
+          "kind": "role",
+          "name": "Muted",
+          "category": false,
+          "missing": false
+        }
+      ],
+      "channels": [
+        {
+          "id": "33",
+          "name": "Staff",
+          "category": true
+        },
+        {
+          "id": "34",
+          "name": "general",
+          "category": false
+        }
+      ],
+      "roles": [
+        {
+          "id": "35",
+          "name": "Gold"
+        }
+      ]
+    },
+    "POST /excluded/delete": {
+      "connected": true,
+      "excluded": [],
+      "channels": [
+        {
+          "id": "33",
+          "name": "Staff",
+          "category": true
+        },
+        {
+          "id": "34",
+          "name": "general",
+          "category": false
+        }
+      ],
+      "roles": [
+        {
+          "id": "35",
+          "name": "Gold"
+        }
+      ]
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "chat_min",
+          "type": "int",
+          "label": "Fewest coins for a message",
+          "description": "Each message earns a random number of coins.",
+          "value": "5",
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "key": "chat_max",
+          "type": "int",
+          "label": "Most coins for a message",
+          "description": "Set both to 0 to give no coins for messages.",
+          "value": "15",
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "key": "chat_wait",
+          "type": "int",
+          "label": "Seconds between messages that count",
+          "description": "Messages in between earn nothing.",
+          "value": "60",
+          "min": 10,
+          "max": 3600
+        },
+        {
+          "key": "voice_coins",
+          "type": "int",
+          "label": "Coins for 10 minutes in a voice channel",
+          "description": "For members who are with at least one other person and not deafened. 0 turns it off.",
+          "value": "10",
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "key": "daily_coins",
+          "type": "int",
+          "label": "Daily reward",
+          "description": "Coins for /daily, once every 20 hours. 0 turns it off.",
+          "value": "100",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "key": "streak_bonus",
+          "type": "int",
+          "label": "Extra coins for each day in a row",
+          "description": "Added to the daily reward from the second day on. Two days without /daily start over.",
+          "value": "10",
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "key": "streak_days",
+          "type": "int",
+          "label": "Days until the daily reward stops growing",
+          "description": "After that it stays the same.",
+          "value": "7",
+          "min": 1,
+          "max": 365
+        },
+        {
+          "key": "allow_pay",
+          "type": "bool",
+          "label": "Members can pay each other",
+          "description": "With /pay.",
+          "value": "true"
+        },
+        {
+          "key": "who",
+          "type": "select",
+          "label": "Who takes part",
+          "description": "While the Verifier plugin is installed, the shop stays closed with the first choice, so that nobody gets in unverified by accident.",
+          "value": "everyone",
+          "choices": [
+            {
+              "value": "everyone",
+              "label": "Everyone on the server"
+            },
+            {
+              "value": "role",
+              "label": "Only members with the role below, for example after verification"
+            },
+            {
+              "value": "always",
+              "label": "Everyone on the server, also before verification"
+            }
+          ]
+        },
+        {
+          "key": "need_role_id",
+          "type": "role",
+          "label": "Role they need",
+          "description": "Only used with the second choice above. For Verifier, choose its verified role.",
+          "value": "0",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456811",
+              "label": "@Verified",
+              "group": ""
+            }
+          ]
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "chat_min",
+          "type": "int",
+          "label": "Fewest coins for a message",
+          "description": "Each message earns a random number of coins.",
+          "value": "5",
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "key": "chat_max",
+          "type": "int",
+          "label": "Most coins for a message",
+          "description": "Set both to 0 to give no coins for messages.",
+          "value": "15",
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "key": "chat_wait",
+          "type": "int",
+          "label": "Seconds between messages that count",
+          "description": "Messages in between earn nothing.",
+          "value": "60",
+          "min": 10,
+          "max": 3600
+        },
+        {
+          "key": "voice_coins",
+          "type": "int",
+          "label": "Coins for 10 minutes in a voice channel",
+          "description": "For members who are with at least one other person and not deafened. 0 turns it off.",
+          "value": "10",
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "key": "daily_coins",
+          "type": "int",
+          "label": "Daily reward",
+          "description": "Coins for /daily, once every 20 hours. 0 turns it off.",
+          "value": "100",
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "key": "streak_bonus",
+          "type": "int",
+          "label": "Extra coins for each day in a row",
+          "description": "Added to the daily reward from the second day on. Two days without /daily start over.",
+          "value": "10",
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "key": "streak_days",
+          "type": "int",
+          "label": "Days until the daily reward stops growing",
+          "description": "After that it stays the same.",
+          "value": "7",
+          "min": 1,
+          "max": 365
+        },
+        {
+          "key": "allow_pay",
+          "type": "bool",
+          "label": "Members can pay each other",
+          "description": "With /pay.",
+          "value": "true"
+        },
+        {
+          "key": "who",
+          "type": "select",
+          "label": "Who takes part",
+          "description": "While the Verifier plugin is installed, the shop stays closed with the first choice, so that nobody gets in unverified by accident.",
+          "value": "everyone",
+          "choices": [
+            {
+              "value": "everyone",
+              "label": "Everyone on the server"
+            },
+            {
+              "value": "role",
+              "label": "Only members with the role below, for example after verification"
+            },
+            {
+              "value": "always",
+              "label": "Everyone on the server, also before verification"
+            }
+          ]
+        },
+        {
+          "key": "need_role_id",
+          "type": "role",
+          "label": "Role they need",
+          "description": "Only used with the second choice above. For Verifier, choose its verified role.",
+          "value": "0",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456811",
+              "label": "@Verified",
+              "group": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "currency": {
+        "name": "coins",
+        "symbol": "🪙"
+      },
+      "problems": []
+    },
+    "GET /members": {
+      "total": 0,
+      "per_page": 25,
+      "coins": 0,
+      "max_coins": 1000000000,
+      "members": []
+    },
+    "GET /shop": {
+      "connected": true,
+      "items": [],
+      "roles": [],
+      "max_items": 25,
+      "max_price": 1000000000,
+      "max_days": 365,
+      "max_places": 100000,
+      "max_description": 80
+    },
+    "GET /purchases": {
+      "total": 0,
+      "per_page": 25,
+      "purchases": []
+    },
+    "GET /history": {
+      "total": 0,
+      "per_page": 25,
+      "days": 90,
+      "entries": []
+    },
+    "GET /excluded": {
+      "connected": false,
+      "excluded": [],
+      "channels": [],
+      "roles": []
+    }
+  }
+}
