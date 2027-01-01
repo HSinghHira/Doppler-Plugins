@@ -14,6 +14,7 @@ import argparse
 import base64
 import io
 import math
+import random
 import re
 import sys
 from pathlib import Path
@@ -44,14 +45,14 @@ COLOURS = {
     "trivia": ("#a78bfa", "#5b21b6"), "baccarat": ("#f59e0b", "#7c2d12"), "videopoker": ("#3b82f6", "#1e1b4b"),
     "tower": ("#fb923c", "#9a3412"), "keno": ("#8b5cf6", "#3b0764"), "scratch": ("#facc15", "#a16207"),
     "lottery": ("#ec4899", "#701a75"), "poker": ("#059669", "#022c22"), "tictactoe": ("#14b8a6", "#134e4a"),
-    "hangman": ("#38bdf8", "#1e3a8a"), "lobby": ("#818cf8", "#3730a3"),
+    "hangman": ("#38bdf8", "#1e3a8a"), "counting": ("#d946ef", "#581c87"), "lobby": ("#818cf8", "#3730a3"),
 }
 NAMES = {
     "blackjack": "Blackjack", "slots": "Slots", "roulette": "Roulette", "crash": "Crash", "mines": "Mines",
     "plinko": "Plinko", "higherlower": "Higher or Lower", "baccarat": "Baccarat", "videopoker": "Video Poker",
     "tower": "Tower", "keno": "Keno", "scratch": "Scratch Cards", "lottery": "Lottery", "poker": "Poker",
     "rps": "Rock Paper Scissors", "connect4": "Connect 4", "tictactoe": "Tic-Tac-Toe", "hangman": "Hangman",
-    "trivia": "Trivia",
+    "counting": "Counting", "trivia": "Trivia",
 }
 LINES = {
     "blackjack": "Get closer to 21 than the dealer", "slots": "Three reels, five lines",
@@ -61,7 +62,8 @@ LINES = {
     "trivia": "Who knows the answer first?", "baccarat": "Player, banker or a tie", "videopoker": "Hold, draw and win from jacks",
     "tower": "How high do you dare to climb?", "keno": "Ten of 40 numbers are drawn", "scratch": "Three of the same win",
     "lottery": "Three winners share the pot", "poker": "Texas Hold'em for two to six", "tictactoe": "Three in a row wins",
-    "hangman": "Guess the word, save the balloons", "lobby": "Pick a game and have fun",
+    "hangman": "Guess the word, save the balloons", "counting": "Count up, one number each",
+    "lobby": "Pick a game and have fun",
 }
 
 # ------------------------------------------------------------------- shapes, each in a box of 100 by 100
@@ -278,6 +280,16 @@ def balloon(colour: str) -> str:
             f'<path d="m50 84 9 13H41Z" fill="{colour}"/><ellipse cx="33" cy="30" rx="7" ry="12" fill="#fff" opacity=".55" transform="rotate(25 33 30)"/>')
 
 
+CROWN = ('<path d="M8 84 2 30l25 19L50 12l23 37 25-19-6 54Z" fill="#fbbf24"/><path d="M50 12l23 37 25-19-6 54H50Z" fill="#f59e0b"/>'
+         '<rect x="8" y="76" width="84" height="12" rx="4" fill="#fde68a"/><circle cx="50" cy="60" r="7" fill="#f43f5e"/>')
+
+
+def steps(x: float, bottom: float, wide: float, tops: tuple[float, float, float], gap: float = 4, radius: float = 5) -> str:
+    """A podium: second, first and third place."""
+    return "".join(f'<rect x="{x + side * (wide + gap / 2) - wide / 2:.1f}" y="{bottom - high}" width="{wide}" height="{high}" rx="{radius}" fill="{fill}"/>'
+                   for side, high, fill in zip((-1, 0, 1), tops, ("#e2e8f0", "#fde047", "#fdba74"), strict=True))
+
+
 def face(mood: str) -> str:
     """Somebody small who hangs on to balloons."""
     eyes = {"happy": '<circle cx="42" cy="29" r="3.2" fill="#1b1c36"/><circle cx="58" cy="29" r="3.2" fill="#1b1c36"/>',
@@ -406,6 +418,9 @@ def emblem(game: str) -> str:
         case "hangman":
             return ('<path d="M38 40 50 66M62 40 50 66M50 34v32" stroke="#e2e8f0" stroke-width="1.6"/>' + at(balloon("#fbbf24"), 50, 25, 32)
                     + at(balloon("#fb7185"), 32, 32, 30, -12) + at(balloon("#38bdf8"), 68, 32, 30, 12) + at(face("happy"), 50, 74, 36))
+        case "counting":
+            return steps(50, 84, 24, (34, 50, 22), 5) + "".join(
+                text(n, x, y, 20, INK) for n, x, y in (("2", 24, 78), ("1", 50, 78), ("3", 76, 78))) + at(CROWN, 50, 23, 30)
     # The lobby: a controller.
     return ('<path d="M30 30h40c14 0 21 14 23 34 1 12-11 16-18 7l-6-8H31l-6 8c-7 9-19 5-18-7 2-20 9-34 23-34Z" fill="#fff"/>'
             '<path d="M29 39v14M22 46h14" stroke="#4338ca" stroke-width="5.5" stroke-linecap="round"/>'
@@ -486,7 +501,10 @@ def cover(game: str) -> str:
         "hangman": ("".join(f'<path d="M{x} {y + 30} 572 128" stroke="#e2e8f0" stroke-width="2"/>' for x, y in ((470, 62), (522, 44), (580, 36), (636, 50), (682, 76)))
                     + "".join(at(balloon(BALLOONS[i]), x, y, 74) for i, (x, y) in enumerate(((470, 62), (682, 76), (522, 44), (636, 50), (580, 36))))
                     + at(face("happy"), 572, 164, 104)),
-        "lobby": "".join(at(logo(name), 400 + i % 7 * 45 + (i > 13) * 45, 62 + i // 7 * 47, 39) for i, name in enumerate(NAMES)),
+        "counting": (steps(570, 236, 84, (96, 138, 70), 8, 12) + "".join(text(n, x, y, 46, INK) for n, x, y in (("2", 482, 192), ("1", 570, 156), ("3", 658, 212)))
+                     + at(CROWN, 570, 60, 62) + "".join(text(n, x, y, size, WHITE, extra=f'opacity=".3" transform="rotate({turn} {x} {y})"')
+                                                        for n, x, y, size, turn in (("98", 432, 70, 40, -12), ("99", 500, 104, 34, 8), ("100", 682, 76, 40, 10)))),
+        "lobby": "".join(at(logo(name), 400 + i % 7 * 45 + (i > 13) * 22, 62 + i // 7 * 47, 39) for i, name in enumerate(NAMES)),
     }[game]
     title = {"lobby": "Games"}.get(game, NAMES.get(game))
     size = 50 if len(title) < 11 else 38 if len(title) < 16 else 30
@@ -753,6 +771,40 @@ def marks_board() -> str:
         f'fill="#134e4a"/>' for c in range(3) for r in range(3)))
 
 
+def counting_podium() -> str:
+    """The steps get their names and pictures later."""
+    rng = random.Random(7)  # noqa: S311
+    confetti = "".join(f'<rect x="{rng.uniform(0, W):.0f}" y="{rng.uniform(0, 300):.0f}" width="9" height="5" rx="1.5" fill="{rng.choice(BALLOONS)}" '
+                       f'opacity=".8" transform="rotate({rng.uniform(0, 180):.0f} {rng.uniform(0, W):.0f} 150)"/>' for _ in range(80))
+    parts = []
+    for (x, top), (one, two), n, wide in zip(layout.PODIUM_AT, (("#fbbf24", "#b45309"), ("#94a3b8", "#475569"), ("#d97706", "#7c2d12")), "123", (210, 200, 200), strict=True):
+        parts.append(f'<defs>{gradient(f"s{n}", one, two, 90)}</defs><rect x="{x - wide / 2}" y="{top}" width="{wide}" height="{layout.PODIUM_HIGH + 20 - top}" rx="14" fill="url(#s{n})"/>'
+                     f'<rect x="{x - wide / 2}" y="{top}" width="{wide}" height="9" rx="4.5" fill="#fff" opacity=".35"/>')
+    return (f'<defs>{gradient("g", "#a21caf", "#2e1065", 75)}{glow("l", "#fde68a", .5)}</defs><rect width="{W}" height="{layout.PODIUM_HIGH}" fill="url(#g)"/>'
+            f'<circle cx="360" cy="170" r="300" fill="url(#l)"/>' + "".join(f'<path d="M360 170 {360 + 620 * math.cos(a * math.pi / 9):.0f} {170 + 620 * math.sin(a * math.pi / 9):.0f} '
+            f'{360 + 620 * math.cos((a + .5) * math.pi / 9):.0f} {170 + 620 * math.sin((a + .5) * math.pi / 9):.0f}Z" fill="#fff" opacity=".045"/>' for a in range(18)) + confetti + "".join(parts))
+
+
+def counting_board() -> str:
+    return (f'<defs>{gradient("g", "#a21caf", "#2e1065", 60)}{glow("l", "#f0abfc", .4)}</defs><rect width="{W}" height="290" fill="url(#g)"/>'
+            f'<circle cx="590" cy="120" r="240" fill="url(#l)"/>{sky(111, W, 290, 30)}' + steps(584, 306, 74, (90, 132, 66), 8, 11)
+            + "".join(text(n, x, y, 42, INK) for n, x, y in (("2", 506, 266), ("1", 584, 228), ("3", 662, 284))) + at(CROWN, 584, 132, 62))
+
+
+def counting_again() -> str:
+    """A tower of numbers that fell over, next to a new 1."""
+    def block(number, x, y, size, turn, fill, ink=INK):
+        return (f'<g transform="translate({x} {y}) rotate({turn})"><rect x="{-size / 2}" y="{-size / 2}" width="{size}" height="{size}" rx="{size * .2}" fill="{fill}"/>'
+                f'<rect x="{-size / 2}" y="{size * .32}" width="{size}" height="{size * .18}" rx="{size * .09}" fill="#000" opacity=".14"/>{text(number, 0, size * .17, size * .5, ink)}</g>')
+    return (f'<defs>{gradient("g", "#be185d", "#2e1065", 60)}{glow("l", "#f9a8d4", .4)}</defs><rect width="{W}" height="290" fill="url(#g)"/>'
+            f'<circle cx="590" cy="130" r="240" fill="url(#l)"/>{sky(112, W, 290, 30)}<path d="M0 262h720v28H0Z" fill="#000" opacity=".22"/>'
+            + block("4", 684, 232, 54, 14, "#a78bfa") + block("3", 630, 236, 52, -24, "#5eead4") + block("5", 664, 178, 50, 38, "#fdba74")
+            + block("2", 690, 90, 46, -30, "#93c5fd") + block("6", 616, 118, 42, 20, "#fda4af")
+            + "".join(f'<path d="M{x} {y}l{dx} {dy}" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>' for x, y, dx, dy in ((648, 62, 6, -20), (588, 82, -8, -18), (712, 138, 2, -20)))
+            + '<path d="M518 184v-84" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/><path d="M521 100h50l-13 17 13 17h-50Z" fill="#4ade80"/>'
+            + block("1", 518, 222, 80, 0, "#fde047"))
+
+
 def balloon_sky() -> str:
     cloud = '<path d="M20 64a16 16 0 0 1 4-31 22 22 0 0 1 42-5 17 17 0 0 1 16 36Z" fill="#fff"/>'
     return (f'<defs>{gradient("g", "#38bdf8", "#1e3a8a", 80)}</defs><rect width="{W}" height="{H}" fill="url(#g)"/>'
@@ -798,7 +850,7 @@ def question(category: str) -> str:
 
 class Painter:
     def __init__(self, browser):
-        self.page = browser.new_page(viewport={"width": W, "height": H})
+        self.page = browser.new_page(viewport={"width": W, "height": layout.PODIUM_HIGH})
         faces = ""
         for family, name in (("Poppins", "Poppins-Bold.ttf"), ("Noto", "NotoSans-Bold.ttf")):
             data = base64.b64encode((ASSETS / "fonts" / name).read_bytes()).decode()
@@ -986,6 +1038,13 @@ def balloons(paint: Painter):
         save(paint.draw(at(face(mood), 55, 55, 104), 110, 110), f"hangman/{mood}", 64)
 
 
+def counting(paint: Painter):
+    save(paint.draw(counting_podium(), W, layout.PODIUM_HIGH), "counting/podium")
+    save(paint.draw(counting_board(), W, 290), "counting/board")
+    save(paint.draw(counting_again(), W, 290), "counting/again")
+    save(paint.draw(at(CROWN, 22, 22, 42), 44, 44), "counting/crown", 48)
+
+
 def page_logos(_):
     """The same logos inside the dashboard page, as shapes."""
     markup = "\n".join(
@@ -999,7 +1058,7 @@ def page_logos(_):
 PARTS = {
     "logos": logos, "covers": covers, "cards": playing_cards, "slots": slot_machine, "roulette": roulette_table,
     "crash": crash, "mines": mines, "plinko": plinko_boards, "connect4": connect, "rps": hands, "baccarat": baccarat_cards, "poker": poker_parts, "tower": tower, "keno": keno, "scratch": scratch_cards,
-    "lottery": lottery, "tictactoe": marks, "hangman": balloons, "page": page_logos,
+    "lottery": lottery, "tictactoe": marks, "hangman": balloons, "counting": counting, "page": page_logos,
 }
 
 

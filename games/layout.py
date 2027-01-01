@@ -107,3 +107,7 @@ FOIL, FOIL_STEP, FOILS_AT = (132, 92), (140, 100), (36, 72)
 
 # Tic-Tac-Toe: the first field, and the distance between them.
 MARK, MARK_STEP, MARKS_AT = 104, 116, (192, 32)
+
+# Counting: the top of each step of the podium by its middle, the best one first, and the size of the pictures.
+PODIUM_AT, FACES = ((360, 318), (150, 348), (570, 366)), (104, 88, 80)
+PODIUM_HIGH = 460
