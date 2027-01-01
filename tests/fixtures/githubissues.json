@@ -1,0 +1,904 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "notices": [
+        "Channel for the list of issues: The bot needs Embed Links in #issues."
+      ],
+      "connection": {
+        "token": true,
+        "repository": "octocat/hello-world",
+        "private": false,
+        "expires": "2027-06-30",
+        "checked": true
+      },
+      "counts": {
+        "waiting": 2,
+        "queued": 1,
+        "failed": 1,
+        "rejected": 1,
+        "open": 1,
+        "closed": 2
+      },
+      "kinds": [
+        {
+          "id": "1",
+          "name": "Bug report",
+          "emoji": "🐛",
+          "repository": "",
+          "labels": [
+            "bug"
+          ],
+          "questions": [
+            {
+              "label": "What happened?",
+              "hint": "What went wrong, and what did you expect instead?",
+              "long": true,
+              "required": true
+            },
+            {
+              "label": "How can it be repeated?",
+              "hint": "1. Open …  2. Press …",
+              "long": true,
+              "required": false
+            },
+            {
+              "label": "Version and system",
+              "hint": "For example 2.1 on Windows 11",
+              "long": false,
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Feature request",
+          "emoji": "💡",
+          "repository": "",
+          "labels": [
+            "enhancement"
+          ],
+          "questions": [
+            {
+              "label": "What would you like to have?",
+              "hint": "",
+              "long": true,
+              "required": true
+            },
+            {
+              "label": "What would it help you with?",
+              "hint": "",
+              "long": true,
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "3",
+          "name": "Mistake on the website",
+          "emoji": "🌍",
+          "repository": "octocat/website",
+          "labels": [
+            "content",
+            "good first issue"
+          ],
+          "questions": [
+            {
+              "label": "Which page?",
+              "hint": "The address",
+              "long": false,
+              "required": true
+            },
+            {
+              "label": "What is wrong?",
+              "hint": "",
+              "long": true,
+              "required": true
+            }
+          ]
+        }
+      ],
+      "panel": {
+        "channel_id": "1234567890123456701",
+        "title": "Found a bug or have an idea?",
+        "text": "Choose what you would like to report and fill in the form. Please do not enter passwords or other secrets.",
+        "posted": true
+      },
+      "channels": [
+        {
+          "id": "1234567890123456701",
+          "name": "feedback",
+          "category": "Community",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "general",
+          "category": "Community",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456703",
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "category": "Staff",
+          "missing": [
+            "View Channel",
+            "Send Messages"
+          ]
+        }
+      ],
+      "emojis": [
+        "🐛",
+        "💡",
+        "✨",
+        "❓",
+        "📝",
+        "⚡",
+        "🔒",
+        "🎨",
+        "🌍",
+        "🧩",
+        "🚨",
+        "💬"
+      ],
+      "limits": {
+        "kinds": 10,
+        "name": 40,
+        "questions": 4,
+        "question": 45,
+        "hint": 100,
+        "labels": 10,
+        "label": 50,
+        "panel_title": 200,
+        "panel_text": 2000,
+        "reason": 500
+      }
+    },
+    "GET /reports?filter=waiting": {
+      "reports": [
+        {
+          "id": "9",
+          "kind": "Bug report",
+          "title": "Dark mode resets after every restart",
+          "body": "### What happened?\n\nI switch to dark mode, and after a restart the app is light again.\n\n### How can it be repeated?\n\n1. Turn on dark mode\n2. Close the app\n3. Open it again\n\n### Version and system\n\n2.1 on Windows 11",
+          "from": "Robin",
+          "status": "waiting",
+          "state": "Waiting for staff",
+          "problem": "",
+          "number": 0,
+          "url": "",
+          "repository": "octocat/hello-world",
+          "decided_by": "",
+          "created_at": 1798645000
+        },
+        {
+          "id": "8",
+          "kind": "Feature request",
+          "title": "Export recipes as a PDF <img src=x onerror=alert(1)>",
+          "body": "### What would you like to have?\n\nA button that saves a recipe as a PDF, so that I can print it.",
+          "from": "AVeryLongMemberNameWithoutAnySpaces",
+          "status": "waiting",
+          "state": "Waiting for staff",
+          "problem": "",
+          "number": 0,
+          "url": "",
+          "repository": "octocat/hello-world",
+          "decided_by": "",
+          "created_at": 1798640000
+        }
+      ],
+      "more": false
+    },
+    "GET /reports?filter=trouble": {
+      "reports": [
+        {
+          "id": "7",
+          "kind": "Bug report",
+          "title": "Search finds nothing with umlauts",
+          "body": "### What happened?\n\nSearching for “Käse” shows no results.",
+          "from": "Robin",
+          "status": "queued",
+          "state": "On its way to GitHub",
+          "problem": "GitHub took too long to answer.",
+          "number": 0,
+          "url": "",
+          "repository": "octocat/hello-world",
+          "decided_by": "",
+          "created_at": 1798635000
+        },
+        {
+          "id": "6",
+          "kind": "Bug report",
+          "title": "Crash on start",
+          "body": "### What happened?\n\nIt closes right away.",
+          "from": "Robin",
+          "status": "failed",
+          "state": "GitHub did not accept it",
+          "problem": "GitHub did not accept the text (error 422: Validation Failed).",
+          "number": 0,
+          "url": "",
+          "repository": "octocat/hello-world",
+          "decided_by": "",
+          "created_at": 1798630000
+        }
+      ],
+      "more": false
+    },
+    "GET /reports?filter=all": {
+      "reports": [
+        {
+          "id": "9",
+          "kind": "Bug report",
+          "title": "Dark mode resets after every restart",
+          "body": "### What happened?\n\nI switch to dark mode, and after a restart the app is light again.\n\n### How can it be repeated?\n\n1. Turn on dark mode\n2. Close the app\n3. Open it again\n\n### Version and system\n\n2.1 on Windows 11",
+          "from": "Robin",
+          "status": "waiting",
+          "state": "Waiting for staff",
+          "problem": "",
+          "number": 0,
+          "url": "",
+          "repository": "octocat/hello-world",
+          "decided_by": "",
+          "created_at": 1798645000
+        },
+        {
+          "id": "8",
+          "kind": "Feature request",
+          "title": "Export recipes as a PDF <img src=x onerror=alert(1)>",
+          "body": "### What would you like to have?\n\nA button that saves a recipe as a PDF, so that I can print it.",
+          "from": "AVeryLongMemberNameWithoutAnySpaces",
+          "status": "waiting",
+          "state": "Waiting for staff",
+          "problem": "",
+          "number": 0,
+          "url": "",
+          "repository": "octocat/hello-world",
+          "decided_by": "",
+          "created_at": 1798640000
+        },
+        {
+          "id": "7",
+          "kind": "Bug report",
+          "title": "Search finds nothing with umlauts",
+          "body": "### What happened?\n\nSearching for “Käse” shows no results.",
+          "from": "Robin",
+          "status": "queued",
+          "state": "On its way to GitHub",
+          "problem": "GitHub took too long to answer.",
+          "number": 0,
+          "url": "",
+          "repository": "octocat/hello-world",
+          "decided_by": "",
+          "created_at": 1798635000
+        },
+        {
+          "id": "6",
+          "kind": "Bug report",
+          "title": "Crash on start",
+          "body": "### What happened?\n\nIt closes right away.",
+          "from": "Robin",
+          "status": "failed",
+          "state": "GitHub did not accept it",
+          "problem": "GitHub did not accept the text (error 422: Validation Failed).",
+          "number": 0,
+          "url": "",
+          "repository": "octocat/hello-world",
+          "decided_by": "",
+          "created_at": 1798630000
+        },
+        {
+          "id": "5",
+          "kind": "Bug report",
+          "title": "Timer keeps ringing",
+          "body": "",
+          "from": "Robin",
+          "status": "open",
+          "state": "Open",
+          "problem": "",
+          "number": 42,
+          "url": "https://github.com/octocat/hello-world/issues/42",
+          "repository": "octocat/hello-world",
+          "decided_by": "Alex",
+          "created_at": 1798625000
+        },
+        {
+          "id": "4",
+          "kind": "Feature request",
+          "title": "Share shopping lists",
+          "body": "",
+          "from": "Kim",
+          "status": "closed",
+          "state": "Done",
+          "problem": "",
+          "number": 41,
+          "url": "https://github.com/octocat/hello-world/issues/41",
+          "repository": "octocat/hello-world",
+          "decided_by": "Dashboard",
+          "created_at": 1798620000
+        },
+        {
+          "id": "3",
+          "kind": "Feature request",
+          "title": "Support for Windows XP",
+          "body": "",
+          "from": null,
+          "status": "closed",
+          "state": "Not planned",
+          "problem": "",
+          "number": 38,
+          "url": "https://github.com/octocat/hello-world/issues/38",
+          "repository": "octocat/hello-world",
+          "decided_by": "",
+          "created_at": 1798615000
+        },
+        {
+          "id": "2",
+          "kind": "Bug report",
+          "title": "hello",
+          "body": "",
+          "from": "Robin",
+          "status": "rejected",
+          "state": "Not accepted",
+          "problem": "",
+          "number": 0,
+          "url": "",
+          "repository": "octocat/hello-world",
+          "decided_by": "Alex",
+          "created_at": 1798610000
+        }
+      ],
+      "more": true
+    },
+    "GET /reports?filter=all&before=2": {
+      "reports": [
+        {
+          "id": "1",
+          "kind": "Bug report",
+          "title": "First report",
+          "body": "",
+          "from": "Robin",
+          "status": "closed",
+          "state": "Done",
+          "problem": "",
+          "number": 1,
+          "url": "https://github.com/octocat/hello-world/issues/1",
+          "repository": "octocat/hello-world",
+          "decided_by": "",
+          "created_at": 1798605000
+        }
+      ],
+      "more": false
+    },
+    "POST /reports/accept": {
+      "status": "open",
+      "number": 43,
+      "problem": ""
+    },
+    "POST /reports/reject": {},
+    "POST /reports/retry": {
+      "status": "queued",
+      "number": 0,
+      "problem": "GitHub took too long to answer."
+    },
+    "POST /reports/delete": {},
+    "GET /labels": {
+      "repository": "octocat/hello-world",
+      "labels": [
+        {
+          "name": "bug",
+          "colour": "#d73a4a"
+        },
+        {
+          "name": "documentation",
+          "colour": "#0075ca"
+        },
+        {
+          "name": "enhancement",
+          "colour": "#a2eeef"
+        },
+        {
+          "name": "good first issue",
+          "colour": "#7057ff"
+        }
+      ]
+    },
+    "POST /kinds/save": {
+      "id": "1",
+      "warning": null
+    },
+    "POST /kinds/delete": {},
+    "POST /panel": {
+      "channel": "feedback"
+    },
+    "POST /panel/delete": {},
+    "PUT /connection": {
+      "warning": null
+    },
+    "POST /connection/delete": {},
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "approval",
+          "type": "select",
+          "label": "Staff check reports first",
+          "description": "Without a check, anybody who may report can write into your repository.",
+          "value": "members",
+          "choices": [
+            {
+              "value": "members",
+              "label": "Yes, but reports by staff go straight to GitHub"
+            },
+            {
+              "value": "nobody",
+              "label": "No, every report goes straight to GitHub"
+            }
+          ]
+        },
+        {
+          "key": "review_channel_id",
+          "type": "channel",
+          "label": "Channel for reports to check",
+          "description": "A private channel where staff approve or reject reports. They can always do so on this page, too.",
+          "value": "1234567890123456702",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#feedback",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#reports",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "staff_role_id",
+          "type": "role",
+          "label": "Staff role",
+          "description": "May check reports and turn messages into issues. People with Manage Server always may.",
+          "value": "0",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "@Staff",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "reporter_role_id",
+          "type": "role",
+          "label": "Who can report",
+          "description": "Only members with this role. Without one, everybody can.",
+          "value": "0",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "@Staff",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "daily_limit",
+          "type": "int",
+          "label": "Reports per member in 24 hours",
+          "description": "Does not apply to staff.",
+          "value": "5",
+          "min": 1,
+          "max": 50
+        },
+        {
+          "key": "log_channel_id",
+          "type": "channel",
+          "label": "Channel that lists the issues",
+          "description": "Each new issue is posted here, and the post shows when it is closed. Everybody who can see the channel can read the titles, also those from a private repository.",
+          "value": "0",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#feedback",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#reports",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "show_name",
+          "type": "bool",
+          "label": "Show who reported it on GitHub",
+          "description": "Adds the member's name on this server to the issue. In a public repository, everybody can read it. The form tells members about it.",
+          "value": false
+        },
+        {
+          "key": "tell_reporter",
+          "type": "bool",
+          "label": "Keep members up to date",
+          "description": "Sends them a direct message when staff decide about their report and when the issue is closed.",
+          "value": true
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "approval",
+          "type": "select",
+          "label": "Staff check reports first",
+          "description": "Without a check, anybody who may report can write into your repository.",
+          "value": "members",
+          "choices": [
+            {
+              "value": "members",
+              "label": "Yes, but reports by staff go straight to GitHub"
+            },
+            {
+              "value": "nobody",
+              "label": "No, every report goes straight to GitHub"
+            }
+          ]
+        },
+        {
+          "key": "review_channel_id",
+          "type": "channel",
+          "label": "Channel for reports to check",
+          "description": "A private channel where staff approve or reject reports. They can always do so on this page, too.",
+          "value": "1234567890123456702",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#feedback",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#reports",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "staff_role_id",
+          "type": "role",
+          "label": "Staff role",
+          "description": "May check reports and turn messages into issues. People with Manage Server always may.",
+          "value": "0",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "@Staff",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "reporter_role_id",
+          "type": "role",
+          "label": "Who can report",
+          "description": "Only members with this role. Without one, everybody can.",
+          "value": "0",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "@Staff",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "daily_limit",
+          "type": "int",
+          "label": "Reports per member in 24 hours",
+          "description": "Does not apply to staff.",
+          "value": "5",
+          "min": 1,
+          "max": 50
+        },
+        {
+          "key": "log_channel_id",
+          "type": "channel",
+          "label": "Channel that lists the issues",
+          "description": "Each new issue is posted here, and the post shows when it is closed. Everybody who can see the channel can read the titles, also those from a private repository.",
+          "value": "0",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#feedback",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#reports",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "show_name",
+          "type": "bool",
+          "label": "Show who reported it on GitHub",
+          "description": "Adds the member's name on this server to the issue. In a public repository, everybody can read it. The form tells members about it.",
+          "value": false
+        },
+        {
+          "key": "tell_reporter",
+          "type": "bool",
+          "label": "Keep members up to date",
+          "description": "Sends them a direct message when staff decide about their report and when the issue is closed.",
+          "value": true
+        }
+      ]
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": false,
+      "notices": [
+        "Connect GitHub first, under Connection."
+      ],
+      "connection": {
+        "token": false,
+        "repository": "",
+        "private": null,
+        "expires": null,
+        "checked": false
+      },
+      "counts": {
+        "waiting": 0,
+        "queued": 0,
+        "failed": 0,
+        "rejected": 0,
+        "open": 0,
+        "closed": 0
+      },
+      "kinds": [
+        {
+          "id": "1",
+          "name": "Bug report",
+          "emoji": "🐛",
+          "repository": "",
+          "labels": [
+            "bug"
+          ],
+          "questions": [
+            {
+              "label": "What happened?",
+              "hint": "What went wrong, and what did you expect instead?",
+              "long": true,
+              "required": true
+            },
+            {
+              "label": "How can it be repeated?",
+              "hint": "1. Open …  2. Press …",
+              "long": true,
+              "required": false
+            },
+            {
+              "label": "Version and system",
+              "hint": "For example 2.1 on Windows 11",
+              "long": false,
+              "required": false
+            }
+          ]
+        }
+      ],
+      "panel": {
+        "channel_id": "",
+        "title": "Found a bug or have an idea?",
+        "text": "Choose what you would like to report and fill in the form. Please do not enter passwords or other secrets.",
+        "posted": false
+      },
+      "channels": [],
+      "emojis": [
+        "🐛",
+        "💡",
+        "✨",
+        "❓",
+        "📝",
+        "⚡",
+        "🔒",
+        "🎨",
+        "🌍",
+        "🧩",
+        "🚨",
+        "💬"
+      ],
+      "limits": {
+        "kinds": 10,
+        "name": 40,
+        "questions": 4,
+        "question": 45,
+        "hint": 100,
+        "labels": 10,
+        "label": 50,
+        "panel_title": 200,
+        "panel_text": 2000,
+        "reason": 500
+      }
+    },
+    "GET /reports?filter=all": {
+      "reports": [],
+      "more": false
+    },
+    "GET /reports?filter=waiting": {
+      "reports": [],
+      "more": false
+    },
+    "GET /reports?filter=trouble": {
+      "reports": [],
+      "more": false
+    },
+    "GET /settings": {
+      "connected": false,
+      "fields": [
+        {
+          "key": "approval",
+          "type": "select",
+          "label": "Staff check reports first",
+          "description": "Without a check, anybody who may report can write into your repository.",
+          "value": "members",
+          "choices": [
+            {
+              "value": "members",
+              "label": "Yes, but reports by staff go straight to GitHub"
+            },
+            {
+              "value": "nobody",
+              "label": "No, every report goes straight to GitHub"
+            }
+          ]
+        },
+        {
+          "key": "review_channel_id",
+          "type": "channel",
+          "label": "Channel for reports to check",
+          "description": "A private channel where staff approve or reject reports. They can always do so on this page, too.",
+          "value": "1234567890123456702",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#feedback",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#reports",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "staff_role_id",
+          "type": "role",
+          "label": "Staff role",
+          "description": "May check reports and turn messages into issues. People with Manage Server always may.",
+          "value": "0",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "@Staff",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "reporter_role_id",
+          "type": "role",
+          "label": "Who can report",
+          "description": "Only members with this role. Without one, everybody can.",
+          "value": "0",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "@Staff",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "daily_limit",
+          "type": "int",
+          "label": "Reports per member in 24 hours",
+          "description": "Does not apply to staff.",
+          "value": "5",
+          "min": 1,
+          "max": 50
+        },
+        {
+          "key": "log_channel_id",
+          "type": "channel",
+          "label": "Channel that lists the issues",
+          "description": "Each new issue is posted here, and the post shows when it is closed. Everybody who can see the channel can read the titles, also those from a private repository.",
+          "value": "0",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#feedback",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#reports",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "show_name",
+          "type": "bool",
+          "label": "Show who reported it on GitHub",
+          "description": "Adds the member's name on this server to the issue. In a public repository, everybody can read it. The form tells members about it.",
+          "value": false
+        },
+        {
+          "key": "tell_reporter",
+          "type": "bool",
+          "label": "Keep members up to date",
+          "description": "Sends them a direct message when staff decide about their report and when the issue is closed.",
+          "value": true
+        }
+      ]
+    }
+  }
+}
