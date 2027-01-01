@@ -36,6 +36,43 @@ class EconomyPlugin(Plugin):
             "allow_pay", SettingType.BOOL, default=True, label="Members can pay each other",
             description="With /pay.",
         ),
+        _number("start_coins", 0, "Coins for new members",
+                "Once for everybody who joins after you set this, as soon as they take part. 0 turns it off."),
+        _number("max_coins", 0, "Most coins a member can have",
+                "Wallet and bank together. Whoever has as much earns nothing more. 0 means no limit."),
+        PluginSetting(
+            "income_auto", SettingType.BOOL, default=False, label="Pay role income by itself",
+            description="Otherwise, members pick it up with /collect, which keeps them coming back.",
+        ),
+        PluginSetting(
+            "bank", SettingType.BOOL, default=False, label="Members have a bank account",
+            description="With /bank. Coins in the bank cannot be stolen or spent until they are withdrawn.",
+        ),
+        PluginSetting(
+            "rob", SettingType.BOOL, default=False, label="Members can rob each other",
+            description="With /rob. Turn the bank on as well, so that members can protect their coins.",
+        ),
+        _number("rob_wait", 12, "Hours between robberies", "How long a member waits before the next attempt."),
+        _number("rob_fail", 50, "How often a robbery fails, in percent", "Whoever is caught pays a fine."),
+        _number("rob_share", 30, "Most that can be stolen, in percent", "Of the victim's wallet. The least is 1%."),
+        _number("rob_fine", 20, "Fine for being caught, in percent", "Of everything the robber has."),
+        _number("rob_safe", 12, "Hours a victim is safe afterwards", "0 lets others rob them right away."),
+        _number("rob_least", 100, "Coins both need for a robbery",
+                "Nobody robs members who have less, and nobody without something to lose can rob."),
+        PluginSetting(
+            "rob_immune_role_id", SettingType.ROLE, default=0, label="Role that stays out of robbing",
+            description="Members with it can neither rob nor be robbed.",
+        ),
+        PluginSetting(
+            "request_channel_id", SettingType.CHANNEL, default=0, label="Channel for requests to staff",
+            description="For items that staff deliver, such as a custom emoji. Without one, requests are only listed "
+                        "on the page.",
+        ),
+        PluginSetting(
+            "log_channel_id", SettingType.CHANNEL, default=0, label="Channel for the history",
+            description="Posts payments, purchases, robberies and what staff change, about once a minute. Choose a "
+                        "channel for staff.",
+        ),
         PluginSetting(
             "who", SettingType.SELECT, default="everyone", label="Who takes part",
             choices=(

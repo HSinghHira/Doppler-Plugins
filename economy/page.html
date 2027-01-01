@@ -73,6 +73,33 @@ input[type=number] { max-width: 160px; }
 .fields label, .columns label { display: block; margin-bottom: 4px; }
 .fields input, .fields select { max-width: none; height: 37px; }
 .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.row .number { margin-left: auto; }
+.fields.small { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+.fields.small > :first-child { grid-column: 1 / -1; }
+.columns > * { min-width: 0; }
+.owned { margin-bottom: 8px; overflow-wrap: anywhere; }
+.note { margin: 2px 0; white-space: pre-wrap; }
+.checks { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 16px 0; }
+.checks .check { color: #dbdee1; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.effects { margin: 8px 0; }
+.effect { padding: 12px; margin-bottom: 8px; background: #232428; border: 1px solid #3f4147; border-radius: 6px; }
+.effect .actions select { flex: 1 1 200px; width: auto; min-width: 0; }
+.details { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-top: 10px; }
+.details label { display: block; margin-bottom: 4px; }
+.details input { max-width: none; }
+textarea { resize: vertical; }
+.setting h2 { padding-top: 16px; margin-bottom: 12px; border-top: 1px solid #3f4147; }
+.setting:first-child h2 { padding-top: 0; border-top: 0; }
+.settings-group { color: #fff; font-size: 13px; letter-spacing: 0; text-transform: none; }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin: 0; }
+dt { color: #a3a8b0; font-size: 12px; }
+dd { margin: 0; color: #fff; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px 6px; border-top: 1px solid #3f4147; text-align: right; font-variant-numeric: tabular-nums; }
+th:first-child { text-align: left; }
+tbody th, tfoot th { font-weight: 400; }
+thead th { border-top: 0; color: #a3a8b0; font-size: 12px; }
+tfoot th, tfoot td { color: #fff; font-weight: 700; }
 @media (max-width: 560px) {
   .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fields > :first-child { grid-column: 1 / -1; }
@@ -86,9 +113,13 @@ input[type=number] { max-width: 160px; }
 <div class="bar">
   <div class="tabs" role="tablist" aria-label="Economy sections">
     <button type="button" role="tab" id="tab-members" aria-controls="view-members" aria-selected="true">Members</button>
-    <button type="button" role="tab" id="tab-shop" aria-controls="view-shop" aria-selected="false" tabindex="-1">Shop</button>
+    <button type="button" role="tab" id="tab-shop" aria-controls="view-shop" aria-selected="false" tabindex="-1">Roles</button>
+    <button type="button" role="tab" id="tab-items" aria-controls="view-items" aria-selected="false" tabindex="-1">Items</button>
+    <button type="button" role="tab" id="tab-requests" aria-controls="view-requests" aria-selected="false" tabindex="-1">Requests</button>
+    <button type="button" role="tab" id="tab-earning" aria-controls="view-earning" aria-selected="false" tabindex="-1">Earning</button>
     <button type="button" role="tab" id="tab-purchases" aria-controls="view-purchases" aria-selected="false" tabindex="-1">Purchases</button>
     <button type="button" role="tab" id="tab-history" aria-controls="view-history" aria-selected="false" tabindex="-1">History</button>
+    <button type="button" role="tab" id="tab-statistics" aria-controls="view-statistics" aria-selected="false" tabindex="-1">Statistics</button>
     <button type="button" role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1">Settings</button>
   </div>
   <button type="button" id="refresh">Refresh</button>
@@ -101,14 +132,36 @@ input[type=number] { max-width: 160px; }
     <div class="actions tools">
       <input id="members-search" type="search" maxlength="100" autocomplete="off" placeholder="Find a member" aria-label="Find a member">
       <button type="button" id="members-go">Search</button>
+      <select id="members-sort" aria-label="Sort by" hidden>
+        <option value="total">Most in total</option>
+        <option value="wallet">Most in the wallet</option>
+        <option value="bank">Most in the bank</option>
+      </select>
     </div>
     <p id="members-state" class="hint">Loading…</p>
     <div id="members"></div>
     <div class="actions pager" id="members-pager" hidden></div>
-    <div id="reset-part" hidden><div class="actions">
-      <button type="button" id="reset">Empty all wallets</button>
-      <span class="hint">For a fresh start. Other plugins that use coins share the same wallets. Bought roles stay.</span>
-    </div></div>
+  </div>
+  <div id="staff-part" hidden>
+    <div class="card">
+      <div class="head"><h2>Coins for a role</h2></div>
+      <div class="fields">
+        <div><label for="role-id">Everybody with</label><select id="role-id"></select></div>
+        <div><label for="role-action">What to do</label><select id="role-action"><option value="give">Give</option><option value="take">Take</option></select></div>
+        <div><label for="role-amount">Coins each</label><input id="role-amount" type="number" min="1" step="1" required autocomplete="off"></div>
+        <div><button type="button" id="role-go" class="primary">Go</button></div>
+      </div>
+      <p class="hint" style="margin-top: 8px">Taking goes through wallets first, then the bank. Nobody ends up below zero.</p>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Start over</h2></div>
+      <div class="actions">
+        <button type="button" id="reset">Empty all wallets</button>
+        <button type="button" id="reset-items">Take all items</button>
+        <button type="button" id="forget">Forget who left</button>
+      </div>
+      <p class="hint" style="margin-top: 8px">Other plugins that use coins share the same wallets. Bought roles stay.</p>
+    </div>
   </div>
 </div>
 
@@ -131,8 +184,83 @@ input[type=number] { max-width: 160px; }
       <p id="item-hint" class="hint" style="margin-top: 8px">Places limit how many members can have the role at the same time. Roles with staff permissions are not offered.</p>
     </div>
     <div class="card">
-      <div class="head"><h2>For sale</h2><span id="shop-total" class="hint"></span></div>
+      <div class="head"><h2>Roles for sale</h2><span id="shop-total" class="hint"></span></div>
       <div id="shop"></div>
+    </div>
+  </div>
+</div>
+
+<div id="view-items" role="tabpanel" aria-labelledby="tab-items" hidden>
+  <p id="items-state" class="card">Loading…</p>
+  <div id="items-part" hidden>
+    <div class="card" id="good" hidden>
+      <div class="head"><h2 id="good-title"></h2></div>
+      <div id="good-form"></div>
+      <div class="actions" style="margin-top: 16px">
+        <button type="button" id="good-save" class="primary">Save item</button>
+        <button type="button" id="good-cancel">Cancel</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Items</h2><span class="actions"><span id="items-total" class="hint"></span><button type="button" id="good-new">Add an item</button></span></div>
+      <div id="items"></div>
+    </div>
+  </div>
+</div>
+
+<div id="view-requests" role="tabpanel" aria-labelledby="tab-requests" hidden>
+  <div class="card">
+    <div class="head"><h2>Used items that staff deliver</h2><span id="requests-total" class="hint"></span></div>
+    <div class="actions tools">
+      <select id="requests-show" aria-label="What to show">
+        <option value="0">Waiting</option>
+        <option value="1">Finished</option>
+      </select>
+    </div>
+    <p id="requests-state" class="hint">Loading…</p>
+    <div id="requests"></div>
+    <div class="actions pager" id="requests-pager" hidden></div>
+  </div>
+</div>
+
+<div id="view-earning" role="tabpanel" aria-labelledby="tab-earning" hidden>
+  <p id="earning-state" class="card">Loading…</p>
+  <div id="earning-part" hidden>
+    <div class="card" id="activity" hidden>
+      <div class="head"><h2 id="activity-title"></h2></div>
+      <div id="activity-form"></div>
+      <div class="actions" style="margin-top: 16px">
+        <button type="button" id="activity-save" class="primary">Save activity</button>
+        <button type="button" id="activity-cancel">Cancel</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Activities</h2><button type="button" id="activity-new">Add an activity</button></div>
+      <p class="hint">Members use /work and /crime, and /activity for those you add.</p>
+      <div id="activities"></div>
+    </div>
+    <div class="columns">
+      <div class="card">
+        <div class="head"><h2>Role income</h2></div>
+        <p class="hint" id="incomes-hint"></p>
+        <div id="incomes"></div>
+        <div class="fields small" id="income-form">
+          <div><label for="income-role">Role</label><select id="income-role"></select></div>
+          <div><label for="income-amount">Coins</label><input id="income-amount" type="number" min="1" step="1" required autocomplete="off"></div>
+          <div><label for="income-hours">Every (hours)</label><input id="income-hours" type="number" min="1" step="1" required autocomplete="off"></div>
+          <div><button type="button" id="income-save" class="primary">Save income</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>Boosts</h2></div>
+        <p class="hint">Members with these roles earn more or less from messages, talking and activities. 200 percent is double, and only the highest counts.</p>
+        <div id="boosts"></div>
+        <div class="fields small" id="boost-form">
+          <div><label for="boost-role">Role</label><select id="boost-role"></select></div>
+          <div><label for="boost-percent">Percent</label><input id="boost-percent" type="number" step="1" required autocomplete="off"></div>
+          <div><button type="button" id="boost-save" class="primary">Save boost</button></div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -157,8 +285,10 @@ input[type=number] { max-width: 160px; }
       <select id="show" aria-label="What to show">
         <option value="all">Everything</option>
         <option value="shop">Shop</option>
-        <option value="pay">Payments between members</option>
+        <option value="items">Items</option>
+        <option value="pay">Payments and trades between members</option>
         <option value="daily">Daily rewards</option>
+        <option value="rob">Robberies</option>
         <option value="staff">Changes by staff</option>
       </select>
       <button type="button" id="everyone" hidden>Show everyone</button>
@@ -170,12 +300,32 @@ input[type=number] { max-width: 160px; }
   </div>
 </div>
 
+<div id="view-statistics" role="tabpanel" aria-labelledby="tab-statistics" hidden>
+  <p id="statistics-state" class="card">Loading…</p>
+  <div id="statistics-part" hidden>
+    <div class="card">
+      <div class="head"><h2>Coins right now</h2></div>
+      <dl id="facts"></dl>
+    </div>
+    <div class="card">
+      <div class="head"><h2 id="flows-title"></h2></div>
+      <p class="hint" id="flows-state"></p>
+      <table id="flows">
+        <thead><tr><th scope="col">Through</th><th scope="col">Given out</th><th scope="col">Taken back</th></tr></thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+      </table>
+      <p class="hint" style="margin-top: 8px">If far more is given out than taken back, prices will feel low after a while. Coins that other plugins give or take are not counted.</p>
+    </div>
+  </div>
+</div>
+
 <div id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
   <p id="settings-state" class="card">Loading…</p>
   <div id="settings-form" hidden>
     <div class="card">
       <div class="head"><h2>Settings</h2></div>
-      <p id="settings-offline" class="hint" hidden>The bot is not connected to Discord, so roles cannot be changed right now.</p>
+      <p id="settings-offline" class="hint" hidden>The bot is not connected to Discord, so roles and channels cannot be changed right now.</p>
       <p class="hint" style="margin-bottom: 16px">To rename the coins or give them an emoji, use <b>Settings &gt; Main &gt; Currency</b> in Doppler. It applies to all plugins.</p>
       <div id="settings-fields"></div>
       <div class="actions" id="settings-actions">
@@ -211,10 +361,11 @@ let view = 'members';
 let settings = [];        // the settings as the server last described them
 let savedSettings = {};   // their saved values, to spot unsaved changes
 let currency = { name: 'coins', symbol: '' };
-const pages = { members: 1, purchases: 1, history: 1 };
+let banking = false;      // whether anybody can have coins in a bank
+const pages = { members: 1, requests: 1, purchases: 1, history: 1 };
 const searched = { members: '', purchases: '' };  // the searches whose results are shown
 let person = null;        // { id, name } while History shows only one member
-let editing = null;       // the member whose coins are being changed
+let editing = null;       // the panel that is open below a member
 let changing = null;      // the role ID of the offer being changed
 let savedItem = '';       // the offer's form before anybody typed
 
@@ -271,8 +422,23 @@ async function run(task) {
     busy = false;
     updateControls();
     // A disabled button loses focus, which would strand keyboard users.
-    if (focused !== document.body && focused?.isConnected && document.activeElement === document.body) focused.focus();
+    if (document.activeElement === document.body && focused !== document.body) {
+      if (focused?.isConnected && focused.offsetParent) focused.focus({ preventScroll: true });
+      else $(`tab-${view}`).focus({ preventScroll: true });
+    }
   }
+}
+
+// The number in a field, or null if the field is empty and may be.
+function whole(input, label) {
+  // Browsers do not check a field that is off, and fields are off during a request.
+  const off = input.disabled;
+  input.disabled = false;
+  const fine = input.validity.valid;
+  input.disabled = off;
+  if (fine) return input.value === '' ? null : Number(input.value);
+  const [low, high] = [input.min, input.max].map((limit) => Number(limit).toLocaleString('en-US'));
+  throw new Error(`The ${label} must be a whole number from ${low} to ${high}.`);
 }
 
 const count = (number, word) => `${number.toLocaleString('en-US')} ${word}${Math.abs(number) === 1 ? '' : 's'}`;
@@ -286,6 +452,7 @@ const when = (seconds) => new Date(seconds * 1000).toLocaleString([], { dateStyl
 async function loadOverview() {
   const data = await doppler.call('GET', '/overview');
   currency = data.currency;
+  banking = data.bank;
   const notes = data.connected ? data.problems : ['The bot is not connected to Discord yet. Use Refresh in a moment.'];
   $('trouble').replaceChildren(...notes.map((text) => el('p', { className: 'notice warning', style: 'margin: 0 0 12px', text })));
   return data;
@@ -351,53 +518,76 @@ function searchable(name, allowed = () => true) {
 
 const coinsDirty = () => editing !== null && $('coins') !== null && $('coins').value !== '';
 const leaveCoins = () => !coinsDirty() || confirm('Discard the amount you typed?');
+const staffDirty = () => !$('staff-part').hidden && $('role-amount').value !== '';
+const ACTIONS = [['give', 'Give'], ['take', 'Take'], ['set', 'Set to']];
 
 async function loadMembers() {
-  $('reset-part').hidden = true;
-  const data = await getList('members', { q: searched.members });
+  $('staff-part').hidden = true;
   editing = null;
+  const data = await getList('members', { q: searched.members, sort: $('members-sort').value });
   if (!data) return;
+  $('members-sort').hidden = !banking;
   drawList('members', data, data.members.map((member) => memberRow(member, data.max_coins)),
     searched.members ? 'Nobody has a name like that.' : 'Nobody has earned anything yet. Search for a member to give them some.');
   $('members-total').textContent = data.total && !searched.members ? `${count(data.total, 'member')} with ${coins(data.coins)}` : '';
   pager('members', data, leaveCoins);
-  $('reset-part').hidden = !data.total || Boolean(searched.members);
+  $('staff-part').hidden = Boolean(searched.members);
+  const role = $('role-id').value;
+  $('role-id').replaceChildren(el('option', { value: '', text: 'Choose a role' }), ...data.roles.map((one) => el('option', { value: one.id, text: `@${one.name}` })));
+  if (data.roles.some((one) => one.id === role)) $('role-id').value = role;
+  $('role-amount').max = data.max_coins;
 }
 
 function memberRow(member, most) {
-  const history = button('History', () => showHistory(member));
-  history.setAttribute('aria-label', `History of ${member.name}`);
-  const change = button('Change', () => editCoins(row, member, most));
-  change.setAttribute('aria-label', `Change the coins of ${member.name}`);
+  const act = (text, label, handler) => {
+    const control = button(text, handler);
+    control.setAttribute('aria-label', `${label} ${member.name}`);
+    return control;
+  };
+  const amount = `${currency.symbol} ${member.total.toLocaleString('en-US')}`.trim();
+  const where = banking ? `${member.wallet.toLocaleString('en-US')} + ${member.bank.toLocaleString('en-US')} in the bank` : currency.name;
   const row = el('div', { className: 'row' },
     el('span', { className: 'rank', text: member.rank ? `#${member.rank}` : '–' }),
     el('div', { className: 'who' }, el('b', { text: member.name }), el('small', { text: `@${member.username}` })),
-    el('div', { className: 'number', text: `${currency.symbol} ${member.balance.toLocaleString('en-US')}`.trim() }, el('small', { text: currency.name })),
-    el('div', { className: 'actions' }, history, change));
+    el('div', { className: 'number', text: amount }, el('small', { text: where })),
+    el('div', { className: 'actions' }, act('History', 'History of', () => showHistory(member)), act('Items', 'Items of', () => openItems(row, member)),
+      act('Change', 'Change the coins of', () => editCoins(row, member, most))));
   return row;
 }
 
 function closeCoins() {
-  $('coins')?.closest('.change').remove();
+  document.querySelector('#members .change')?.remove();
   editing = null;
 }
 
-function editCoins(row, member, most) {
-  const again = editing === member.id;
-  if (!leaveCoins()) return;
+// Opens one panel below a member, and closes it on the second press. Returns whether it should be filled.
+function openPanel(what, member) {
+  const again = editing === `${what} ${member.id}`;
+  if (!leaveCoins()) return false;
   closeCoins();
-  if (again) return;
-  editing = member.id;
-  const action = el('select', { 'aria-label': 'What to do' },
-    ...[['give', 'Give'], ['take', 'Take'], ['set', 'Set to']].map(([value, text]) => el('option', { value, text })));
+  if (!again) editing = `${what} ${member.id}`;
+  return !again;
+}
+
+const chooser = (label, options) => el('select', { 'aria-label': label }, ...options.map(([value, text]) => el('option', { value, text })));
+
+function onEnter(input, handler) {
+  input.addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) handler(); });
+}
+
+function editCoins(row, member, most) {
+  if (!openPanel('coins', member)) return;
+  const action = chooser('What to do', ACTIONS);
+  const place = chooser('Where', [['', 'Wallet'], ['bank', 'Bank']]);
+  place.hidden = !banking;
   const input = el('input', { type: 'number', id: 'coins', step: 1, min: 0, max: most, placeholder: 'Amount', autocomplete: 'off', 'aria-label': `Amount for ${member.name}` });
-  const save = () => changeCoins(member, action.value, input, most);
-  input.addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) save(); });
-  row.append(el('div', { className: 'change actions' }, action, input, button('Save', save, 'primary'), button('Cancel', closeCoins)));
+  const save = () => changeCoins(member, action.value, input, most, place.value === 'bank');
+  onEnter(input, save);
+  row.append(el('div', { className: 'change actions' }, action, place, input, button('Save', save, 'primary'), button('Cancel', closeCoins)));
   input.focus();
 }
 
-function changeCoins(member, action, input, most) {
+function changeCoins(member, action, input, most, bank) {
   const amount = Number(input.value);
   const least = action === 'set' ? 0 : 1;
   if (input.value === '' || !Number.isInteger(amount) || amount < least || amount > most) {
@@ -405,10 +595,41 @@ function changeCoins(member, action, input, most) {
     return;
   }
   run(async () => {
-    const { balance } = await doppler.call('POST', '/coins', { id: member.id, action, amount });
+    const { balance } = await doppler.call('POST', '/coins', { id: member.id, action, amount, bank });
     await loadMembers();
-    say(`${member.name} now has ${coins(balance)}.`);
+    say(`${member.name} now has ${coins(balance)}${bank ? ' in the bank' : ''}.`);
   });
+}
+
+function openItems(row, member) {
+  if (!openPanel('items', member)) return;
+  run(async () => {
+    let data;
+    try {
+      data = await doppler.call('GET', `/inventory${query({ id: member.id })}`);
+    } catch (error) {
+      editing = null;
+      throw error;
+    }
+    const panel = el('div', { className: 'change' });
+    drawItems(panel, member, data);
+    row.append(panel);
+  });
+}
+
+function drawItems(panel, member, data) {
+  const owned = data.items.length ? data.items.map((item) => `${item.number.toLocaleString('en-US')} × ${item.name}`).join(', ') : 'No items.';
+  const which = chooser('Item', data.choices.map((good) => [good.id, good.name]));
+  const input = el('input', { type: 'number', min: 1, max: data.max_number, step: 1, value: 1, required: true, autocomplete: 'off', 'aria-label': `Number for ${member.name}` });
+  const hand = (sign) => run(async () => {
+    const number = whole(input, 'number');
+    const name = which.selectedOptions[0].textContent;
+    drawItems(panel, member, await doppler.call('POST', '/inventory', { id: member.id, item_id: Number(which.value), number: sign * number }));
+    say(`${sign > 0 ? 'Gave' : 'Took'} ${number.toLocaleString('en-US')} × ${name}.`);
+  });
+  panel.replaceChildren(el('p', { className: 'owned', text: owned }), data.choices.length
+    ? el('div', { className: 'actions' }, which, input, button('Give', () => hand(1), 'primary'), button('Take', () => hand(-1)), button('Close', closeCoins))
+    : el('div', { className: 'actions' }, el('span', { className: 'hint', text: 'Create an item under Items first.' }), button('Close', closeCoins)));
 }
 
 function showHistory(member) {
@@ -421,16 +642,51 @@ function showHistory(member) {
 }
 
 searchable('members', leaveCoins);
-$('reset').addEventListener('click', () => {
-  if (!leaveCoins()) return;
-  if (!confirm('Empty the wallets of all members, including those who left? Other plugins use the same coins. This cannot be undone.')) return;
-  run(async () => {
-    await doppler.call('POST', '/reset', { confirm: true });
-    pages.members = 1;
-    await loadMembers();
-    say('All wallets are empty.');
-  });
+let sorted = 'total';
+$('members-sort').addEventListener('change', () => {
+  if (!leaveCoins()) {
+    $('members-sort').value = sorted;
+    return;
+  }
+  sorted = $('members-sort').value;
+  pages.members = 1;
+  load('members');
 });
+
+function changeRole() {
+  run(async () => {
+    const amount = whole($('role-amount'), 'number of coins');
+    const role = $('role-id').selectedOptions[0];
+    if (!role?.value) throw new Error('Choose a role.');
+    const give = $('role-action').value === 'give';
+    const from = give ? `Give ${coins(amount)} to everybody` : `Take up to ${coins(amount)} from everybody`;
+    if (!leaveCoins() || !confirm(`${from} with ${role.textContent}?`)) return;
+    const done = await doppler.call('POST', '/coins/role', { id: role.value, action: $('role-action').value, amount });
+    $('role-amount').value = '';
+    await loadMembers();
+    say(done.members ? `${give ? 'Gave' : 'Took'} ${coins(done.coins)} ${give ? 'to' : 'from'} ${count(done.members, 'member')}.` : 'Nobody has this role.');
+  });
+}
+$('role-go').addEventListener('click', changeRole);
+onEnter($('role-amount'), changeRole);
+
+function startOver(id, question, path, body, answer) {
+  $(id).addEventListener('click', () => {
+    if (!leaveCoins() || !confirm(question())) return;
+    run(async () => {
+      const done = await doppler.call('POST', path, body);
+      pages.members = 1;
+      await loadMembers();
+      say(answer(done));
+    });
+  });
+}
+startOver('reset', () => `Empty the wallets${banking ? ' and bank accounts' : ''} of all members, including those who left? Other plugins use the same coins. This cannot be undone.`,
+  '/reset', { confirm: true }, () => (banking ? 'All wallets and bank accounts are empty.' : 'All wallets are empty.'));
+startOver('reset-items', () => 'Take all items away from every member? The items stay in the shop. This cannot be undone.',
+  '/reset', { confirm: true, items: true }, () => 'Nobody has any items now.');
+startOver('forget', () => 'Delete the coins and items of everybody who is not on the server any more? If they come back, they start from zero.',
+  '/forget', {}, (done) => (done.forgotten ? `${count(done.forgotten, 'former member')} forgotten.` : 'Nobody who left had anything.'));
 
 // --------------------------------------------------------------------- shop
 
@@ -585,6 +841,442 @@ function endPurchase(purchase, refund) {
 
 searchable('purchases');
 
+// -------------------------------------------------------------------- forms
+
+let fieldNumber = 0;
+function labelled(label, control, className = '') {
+  control.id = `field-${fieldNumber += 1}`;
+  return el('div', { className }, el('label', { htmlFor: control.id, text: label }), control);
+}
+const ticked = (label, control) => el('label', { className: 'check' }, control, label);
+const box = (checked) => el('input', { type: 'checkbox', checked });
+const textInput = (value, maxLength, placeholder = '') => el('input', { type: 'text', value, maxLength, placeholder, autocomplete: 'off' });
+const textArea = (value, options = {}) => { const area = el('textarea', { rows: 3, ...options }); area.value = value; return area; };
+// Without a placeholder that says what an empty field means, a number is needed.
+function numberInput(value, min, max, placeholder = '') {
+  return el('input', { type: 'number', value, min, max, step: 1, placeholder, required: !placeholder, autocomplete: 'off' });
+}
+
+// Lists roles, and keeps one that was chosen earlier but can no longer be chosen.
+function roleSelect(roles, chosen, none) {
+  const control = el('select', {}, el('option', { value: '', text: none }), ...roles.map((role) => el('option', { value: role.id, text: `@${role.name}` })));
+  if (chosen && !roles.some((role) => role.id === chosen)) control.append(el('option', { value: chosen, text: `Role ${chosen} (not available)` }));
+  control.value = chosen || '';
+  return control;
+}
+
+// Everything in a form as text, to spot unsaved changes.
+const snapshot = (form) => JSON.stringify([...form.querySelectorAll('input, select, textarea')].map((one) => (one.type === 'checkbox' ? one.checked : one.value)));
+
+// A form in a card of its own, which is hidden while nothing is being edited.
+function editor(name, save) {
+  const form = $(`${name}-form`);
+  let saved = '';
+  const made = {
+    dirty: () => !$(name).hidden && snapshot(form) !== saved,
+    leave: () => !made.dirty() || confirm('Discard your unsaved changes?'),
+    open(title, ...nodes) {
+      form.replaceChildren(...nodes);
+      $(`${name}-title`).textContent = title;
+      $(name).hidden = false;
+      saved = snapshot(form);
+      updateControls();
+      $(name).scrollIntoView({ block: 'nearest' });
+      form.querySelector('input:not(:disabled)').focus();
+    },
+    settle: () => { saved = snapshot(form); },
+    close() {
+      $(name).hidden = true;
+      form.replaceChildren();
+    },
+  };
+  $(`${name}-save`).addEventListener('click', () => run(save));
+  $(`${name}-cancel`).addEventListener('click', () => { if (made.leave()) made.close(); });
+  onInputEnter(form, () => run(save));
+  return made;
+}
+
+function onInputEnter(form, handler) {
+  form.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.isComposing && event.target.tagName === 'INPUT' && event.target.type !== 'checkbox') handler();
+  });
+}
+
+// Loads something that is not a list. What cannot be loaded says so instead of looking empty.
+async function getPart(name, text, draw, ...close) {
+  try {
+    await loadOverview();
+    const data = await doppler.call('GET', `/${name}`);
+    close.forEach((form) => form.close());
+    $(`${name}-state`).hidden = true;
+    $(`${name}-part`).hidden = false;
+    draw(data);
+  } catch (error) {
+    $(`${name}-part`).hidden = true;
+    $(`${name}-state`).hidden = false;
+    $(`${name}-state`).textContent = `${text} could not be loaded. Use Refresh to try again.`;
+    throw error;
+  }
+}
+
+function minutes(number) {
+  if (number % 1440 === 0) return count(number / 1440, 'day');
+  return number % 60 === 0 ? count(number / 60, 'hour') : count(number, 'minute');
+}
+const range = (low, high) => (low === high ? low.toLocaleString('en-US') : `${low.toLocaleString('en-US')} to ${high.toLocaleString('en-US')}`);
+
+// -------------------------------------------------------------------- items
+
+const EFFECTS = {
+  role: 'Gives a role', take_role: 'Takes a role away', coins: 'Contains coins', item: 'Contains another item',
+  boost: 'Lets them earn more for a while', shield: 'Protects from robbery', request: 'Tells staff, who deliver it',
+};
+const EFFECT_NUMBERS = {
+  days: ['Days', 'For good'], low: ['At least'], high: ['At most'], number: ['How many'], percent: ['Percent of normal'], hours: ['Hours'],
+};
+const EFFECT_START = { days: '', low: 10, high: 50, number: 1, percent: 200, hours: 24 };
+let goods = null;         // the items as the server last described them
+let good = null;          // the controls of the form, and the ID of its item
+const goodForm = editor('good', saveGood);
+
+const loadItems = () => getPart('items', 'The items', useItems, goodForm);
+
+function useItems(data) {
+  goods = data;
+  $('items-total').textContent = data.goods.length ? `${data.goods.length} of ${data.max_goods}` : '';
+  $('good-new').dataset.off = data.connected && data.goods.length < data.max_goods ? '' : '1';
+  $('items').replaceChildren(...(data.goods.length ? data.goods.map(goodRow)
+    : [el('p', { className: 'hint', text: 'There are no items yet. Items can be bought, used, traded and given away. They can do something when used, or be there to collect.' })]));
+}
+
+function effectText(effect) {
+  const role = goods.roles.find((one) => one.id === effect.role_id)?.name;
+  const said = {
+    role: () => `gives ${role ? `@${role}` : 'a role that is not available'}${effect.days ? ` for ${count(effect.days, 'day')}` : ''}`,
+    take_role: () => `takes ${role ? `@${role}` : 'a role that is not available'} away`,
+    coins: () => `contains ${range(effect.low, effect.high)} ${currency.name}`,
+    item: () => `contains ${effect.number} × ${goods.goods.find((one) => one.id === effect.item_id)?.name || 'a deleted item'}`,
+    boost: () => `earns ${effect.percent}% for ${count(effect.hours, 'hour')}`,
+    shield: () => `protects for ${count(effect.hours, 'hour')}`,
+    request: () => 'tells staff',
+  }[effect.kind]();
+  return said + (effect.chance < 100 ? ` (${effect.chance}% chance)` : '');
+}
+
+function goodRow(item) {
+  const change = button('Change', () => openGood(item));
+  change.setAttribute('aria-label', `Change ${item.name}`);
+  const remove = button('Delete', () => removeGood(item));
+  remove.setAttribute('aria-label', `Delete ${item.name}`);
+  if (!goods.connected) change.dataset.off = '1';
+  const facts = [item.stock < 0 ? 'unlimited' : `${item.stock.toLocaleString('en-US')} left`, `owned by ${count(item.owners, 'member')}`];
+  if (item.sell_price) facts.push(`sells back for ${item.sell_price.toLocaleString('en-US')}`);
+  // An emoji of the server is only a code here.
+  const icon = item.icon && !item.icon.startsWith('<') ? `${item.icon} ` : '';
+  return el('div', { className: 'row' },
+    el('div', { className: 'who' }, el('b', { text: `${icon}${item.name}` }), item.listed ? null : ' ', item.listed ? null : el('span', { className: 'badge', text: 'Not in the shop' }),
+      item.description ? el('small', { text: item.description }) : null, el('small', { text: facts.join(' · ') }),
+      item.effects.length ? el('small', { text: `Used: ${item.effects.map(effectText).join(', ')}` }) : null),
+    el('div', { className: 'number', text: item.price.toLocaleString('en-US') }, el('small', { text: currency.name })),
+    el('div', { className: 'actions' }, change, remove));
+}
+
+function openGood(item) {
+  if (!goodForm.leave()) return;
+  const now = item || { name: '', icon: '', description: '', price: '', sell_price: 0, stock: -1, most: 0, use_wait: 0, need_role_id: '0', reply: '', listed: true, instant: false, tradable: true, reusable: false, effects: [] };
+  const most = goods.max_price;
+  good = {
+    id: item?.id, effects: [],
+    name: textInput(now.name, 50), icon: textInput(now.icon, 64, 'An emoji'), description: textInput(now.description, 300, 'What members read in the shop'),
+    price: numberInput(now.price, 1, most), sell_price: numberInput(now.sell_price || '', 0, most, 'Cannot be sold back'),
+    stock: numberInput(now.stock < 0 ? '' : now.stock, 0, goods.max_number, 'Unlimited'), most: numberInput(now.most || '', 0, goods.max_number, 'No limit'),
+    use_wait: numberInput(now.use_wait || '', 0, 43200, 'None'),
+    need_role_id: roleSelect(goods.need_roles, now.need_role_id === '0' ? '' : now.need_role_id, 'No role needed'),
+    reply: textArea(now.reply, { maxLength: 500, placeholder: 'Without one, the bot only says what the item did. {name} becomes the member and {item} the item.' }),
+    listed: box(now.listed), instant: box(now.instant), tradable: box(now.tradable), reusable: box(now.reusable),
+  };
+  const list = el('div', { className: 'effects' });
+  const add = button('Add an effect', () => {
+    if (good.effects.length >= goods.max_effects) say(`An item can have up to ${goods.max_effects} effects.`, 'error');
+    else addEffect(list, { kind: 'request', chance: 100 }).kind.focus();
+  });
+  goodForm.open(item ? `Change ${item.name}` : 'Add an item',
+    el('div', { className: 'fields' }, labelled('Name', good.name), labelled('Icon', good.icon), labelled('Price', good.price), labelled('Selling it back', good.sell_price),
+      labelled('Description', good.description, 'wide'),
+      labelled('Role needed to buy', good.need_role_id), labelled('In stock', good.stock), labelled('Most per member', good.most), labelled('Minutes between uses', good.use_wait)),
+    el('div', { className: 'checks' }, ticked('For sale in the shop', good.listed), ticked('Members can trade it and give it away', good.tradable),
+      ticked('Used right away when bought', good.instant), ticked('Stays after it is used', good.reusable)),
+    el('h2', { text: 'What it does when used' }), list, add,
+    el('div', { style: 'margin-top: 12px' }, labelled('Reply when used', good.reply)));
+  now.effects.forEach((effect) => addEffect(list, effect));
+  goodForm.settle();
+}
+
+function addEffect(list, effect) {
+  const own = { kind: chooser('Effect', Object.entries(EFFECTS)), chance: numberInput(effect.chance, 1, 100), values: {} };
+  own.kind.value = effect.kind;
+  const details = el('div', { className: 'details' });
+  const draw = (values) => {
+    const { role, numbers } = goods.effects[own.kind.value];
+    own.values = {};
+    const nodes = [];
+    if (role) nodes.push(labelled('Role', own.values.role_id = roleSelect(goods.roles, values.role_id, 'Choose a role')));
+    for (const [key, [low, high]] of Object.entries(numbers)) {
+      if (key === 'item_id') {
+        const choices = goods.goods.filter((one) => one.id !== good.id).map((one) => [one.id, one.name]);
+        own.values.item_id = el('select', {}, el('option', { value: '', text: 'Choose an item' }), ...choices.map(([value, text]) => el('option', { value, text })));
+        if (values.item_id === good.id && good.id) own.values.item_id.append(el('option', { value: good.id, text: 'This item' }));
+        own.values.item_id.value = values.item_id || '';
+        nodes.push(labelled('Item', own.values.item_id));
+      } else {
+        const [label, empty] = EFFECT_NUMBERS[key];
+        const value = values[key] ?? EFFECT_START[key];
+        nodes.push(labelled(label, own.values[key] = numberInput(empty && !value ? '' : value, low, high, empty)));
+      }
+    }
+    details.replaceChildren(...nodes, labelled('Chance in percent', own.chance));
+  };
+  own.kind.addEventListener('change', () => draw({}));
+  const remove = button('Remove', () => {
+    good.effects.splice(good.effects.indexOf(own), 1);
+    row.remove();
+  });
+  remove.setAttribute('aria-label', 'Remove this effect');
+  const row = el('div', { className: 'effect' }, el('div', { className: 'actions' }, own.kind, remove), details);
+  draw(effect);
+  good.effects.push(own);
+  list.append(row);
+  return own;
+}
+
+function readEffect(own) {
+  const effect = { kind: own.kind.value, chance: whole(own.chance, 'chance') };
+  for (const [key, control] of Object.entries(own.values)) {
+    if (control.tagName === 'SELECT') {
+      if (!control.value) throw new Error(key === 'role_id' ? 'Choose a role for each effect with a role.' : 'Choose which item it contains.');
+      effect[key] = key === 'role_id' ? control.value : Number(control.value);
+    } else {
+      effect[key] = whole(control, `number under “${EFFECT_NUMBERS[key][0]}”`) ?? 0;
+    }
+  }
+  return effect;
+}
+
+async function saveGood() {
+  const name = good.name.value.trim();
+  if (!name) throw new Error('The item needs a name.');
+  const body = {
+    ...(good.id ? { id: good.id } : {}), name, icon: good.icon.value.trim(), description: good.description.value, reply: good.reply.value,
+    price: whole(good.price, 'price'), sell_price: whole(good.sell_price, 'price for selling it back') ?? 0, stock: whole(good.stock, 'number in stock') ?? -1,
+    most: whole(good.most, 'most per member') ?? 0, use_wait: whole(good.use_wait, 'number of minutes') ?? 0, need_role_id: good.need_role_id.value || '0',
+    listed: good.listed.checked, instant: good.instant.checked, tradable: good.tradable.checked, reusable: good.reusable.checked,
+    effects: good.effects.map(readEffect),
+  };
+  const data = await doppler.call('POST', '/items', body);
+  goodForm.close();
+  useItems(data);
+  await loadOverview();
+  say(`${name} is saved.`);
+}
+
+function removeGood(item) {
+  const owners = item.owners ? ` ${count(item.owners, 'member')} will lose it without getting coins back.` : '';
+  if (!goodForm.leave() || !confirm(`Delete ${item.name}?${owners} To stop selling it only, take it out of the shop instead.`)) return;
+  run(async () => {
+    const data = await doppler.call('POST', '/items/delete', { id: item.id });
+    goodForm.close();
+    useItems(data);
+    await loadOverview();
+    say(`${item.name} is deleted.`);
+  });
+}
+
+$('good-new').addEventListener('click', () => openGood(null));
+
+// ----------------------------------------------------------------- requests
+
+async function loadRequests() {
+  const done = $('requests-show').value === '1';
+  const data = await getList('requests', { done: $('requests-show').value });
+  if (!data) return;
+  drawList('requests', data, data.requests.map(requestRow),
+    done ? 'Nothing has been finished yet.' : 'Nothing is waiting. Items with the effect “Tells staff” show up here when they are used.');
+  $('requests-total').textContent = data.total ? `${data.total.toLocaleString('en-US')} ${done ? 'finished' : 'waiting'}` : '';
+  pager('requests', data);
+}
+
+function requestRow(request) {
+  const close = (text, back) => {
+    const control = button(text, () => closeRequest(request, back), back ? '' : 'primary');
+    control.setAttribute('aria-label', `${text}: ${request.name} of ${request.member.name}`);
+    return control;
+  };
+  const times = `Used ${when(request.at)}${request.done_at ? ` · finished ${when(request.done_at)}` : ''}`;
+  return el('div', { className: 'row' },
+    el('div', { className: 'who' }, el('b', { text: request.member.name }), ' ', el('span', { className: 'badge', text: request.name }),
+      request.note ? el('p', { className: 'note', text: request.note }) : null, el('small', { text: times }),
+      request.member.present ? null : el('small', { className: 'bad', text: 'This member left the server.' })),
+    request.done_at ? null : el('div', { className: 'actions' }, close('Done', false), close('Give back', true)));
+}
+
+function closeRequest(request, back) {
+  if (back && !confirm(`Give ${request.name} back to ${request.member.name} instead of delivering it?`)) return;
+  run(async () => {
+    await doppler.call('POST', '/requests/close', { id: request.id, give_back: back });
+    await loadRequests();
+    say(back ? `${request.member.name} has ${request.name} back.` : `${request.name} for ${request.member.name} is done.`);
+  });
+}
+
+$('requests-show').addEventListener('change', () => { pages.requests = 1; load('requests'); });
+
+// ------------------------------------------------------------------ earning
+
+let earning = null;       // the activities, incomes and boosts as the server last described them
+let activity = null;      // the controls of the form, and the ID of its activity
+const activityForm = editor('activity', saveActivity);
+const ROLE_PARTS = { income: ['amount', 'hours'], boost: ['percent'] };
+const rolesDirty = () => Object.entries(ROLE_PARTS).some(([part, keys]) => keys.some((key) => $(`${part}-${key}`).value !== ''));
+const earningDirty = () => !$('earning-part').hidden && (activityForm.dirty() || rolesDirty());
+
+const loadEarning = () => getPart('earning', 'Earning', useEarning, activityForm);
+
+function useEarning(data) {
+  earning = data;
+  $('activities').replaceChildren(...data.activities.map(activityRow));
+  $('activity-new').dataset.off = data.activities.length < data.max_activities ? '' : '1';
+  $('incomes-hint').textContent = data.automatic ? 'Paid by itself. Who has several of these roles gets all of them.'
+    : 'Members pick it up with /collect. Who has several of these roles gets all of them. Under Settings, it can be paid by itself.';
+  $('income-amount').max = data.max_coins;
+  $('income-hours').max = data.max_hours;
+  [$('boost-percent').min, $('boost-percent').max] = data.boost;
+  drawRoles('income', data.incomes, (row) => `${coins(row.amount)} every ${count(row.hours, 'hour')}`);
+  drawRoles('boost', data.boosts, (row) => `${row.percent}%`);
+}
+
+function drawRoles(part, rows, text) {
+  const keys = ROLE_PARTS[part];
+  const fill = (row) => {
+    $(`${part}-role`).value = row ? row.id : '';
+    for (const key of keys) $(`${part}-${key}`).value = row ? row[key] : '';
+  };
+  $(`${part}-role`).replaceChildren(el('option', { value: '', text: earning.connected ? 'Choose a role' : 'The bot is not connected' }),
+    ...earning.roles.map((role) => el('option', { value: role.id, text: `@${role.name}` })));
+  fill(null);
+  $(`${part}s`).replaceChildren(...(rows.length ? rows.map((row) => {
+    const change = button('Change', () => { fill(row); $(`${part}-${keys[0]}`).focus(); });
+    change.setAttribute('aria-label', `Change the ${part} of @${row.name}`);
+    if (row.missing || !earning.connected) change.dataset.off = '1';
+    const remove = button('Remove', () => {
+      if (!activityForm.leave() || !confirm(`Remove the ${part} of @${row.name}?`)) return;
+      run(async () => {
+        const data = await doppler.call('POST', `/${part}s/delete`, { id: row.id });
+        activityForm.close();
+        useEarning(data);
+        await loadOverview();
+        say(`The ${part} of @${row.name} is removed.`);
+      });
+    });
+    remove.setAttribute('aria-label', `Remove the ${part} of @${row.name}`);
+    return el('div', { className: 'row' }, el('div', { className: 'who' }, el('b', { text: `@${row.name}` }), el('small', { text: text(row) }),
+      row.missing ? el('small', { className: 'bad', text: 'This role was deleted.' }) : null), el('div', { className: 'actions' }, change, remove));
+  }) : [el('p', { className: 'hint', style: 'margin: 8px 0', text: part === 'income' ? 'No role has an income yet.' : 'Everybody earns the same.' })]));
+}
+
+function saveRole(part) {
+  run(async () => {
+    const role = $(`${part}-role`).selectedOptions[0];
+    if (!role?.value) throw new Error('Choose a role.');
+    const body = { id: role.value };
+    for (const key of ROLE_PARTS[part]) body[key] = whole($(`${part}-${key}`), { amount: 'number of coins', hours: 'number of hours', percent: 'percentage' }[key]);
+    if (!activityForm.leave()) return;
+    const data = await doppler.call('POST', `/${part}s`, body);
+    activityForm.close();
+    useEarning(data);
+    await loadOverview();
+    say(`The ${part} of ${role.textContent} is saved.`);
+  });
+}
+
+for (const part of Object.keys(ROLE_PARTS)) {
+  $(`${part}-save`).addEventListener('click', () => saveRole(part));
+  onInputEnter($(`${part}-form`), () => saveRole(part));
+}
+
+function activityRow(one) {
+  const change = button('Change', () => openActivity(one));
+  change.setAttribute('aria-label', `Change ${one.name}`);
+  const remove = one.key ? null : button('Delete', () => removeActivity(one));
+  remove?.setAttribute('aria-label', `Delete ${one.name}`);
+  const facts = [`${range(one.low, one.high)} ${currency.name} every ${minutes(one.wait)}`];
+  if (one.fail) {
+    facts.push(`fails ${one.fail}% of the time`);
+    if (one.fine_high) facts.push(`fine of ${range(one.fine_low, one.fine_high)}${one.fine_percent ? '% of what they have' : ` ${currency.name}`}`);
+  }
+  return el('div', { className: 'row' },
+    el('div', { className: 'who' }, el('b', { text: one.key ? `/${one.key}` : one.name }), ' ', el('span', { className: 'badge', text: one.active ? 'On' : 'Off' }),
+      el('small', { text: facts.join(' · ') })),
+    el('div', { className: 'actions' }, change, remove));
+}
+
+function openActivity(one) {
+  if (!activityForm.leave()) return;
+  const now = one || { key: '', name: '', active: true, wait: 60, low: 10, high: 50, fail: 0, fine_low: 0, fine_high: 0, fine_percent: false, defaults: false, wins: [], losses: [] };
+  const most = earning.max_coins;
+  activity = {
+    id: one?.id, key: now.key, name: textInput(now.name, 32), active: box(now.active), defaults: box(now.defaults),
+    wait: numberInput(now.wait, 1, 43200), low: numberInput(now.low, 0, most), high: numberInput(now.high, 0, most), fail: numberInput(now.fail, 0, 100),
+    fine_low: numberInput(now.fine_low, 0, most), fine_high: numberInput(now.fine_high, 0, most),
+    fine_percent: chooser('Fine in', [['', 'Coins'], ['1', 'Percent of what they have']]),
+    wins: textArea(now.wins.join('\n'), { rows: 5 }), losses: textArea(now.losses.join('\n'), { rows: 5 }),
+  };
+  if (now.key) activity.name.dataset.off = '1';
+  activity.fine_percent.value = now.fine_percent ? '1' : '';
+  activityForm.open(one ? `Change ${one.key ? `/${one.key}` : one.name}` : 'Add an activity',
+    el('div', { className: 'fields' }, labelled('Name', activity.name), labelled('Minutes between', activity.wait), labelled('Fewest coins', activity.low), labelled('Most coins', activity.high),
+      labelled('Fine in', activity.fine_percent), labelled('Fails, in percent', activity.fail), labelled('Smallest fine', activity.fine_low), labelled('Largest fine', activity.fine_high)),
+    el('div', { className: 'checks' }, ticked('Members can use it', activity.active), now.key ? ticked('Also use the built-in replies', activity.defaults) : null),
+    el('div', { className: 'columns' }, labelled('Replies when it works', activity.wins), labelled('Replies when it fails', activity.losses)),
+    el('p', { className: 'hint', style: 'margin-top: 8px', text: `One reply per line, up to ${earning.max_replies}. The bot picks one at random. {amount} becomes the coins, {name} the member and {activity} the activity.` }));
+}
+
+async function saveActivity() {
+  const name = activity.name.value.trim();
+  if (!name) throw new Error('The activity needs a name.');
+  const lines = (area, label) => {
+    const texts = area.value.split('\n').map((text) => text.trim()).filter(Boolean);
+    if (texts.length > earning.max_replies) throw new Error(`There can be up to ${earning.max_replies} ${label}.`);
+    const long = texts.findIndex((text) => [...text].length > earning.max_length);
+    if (long >= 0) throw new Error(`A reply can have up to ${earning.max_length} characters. Number ${long + 1} of the ${label} is longer.`);
+    return texts;
+  };
+  const body = { ...(activity.id ? { id: activity.id } : {}), name, active: activity.active.checked, defaults: activity.defaults.checked, fine_percent: activity.fine_percent.value === '1' };
+  for (const [key, label] of [['wait', 'number of minutes'], ['low', 'fewest coins'], ['high', 'most coins'], ['fail', 'chance to fail'], ['fine_low', 'smallest fine'], ['fine_high', 'largest fine']]) {
+    body[key] = whole(activity[key], label);
+  }
+  body.wins = lines(activity.wins, 'replies when it works');
+  body.losses = lines(activity.losses, 'replies when it fails');
+  if (rolesDirty() && !confirm('Discard the role you have not saved?')) return;
+  const title = activity.key ? `/${activity.key}` : name;
+  const data = await doppler.call('POST', '/activities', body);
+  activityForm.close();
+  useEarning(data);
+  await loadOverview();
+  say(`${title} is saved.`);
+}
+
+function removeActivity(one) {
+  if (!activityForm.leave() || !confirm(`Delete ${one.name} and its replies?`)) return;
+  run(async () => {
+    const data = await doppler.call('POST', '/activities/delete', { id: one.id });
+    activityForm.close();
+    useEarning(data);
+    say(`${one.name} is deleted.`);
+  });
+}
+
+$('activity-new').addEventListener('click', () => openActivity(null));
+
 // ------------------------------------------------------------------ history
 
 async function loadHistory() {
@@ -594,41 +1286,43 @@ async function loadHistory() {
   if (!data) return;
   drawList('history', data, data.entries.map(historyRow), person || $('show').value !== 'all' ? 'Nothing fits this choice.' : 'Nothing has happened yet.');
   $('history-total').textContent = data.total ? count(data.total, 'entry').replace('entrys', 'entries') : '';
-  $('history-hint').textContent = `Coins for messages and talking are not listed, nor what other plugins do. Entries are deleted after ${data.days} days.`;
+  $('history-hint').textContent = `Coins for messages, talking, activities and role income are not listed, nor what other plugins do. Statistics has their sums. Entries are deleted after ${data.days} days.`;
   pager('history', data);
 }
 
-function historyText(entry) {
-  const who = entry.user?.name;
-  const staff = entry.other?.name || 'The dashboard';
-  switch (entry.kind) {
-    case 'daily': return `${who} took the daily reward (${entry.note})`;
-    case 'pay': return `${who} paid ${entry.other.name}`;
-    case 'buy': return `${who} bought @${entry.note}`;
-    case 'refund': return `${who} got the coins for @${entry.note} back`;
-    case 'ended': return `Staff ended @${entry.note} of ${who}`;
-    case 'expired': return `The time of ${who} with @${entry.note} was over`;
-    case 'interrupted': return `The bot stopped while ${who} was buying @${entry.note} for ${coins(entry.amount)}. Ask whether the coins are gone, and give them back if so`;
-    case 'reset': return `${staff} emptied all wallets`;
-    default: {
-      const verb = { give: 'gave coins to', take: 'took coins from', set: 'set the coins of' }[entry.note];
-      return `${staff} ${verb} ${who}`;
-    }
-  }
-}
-
 function historyRow(entry) {
-  // A payment is a gain for one of the two.
-  const amount = entry.kind === 'pay' && person && entry.user.id === person.id ? -entry.amount : entry.amount;
-  const sign = amount > 0 && (entry.kind !== 'pay' || person) ? '+' : '';
-  const counted = amount !== 0 && entry.kind !== 'interrupted';
+  const sign = entry.amount > 0 && !entry.two_sided ? '+' : '';
   return el('div', { className: 'row' },
-    el('div', { className: 'who' }, el('b', { text: historyText(entry) }), el('small', { text: when(entry.at) })),
-    counted ? el('div', { className: `number ${sign ? 'plus' : ''}`, text: `${sign}${amount.toLocaleString('en-US')}` }) : null);
+    el('div', { className: 'who' }, el('b', { text: entry.text }), el('small', { text: when(entry.at) })),
+    entry.amount ? el('div', { className: `number ${sign ? 'plus' : ''}`, text: `${sign}${entry.amount.toLocaleString('en-US')}` }) : null);
 }
 
 $('show').addEventListener('change', () => { pages.history = 1; load('history'); });
 $('everyone').addEventListener('click', () => { person = null; pages.history = 1; load('history'); });
+
+// --------------------------------------------------------------- statistics
+
+const FLOWS = {
+  chat: 'Messages', voice: 'Talking', daily: 'Daily rewards', activities: 'Work, crime and other activities', income: 'Role income',
+  start: 'Coins for new members', rob: 'Fines for robberies', shop: 'Roles', items: 'Items', staff: 'Staff',
+};
+
+const loadStatistics = () => getPart('statistics', 'The statistics', useStatistics);
+
+function useStatistics(data) {
+  const facts = [
+    ['In wallets', coins(data.wallets)], ...(banking ? [['In the bank', coins(data.bank)]] : []), ['Members with coins', data.members.toLocaleString('en-US')],
+    ['A typical member has', coins(data.middle)], ['Still held by members who left', `${coins(data.gone_coins)} (${count(data.gone_members, 'member')})`],
+  ];
+  $('facts').replaceChildren(...facts.map(([name, value]) => el('div', {}, el('dt', { text: name }), el('dd', { text: value }))));
+  $('flows-title').textContent = `Last ${count(data.days, 'day')}`;
+  $('flows').hidden = !data.flows.length;
+  $('flows-state').textContent = data.flows.length ? '' : 'Nothing was earned or spent yet.';
+  const row = (name, plus, minus) => el('tr', {}, el('th', { scope: 'row', text: name }), el('td', { text: plus.toLocaleString('en-US') }), el('td', { text: minus.toLocaleString('en-US') }));
+  const sum = (key) => data.flows.reduce((total, flow) => total + flow[key], 0);
+  $('flows').tBodies[0].replaceChildren(...data.flows.map((flow) => row(FLOWS[flow.kind] || flow.kind, flow.plus, flow.minus)));
+  $('flows').tFoot.replaceChildren(row('Together', sum('plus'), sum('minus')));
+}
 
 // ----------------------------------------------------------------- no coins
 
@@ -689,6 +1383,12 @@ function settingChoices(field) {
   return nodes;
 }
 
+// The setting that each group starts with.
+const GROUPS = {
+  chat_min: 'Messages and talking', daily_coins: 'Daily reward', allow_pay: 'Coins of members', income_auto: 'Role income', bank: 'Bank', rob: 'Robbing',
+  request_channel_id: 'Channels for staff', who: 'Who takes part',
+};
+
 function drawSetting(field, connected) {
   const id = `setting-${field.key}`;
   const hint = el('p', { className: 'hint', id: `${id}-hint`, text: field.description });
@@ -719,7 +1419,11 @@ function drawSettingsStatus() {
 
 function useSettings(data) {
   settings = data.fields;
-  $('settings-fields').replaceChildren(...settings.map((field) => drawSetting(field, data.connected)));
+  $('settings-fields').replaceChildren(...settings.map((field) => {
+    const node = drawSetting(field, data.connected);
+    if (GROUPS[field.key]) node.prepend(el('h2', { className: 'settings-group', text: GROUPS[field.key] }));
+    return node;
+  }));
   savedSettings = Object.fromEntries(settings.map((field) => [field.key, settingValue(field)]));
   $('settings-offline').hidden = data.connected;
   drawSettingsStatus();
@@ -763,8 +1467,14 @@ $('settings-save').addEventListener('click', saveSettings);
 
 // --------------------------------------------------------------------- page
 
-const LOADERS = { members: loadMembers, shop: loadShop, purchases: loadPurchases, history: loadHistory, settings: loadSettings };
-const DIRTY = { members: coinsDirty, shop: itemDirty, purchases: () => false, history: () => false, settings: settingsDirty };
+const LOADERS = {
+  members: loadMembers, shop: loadShop, items: loadItems, requests: loadRequests, earning: loadEarning, purchases: loadPurchases,
+  history: loadHistory, statistics: loadStatistics, settings: loadSettings,
+};
+const DIRTY = {
+  members: () => coinsDirty() || staffDirty(), shop: itemDirty, items: goodForm.dirty, earning: earningDirty, settings: settingsDirty,
+};
+const dirty = (name) => Boolean(DIRTY[name]?.());
 
 const load = (name) => run(LOADERS[name]);
 
@@ -779,7 +1489,7 @@ function show(name) {
   }
   say('');
   // Unsaved edits must stay.
-  return DIRTY[name]() ? undefined : load(name);
+  return dirty(name) ? undefined : load(name);
 }
 
 for (const name of Object.keys(LOADERS)) $(`tab-${name}`).addEventListener('click', () => show(name));
@@ -792,7 +1502,7 @@ document.querySelector('.tabs').addEventListener('keydown', (event) => {
   show(name);
 });
 $('refresh').addEventListener('click', () => {
-  if (DIRTY[view]() && !confirm('Discard your unsaved changes?')) return;
+  if (dirty(view) && !confirm('Discard your unsaved changes?')) return;
   say('');
   load(view);
 });

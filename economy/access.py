@@ -31,6 +31,8 @@ STAFF_PERMISSIONS = (
 LIMITS = {
     "chat_min": (0, 10_000), "chat_max": (0, 10_000), "chat_wait": (10, 3600), "voice_coins": (0, 10_000),
     "daily_coins": (0, 1_000_000), "streak_bonus": (0, 100_000), "streak_days": (1, 365),
+    "start_coins": (0, 1_000_000), "max_coins": (0, MAX_COINS), "rob_wait": (1, 720), "rob_fail": (0, 100),
+    "rob_share": (1, 100), "rob_fine": (0, 100), "rob_safe": (0, 720), "rob_least": (1, 1_000_000),
 }
 
 
@@ -47,7 +49,21 @@ class Config:
     daily_coins: int
     streak_bonus: int
     streak_days: int
+    start_coins: int
+    max_coins: int
+    rob_wait: int
+    rob_fail: int
+    rob_share: int
+    rob_fine: int
+    rob_safe: int
+    rob_least: int
     allow_pay: bool
+    bank: bool
+    rob: bool
+    income_auto: bool
+    rob_immune_role_id: int
+    log_channel_id: int
+    request_channel_id: int
     who: str
     need_role_id: int
 

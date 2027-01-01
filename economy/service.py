@@ -5,7 +5,7 @@ a balance can change at any time without this plugin.
 """
 
 import asyncio
-import functools
+import contextlib
 import random
 import time
 from weakref import WeakValueDictionary
@@ -16,7 +16,12 @@ from dopplerbot.plugins.api import EconomyError, InsufficientFunds
 
 from .access import Config, has_role
 from .errors import ShopError
+from .guard import operation
+from .income import Income
+from .items import Items
+from .journal import Journal, sentence
 from .money import Currency, count
+from .purse import Purse
 from .shop import Shop
 from .store import Store
 
@@ -28,34 +33,19 @@ HISTORY_DAYS = 90
 TICK = 60
 # What the page can filter the history by, and the kinds of entries behind it.
 FILTERS = {
-    "all": ("daily", "pay", "buy", "refund", "ended", "expired", "interrupted", "staff", "reset"),
-    "shop": ("buy", "refund", "ended", "expired", "interrupted"),
-    "pay": ("pay",),
+    "all": ("daily", "pay", "buy", "refund", "ended", "expired", "interrupted", "staff", "reset", "reset_items",
+            "forget", "item_buy", "item_back", "trade", "use", "staff_item", "item_deleted", "done", "refused", "rob",
+            "caught", "staff_role"),
+    "shop": ("buy", "refund", "ended", "expired", "interrupted", "item_buy", "item_back"),
+    "items": ("item_buy", "item_back", "trade", "use", "staff_item", "item_deleted", "done", "refused"),
+    "pay": ("pay", "trade"),
     "daily": ("daily",),
-    "staff": ("staff", "reset"),
+    "rob": ("rob", "caught"),
+    "staff": ("staff", "staff_role", "staff_item", "reset", "reset_items", "forget", "item_deleted", "done", "refused",
+              "ended"),
 }
-
-
-def operation(method):
-    """Refuse new work once the plugin is stopping, and let teardown wait for the rest.
-
-    Only for methods called from outside the service: one that started may finish.
-    """
-
-    @functools.wraps(method)
-    async def wrapper(self, *args, **kwargs):
-        if self.stopping:
-            raise ShopError("Economy is restarting. Try again in a moment.", 503)
-        self._running += 1
-        self._idle.clear()
-        try:
-            return await method(self, *args, **kwargs)
-        finally:
-            self._running -= 1
-            if not self._running:
-                self._idle.set()
-
-    return wrapper
+SORTS = ("total", "wallet", "bank")
+STATISTICS_DAYS = 30
 
 
 class EconomyService:
@@ -63,8 +53,12 @@ class EconomyService:
         self.bot, self.log, self.settings = plugin.bot, plugin.log, plugin.settings
         self.economy = plugin.ctx.economy
         self.store = Store(plugin.ctx.db)
-        self.shop = Shop(self)
+        self.purse, self.shop = Purse(self), Shop(self)
+        self.income, self.items = Income(self), Items(self)
+        self.journal = Journal(self)
         self.stopping = False
+        self.running, self.idle = 0, asyncio.Event()  # For guard.py.
+        self.idle.set()
         self.failures: list[str] = []  # What Discord refused the last time, for the page.
         self.excluded: dict[int, str] = {}
         self.views: set = set()        # Messages in Discord whose buttons still work.
@@ -73,15 +67,15 @@ class EconomyService:
         self._ticked = time.monotonic()
         self._pruned = 0.0
         self._task: asyncio.Task | None = None
-        self._running = 0
-        self._idle = asyncio.Event()
-        self._idle.set()
+        self._started: set[int] = set()
         self._locks: WeakValueDictionary = WeakValueDictionary()
 
     async def start(self):
         await self.store.migrate()
         self.excluded = await self.store.excluded()
-        await self.shop.start()
+        self._started = await self.store.started()
+        for part in (self.purse, self.shop, self.income, self.items):
+            await part.start()
         self._task = asyncio.create_task(self._run(), name="economy")
 
     async def stop(self, patience: float = 8.0):
@@ -89,7 +83,7 @@ class EconomyService:
         for view in list(self.views):
             view.stop()
         try:
-            await asyncio.wait_for(self._idle.wait(), patience)
+            await asyncio.wait_for(self.idle.wait(), patience)
         except TimeoutError:
             self.log.warning("Stopped while a purchase was still being handled.")
         if self._task is not None:
@@ -99,6 +93,12 @@ class EconomyService:
     def lock(self, user_id: int) -> asyncio.Lock:
         """Held while one member's reward or purchases change."""
         return self._locks.setdefault(user_id, asyncio.Lock())
+
+    @contextlib.asynccontextmanager
+    async def both_locks(self, one: int, other: int):
+        """For what happens between two members. Always in the same order, so that nobody waits forever."""
+        async with self.lock(min(one, other)), self.lock(max(one, other)):
+            yield
 
     # ------------------------------------------------------------- every minute
 
@@ -121,13 +121,19 @@ class EconomyService:
             return
         # Whoever is there now need not have been there through a long pause.
         await self._pay_talkers(guild, min(passed, 2 * TICK))
+        config = await self.config()
+        await self._pay_newcomers(guild, config)
+        if config.income_auto:
+            await self.income.pay_all(guild, config)
         refused = await self.shop.look_after(guild)
+        if problem := await self.journal.post(guild, config):
+            refused.append(problem)
         for message in set(refused) - set(self.failures):
             self.log.warning("%s", message)
         self.failures = refused
         if now - self._pruned > 3600 or not self._pruned:
             self._pruned = now
-            await self.store.prune_history(int(time.time()) - HISTORY_DAYS * 86_400)
+            await self.store.prune(int(time.time()) - HISTORY_DAYS * 86_400)
 
     async def _pay_talkers(self, guild, seconds: float):
         config = await self.config()
@@ -150,7 +156,8 @@ class EconomyService:
                 talked = self._talked.get(member.id, 0) + seconds
                 if talked >= VOICE_SECONDS:
                     talked -= VOICE_SECONDS
-                    await self.economy.add(member, config.voice_coins)
+                    amount = await self.income.boosted(member, config.voice_coins)
+                    await self.purse.credit(member, amount, "voice", config)
                 self._talked[member.id] = talked
 
     # ------------------------------------------------------------------ setup
@@ -178,6 +185,23 @@ class EconomyService:
             raise ShopError("That member is no longer here.", 404)
         return member
 
+    def channel(self, channel_id: int) -> discord.TextChannel | None:
+        """A text channel the bot can post in, or None."""
+        guild = self.guild
+        channel = guild.get_channel(channel_id) if guild and channel_id else None
+        return channel if isinstance(channel, discord.TextChannel) else None
+
+    def channel_problem(self, guild, channel_id: int, what: str) -> str | None:
+        channel = self.channel(channel_id)
+        if channel is None:
+            return f"The channel for {what} no longer exists or is not a text channel. Choose another in Settings."
+        permissions = channel.permissions_for(guild.me)
+        missing = [
+            name for key, name in (("view_channel", "View Channel"), ("send_messages", "Send Messages"),
+                                   ("embed_links", "Embed Links")) if not getattr(permissions, key)
+        ]
+        return f"The bot cannot post {what} in #{channel.name}: missing {', '.join(missing)}." if missing else None
+
     @staticmethod
     def check_takes_part(member, config: Config):
         if config.takes_part(member):
@@ -194,10 +218,14 @@ class EconomyService:
         config, guild = await self.config(), self.guild
         problems = []
         if guild:
-            problems = [config.need_problem(guild), *self.shop.problems(guild, config), *self.failures]
+            problems = [
+                config.need_problem(guild), *self.shop.problems(guild, config), *self.items.problems(guild, config),
+                *self.income.problems(guild, config), *self.failures,
+            ]
         return {
             "connected": guild is not None,
             "currency": (await self.currency()).describe(),
+            "bank": config.bank or bool(await self.store.bank()),
             "problems": list(dict.fromkeys(problem for problem in problems if problem)),
         }
 
@@ -223,7 +251,28 @@ class EconomyService:
             return
         self._chatted[member.id] = now
         if amount := random.randint(config.chat_min, config.chat_max):  # noqa: S311
-            await self.economy.add(member, amount)
+            amount = await self.income.boosted(member, amount)
+            await self.purse.credit(member, amount, "chat", config)
+
+    async def _pay_newcomers(self, guild, config: Config):
+        """Coins to start with, for whoever joined after staff turned this on."""
+        since = await self.store.mark("start_since")
+        if not config.start_coins:
+            if since:
+                await self.store.set_mark("start_since", 0)
+            return
+        if not since:
+            since = int(time.time())
+            await self.store.set_mark("start_since", since)
+        for member in list(guild.members):
+            if self.stopping:
+                return
+            if member.id in self._started or not member.joined_at or member.joined_at.timestamp() < since \
+                    or not config.takes_part(member):
+                continue
+            self._started.add(member.id)
+            await self.store.note_started(member.id)
+            await self.purse.credit(member, config.start_coins, "start", config)
 
     @operation
     async def claim_daily(self, member) -> dict:
@@ -241,7 +290,8 @@ class EconomyService:
             # Noted first, so that nobody gets it twice when something goes wrong in between.
             await self.store.set_daily(member.id, now, streak)
             try:
-                balance = await self.economy.add(member, amount)
+                amount = await self.purse.credit(member, amount, "daily", config)
+                balance = await self.economy.balance(member)
             except Exception:
                 await self.store.set_daily(member.id, *before)
                 raise
@@ -263,6 +313,9 @@ class EconomyService:
             raise ShopError("Bots have no coins.")
         if recipient.id == sender.id:
             raise ShopError("You cannot pay yourself.")
+        room = None if recipient.bot else await self.purse.room(recipient, config)
+        if room is not None and room < amount:
+            raise ShopError("They cannot carry that many coins.")
         try:
             await self.economy.transfer(sender, recipient, amount)
         except InsufficientFunds:
@@ -270,49 +323,54 @@ class EconomyService:
             raise ShopError(f"You only have {have}.") from None
         await self.store.record("pay", sender.id, amount, other_id=recipient.id)
 
-    @operation
-    async def offers(self, member) -> list[dict]:
-        return await self.shop.offers(member)
-
-    @operation
-    async def buy(self, member, role_id: int, price: int, days: int) -> dict:
-        return await self.shop.buy(member, role_id, price, days)
-
     # -------------------------------------------------------------- who has what
 
     @operation
     async def balance(self, member) -> dict:
-        """A member's coins and place. The place is None for whoever has nothing."""
+        """A member's coins, place and boosts. The place is None for whoever has nothing."""
         if member.bot:
             raise ShopError("Bots have no coins.")
         people = await self._present(member.guild)
-        rank = next((rank for rank, other, _ in people if other.id == member.id), None)
-        return {"balance": await self.economy.balance(member), "rank": rank}
+        both = await self.purse.both(member)
+        return {
+            **both, "total": both["wallet"] + both["bank"],
+            "rank": next((row["rank"] for row in people if row["member"].id == member.id), None),
+            "percent": await self.income.boosted(member, 100),
+            "boost": await self.store.effect(member.id, "boost"),
+            "shield": (await self.store.effect(member.id, "shield"))[1],
+        }
 
-    async def _present(self, guild) -> list[tuple[int, object, int]]:
-        """Rank, member and coins of everybody here who has some, richest first."""
-        rows = [(guild.get_member(row["user_id"]), row["balance"]) for row in await self.economy.top(limit=None)]
-        here = [(member, balance) for member, balance in rows if member is not None and not member.bot]
-        return [(rank, member, balance) for rank, (member, balance) in enumerate(here, start=1)]
+    async def _present(self, guild, sort: str = "total") -> list[dict]:
+        """Everybody here who has some, richest first."""
+        wallets = {row["user_id"]: row["balance"] for row in await self.economy.top(limit=None)}
+        bank, rows = await self.store.bank(), []
+        for user_id in {**wallets, **bank}:
+            member = guild.get_member(user_id)
+            if member is not None and not member.bot:
+                row = {"member": member, "wallet": wallets.get(user_id, 0), "bank": bank.get(user_id, 0)}
+                rows.append({**row, "total": row["wallet"] + row["bank"]})
+        rows = sorted((row for row in rows if row[sort]), key=lambda row: (-row[sort], row["member"].id))
+        return [{**row, "rank": rank} for rank, row in enumerate(rows, start=1)]
 
     @operation
-    async def leaderboard(self, offset: int = 0, limit: int = 10, search: str = "") -> dict:
+    async def leaderboard(self, offset: int = 0, limit: int = 10, search: str = "", sort: str = "total") -> dict:
         guild = self.require_guild()
-        people = await self._present(guild)
-        total = sum(balance for _, _, balance in people)
+        people = await self._present(guild, sort)
+        total = sum(row["total"] for row in people)
         if search:
-            seen = {member.id for _, member, _ in people}
+            seen = {row["member"].id for row in people}
             # Also who has nothing yet, so that staff can give them some.
             people += [
-                (None, member, 0) for member in sorted(guild.members, key=lambda one: one.display_name.casefold())
+                {"member": member, "wallet": 0, "bank": 0, "total": 0, "rank": None}
+                for member in sorted(guild.members, key=lambda one: one.display_name.casefold())
                 if not member.bot and member.id not in seen
             ]
-            people = [entry for entry in people if self._fits(entry[1], search)]
+            people = [row for row in people if self._fits(row["member"], search)]
         return {
             "total": len(people), "coins": total,
             "members": [
-                {**self.describe(member.id), "rank": rank, "balance": balance}
-                for rank, member, balance in people[offset:offset + limit]
+                {**self.describe(row["member"].id), **{key: row[key] for key in ("rank", "wallet", "bank", "total")}}
+                for row in people[offset:offset + limit]
             ],
         }
 
@@ -350,59 +408,128 @@ class EconomyService:
     @operation
     async def history(self, show: str, user_id: int, offset: int, limit: int) -> dict:
         total, rows = await self.store.history(FILTERS[show], user_id, offset, limit)
-        entries = []
+        currency, entries = await self.currency(), []
         for row in rows:
-            entry = {key: row[key] for key in ("at", "kind", "amount", "note")}
-            for key in ("user", "other"):
-                entry[key] = self.describe(row[f"{key}_id"]) if row[f"{key}_id"] else None
-            entries.append(entry)
+            user, other = (self.describe(row[key]) if row[key] else None for key in ("user_id", "other_id"))
+            amount = 0 if row["kind"] == "interrupted" else row["amount"]
+            if user_id and user_id == row["other_id"] and row["kind"] in ("trade", "rob"):
+                amount = -amount  # What one gains, the other loses.
+            elif user_id and user_id == row["user_id"] and row["kind"] == "pay":
+                amount = -amount
+            elif user_id and user_id != row["user_id"] and row["kind"] == "caught":
+                amount = 0  # The fine of somebody else.
+            entries.append({
+                "at": row["at"], "kind": row["kind"], "amount": amount,
+                "two_sided": row["kind"] == "pay" and not user_id,
+                "text": sentence(row, user["name"] if user else "", other["name"] if other else "", currency),
+            })
         return {"total": total, "entries": entries, "days": HISTORY_DAYS}
 
     # ------------------------------------------------------------------ staff
 
     @operation
-    async def change(self, member, action: str, amount: int, by: int = 0) -> int:
-        """Give, take or set somebody's coins. `by` is who did it, or 0 for the dashboard."""
+    async def change(self, member, action: str, amount: int, by: int = 0, bank: bool = False) -> int:
+        """Give, take or set somebody's coins. `by` is who did it, or 0 for the dashboard. Returns the new balance."""
         if member.bot:
             raise ShopError("Bots have no coins.")
-        before = await self.economy.balance(member)
-        if action == "give":
-            after, change = await self.economy.add(member, amount), amount
-        elif action == "take":
-            try:
-                after, change = await self.economy.take(member, amount), -amount
-            except InsufficientFunds:
-                raise ShopError(f"They only have {(await self.currency()).text(before)}.") from None
-        else:
-            after = await self.economy.set(member, amount)
-            change = after - before
-        if change:
-            await self.store.record("staff", member.id, change, action, by)
+        async with self.lock(member.id):
+            before = await (self.store.banked(member.id) if bank else self.economy.balance(member))
+            if action == "take" and before < amount:
+                raise ShopError(f"They only have {(await self.currency()).text(before)}{' in the bank' * bank}.")
+            change = {"give": amount, "take": -amount, "set": amount - before}[action]
+            after = before + change
+            if bank:
+                await self.purse.change_bank(member.id, change)
+            elif action == "give":
+                after = await self.economy.add(member, amount)
+            elif action == "set":
+                after = await self.economy.set(member, amount)
+            else:
+                try:
+                    after = await self.economy.take(member, amount)
+                except InsufficientFunds:
+                    raise ShopError("They have just spent some of it. Try again.") from None
+            if change:
+                await self.store.count_flow("staff", change)
+                await self.store.record("staff", member.id, change, action, by)
         return after
 
     @operation
-    async def reset_all(self, by: int = 0):
-        """Empty every wallet, also those of members who left."""
+    async def change_role(self, role_id: int, action: str, amount: int, by: int = 0) -> dict:
+        """Give coins to everybody with a role, or take them. Whoever has less loses what is there."""
+        role = self.require_guild().get_role(role_id)
+        if role is None:
+            raise ShopError("That role does not exist.", 404)
+        members, moved = [], 0
+        for member in list(role.guild.members):
+            if member.bot or not (role.is_default() or has_role(member, role_id)):
+                continue
+            async with self.lock(member.id):
+                if action == "give":
+                    await self.economy.add(member, amount)
+                    await self.store.count_flow("staff", amount)
+                    moved += amount
+                else:
+                    moved += await self.purse.fine(member, amount, "staff")
+            members.append(member)
+        if members:
+            change = amount if action == "give" else -amount
+            await self.store.record("staff_role", 0, change, role.name.removeprefix("@"), by)
+        return {"members": len(members), "coins": moved}
+
+    @operation
+    async def reset_all(self, items: bool = False, by: int = 0):
+        """Empty every wallet and bank account, also of members who left, or take everybody's items."""
         self.require_guild()
+        if items:
+            await self.store.empty_inventories()
+            await self.store.record("reset_items", 0, 0, other_id=by)
+            return
+        had_bank = bool(await self.store.bank())
         for row in await self.economy.top(limit=None):
-            try:
-                await self.economy.set(row["user_id"], 0)
-            except EconomyError:
-                continue  # A bot's wallet, which nobody can use anyway.
-        await self.store.record("reset", 0, 0, other_id=by)
+            await self._empty(row["user_id"])
+        await self.store.empty_bank()
+        await self.store.record("reset", 0, 0, "bank" if had_bank else "", by)
+
+    async def _empty(self, user_id: int):
+        try:
+            await self.economy.set(user_id, 0)
+        except EconomyError:
+            pass  # A bot's wallet, which nobody can use anyway.
+
+    async def _gone(self, guild) -> set[int]:
+        wallets = {row["user_id"] for row in await self.economy.top(limit=None)}
+        return {user_id for user_id in wallets | set(await self.store.bank()) if guild.get_member(user_id) is None}
 
     @operation
-    async def put_item(self, role, price: int, description: str = "", days: int = 0, places: int = 0):
-        self.require_guild()
-        await self.shop.put(role, price, description, days, places)
+    async def forget_gone(self, by: int = 0) -> int:
+        """Empty the wallets, accounts and inventories of everybody who left."""
+        gone = await self._gone(self.require_guild())
+        for user_id in gone:
+            async with self.lock(user_id):
+                await self._empty(user_id)
+                await self.store.atomic(("DELETE FROM bank WHERE user_id = ?", user_id),
+                                        ("DELETE FROM inventory WHERE user_id = ?", user_id))
+        if gone:
+            await self.store.record("forget", 0, 0, str(len(gone)), by)
+        return len(gone)
 
     @operation
-    async def remove_item(self, role_id: int):
-        await self.shop.remove(role_id)
-
-    @operation
-    async def end_purchase(self, purchase_id: int, refund: bool):
-        await self.shop.end(purchase_id, refund)
+    async def statistics(self) -> dict:
+        """How many coins there are, and where they came from and went."""
+        guild = self.require_guild()
+        people, flows = await self._present(guild), await self.store.flows(STATISTICS_DAYS)
+        everything = sum(row["balance"] for row in await self.economy.top(limit=None)) \
+            + sum((await self.store.bank()).values())
+        present = sum(row["total"] for row in people)
+        return {
+            "days": STATISTICS_DAYS, "members": len(people), "wallets": sum(row["wallet"] for row in people),
+            "bank": sum(row["bank"] for row in people), "gone_members": len(await self._gone(guild)),
+            "gone_coins": everything - present,
+            "middle": sorted(row["total"] for row in people)[len(people) // 2] if people else 0,
+            "flows": [{"kind": kind, "plus": plus, "minus": minus}
+                      for kind, (plus, minus) in sorted(flows.items(), key=lambda flow: -sum(flow[1]))],
+        }
 
     @operation
     async def exclude(self, kind: str, item_id: int):

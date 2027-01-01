@@ -8,11 +8,15 @@ from aiohttp import web
 
 from .access import MAX_COINS, out_of_reach
 from .errors import ShopError
-from .service import FILTERS, EconomyService
+from .income import BOOST, MAX_ACTIVITIES, MAX_HOURS, MAX_ROLES
+from .item_form import EFFECTS, MAX_EFFECTS, MAX_NUMBER, WITH_ROLE
+from .items import MAX_GOODS
+from .replies import MAX_LENGTH, MAX_REPLIES
+from .service import FILTERS, SORTS, EconomyService
 from .settings_form import SettingsError, SettingsForm
 from .shop import MAX_DAYS, MAX_DESCRIPTION, MAX_ITEMS, MAX_PLACES
 
-MAX_BODY = 32 * 1024
+MAX_BODY = 160 * 1024  # 100 replies of 300 characters, which can take four bytes each.
 MAX_SEARCH = 100
 PER_PAGE = 25
 CHANNEL_KINDS = (
@@ -72,10 +76,27 @@ class Endpoints:
             ("GET", "/overview", self.overview),
             ("GET", "/members", self.members),
             ("POST", "/coins", self.change),
+            ("POST", "/coins/role", self.change_role),
             ("POST", "/reset", self.reset),
+            ("POST", "/forget", self.forget),
+            ("GET", "/inventory", self.inventory),
+            ("POST", "/inventory", self.hand_out),
             ("GET", "/shop", self.shop),
             ("POST", "/shop", self.put_item),
             ("POST", "/shop/delete", self.remove_item),
+            ("GET", "/items", self.items),
+            ("POST", "/items", self.put_good),
+            ("POST", "/items/delete", self.remove_good),
+            ("GET", "/requests", self.requests),
+            ("POST", "/requests/close", self.close_request),
+            ("GET", "/earning", self.earning),
+            ("POST", "/activities", self.put_activity),
+            ("POST", "/activities/delete", self.remove_activity),
+            ("POST", "/incomes", self.set_income),
+            ("POST", "/incomes/delete", self.remove_income),
+            ("POST", "/boosts", self.set_boost),
+            ("POST", "/boosts/delete", self.remove_boost),
+            ("GET", "/statistics", self.statistics),
             ("GET", "/purchases", self.purchases),
             ("POST", "/purchases/end", self.end_purchase),
             ("GET", "/history", self.history),
@@ -92,22 +113,62 @@ class Endpoints:
     # ---------------------------------------------------------------- members
 
     async def members(self, request) -> dict:
-        found = await self.service.leaderboard(_offset(request), PER_PAGE, _search(request))
-        return {**found, "per_page": PER_PAGE, "max_coins": MAX_COINS}
+        sort = request.query.get("sort", "total")
+        if sort not in SORTS:
+            raise ShopError("That choice does not exist.")
+        found = await self.service.leaderboard(_offset(request), PER_PAGE, _search(request), sort)
+        guild = self.service.require_guild()
+        return {
+            **found, "per_page": PER_PAGE, "max_coins": MAX_COINS,
+            "roles": [{"id": str(role.id), "name": role.name.removeprefix("@")}
+                      for role in sorted(guild.roles, reverse=True) if not role.managed],
+        }
 
     async def change(self, request) -> dict:
         body = await _read(request)
-        action = body.get("action")
-        if not isinstance(action, str) or action not in ("give", "take", "set"):
+        action, bank = body.get("action"), body.get("bank", False)
+        if not isinstance(action, str) or action not in ("give", "take", "set") or not isinstance(bank, bool):
             raise ShopError("Choose whether to give, take or set coins.")
         amount = _number(body, "amount", 0 if action == "set" else 1, MAX_COINS)
-        return {"balance": await self.service.change(self.service.member(_id(body.get("id"))), action, amount)}
+        member = self.service.member(_id(body.get("id")))
+        return {"balance": await self.service.change(member, action, amount, bank=bank)}
+
+    async def change_role(self, request) -> dict:
+        body = await _read(request)
+        if body.get("action") not in ("give", "take"):
+            raise ShopError("Choose whether to give or take coins.")
+        return await self.service.change_role(
+            _id(body.get("id")), body["action"], _number(body, "amount", 1, MAX_COINS)
+        )
 
     async def reset(self, request) -> dict:
-        if (await _read(request)).get("confirm") is not True:
+        body = await _read(request)
+        if body.get("confirm") is not True or not isinstance(body.get("items", False), bool):
             raise ShopError("This has to be confirmed.")
-        await self.service.reset_all()
+        await self.service.reset_all(body.get("items", False))
         return {}
+
+    async def forget(self, request) -> dict:
+        return {"forgotten": await self.service.forget_gone()}
+
+    async def _items_of(self, member) -> dict:
+        owned = await self.service.items.inventory(member)
+        return {
+            "items": [{"id": good["id"], "name": good["name"], "icon": good["icon"], "number": number}
+                      for good, number in owned],
+            "choices": [{"id": good["id"], "name": good["name"]} for good in self.service.items.goods.values()],
+            "max_number": MAX_NUMBER,
+        }
+
+    async def inventory(self, request) -> dict:
+        return await self._items_of(self.service.member(_id(request.query.get("id"))))
+
+    async def hand_out(self, request) -> dict:
+        body = await _read(request)
+        member = self.service.member(_id(body.get("id")))
+        number = _number(body, "number", -MAX_NUMBER, MAX_NUMBER)
+        await self.service.items.hand_out(member, _number(body, "item_id", 1, 2**53), number)
+        return await self._items_of(member)
 
     # ------------------------------------------------------------------- shop
 
@@ -141,12 +202,124 @@ class Endpoints:
         if not isinstance(description, str):
             raise ShopError("The description must be text.")
         role = self.service.require_guild().get_role(role_id)
-        await self.service.put_item(role, price, description, days, places)
+        await self.service.shop.put(role, price, description, days, places)
         return await self.shop(request)
 
     async def remove_item(self, request) -> dict:
-        await self.service.remove_item(_id((await _read(request)).get("id")))
+        await self.service.shop.remove(_id((await _read(request)).get("id")))
         return await self.shop(request)
+
+    # ------------------------------------------------------------------ items
+
+    def _roles(self, fits) -> list[dict]:
+        guild = self.service.guild
+        return [{"id": str(role.id), "name": role.name} for role in sorted(guild.roles, reverse=True) if fits(role)] \
+            if guild else []
+
+    async def items(self, request) -> dict:
+        config, owners = await self.service.config(), await self.service.store.owner_counts()
+        goods = []
+        for good in self.service.items.goods.values():
+            effects = [{**effect, **({"role_id": str(effect["role_id"])} if "role_id" in effect else {})}
+                       for effect in good["effects"]]
+            goods.append({**good, "effects": effects, "need_role_id": str(good["need_role_id"]),
+                          "owners": owners.get(good["id"], 0)})
+        return {
+            "connected": self.service.guild is not None, "goods": goods, "max_goods": MAX_GOODS,
+            "max_effects": MAX_EFFECTS, "max_price": MAX_COINS, "max_number": MAX_NUMBER,
+            "roles": self._roles(lambda role: not config.unfit(role)),
+            "need_roles": self._roles(lambda role: not role.is_default()),
+            "effects": {
+                kind: {"role": kind in WITH_ROLE, "numbers": {key: list(limits) for key, limits in keys.items()}}
+                for kind, keys in EFFECTS.items()
+            },
+        }
+
+    async def put_good(self, request) -> dict:
+        body = await _read(request)
+        if body.get("id"):
+            _number(body, "id", 1, 2**53)
+        await self.service.items.put(body)
+        return await self.items(request)
+
+    async def remove_good(self, request) -> dict:
+        await self.service.items.remove(_number(await _read(request), "id", 1, 2**53))
+        return await self.items(request)
+
+    async def requests(self, request) -> dict:
+        total, rows = await self.service.store.requests(request.query.get("done") == "1", _offset(request), PER_PAGE)
+        return {
+            "total": total, "per_page": PER_PAGE,
+            "requests": [{"id": row["id"], "member": self.service.describe(row["user_id"]), "name": row["name"],
+                          "note": row["note"], "at": row["at"], "done_at": row["done_at"]} for row in rows],
+        }
+
+    async def close_request(self, request) -> dict:
+        body = await _read(request)
+        if not isinstance(body.get("give_back"), bool):
+            raise ShopError("Choose whether to give the item back.")
+        number = _number(body, "id", 1, 2**53)
+        outcome = await self.service.items.close(number, body["give_back"])
+        await self.service.items.tidy(number, f"{outcome} · Dashboard")
+        return {}
+
+    # ---------------------------------------------------------------- earning
+
+    async def earning(self, request) -> dict:
+        income, guild = self.service.income, self.service.guild
+
+        def rows(among: dict, values) -> list[dict]:
+            found = []
+            for role_id, value in among.items():
+                role = guild.get_role(role_id) if guild else None
+                found.append({"id": str(role_id), "name": role.name if role else f"Role {role_id}",
+                              "missing": guild is not None and role is None, **values(value)})
+            return found
+
+        return {
+            "connected": guild is not None, "activities": list(income.activities.values()),
+            "incomes": rows(income.incomes, dict), "boosts": rows(income.boosts, lambda value: {"percent": value}),
+            "roles": self._roles(lambda role: not role.is_default()), "max_activities": MAX_ACTIVITIES,
+            "max_roles": MAX_ROLES, "max_coins": MAX_COINS, "max_hours": MAX_HOURS, "boost": list(BOOST),
+            "max_replies": MAX_REPLIES, "max_length": MAX_LENGTH,
+            "automatic": (await self.service.config()).income_auto,
+        }
+
+    async def put_activity(self, request) -> dict:
+        body = await _read(request)
+        if body.get("id"):
+            _number(body, "id", 1, 2**53)
+        await self.service.income.put(body)
+        return await self.earning(request)
+
+    async def remove_activity(self, request) -> dict:
+        await self.service.income.remove(_number(await _read(request), "id", 1, 2**53))
+        return await self.earning(request)
+
+    async def set_income(self, request) -> dict:
+        body = await _read(request)
+        await self.service.income.set_income(
+            _id(body.get("id")), _number(body, "amount", 1, MAX_COINS), _number(body, "hours", 1, MAX_HOURS)
+        )
+        return await self.earning(request)
+
+    async def remove_income(self, request) -> dict:
+        await self.service.income.forget_role("incomes", _id((await _read(request)).get("id")))
+        return await self.earning(request)
+
+    async def set_boost(self, request) -> dict:
+        body = await _read(request)
+        await self.service.income.set_boost(_id(body.get("id")), _number(body, "percent", *BOOST))
+        return await self.earning(request)
+
+    async def remove_boost(self, request) -> dict:
+        await self.service.income.forget_role("boosts", _id((await _read(request)).get("id")))
+        return await self.earning(request)
+
+    async def statistics(self, request) -> dict:
+        return await self.service.statistics()
+
+    # -------------------------------------------------------------- purchases
 
     async def purchases(self, request) -> dict:
         found = await self.service.purchases(_offset(request), PER_PAGE, _search(request))
@@ -156,7 +329,7 @@ class Endpoints:
         body = await _read(request)
         if not isinstance(body.get("refund"), bool):
             raise ShopError("Choose whether to give the coins back.")
-        await self.service.end_purchase(_id(body.get("id")), body["refund"])
+        await self.service.shop.end(_id(body.get("id")), body["refund"])
         return {}
 
     async def history(self, request) -> dict:

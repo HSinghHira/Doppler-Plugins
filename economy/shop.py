@@ -10,6 +10,7 @@ from dopplerbot.plugins.api import InsufficientFunds
 
 from .access import has_role, out_of_reach
 from .errors import ShopError
+from .guard import operation
 
 MAX_ITEMS = 25  # As many as fit into a menu in Discord.
 MAX_DESCRIPTION = 80
@@ -59,8 +60,10 @@ class Shop:
                             "verified role.")
         return [problem for problem in found if problem]
 
-    async def put(self, role, price: int, description: str, days: int, places: int):
+    @operation
+    async def put(self, role, price: int, description: str = "", days: int = 0, places: int = 0):
         """Add a role to the shop, or change it. Roles that were bought before stay as they are."""
+        self.service.require_guild()
         config = await self.service.config()
         if role is None:
             raise ShopError("That role does not exist.", 404)
@@ -80,16 +83,18 @@ class Shop:
         )
         self.items = await self.store.items()
 
+    @operation
     async def remove(self, role_id: int):
         if role_id not in self.items:
             raise ShopError("That role is not in the shop.", 404)
         await self.store.remove_item(role_id)
         self.items = await self.store.items()
 
+    @operation
     async def offers(self, member) -> list[dict]:
         """What this member sees in the shop."""
         config, guild, offers = await self.service.config(), member.guild, []
-        self._check_open(member, config)
+        self.check_open(member, config)
         for role_id, item in self.items.items():
             role = guild.get_role(role_id)
             if config.unfit(role) or out_of_reach(guild, role):
@@ -100,18 +105,19 @@ class Shop:
             offers.append({**item, "role": role, "left": left, "owned": has_role(member, role_id)})
         return offers
 
-    def _check_open(self, member, config):
+    def check_open(self, member, config):
         self.service.check_takes_part(member, config)
         if config.shop_waits(self.bot):
             raise ShopError("The shop is not open yet. Staff still have to choose who takes part.")
 
     # ------------------------------------------------------------------ buying
 
+    @operation
     async def buy(self, member, role_id: int, price: int, days: int) -> dict:
         """Price and days are what the member saw, so that nobody pays more than they agreed to."""
         config, guild = await self.service.config(), member.guild
         async with self.service.lock(member.id):
-            self._check_open(member, config)
+            self.check_open(member, config)
             role = guild.get_role(role_id)
             if has_role(member, role_id):
                 raise ShopError("You already have this role.")
@@ -135,11 +141,13 @@ class Shop:
                 currency = await self.service.currency()
                 missing = price - await self.economy.balance(member)
                 raise ShopError(
-                    f"You need {currency.text(missing)} more." if missing > 0 else "You do not have enough."
+                    f"You need {currency.text(missing)} more in your wallet." if missing > 0 else
+                    "You do not have enough."
                 ) from None
             await self.store.note_paid(purchase)
             for old in before:
                 await self.store.end(old["id"])
+            await self.store.count_flow("shop", -price)
             await self.store.record("buy", member.id, -price, role.name)
             try:
                 await self._give(member, role, purchase, config)
@@ -147,6 +155,25 @@ class Shop:
                 await self._pay_back(purchase, member.id, price, role.name)
                 raise ShopError(f"{error.message} You got your coins back.") from error
         return {"role": role, "balance": balance, "expires_at": expires_at}
+
+    async def grant(self, member, role, days: int, config) -> int:
+        """Give a role that an item contains. Returns its end, or 0. The member's lock is held already."""
+        before = await self.store.bought(member.id, role.id)
+        if has_role(member, role.id) and not any(row["expires_at"] for row in before):
+            return 0  # They have it for good.
+        now = int(time.time())
+        starts = max([now, *(row["expires_at"] for row in before if has_role(member, role.id))])
+        expires_at = starts + days * DAY if days else 0
+        purchase = await self.store.reserve(member.id, role.id, 0, now, expires_at)
+        await self.store.note_paid(purchase)
+        try:
+            await self._give(member, role, purchase, config)
+        except ShopError:
+            await self.store.end(purchase)
+            raise
+        for old in before:
+            await self.store.end(old["id"])
+        return expires_at
 
     async def _give(self, member, role, purchase: int, config):
         problem = config.unfit(role) or out_of_reach(member.guild, role)
@@ -161,7 +188,7 @@ class Shop:
             raise ShopError("Discord could not be reached.") from error
         await self.store.note_given(purchase)
 
-    async def _take(self, member, role):
+    async def take(self, member, role):
         """Take a role away. Nothing to do when the member or the role is gone."""
         if member is None or role is None or not has_role(member, role.id):
             return
@@ -180,10 +207,13 @@ class Shop:
             raise ShopError("Discord could not be reached.") from error
 
     async def _pay_back(self, purchase: int, user_id: int, price: int, role_name: str):
-        await self.economy.add(user_id, price)
+        if price:  # A role from an item had no price of its own.
+            await self.economy.add(user_id, price)
+            await self.store.count_flow("shop", price)
         await self.store.end(purchase)
         await self.store.record("refund", user_id, price, role_name)
 
+    @operation
     async def end(self, purchase_id: int, refund: bool):
         """Staff end a purchase, with or without giving the coins back."""
         guild = self.service.require_guild()
@@ -193,7 +223,7 @@ class Shop:
         async with self.service.lock(row["user_id"]):
             if await self.store.purchase(purchase_id) is None:
                 raise ShopError("That purchase has already ended.", 404)
-            await self._take(guild.get_member(row["user_id"]), guild.get_role(row["role_id"]))
+            await self.take(guild.get_member(row["user_id"]), guild.get_role(row["role_id"]))
             name = self._name(row["role_id"])
             if refund:
                 await self._pay_back(purchase_id, row["user_id"], row["price"], name)
@@ -224,7 +254,7 @@ class Shop:
                     continue  # Somebody was faster.
                 try:
                     if over:
-                        await self._take(member, role)
+                        await self.take(member, role)
                         await self.store.end(row["id"])
                         await self.store.record("expired", row["user_id"], 0, self._name(row["role_id"]))
                     else:
