@@ -2,6 +2,18 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Economy
+
+### 1.0.0
+
+- Members earn coins for messages and time in voice channels, and a daily reward that grows with each day in a row.
+- A shop for roles, for good or for some days, with an optional number of places. Coins come back when Discord refuses a role.
+- `/balance`, `/daily`, `/pay`, `/richest` and `/shop`, and `/economy-admin` for staff.
+- Uses Doppler's own wallets, so other plugins can share the coins.
+- Channels, categories and roles that earn nothing.
+- The shop waits for a decision while Verifier is installed.
+- Dashboard page with the members, shop, purchases, history and settings.
+
 ## Suggestions
 
 ### 1.0.0
@@ -49,6 +61,10 @@ Versions belong to each plugin, not to the repository.
 - Dashboard page with the reports, forms, panel, connection and settings.
 
 ## Custom Commands
+
+### 1.0.3
+
+- The names of Economy's commands are no longer available for your own.
 
 ### 1.0.2
 

@@ -33,6 +33,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/levels.png"><img src="docs/screenshots/levels.png" width="440" alt="Levels preview"></a></td>
 </tr>
 <tr>
+<td><h3>🪙 Economy</h3><hr>Members earn coins by chatting, talking and with a daily reward, and pay each other. In the shop they buy roles, for good or for some days. Other plugins can use the same coins.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-economy"><b>Set up Economy →</b></a></td>
+<td><a href="docs/screenshots/economy.png"><img src="docs/screenshots/economy.png" width="440" alt="Economy preview"></a></td>
+</tr>
+<tr>
 <td><h3>🔢 Counting Game</h3><hr>Members count up together in one channel, taking turns. A wrong number costs the server its count, or as much of it as you choose. With a record, a leaderboard and sums.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-counting-game"><b>Set up Counting Game →</b></a></td>
 <td><a href="docs/screenshots/counting.png"><img src="docs/screenshots/counting.png" width="440" alt="Counting Game preview"></a></td>
 </tr>
@@ -301,6 +305,48 @@ The **Leaderboard** tab shows everybody's level, XP and messages. **Edit XP** gi
 - Without a trusted source there is no page. The settings are then in Doppler's own form, rewards are set with commands, and cards use the standard design.
 
 Levels stores each member's ID, XP, number of messages, when they last earned XP and which roles it gave them. It never stores what they write. Members who leave are remembered until you press **Forget members who left**. It also stores the card designs and the backgrounds you upload.
+
+## Set up Economy
+
+It works as soon as it is installed: members earn coins by writing and talking, and get more with `/daily`. To sell roles:
+
+1. Give the bot Manage Roles, and put its own role above the roles to sell in **Server Settings > Roles**.
+2. On the **Economy** page, open **Shop**. Choose a role and a price. Enter a number of days if members should only have it for that long, and a number of places if only so many may have it at the same time.
+3. Press **Add to shop**. Members see it with `/shop`.
+
+| How members earn | By default |
+|---|---|
+| Writing | 5 to 15 coins for a message, once per minute |
+| Talking | 10 coins for 10 minutes in a voice channel, with at least one other person. Nobody earns while deafened, in the AFK channel or in a stage. |
+| `/daily` | 100 coins every 20 hours, and 10 more for each day in a row, up to 160 |
+
+All of this can be changed or turned off in **Settings**. Under **No coins** there, add channels, whole categories or roles that earn nothing, such as your bot commands channel.
+
+**Name and emoji:** choose what the coins are called in Doppler's own **Settings > Main > Currency**.
+
+**With Verifier:** in **Settings**, set **Who takes part** to "Only members with the role below" and choose Verifier's verified role as the **role they need**. While Verifier is installed, even if it is turned off, the shop stays closed with "Everyone on the server", so that nobody buys their way in unverified. If you do want that, choose "Everyone on the server, also before verification". Economy only recognises Verifier by itself; for another plugin, choose its role in the same way.
+
+| Command | Who can use it |
+|---|---|
+| `/balance` | Everyone. Shows your coins, or those of another member. |
+| `/daily` | Everyone. Gets the daily reward. |
+| `/pay` | Everyone, unless you turn it off. Gives coins to another member. |
+| `/richest` | Everyone. Shows who has the most, with buttons to turn the pages. |
+| `/shop` | Everyone. Shows the roles for sale and buys one. |
+| `/economy-admin give`, `take`, `set` | Manage Server. Changes a member's coins. |
+| `/economy-admin sell`, `unsell` | Manage Server. Puts a role into the shop, or takes it out. |
+| `/economy-admin status` | Manage Server. Shows anything that is in the way. |
+
+- The wallets are Doppler's own. Every plugin that uses coins sees the same balance, and **Empty all wallets** affects them all. Removing Economy does not delete the coins.
+- If Discord refuses the role, the member gets the coins back.
+- Under **Purchases**, staff can end a purchase, with or without a refund. **History** shows rewards, payments, purchases and what staff changed in the last 90 days, but not coins for writing and talking.
+- Members who leave and come back get their bought roles again, unless the time is over. They keep their place while they are away. A role that staff take away by hand stays away, and the member can buy it again.
+- A role that was bought for some days is taken away at the end, even if another plugin gave it too. Do not sell roles that are also rewards somewhere else.
+- Roles with staff permissions, such as Kick Members or Manage Messages, are never sold. Permissions that a role has only in certain channels are not checked.
+- The shop can have 25 roles.
+- Without a trusted source there is no page. The settings are then in Doppler's own form, and the shop is set up with commands.
+
+Economy stores the shop, each member's last daily reward and days in a row, what they bought, and the history. It never stores what they write. Doppler itself stores how many coins each member has.
 
 ## Set up Counting Game
 
