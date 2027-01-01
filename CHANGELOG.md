@@ -15,6 +15,21 @@ Versions belong to each plugin, not to the repository.
 - Reminders in channels follow the member's own permissions and the filters of the Moderation plugin.
 - Dashboard page with everything that is waiting, the settings, **Auto Setup** and a permission check. Private reminders are shown without their text.
 
+## Polls
+
+### 1.0.0
+
+- Polls where members choose one answer or several, put the answers in order, or give a rating.
+- Rankings are counted in rounds, and the page shows each of them.
+- Anonymous polls. Who voted is shown to nobody, and deleted when the poll is over. Otherwise staff or everybody can see who voted for what.
+- The result is visible always, after voting or at the end, and is announced in the channel.
+- Members can add answers of their own if you allow it.
+- Limit polls to roles or to members who have been here for some days, let votes of some roles count more, and set how many members must vote.
+- Plan polls ahead, and repeat them every day, week, 2 weeks or 4 weeks.
+- Dashboard page with all polls, a preview, the results and the settings.
+- **Auto Setup** and **Check permissions** buttons.
+- `/polls` for everybody, and `/poll create`, `end` and `cancel` for staff.
+
 ## Events
 
 ### 1.1.0
@@ -132,6 +147,10 @@ Versions belong to each plugin, not to the repository.
 - Dashboard page with the reports, forms, panel, connection and settings.
 
 ## Custom Commands
+
+### 1.1.1
+
+- The names of Polls' commands are no longer available for your own.
 
 ### 1.1.0
 

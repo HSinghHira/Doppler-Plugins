@@ -89,6 +89,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/events.png"><img src="docs/screenshots/events.png" width="440" alt="Events preview"></a></td>
 </tr>
 <tr>
+<td><h3>🗳️ Polls</h3><hr>Ask members to choose, put answers in order or give a rating. Anonymous if you like, with an end, the result announced, and polls that are planned ahead or repeat.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-polls"><b>Set up Polls →</b></a></td>
+<td><a href="docs/screenshots/polls.png"><img src="docs/screenshots/polls.png" width="440" alt="Polls preview"></a></td>
+</tr>
+<tr>
 <td><h3>🎁 Free Games Alert</h3><hr>Posts one message a day with the games that are free to keep, sorted by store with each store's logo. Covers Epic Games, Steam, GOG, itch.io, PlayStation, Xbox, Google Play and more.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-free-games-alert"><b>Set up Free Games Alert →</b></a></td>
 <td><a href="docs/screenshots/freegames.png"><img src="docs/screenshots/freegames.png" width="440" alt="Free Games Alert preview"></a></td>
 </tr>
@@ -179,6 +183,7 @@ Auto Role and Server Log have no page. Run `/autorole setup` or `/serverlog setu
 | Giveaways | #giveaways and a role to notify | An introduction |
 | Events | #events and a role to notify | An introduction |
 | Reminders | #reminders, for members who do not accept direct messages | An introduction |
+| Polls | #polls and a role to notify | An introduction |
 | Suggestions | #suggestions and a Staff role | The button to send ideas |
 | GitHub Issues Writer | #report-a-bug, #report-review and a Staff role | The button to report. You then connect GitHub. |
 | Free Games Alert | #free-games and a role to notify | Today's free games |
@@ -1007,6 +1012,51 @@ Members press **Sign up** below the message, and **Leave** if they cannot come. 
 - These are messages by the bot. They do not appear in Discord's own list of server events.
 
 Events stores your events, and the IDs of who signed up and when. All of that is deleted 30 days after the event, which you can change.
+
+## Set up Polls
+
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
+
+1. Give the bot View Channel, Send Messages, Embed Links and Read Message History in the channel for polls, and Create Public Threads if you want threads. To notify @everyone, @here or a role that is not mentionable, it also needs Mention Everyone.
+2. On the **Polls** page, press **+ New poll**. Enter a question and the answers, and choose the channel. The preview shows the message.
+3. Press **Post poll**, or choose a time under **Post it** to plan it.
+
+**Three kinds of poll**, with up to 20 answers:
+
+- **Choose from the answers:** one, up to a number, or as many as they like. With one answer, each has its own button. Otherwise members press **Vote** and choose from a menu.
+- **Put the answers in order:** the favourite first. The answer with the fewest votes drops out, and its votes go to the next choice of whoever gave them, until an answer has more than half. The page shows each round. Of several with the fewest, the one that had fewer votes in an earlier round drops out, then the one that is on fewer ballots, and otherwise all of them together.
+- **Give a rating:** from 1 to 5 or 1 to 10. The result is the average.
+
+Members can change their vote until the poll ends. **My vote** shows it and takes it back. They can add an answer of their own if you allow it, one each and without links or mentions. The Moderation plugin does not check these. Remove one on the page if it does not belong there.
+
+**Who sees what:**
+
+- **Who voted for what:** nobody, staff on the page, or everybody with the **Who voted** button. For anonymous polls, the bot has to remember who voted while the poll runs, so that nobody votes twice. It shows this to nobody, and deletes it when the poll is over. Whoever can read the bot's files could look before that.
+- **The result:** always, after they have voted, or when the poll is over. The page always shows it to you.
+
+**Who can vote:** everybody, or members with one of the roles you choose, or who have been here for some days. Votes by some roles can count up to 10 times, which the poll then says. You can also set how many members must vote for the result to count.
+
+**Repeating:** every day, week, 2 weeks or 4 weeks, at the same time in the **time zone** from **Settings**. Each time, a new poll is posted without votes and without the answers that members added. To stop, choose "Does not repeat" or cancel the poll.
+
+**With Verifier:** in **Settings**, set **Who can vote** to "Only members with the role below" and choose Verifier's verified role as the **role they need**. While Verifier is installed, even if it is turned off, nobody can vote with "Everyone on the server", so that nobody gets in unverified by accident.
+
+| Command | What it does |
+|---|---|
+| `/polls` | For everyone. Shows the running polls in channels they can see, and whether they voted. |
+| `/poll create` | Posts one in this channel or another, such as `question: Lunch?` and `answers: Pizza \| Pasta`. Runs for a day unless you set a `length`. With `start`, such as `friday 20:00` or `in 3h`, it is planned. |
+| `/poll end` | Ends one now and announces the result |
+| `/poll cancel` | Calls one off without a result |
+
+- The `/poll` commands need Manage Messages.
+- Once somebody has voted, the kind of poll, the number of answers to choose, how much votes count and who sees them are fixed. You can still change the rest, except for the channel. Removing an answer also removes the votes for it.
+- If somebody leaves the server while a poll runs, their vote no longer counts.
+- If the bot cannot post a poll or its result, it tries again every 5 minutes. The page says what is wrong.
+- If somebody deletes the message, **Post the message again** brings it back with all votes.
+- The numbers in the message are updated every 10 seconds at most.
+- There can be 50 running and planned polls. Each can run for up to 90 days, or without an end.
+- For a message where members pick roles with a vote, use [Reaction Roles](#set-up-reaction-roles). For ideas by members, use [Suggestions](#set-up-suggestions).
+
+Polls stores your polls, and the IDs of who voted and for what. For anonymous polls, the IDs are deleted when the poll is over. Everything else is deleted 90 days after the end, which you can change.
 
 ## Set up Suggestions
 
