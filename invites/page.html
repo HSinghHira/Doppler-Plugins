@@ -1,0 +1,656 @@
+<!-- Runs in a sandboxed frame. It reaches the plugin only through window.doppler. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invites</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 12px; background: #1e1f22; color: #dbdee1; font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+p { margin: 0; }
+.bar, .head, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar, .head { justify-content: space-between; }
+.bar { margin-bottom: 12px; }
+.tabs { display: flex; gap: 4px; padding: 4px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; }
+.card { background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+.head { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid #3f4147; }
+h2, label { margin: 0; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.hint { color: #a3a8b0; font-size: 12px; }
+input, select, textarea { width: 100%; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #35373c; }
+button.primary, .tabs [aria-selected=true] { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+button.primary:hover:not(:disabled) { background: #4338ca; }
+button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+button.danger:hover:not(:disabled) { background: #991b1b; }
+.tabs button { border-color: transparent; background: transparent; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.notice { padding: 10px 12px; margin-top: 8px; border-left: 3px solid; background: #1e1f22; border-radius: 4px; overflow-wrap: anywhere; }
+.notice.error { border-color: #f87171; }
+.notice.warning { border-color: #fbbf24; }
+.notice.good { border-color: #4ade80; }
+.actions .grow { flex: 1 1 180px; min-width: 0; }
+.setting + .setting { margin-top: 16px; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; cursor: pointer; }
+input[type=number] { max-width: 160px; }
+.setting label { display: block; margin-bottom: 4px; }
+.setting label.check { display: flex; }
+#settings-actions { margin-top: 16px; }
+#settings-offline { margin-bottom: 16px; }
+#message { position: sticky; bottom: 8px; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; font-weight: 600; text-align: center; }
+#message.error { border-color: #f87171; color: #fca5a5; }
+#message.success { border-color: #4ade80; color: #86efac; }
+#message.warning { border-color: #fbbf24; color: #fcd34d; }
+.summary { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-bottom: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 10px 8px; border-radius: 6px; }
+.row + .row { border-top: 1px solid #3f4147; }
+.row:hover { background: #35373c; }
+.row .rank { flex: none; min-width: 34px; color: #a3a8b0; font-weight: 700; text-align: center; }
+.row .who { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.row b { color: #fff; font-size: 15px; font-weight: 600; }
+.row small { display: block; color: #a3a8b0; font-size: 12px; }
+.row small.bad { color: #fcd34d; }
+.row .number { flex: none; color: #fff; font-size: 18px; font-weight: 700; text-align: right; }
+.row .number small { font-weight: 400; }
+.row .actions { margin-left: auto; }
+.row button, .pager button { padding: 4px 10px; }
+.row .bonus { flex: 1 1 100%; padding-top: 4px; }
+.row .bonus input { width: 110px; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #1e1f22; border: 1px solid #5c5f66; color: #dbdee1; font-size: 11px; font-weight: 600; }
+.badge.counted { border-color: #4ade80; color: #86efac; }
+.badge.waiting { border-color: #818cf8; color: #c7d2fe; }
+.badge.not { border-color: #f87171; color: #fca5a5; }
+.dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: #99aab5; }
+.pager { justify-content: center; margin-top: 12px; }
+.pager + * { margin-top: 12px; }
+.tools { margin-bottom: 8px; }
+.tools input, .tools select { flex: 1 1 160px; width: auto; min-width: 0; }
+.add { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.add label { display: block; margin-bottom: 4px; }
+.add input, .add select { height: 37px; }
+@media (max-width: 560px) {
+  .add { grid-template-columns: minmax(0, 1fr); }
+  .tabs { width: 100%; }
+  .tabs button { flex: 1 1 auto; padding: 7px 6px; }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="tabs" role="tablist" aria-label="Invite Tracker sections">
+    <button type="button" role="tab" id="tab-board" aria-controls="view-board" aria-selected="true">Leaderboard</button>
+    <button type="button" role="tab" id="tab-joins" aria-controls="view-joins" aria-selected="false" tabindex="-1">Joins</button>
+    <button type="button" role="tab" id="tab-rewards" aria-controls="view-rewards" aria-selected="false" tabindex="-1">Rewards</button>
+    <button type="button" role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1">Settings</button>
+  </div>
+  <button type="button" id="refresh">Refresh</button>
+</div>
+<div id="trouble"></div>
+
+<div id="view-board" role="tabpanel" aria-labelledby="tab-board">
+  <div class="card">
+    <div class="head"><h2>Who invited the most people</h2><span id="board-total" class="hint"></span></div>
+    <div class="actions tools">
+      <input id="search" type="search" maxlength="100" autocomplete="off" placeholder="Find a member" aria-label="Find a member">
+      <button type="button" id="search-go">Search</button>
+    </div>
+    <p id="board-state" class="hint">Loading…</p>
+    <div id="board"></div>
+    <div class="actions pager" id="board-pager" hidden></div>
+    <div id="reset-part" hidden><div class="actions">
+      <button type="button" id="reset">Reset all invites</button>
+      <span class="hint">For a new contest. Everybody starts at 0, and people who joined before no longer count.</span>
+    </div></div>
+  </div>
+</div>
+
+<div id="view-joins" role="tabpanel" aria-labelledby="tab-joins" hidden>
+  <div class="card">
+    <div class="head"><h2 id="joins-title">Who joined</h2><span id="joins-total" class="hint"></span></div>
+    <div class="actions tools">
+      <select id="show" aria-label="Which joins to show">
+        <option value="all">All joins</option>
+        <option value="counted">Invites that count</option>
+        <option value="waiting">Still waiting</option>
+        <option value="not">Not counted</option>
+        <option value="unknown">Inviter not known</option>
+      </select>
+      <button type="button" id="everyone" hidden>Show everyone’s invites</button>
+    </div>
+    <p id="joins-state" class="hint">Loading…</p>
+    <div id="joins"></div>
+    <div class="actions pager" id="joins-pager" hidden></div>
+    <p class="hint">To set who invited somebody, use <b>/invite-admin assign</b> in Discord.</p>
+  </div>
+</div>
+
+<div id="view-rewards" role="tabpanel" aria-labelledby="tab-rewards" hidden>
+  <p id="rewards-state" class="card">Loading…</p>
+  <div id="rewards-part" hidden>
+    <div class="card">
+      <div class="head"><h2>New reward</h2></div>
+      <div class="add">
+        <div><label for="reward-invites">Invites</label><input id="reward-invites" type="number" min="1" step="1" value="5" autocomplete="off"></div>
+        <div><label for="reward-role">Role they get</label><select id="reward-role"></select></div>
+        <button type="button" id="reward-add" class="primary">Add</button>
+      </div>
+      <p id="reward-hint" class="hint" style="margin-top: 8px"></p>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Rewards</h2></div>
+      <div id="rewards"></div>
+    </div>
+  </div>
+</div>
+
+<div id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+  <p id="settings-state" class="card">Loading…</p>
+  <div class="card" id="settings-form" hidden>
+    <p id="settings-offline" class="hint" hidden>The bot is not connected to Discord, so channels and roles cannot be changed right now.</p>
+    <div id="settings-fields"></div>
+    <div class="actions" id="settings-actions">
+      <button type="button" id="settings-save" class="primary" data-off="1">Save settings</button>
+      <span id="settings-status" class="hint" role="status"></span>
+    </div>
+  </div>
+</div>
+
+<p id="message" role="status" aria-live="polite" hidden></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let busy = false;
+let view = 'board';
+let settings = [];        // the settings as the server last described them
+let savedSettings = {};   // their saved values, to spot unsaved changes
+let boardPage = 1;
+let joinsPage = 1;
+let searched = '';        // the search whose results are shown
+let inviter = null;       // { id, name } while Joins shows only one member's invites
+let editing = null;       // the member whose bonus is being changed
+let editingBonus = '';    // their bonus before anybody typed
+
+// ------------------------------------------------------------------ helpers
+
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name === 'text') node.textContent = value;
+    else if (name === 'on') for (const [event, handler] of Object.entries(value)) node.addEventListener(event, handler);
+    else if (name in node) node[name] = value;
+    else node.setAttribute(name, value);
+  }
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+
+function button(text, handler, className = '') {
+  return el('button', { type: 'button', text, className, on: { click: handler } });
+}
+
+let messageTimer;
+function say(text, kind = 'success') {
+  clearTimeout(messageTimer);
+  $('message').hidden = !text;
+  $('message').textContent = text;
+  $('message').className = kind;
+  if (kind === 'success') messageTimer = setTimeout(() => { $('message').hidden = true; }, 6000);
+}
+
+// Buttons whose state depends on something other than a running request.
+function updateControls() {
+  document.querySelectorAll('button, select, input, textarea').forEach((control) => {
+    control.disabled = busy || control.dataset.off === '1';
+  });
+}
+
+function setOff(control, off) {
+  control.dataset.off = off ? '1' : '';
+  updateControls();
+}
+
+// One request at a time, with the controls off until it finishes.
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  const focused = document.activeElement;
+  updateControls();
+  try {
+    await task();
+  } catch (error) {
+    say(error.message, 'error');
+  } finally {
+    busy = false;
+    updateControls();
+    // A disabled button loses focus, which would strand keyboard users.
+    if (focused !== document.body && focused?.isConnected && document.activeElement === document.body) focused.focus();
+  }
+}
+
+const count = (number, word) => `${number.toLocaleString('en-US')} ${word}${Math.abs(number) === 1 ? '' : 's'}`;
+// The dashboard refuses a path with two dots in it, even in a search.
+const query = (values) => `?${new URLSearchParams(values)}`.replaceAll('.', '%2E');
+
+async function loadOverview() {
+  const data = await doppler.call('GET', '/overview');
+  const notes = data.connected ? [...data.problems, ...(data.failure ? [data.failure] : [])]
+    : ['The bot is not connected to Discord yet. Use Refresh in a moment.'];
+  $('trouble').replaceChildren(...[...new Set(notes)].map((text) => el('p', { className: 'notice warning', style: 'margin: 0 0 12px', text })));
+  return data;
+}
+
+function pager(id, page, data, turn) {
+  const pages = Math.max(1, Math.ceil(data.total / data.per_page));
+  const previous = button('Previous', () => turn(page - 1));
+  const next = button('Next', () => turn(page + 1));
+  previous.dataset.off = page <= 1 ? '1' : '';
+  next.dataset.off = page >= pages ? '1' : '';
+  $(id).hidden = pages <= 1;
+  $(id).replaceChildren(previous, el('span', { className: 'hint', text: `Page ${page} of ${pages}` }), next);
+}
+
+// After something was taken off the list, its last page may be gone.
+async function getPage(path, values, page) {
+  let data = await doppler.call('GET', path + query({ ...values, page }));
+  const pages = Math.max(1, Math.ceil(data.total / data.per_page));
+  if (page > pages) {
+    page = pages;
+    data = await doppler.call('GET', path + query({ ...values, page }));
+  }
+  return [data, page];
+}
+
+function failed(name, text) {
+  for (const id of [name, `${name}-pager`]) $(id).replaceChildren();
+  $(`${name}-total`).textContent = '';
+  $(`${name}-state`).hidden = false;
+  $(`${name}-state`).textContent = text;
+}
+
+// -------------------------------------------------------------- leaderboard
+
+const bonusDirty = () => editing !== null && $('bonus') !== null && $('bonus').value !== editingBonus;
+
+async function loadBoard() {
+  let data;
+  try {
+    const overview = await loadOverview();
+    if (!overview.connected) {
+      failed('board', 'The list appears once the bot is connected.');
+      $('reset-part').hidden = true;
+      return;
+    }
+    [data, boardPage] = await getPage('/leaderboard', { q: searched }, boardPage);
+  } catch (error) {
+    failed('board', 'The leaderboard could not be loaded. Use Refresh to try again.');
+    $('reset-part').hidden = true;
+    throw error;
+  }
+  editing = null;
+  $('board-state').hidden = data.total > 0;
+  $('board-state').textContent = searched ? 'Nobody has a name like that.'
+    : 'Nobody has invited anyone yet. Only people who join from now on are counted.';
+  $('board-total').textContent = data.total ? count(data.total, 'member') : '';
+  $('board').replaceChildren(...data.members.map((member) => boardRow(member, data.max_bonus)));
+  pager('board-pager', boardPage, data, (page) => { if (leaveBonus()) { boardPage = page; load('board'); } });
+  $('reset-part').hidden = !data.total || Boolean(searched);
+}
+
+function boardRow(member, maxBonus) {
+  const parts = [
+    member.waiting ? `${member.waiting.toLocaleString('en-US')} waiting` : '',
+    member.left ? `${member.left.toLocaleString('en-US')} left` : '',
+    member.refused ? `${member.refused.toLocaleString('en-US')} not counted` : '',
+    member.bonus ? `${member.bonus > 0 ? '+' : ''}${member.bonus.toLocaleString('en-US')} from staff` : '',
+  ].filter(Boolean);
+  const people = button('People', () => showPeople(member));
+  people.setAttribute('aria-label', `People invited by ${member.name}`);
+  const bonus = button('Bonus', () => editBonus(row, member, maxBonus));
+  bonus.setAttribute('aria-label', `Change the bonus of ${member.name}`);
+  const row = el('div', { className: 'row' },
+    el('span', { className: 'rank', text: member.rank ? `#${member.rank}` : '–' }),
+    el('div', { className: 'who' }, el('b', { text: member.name }),
+      el('small', { text: [`@${member.username}`, ...parts].join(' · ') })),
+    el('div', { className: 'number', text: member.invites.toLocaleString('en-US') }, el('small', { text: member.invites === 1 ? 'invite' : 'invites' })),
+    el('div', { className: 'actions' }, people, bonus));
+  return row;
+}
+
+const leaveBonus = () => !bonusDirty() || confirm('Discard the bonus you typed?');
+
+function closeBonus() {
+  $('bonus')?.closest('.bonus').remove();
+  editing = null;
+}
+
+function editBonus(row, member, maxBonus) {
+  const again = editing === member.id;
+  if (!leaveBonus()) return;
+  closeBonus();
+  if (again) return;
+  editing = member.id;
+  editingBonus = String(member.bonus);
+  const input = el('input', { type: 'number', id: 'bonus', step: 1, min: -maxBonus, max: maxBonus, value: editingBonus, autocomplete: 'off', 'aria-label': `Bonus of ${member.name}` });
+  const save = () => saveBonus(member, input);
+  input.addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) save(); });
+  row.append(el('div', { className: 'bonus actions' }, input, button('Save', save, 'primary'),
+    button('Cancel', closeBonus), el('span', { className: 'hint', text: 'Added to the invites that count. Below 0 takes some off.' })));
+  input.focus();
+  input.select();
+}
+
+function saveBonus(member, input) {
+  const bonus = Number(input.value);
+  if (input.value === '' || !Number.isInteger(bonus)) {
+    say('The bonus must be a whole number.', 'error');
+    return;
+  }
+  run(async () => {
+    const { invites } = await doppler.call('POST', '/bonus', { id: member.id, bonus });
+    await loadBoard();
+    say(`${member.name} now has ${count(invites, 'invite')}.`);
+  });
+}
+
+function showPeople(member) {
+  if (!leaveBonus()) return;
+  closeBonus();
+  inviter = { id: member.id, name: member.name };
+  $('show').value = 'all';
+  joinsPage = 1;
+  show('joins');
+}
+
+function search() {
+  if (busy || !leaveBonus()) return;
+  searched = $('search').value.trim();
+  boardPage = 1;
+  load('board');
+}
+
+$('search-go').addEventListener('click', search);
+$('search').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) search(); });
+$('reset').addEventListener('click', () => {
+  if (!leaveBonus()) return;
+  if (!confirm('Reset all invites and bonuses to 0? Roles that members earned are taken back, unless you turned that off in the settings. This cannot be undone.')) return;
+  run(async () => {
+    await doppler.call('POST', '/reset', { confirm: true });
+    boardPage = 1;
+    await loadBoard();
+    say('Everybody starts at 0 again.');
+  });
+});
+
+// -------------------------------------------------------------------- joins
+
+const KINDS = {
+  counted: ['counted', 'Counts'], waiting: ['waiting', 'Waiting'], unknown: ['', 'Not known'], reset: ['', 'Reset'],
+};
+
+async function loadJoins() {
+  let data;
+  $('joins-title').textContent = inviter ? `Invited by ${inviter.name}` : 'Who joined';
+  $('everyone').hidden = !inviter;
+  try {
+    const overview = await loadOverview();
+    if (!overview.connected) {
+      failed('joins', 'The list appears once the bot is connected.');
+      return;
+    }
+    const values = { show: $('show').value, ...(inviter ? { inviter: inviter.id } : {}) };
+    [data, joinsPage] = await getPage('/joins', values, joinsPage);
+  } catch (error) {
+    failed('joins', 'The list could not be loaded. Use Refresh to try again.');
+    throw error;
+  }
+  $('joins-state').hidden = data.total > 0;
+  $('joins-state').textContent = inviter || $('show').value !== 'all' ? 'Nobody fits this choice.'
+    : 'Nobody has joined since Invite Tracker was installed.';
+  $('joins-total').textContent = data.total ? count(data.total, 'person').replace('persons', 'people') : '';
+  $('joins').replaceChildren(...data.joins.map(joinRow));
+  pager('joins-pager', joinsPage, data, (page) => { joinsPage = page; load('joins'); });
+}
+
+function joinRow(join) {
+  const [kind, label] = KINDS[join.status] || ['not', 'Not counted'];
+  const when = new Date(join.joined_at * 1000).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+  const link = join.code ? ` · link ${join.code}` : '';
+  const by = join.inviter && !inviter ? `Invited by ${join.inviter.name} · ` : '';
+  const off = ['void', 'reset'].includes(join.status);
+  let action = null;
+  // Whoever left, for example, does not count anyway.
+  if (join.inviter && (off || ['counted', 'waiting'].includes(join.status))) {
+    action = button(off ? 'Count it' : 'Don’t count', () => setVoid(join, !off));
+    action.setAttribute('aria-label', `${action.textContent}: ${join.name}`);
+  }
+  return el('div', { className: 'row' },
+    el('div', { className: 'who' }, el('b', { text: join.name }), ' ', el('span', { className: `badge ${kind}`, text: label }),
+      el('small', { text: `${by}${when}${link}` }),
+      // The badge says it already.
+      join.explanation === label ? null : el('small', { text: `${join.explanation}.` })),
+    el('div', { className: 'actions' }, action));
+}
+
+function setVoid(join, off) {
+  if (off && !confirm(`Stop counting the invite of ${join.name}? ${join.inviter.name} may lose a role for it.`)) return;
+  run(async () => {
+    await doppler.call('POST', '/joins/void', { id: join.id, void: off });
+    await loadJoins();
+    say(off ? `${join.name} no longer counts.` : `${join.name} can count again.`);
+  });
+}
+
+$('show').addEventListener('change', () => { joinsPage = 1; load('joins'); });
+$('everyone').addEventListener('click', () => { inviter = null; joinsPage = 1; load('joins'); });
+
+// ------------------------------------------------------------------ rewards
+
+async function loadRewards() {
+  try {
+    await loadOverview();
+    useRewards(await doppler.call('GET', '/rewards'));
+  } catch (error) {
+    $('rewards-part').hidden = true;
+    $('rewards-state').hidden = false;
+    $('rewards-state').textContent = 'The rewards could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+}
+
+function useRewards(data) {
+  $('rewards-state').hidden = true;
+  $('rewards-part').hidden = false;
+  $('reward-invites').max = data.max_invites;
+  const chosen = $('reward-role').value;
+  $('reward-role').replaceChildren(el('option', { value: '', text: data.roles.length ? 'Choose a role' : 'No role can be used' }),
+    ...data.roles.map((role) => el('option', { value: role.id, text: `@${role.name}` })));
+  if (data.roles.some((role) => role.id === chosen)) $('reward-role').value = chosen;
+  const stay = data.stay_days ? `An invite counts once the new member has stayed for ${count(data.stay_days, 'day')}.` : 'An invite counts right away.';
+  $('reward-hint').textContent = `${stay} You can change that in Settings. Roles with staff permissions are not offered.`;
+  $('rewards').replaceChildren(...(data.rewards.length ? data.rewards.map(rewardRow)
+    : [el('p', { className: 'hint', text: 'No rewards yet. Choose how many invites a role takes.' })]));
+  drawAdd();
+}
+
+function rewardRow(reward) {
+  const remove = button('Remove', () => removeReward(reward));
+  remove.setAttribute('aria-label', `Remove @${reward.name}`);
+  const dot = el('span', { className: 'dot' });
+  if (reward.color) dot.style.background = reward.color;
+  return el('div', { className: 'row' },
+    el('div', { className: 'who' }, el('b', {}, dot, `@${reward.name}`), reward.problem ? el('small', { className: 'bad', text: reward.problem }) : null),
+    el('div', { className: 'number', text: reward.invites.toLocaleString('en-US') }, el('small', { text: reward.invites === 1 ? 'invite' : 'invites' })),
+    el('div', { className: 'actions' }, remove));
+}
+
+function drawAdd() {
+  const invites = Number($('reward-invites').value);
+  setOff($('reward-add'), !$('reward-role').value || !Number.isInteger(invites) || invites < 1 || invites > Number($('reward-invites').max));
+}
+
+function addReward() {
+  if ($('reward-add').disabled) return;
+  run(async () => {
+    const name = $('reward-role').selectedOptions[0].textContent;
+    const invites = Number($('reward-invites').value);
+    useRewards(await doppler.call('POST', '/rewards', { id: $('reward-role').value, invites }));
+    await loadOverview();
+    say(`Members get ${name} for ${count(invites, 'invite')}. Whoever has enough already gets it now.`);
+  });
+}
+
+function removeReward(reward) {
+  if (!confirm(`Stop giving @${reward.name}? Members who have the role keep it.`)) return;
+  run(async () => {
+    useRewards(await doppler.call('POST', '/rewards/delete', { id: reward.id }));
+    await loadOverview();
+    say(`@${reward.name} is no longer a reward.`);
+  });
+}
+
+$('reward-role').addEventListener('change', drawAdd);
+$('reward-invites').addEventListener('input', drawAdd);
+$('reward-invites').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) addReward(); });
+$('reward-add').addEventListener('click', addReward);
+
+// ----------------------------------------------------------------- settings
+
+function settingValue(field) {
+  const control = $(`setting-${field.key}`);
+  if (field.type === 'bool') return control.checked;
+  if (field.type === 'int') return control.value === '' ? null : Number(control.value);
+  return control.value;
+}
+
+// Only what was changed is sent, so a deleted channel does not get in the way of the rest.
+function changedSettings() {
+  return Object.fromEntries(settings.map((field) => [field.key, settingValue(field)])
+    .filter(([key, value]) => value !== savedSettings[key]));
+}
+
+const settingsDirty = () => Object.keys(changedSettings()).length > 0;
+
+function settingChoices(field) {
+  const options = field.choices.map((choice) => [choice.group || '', el('option', { value: choice.value, text: choice.label })]);
+  const nodes = [];
+  for (const [group, option] of options) {
+    const last = nodes.at(-1);
+    if (!group) nodes.push(option);
+    else if (last?.label === group && last.tagName === 'OPTGROUP') last.append(option);
+    else nodes.push(el('optgroup', { label: group }, option));
+  }
+  return nodes;
+}
+
+function drawSetting(field, connected) {
+  const id = `setting-${field.key}`;
+  const hint = el('p', { className: 'hint', id: `${id}-hint`, text: field.description });
+  const options = { id, 'aria-describedby': hint.id };
+  if (field.type === 'bool') {
+    const box = el('input', { ...options, type: 'checkbox', checked: field.value });
+    return el('div', { className: 'setting' }, el('label', { className: 'check' }, box, field.label), hint);
+  }
+  let control;
+  if (field.choices) {
+    control = el('select', options, ...settingChoices(field));
+    control.dataset.off = !connected && field.type !== 'select' ? '1' : '';
+  } else if (field.type === 'text') {
+    control = el('textarea', options);
+  } else {
+    control = el('input', { ...options, autocomplete: 'off', type: field.type === 'int' ? 'number' : 'text' });
+    if (field.type === 'int') for (const limit of ['min', 'max']) if (field[limit] !== null) control[limit] = field[limit];
+  }
+  control.value = field.value;
+  return el('div', { className: 'setting' }, el('label', { htmlFor: id, text: field.label }), control, hint);
+}
+
+function drawSettingsStatus() {
+  const dirty = settingsDirty();
+  $('settings-status').textContent = dirty ? 'Unsaved changes' : '';
+  setOff($('settings-save'), !dirty);
+}
+
+function useSettings(data) {
+  settings = data.fields;
+  $('settings-fields').replaceChildren(...settings.map((field) => drawSetting(field, data.connected)));
+  savedSettings = Object.fromEntries(settings.map((field) => [field.key, settingValue(field)]));
+  $('settings-offline').hidden = data.connected;
+  drawSettingsStatus();
+}
+
+async function loadSettings() {
+  let data;
+  try {
+    data = await doppler.call('GET', '/settings');
+  } catch (error) {
+    settings = [];
+    $('settings-form').hidden = true;
+    $('settings-state').hidden = false;
+    $('settings-state').textContent = 'The settings could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  $('settings-state').hidden = true;
+  $('settings-form').hidden = false;
+  useSettings(data);
+}
+
+function saveSettings() {
+  const values = changedSettings();
+  if (busy || !Object.keys(values).length) return;
+  run(async () => {
+    const data = await doppler.call('PUT', '/settings', { values });
+    useSettings(data);
+    await loadOverview();
+    say('Settings saved. Roles follow within a few seconds.');
+  });
+}
+
+$('settings-fields').addEventListener('input', drawSettingsStatus);
+$('settings-fields').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing && event.target.tagName === 'INPUT') saveSettings();
+});
+$('settings-save').addEventListener('click', saveSettings);
+
+// --------------------------------------------------------------------- page
+
+const LOADERS = { board: loadBoard, joins: loadJoins, rewards: loadRewards, settings: loadSettings };
+const DIRTY = { board: bonusDirty, joins: () => false, rewards: () => false, settings: settingsDirty };
+
+const load = (name) => run(LOADERS[name]);
+
+function show(name) {
+  if (busy) return undefined;
+  view = name;
+  for (const other of Object.keys(LOADERS)) {
+    const selected = other === name;
+    $(`view-${other}`).hidden = !selected;
+    $(`tab-${other}`).setAttribute('aria-selected', String(selected));
+    $(`tab-${other}`).tabIndex = selected ? 0 : -1;
+  }
+  say('');
+  // Unsaved edits must stay.
+  return DIRTY[name]() ? undefined : load(name);
+}
+
+for (const name of Object.keys(LOADERS)) $(`tab-${name}`).addEventListener('click', () => show(name));
+document.querySelector('.tabs').addEventListener('keydown', (event) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!step || busy) return;
+  const names = Object.keys(LOADERS);
+  const name = names[(names.indexOf(view) + step + names.length) % names.length];
+  $(`tab-${name}`).focus();
+  show(name);
+});
+$('refresh').addEventListener('click', () => {
+  if (DIRTY[view]() && !confirm('Discard your unsaved changes?')) return;
+  say('');
+  load(view);
+});
+load('board');
+</script>
+</body>
+</html>

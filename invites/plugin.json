@@ -1,0 +1,18 @@
+{
+  "id": "invites",
+  "name": "Invite Tracker",
+  "version": "1.0.0",
+  "api_version": "2.1",
+  "description": "Shows who invited whom and gives roles to members who invite enough people. An invite only counts once the new member has stayed for as many days as you choose.",
+  "author": "Hira",
+  "icon": "💌",
+  "entrypoint": "plugin.py",
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "Invites",
+    "entry": "page.html",
+    "icon": "💌"
+  }
+}
