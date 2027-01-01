@@ -37,6 +37,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/socialalerts.png"><img src="docs/screenshots/socialalerts.png" width="440" alt="Social Alerts preview"></a></td>
 </tr>
 <tr>
+<td><h3>✨ Fancy Channels</h3><hr>Creates channels and categories with an emoji, a separator and fancy letters, such as 📢┋𝐀𝐧𝐧𝐨𝐮𝐧𝐜𝐞𝐦𝐞𝐧𝐭𝐬. Plan your server by drag and drop, then create everything with one button.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-fancy-channels"><b>Set up Fancy Channels →</b></a></td>
+<td><a href="docs/screenshots/fancychannels.png"><img src="docs/screenshots/fancychannels.png" width="440" alt="Fancy Channels preview"></a></td>
+</tr>
+<tr>
 <td><h3>📜 Server Log</h3><hr>Tells staff who joins and leaves, and which roles, names and channels change, with who did it.<br><br><sub>⚙️ Settings form and commands</sub><br><br><a href="#set-up-server-log"><b>Set up Server Log →</b></a></td>
 <td><a href="docs/screenshots/serverlog.png"><img src="docs/screenshots/serverlog.png" width="440" alt="Server Log preview"></a></td>
 </tr>
@@ -381,6 +385,33 @@ Moderation stores the ID, name, reason, time and staff member of every warning a
 - Changes made while the bot is offline or the plugin is turned off are not logged.
 
 Server Log stores nothing itself. Everything it notes is in the log channel, where you can delete it.
+
+## Set up Fancy Channels
+
+1. Give the bot Manage Channels and View Channel in **Server Settings > Roles**. Renaming voice channels also needs Connect.
+2. Open the **Fancy Channels** page. It shows your server's categories and channels.
+3. Press **+ Category** or **+ Channel**, or the **+** next to a category, and type a name in normal letters. Pick an emoji, a separator and the letters. Press Enter to add the next one with the same look.
+4. Drag channels and categories where you want them. On a phone, drag the dots on the left, or use **Move up**, **Move down** and **Category**.
+5. Press the **Create** button at the top. The bot creates everything in the plan, and shows its progress and anything that did not work.
+
+Existing channels can be dragged and renamed in the same way. Nothing changes in Discord until you press the button. Under **Settings**, choose the separator and letters that new names start with.
+
+| Command | Who can use it |
+|---|---|
+| `/fancy-channel create` | Manage Channels. Creates one channel or category. |
+| `/fancy-channel rename` | Manage Channels. Changes the name, emoji, separator or letters, and keeps what you leave out. |
+
+- There are 19 kinds of fancy letters. They only exist for A to Z and partly for digits; other letters stay normal.
+- Text channels, announcement channels and forums cannot have spaces, capitals or most punctuation. Most fancy capitals stay, but Wide and Circled ones become small. The preview shows the result.
+- Names can hold standard emojis, not your server's own. Discord does not allow those.
+- A new channel gets the permissions of its category. A channel you move keeps its own, unless you tick **Give moved channels the permissions of their new category**. Without that, moving a channel into a private category does not hide it.
+- Discord always shows voice channels and stages below the other channels of a category.
+- Announcement channels, forums and stages may need Community turned on in your server.
+- Discord allows two new names for a channel in 10 minutes. After that, the bot gives up and tells you to try later.
+- Screen readers may not read fancy letters, and typing normal letters may not find the channel. Keep important channels plain if that matters to your members.
+- The plan is only kept while the page is open. The plugin never deletes channels.
+
+Fancy Channels stores only its settings.
 
 ## Development
 

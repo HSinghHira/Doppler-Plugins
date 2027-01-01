@@ -2,6 +2,15 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Fancy Channels
+
+### 1.0.0
+
+- Creates text, voice, announcement, forum and stage channels and categories with an emoji, one of 28 separators or your own, and 19 kinds of fancy letters.
+- Dashboard page that shows the whole server. Drag channels and categories to plan it, with a live preview of every name, then create, move and rename everything with one button.
+- Emoji picker with search and suggestions that fit the name.
+- `/fancy-channel create` and `rename`.
+
 ## Levels
 
 ### 1.1.0

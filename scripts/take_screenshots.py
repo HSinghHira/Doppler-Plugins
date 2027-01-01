@@ -32,11 +32,13 @@ PAGES = {
     "levels": ("#tab-designer",),
     "reactionroles": ("text=What is your gender?",),
     "socialalerts": (),
+    "fancychannels": ("[aria-label*='📢']",),
 }
 WITHOUT_PAGE = ("autorole", "serverlog")
 
 # The fixtures hold hostile and very long names on purpose. They only confuse in a picture.
-TIDY = ((" <img src=x onerror=alert(1)>", ""), ("AVeryLongMemberNameWithoutAnySpaces", "Charlie"))
+TIDY = ((" <img src=x onerror=alert(1)>", ""), ("AVeryLongMemberNameWithoutAnySpaces", "Charlie"),
+        ("staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>", "staff-chat"))
 
 
 def photograph_page(browser, plugin_id: str):
