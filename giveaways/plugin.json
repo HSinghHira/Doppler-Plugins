@@ -1,0 +1,18 @@
+{
+  "id": "giveaways",
+  "name": "Giveaways",
+  "version": "1.0.0",
+  "api_version": "2.1",
+  "description": "Members enter with a button, and the bot draws the winners on time. With required roles, a minimum level or number of invites, and rerolls.",
+  "author": "Hira",
+  "icon": "🎁",
+  "entrypoint": "plugin.py",
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "Giveaways",
+    "entry": "page.html",
+    "icon": "🎁"
+  }
+}

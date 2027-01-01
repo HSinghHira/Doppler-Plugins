@@ -26,7 +26,7 @@ RESERVED = frozenset("""
     ticket ticket-panel verify-panel verify-member autorole automod welcome role-panel serverlog alerts rank levels
     give-xp remove-xp level-reward fancy-channel server-stats free-games free-games-post rules rule counting
     counting-admin invites invite-leaderboard invite-admin invite-reward voice voice-admin birthday birthday-admin
-    schedule starboard starboard-admin custom-command sticky sticky-message
+    schedule starboard starboard-admin custom-command sticky sticky-message giveaway
 """.split())
 
 
