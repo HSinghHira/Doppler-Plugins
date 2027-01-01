@@ -2,6 +2,18 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Scheduled Messages
+
+### 1.0.0
+
+- Posts messages once, every few minutes or hours, daily, weekly, monthly or yearly, in your own time zone and with an optional last day.
+- Weekly messages on any weekdays, and monthly ones on a day, the last day or a weekday such as the second Friday.
+- Normal messages, or cards with a title, colour and picture, which can mention a role, @everyone or @here.
+- Can delete the previous post, wait until somebody has written since, post silently and publish in announcement channels.
+- Posts late if the bot was offline, tries again when something fails, and says on the page what is wrong.
+- Dashboard page with all messages, a preview and the next five times.
+- `/schedule add`, `list`, `post`, `skip`, `pause`, `resume` and `delete`.
+
 ## Birthdays
 
 ### 1.0.0

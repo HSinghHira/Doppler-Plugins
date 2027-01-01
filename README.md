@@ -53,6 +53,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/socialalerts.png"><img src="docs/screenshots/socialalerts.png" width="440" alt="Social Alerts preview"></a></td>
 </tr>
 <tr>
+<td><h3>⏰ Scheduled Messages</h3><hr>Posts announcements at the time you choose, once or again and again: every few hours, daily, weekly, monthly or yearly. As a normal message or a card with a picture.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-scheduled-messages"><b>Set up Scheduled Messages →</b></a></td>
+<td><a href="docs/screenshots/scheduled.png"><img src="docs/screenshots/scheduled.png" width="440" alt="Scheduled Messages preview"></a></td>
+</tr>
+<tr>
 <td><h3>🎁 Free Games Alert</h3><hr>Posts one message a day with the games that are free to keep, sorted by store with each store's logo. Covers Epic Games, Steam, GOG, itch.io, PlayStation, Xbox, Google Play and more.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-free-games-alert"><b>Set up Free Games Alert →</b></a></td>
 <td><a href="docs/screenshots/freegames.png"><img src="docs/screenshots/freegames.png" width="440" alt="Free Games Alert preview"></a></td>
 </tr>
@@ -541,6 +545,39 @@ Moderation stores the ID, name, reason, time and staff member of every warning a
 - Changes made while the bot is offline or the plugin is turned off are not logged.
 
 Server Log stores nothing itself. Everything it notes is in the log channel, where you can delete it.
+
+## Set up Scheduled Messages
+
+1. On the **Scheduled** page, set your time zone. While it is still UTC, the page offers the one of your browser. Otherwise it is in **Settings**.
+2. Press **+ New message**, and choose when it is posted. The page lists the next five times.
+3. Choose the channel, write the message and press **Save**. The bot needs View Channel and Send Messages there, and Embed Links for cards. To notify a role, make it mentionable or give the bot Mention Everyone.
+
+| Repeat | Choices |
+|---|---|
+| Only once | A date and a time |
+| Every few minutes, hourly | Every 5 minutes at the most often |
+| Daily, weekly | Every so many days or weeks, on the weekdays you choose |
+| Monthly, yearly | On the same day, the last day of the month, or a weekday such as the second Friday |
+
+Repeating messages can have a last day. Times follow the clock, also when it changes for summer. Messages that repeat every few minutes or hours keep the same distance instead.
+
+| Command | What it does |
+|---|---|
+| `/schedule add` | Plans a normal message. Write `\n` for a new line. |
+| `/schedule list` | Shows all messages and any problems |
+| `/schedule post` | Posts a copy now, without notifying anybody |
+| `/schedule skip` | Leaves out the next post of a repeating message |
+| `/schedule pause`, `resume`, `delete` | What was already posted stays |
+
+All commands need Manage Server.
+
+- `{server}`, `{members}`, `{date}` and `{weekday}` in a text are filled in when it is posted.
+- Mentions inside the text notify nobody. Only the choice under **Notify** does.
+- Options for each message: delete the previous post, skip it while nobody has written since the last one, post without a sound, and publish it in announcement channels.
+- If the bot was offline or could not post, it tries again every 5 minutes for up to 6 hours, which you can change in **Settings**, and then skips that post. Several missed posts of one message become a single one.
+- There can be 100 messages.
+
+Scheduled Messages stores the messages you plan and where it posted each of them last. It stores nothing about members.
 
 ## Set up Free Games Alert
 

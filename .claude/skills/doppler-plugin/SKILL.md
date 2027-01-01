@@ -44,6 +44,7 @@ These rules come from Doppler's source at the commit in `.doppler-commit` (plugi
 - `ctx.db` has `execute`, `executemany`, `executescript`, `fetchone` and `fetchall`. Rows are plain tuples. Always use parameters.
 - SQLite returns `1` for `True`. Turn it back with `bool()` before giving it to `discord.PermissionOverwrite`, which takes anything but a real `True` or `False` for "no rule".
 - Create tables in `setup()` and track changes with `PRAGMA user_version`. Never change a released migration; add one. Run each inside `BEGIN`/`COMMIT`, and roll back with `execute("ROLLBACK")`, because `executescript` commits first.
+- For anything that happens at a time of day, `scheduled/timing.py` works out the next moment, also when the clocks change. Store the next time before posting, so that a database error cannot post twice.
 - Files go in `ctx.data_dir`. Do not read other plugins' data or Doppler's own database.
 
 ## Working next to other plugins
@@ -99,7 +100,7 @@ A page is one HTML file in an iframe with `sandbox="allow-scripts allow-modals"`
 - An embed has no lines between its parts. `freegames/messages.py` shows a `LayoutView` with a `Container` and `Separator`s, which looks the same. Such a message takes no `content` or `embed`, 4,000 characters and 40 parts in all.
 - Set `allowed_mentions` wherever user text is sent.
 - Handle `Forbidden`, `NotFound` and `HTTPException`, and name the missing permission.
-- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `history`, `purge`, `slowmode`, `user-info`, `role-info`, `server-info`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`, `automod`, `welcome`, `role-panel`, `serverlog`, `alerts`, `rank`, `levels`, `give-xp`, `remove-xp`, `level-reward`, `fancy-channel`, `server-stats`, `free-games`, `free-games-post`, `rules`, `rule`, `counting`, `counting-admin`, `invites`, `invite-leaderboard`, `invite-admin`, `invite-reward`, `voice`, `voice-admin`, `birthday`, `birthday-admin`.
+- Command names already taken: `bot-info`, `embed`, `kick`, `ban`, `unban`, `mute`, `unmute`, `warn`, `history`, `purge`, `slowmode`, `user-info`, `role-info`, `server-info`, `play`, `ticket`, `ticket-panel`, `verify-panel`, `verify-member`, `autorole`, `automod`, `welcome`, `role-panel`, `serverlog`, `alerts`, `rank`, `levels`, `give-xp`, `remove-xp`, `level-reward`, `fancy-channel`, `server-stats`, `free-games`, `free-games-post`, `rules`, `rule`, `counting`, `counting-admin`, `invites`, `invite-leaderboard`, `invite-admin`, `invite-reward`, `voice`, `voice-admin`, `birthday`, `birthday-admin`, `schedule`.
 
 ## Other websites
 
