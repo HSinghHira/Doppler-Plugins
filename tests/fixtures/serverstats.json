@@ -1,0 +1,668 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "counters": [
+        {
+          "id": 1,
+          "kind": "members",
+          "label": "All members",
+          "role": null,
+          "template": "👥 Members: {count}",
+          "name": "👥 Members: 1,234",
+          "channel_id": "1234567890123456701",
+          "missing": false,
+          "problem": null,
+          "next": null,
+          "wait_minutes": 0
+        },
+        {
+          "id": 2,
+          "kind": "online",
+          "label": "Online now",
+          "role": null,
+          "template": "🟢 Online: {count}",
+          "name": "🟢 Online: 305",
+          "channel_id": "1234567890123456702",
+          "missing": false,
+          "problem": null,
+          "next": "🟢 Online: 318",
+          "wait_minutes": 4
+        },
+        {
+          "id": 3,
+          "kind": "goal",
+          "label": "Next member goal",
+          "role": null,
+          "template": "🎯 Goal: {count}",
+          "name": "🎯 Goal: 1,500",
+          "channel_id": "1234567890123456703",
+          "missing": false,
+          "problem": null,
+          "next": null,
+          "wait_minutes": 0
+        },
+        {
+          "id": 4,
+          "kind": "boosts",
+          "label": "Boosts",
+          "role": null,
+          "template": "🚀 Boosts: {count}",
+          "name": "🚀 Boosts: 14",
+          "channel_id": "1234567890123456704",
+          "missing": false,
+          "problem": null,
+          "next": null,
+          "wait_minutes": 0
+        },
+        {
+          "id": 5,
+          "kind": "role",
+          "label": "Members with a role",
+          "role": "Artist <img src=x onerror=alert(1)>",
+          "template": "🎨 Artists: {count}",
+          "name": "🎨 Artists: 87",
+          "channel_id": "1234567890123456705",
+          "missing": false,
+          "problem": null,
+          "next": null,
+          "wait_minutes": 0
+        },
+        {
+          "id": 7,
+          "kind": "bots",
+          "label": "Bots",
+          "role": null,
+          "template": "🤖 Bots: {count}",
+          "name": "🤖 Bots: 19",
+          "channel_id": "1234567890123456707",
+          "missing": false,
+          "problem": null,
+          "next": null,
+          "wait_minutes": 0
+        },
+        {
+          "id": 6,
+          "kind": "voice",
+          "label": "In voice now",
+          "role": null,
+          "template": "🔊 In voice: {count}",
+          "name": "🔊 In voice: 9",
+          "channel_id": "1234567890123456706",
+          "missing": true,
+          "problem": "The channel was deleted or is hidden from the bot.",
+          "next": null,
+          "wait_minutes": 0
+        }
+      ],
+      "kinds": [
+        {
+          "id": "members",
+          "name": "All members",
+          "group": "Members",
+          "hint": "People and bots together.",
+          "template": "👥 Members: {count}",
+          "shown": "1,234"
+        },
+        {
+          "id": "humans",
+          "name": "People",
+          "group": "Members",
+          "hint": "All members except bots.",
+          "template": "🧑 People: {count}",
+          "shown": "1,215"
+        },
+        {
+          "id": "bots",
+          "name": "Bots",
+          "group": "Members",
+          "hint": "Only bots.",
+          "template": "🤖 Bots: {count}",
+          "shown": "19"
+        },
+        {
+          "id": "online",
+          "name": "Online now",
+          "group": "Members",
+          "hint": "An estimate by Discord, which includes bots and lags a few minutes behind.",
+          "template": "🟢 Online: {count}",
+          "shown": "318"
+        },
+        {
+          "id": "voice",
+          "name": "In voice now",
+          "group": "Members",
+          "hint": "People in voice and stage channels, without bots.",
+          "template": "🔊 In voice: {count}",
+          "shown": "12"
+        },
+        {
+          "id": "role",
+          "name": "Members with a role",
+          "group": "Members",
+          "hint": "Everybody who has the role you choose.",
+          "template": "🎭 {role}: {count}",
+          "shown": null
+        },
+        {
+          "id": "goal",
+          "name": "Next member goal",
+          "group": "Members",
+          "hint": "The next round number of members, such as 500. It moves on by itself when you reach it.",
+          "template": "🎯 Goal: {count}",
+          "shown": "1,500"
+        },
+        {
+          "id": "boosts",
+          "name": "Boosts",
+          "group": "Boosts",
+          "hint": "How many boosts the server has right now.",
+          "template": "🚀 Boosts: {count}",
+          "shown": "14"
+        },
+        {
+          "id": "boost_level",
+          "name": "Boost level",
+          "group": "Boosts",
+          "hint": "From 0 to 3.",
+          "template": "💎 Boost level: {count}",
+          "shown": "2"
+        },
+        {
+          "id": "channels",
+          "name": "All channels",
+          "group": "Server",
+          "hint": "Without categories and these counters.",
+          "template": "💬 Channels: {count}",
+          "shown": "46"
+        },
+        {
+          "id": "text_channels",
+          "name": "Text channels",
+          "group": "Server",
+          "hint": "Includes announcement channels and forums.",
+          "template": "📝 Text channels: {count}",
+          "shown": "34"
+        },
+        {
+          "id": "voice_channels",
+          "name": "Voice channels",
+          "group": "Server",
+          "hint": "Includes stages, but not these counters.",
+          "template": "🎙️ Voice channels: {count}",
+          "shown": "12"
+        },
+        {
+          "id": "roles",
+          "name": "Roles",
+          "group": "Server",
+          "hint": "Without @everyone.",
+          "template": "🏷️ Roles: {count}",
+          "shown": "27"
+        },
+        {
+          "id": "emojis",
+          "name": "Emojis",
+          "group": "Server",
+          "hint": "The server's own emojis.",
+          "template": "😀 Emojis: {count}",
+          "shown": "48"
+        },
+        {
+          "id": "stickers",
+          "name": "Stickers",
+          "group": "Server",
+          "hint": "The server's own stickers.",
+          "template": "✨ Stickers: {count}",
+          "shown": "5"
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456801",
+          "name": "Artist <img src=x onerror=alert(1)>",
+          "template": "🎭 Artist <img src=x onerror=alert(1)>: {count}",
+          "shown": "87"
+        },
+        {
+          "id": "1234567890123456802",
+          "name": "Gamer",
+          "template": "🎭 Gamer: {count}",
+          "shown": "412"
+        }
+      ],
+      "presets": [
+        {
+          "id": "members",
+          "name": "Members",
+          "kinds": [
+            "members",
+            "humans",
+            "bots"
+          ]
+        },
+        {
+          "id": "community",
+          "name": "Community",
+          "kinds": [
+            "members",
+            "online",
+            "voice",
+            "boosts"
+          ]
+        },
+        {
+          "id": "growth",
+          "name": "Growth",
+          "kinds": [
+            "members",
+            "goal",
+            "boosts",
+            "boost_level"
+          ]
+        }
+      ],
+      "trouble": [],
+      "category": "📊 SERVER STATS",
+      "updating": false,
+      "interval": 10,
+      "next_minutes": 6,
+      "limits": {
+        "counters": 20,
+        "template": 80
+      }
+    },
+    "POST /setup": {
+      "created": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    "POST /add": {
+      "name": "🧑 People: 1,215"
+    },
+    "POST /edit": {
+      "message": "Saved. Discord allows two new names in 10 minutes, so the channel changes after about 7 minutes."
+    },
+    "POST /restore": {
+      "name": "🔊 In voice: 12"
+    },
+    "POST /delete": {},
+    "POST /delete-all": {
+      "deleted": 7
+    },
+    "POST /update": {},
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "interval",
+          "type": "int",
+          "label": "Minutes between updates",
+          "description": "Discord allows two new names for a channel in 10 minutes, so less than 5 is not possible.",
+          "min": 5,
+          "max": 1440,
+          "value": 10
+        },
+        {
+          "key": "number_format",
+          "type": "select",
+          "label": "Numbers",
+          "description": "How large numbers are written.",
+          "choices": [
+            {
+              "value": "comma",
+              "label": "1,234"
+            },
+            {
+              "value": "dot",
+              "label": "1.234"
+            },
+            {
+              "value": "space",
+              "label": "1 234"
+            },
+            {
+              "value": "plain",
+              "label": "1234"
+            },
+            {
+              "value": "short",
+              "label": "1.2K"
+            }
+          ],
+          "value": "comma"
+        },
+        {
+          "key": "digits",
+          "type": "select",
+          "label": "Digits",
+          "description": "Fancy digits are symbols, which screen readers may not read out.",
+          "choices": [
+            {
+              "value": "normal",
+              "label": "Normal: 0123456789"
+            },
+            {
+              "value": "bold",
+              "label": "Bold: 𝟎𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖𝟗"
+            },
+            {
+              "value": "sans",
+              "label": "Sans: 𝟢𝟣𝟤𝟥𝟦𝟧𝟨𝟩𝟪𝟫"
+            },
+            {
+              "value": "sans_bold",
+              "label": "Sans bold: 𝟬𝟭𝟮𝟯𝟰𝟱𝟲𝟳𝟴𝟵"
+            },
+            {
+              "value": "double",
+              "label": "Double-struck: 𝟘𝟙𝟚𝟛𝟜𝟝𝟞𝟟𝟠𝟡"
+            },
+            {
+              "value": "mono",
+              "label": "Typewriter: 𝟶𝟷𝟸𝟹𝟺𝟻𝟼𝟽𝟾𝟿"
+            },
+            {
+              "value": "wide",
+              "label": "Wide: ０１２３４５６７８９"
+            },
+            {
+              "value": "raised",
+              "label": "Raised: ⁰¹²³⁴⁵⁶⁷⁸⁹"
+            },
+            {
+              "value": "circled",
+              "label": "Circled: ⓪①②③④⑤⑥⑦⑧⑨"
+            },
+            {
+              "value": "circled_dark",
+              "label": "Dark circles: ⓿❶❷❸❹❺❻❼❽❾"
+            }
+          ],
+          "value": "normal"
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "interval",
+          "type": "int",
+          "label": "Minutes between updates",
+          "description": "Discord allows two new names for a channel in 10 minutes, so less than 5 is not possible.",
+          "min": 5,
+          "max": 1440,
+          "value": 10
+        },
+        {
+          "key": "number_format",
+          "type": "select",
+          "label": "Numbers",
+          "description": "How large numbers are written.",
+          "choices": [
+            {
+              "value": "comma",
+              "label": "1,234"
+            },
+            {
+              "value": "dot",
+              "label": "1.234"
+            },
+            {
+              "value": "space",
+              "label": "1 234"
+            },
+            {
+              "value": "plain",
+              "label": "1234"
+            },
+            {
+              "value": "short",
+              "label": "1.2K"
+            }
+          ],
+          "value": "comma"
+        },
+        {
+          "key": "digits",
+          "type": "select",
+          "label": "Digits",
+          "description": "Fancy digits are symbols, which screen readers may not read out.",
+          "choices": [
+            {
+              "value": "normal",
+              "label": "Normal: 0123456789"
+            },
+            {
+              "value": "bold",
+              "label": "Bold: 𝟎𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖𝟗"
+            },
+            {
+              "value": "sans",
+              "label": "Sans: 𝟢𝟣𝟤𝟥𝟦𝟧𝟨𝟩𝟪𝟫"
+            },
+            {
+              "value": "sans_bold",
+              "label": "Sans bold: 𝟬𝟭𝟮𝟯𝟰𝟱𝟲𝟳𝟴𝟵"
+            },
+            {
+              "value": "double",
+              "label": "Double-struck: 𝟘𝟙𝟚𝟛𝟜𝟝𝟞𝟟𝟠𝟡"
+            },
+            {
+              "value": "mono",
+              "label": "Typewriter: 𝟶𝟷𝟸𝟹𝟺𝟻𝟼𝟽𝟾𝟿"
+            },
+            {
+              "value": "wide",
+              "label": "Wide: ０１２３４５６７８９"
+            },
+            {
+              "value": "raised",
+              "label": "Raised: ⁰¹²³⁴⁵⁶⁷⁸⁹"
+            },
+            {
+              "value": "circled",
+              "label": "Circled: ⓪①②③④⑤⑥⑦⑧⑨"
+            },
+            {
+              "value": "circled_dark",
+              "label": "Dark circles: ⓿❶❷❸❹❺❻❼❽❾"
+            }
+          ],
+          "value": "normal"
+        }
+      ]
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "counters": [],
+      "kinds": [
+        {
+          "id": "members",
+          "name": "All members",
+          "group": "Members",
+          "hint": "People and bots together.",
+          "template": "👥 Members: {count}",
+          "shown": "1,234"
+        },
+        {
+          "id": "humans",
+          "name": "People",
+          "group": "Members",
+          "hint": "All members except bots.",
+          "template": "🧑 People: {count}",
+          "shown": "1,215"
+        },
+        {
+          "id": "bots",
+          "name": "Bots",
+          "group": "Members",
+          "hint": "Only bots.",
+          "template": "🤖 Bots: {count}",
+          "shown": "19"
+        },
+        {
+          "id": "online",
+          "name": "Online now",
+          "group": "Members",
+          "hint": "An estimate by Discord, which includes bots and lags a few minutes behind.",
+          "template": "🟢 Online: {count}",
+          "shown": "318"
+        },
+        {
+          "id": "voice",
+          "name": "In voice now",
+          "group": "Members",
+          "hint": "People in voice and stage channels, without bots.",
+          "template": "🔊 In voice: {count}",
+          "shown": "12"
+        },
+        {
+          "id": "role",
+          "name": "Members with a role",
+          "group": "Members",
+          "hint": "Everybody who has the role you choose.",
+          "template": "🎭 {role}: {count}",
+          "shown": null
+        },
+        {
+          "id": "goal",
+          "name": "Next member goal",
+          "group": "Members",
+          "hint": "The next round number of members, such as 500. It moves on by itself when you reach it.",
+          "template": "🎯 Goal: {count}",
+          "shown": "1,500"
+        },
+        {
+          "id": "boosts",
+          "name": "Boosts",
+          "group": "Boosts",
+          "hint": "How many boosts the server has right now.",
+          "template": "🚀 Boosts: {count}",
+          "shown": "14"
+        },
+        {
+          "id": "boost_level",
+          "name": "Boost level",
+          "group": "Boosts",
+          "hint": "From 0 to 3.",
+          "template": "💎 Boost level: {count}",
+          "shown": "2"
+        },
+        {
+          "id": "channels",
+          "name": "All channels",
+          "group": "Server",
+          "hint": "Without categories and these counters.",
+          "template": "💬 Channels: {count}",
+          "shown": "46"
+        },
+        {
+          "id": "text_channels",
+          "name": "Text channels",
+          "group": "Server",
+          "hint": "Includes announcement channels and forums.",
+          "template": "📝 Text channels: {count}",
+          "shown": "34"
+        },
+        {
+          "id": "voice_channels",
+          "name": "Voice channels",
+          "group": "Server",
+          "hint": "Includes stages, but not these counters.",
+          "template": "🎙️ Voice channels: {count}",
+          "shown": "12"
+        },
+        {
+          "id": "roles",
+          "name": "Roles",
+          "group": "Server",
+          "hint": "Without @everyone.",
+          "template": "🏷️ Roles: {count}",
+          "shown": "27"
+        },
+        {
+          "id": "emojis",
+          "name": "Emojis",
+          "group": "Server",
+          "hint": "The server's own emojis.",
+          "template": "😀 Emojis: {count}",
+          "shown": "48"
+        },
+        {
+          "id": "stickers",
+          "name": "Stickers",
+          "group": "Server",
+          "hint": "The server's own stickers.",
+          "template": "✨ Stickers: {count}",
+          "shown": "5"
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456801",
+          "name": "Artist <img src=x onerror=alert(1)>",
+          "template": "🎭 Artist <img src=x onerror=alert(1)>: {count}",
+          "shown": "87"
+        },
+        {
+          "id": "1234567890123456802",
+          "name": "Gamer",
+          "template": "🎭 Gamer: {count}",
+          "shown": "412"
+        }
+      ],
+      "presets": [
+        {
+          "id": "members",
+          "name": "Members",
+          "kinds": [
+            "members",
+            "humans",
+            "bots"
+          ]
+        },
+        {
+          "id": "community",
+          "name": "Community",
+          "kinds": [
+            "members",
+            "online",
+            "voice",
+            "boosts"
+          ]
+        },
+        {
+          "id": "growth",
+          "name": "Growth",
+          "kinds": [
+            "members",
+            "goal",
+            "boosts",
+            "boost_level"
+          ]
+        }
+      ],
+      "trouble": [],
+      "category": "📊 SERVER STATS",
+      "updating": false,
+      "interval": 10,
+      "next_minutes": 6,
+      "limits": {
+        "counters": 20,
+        "template": 80
+      }
+    }
+  }
+}
