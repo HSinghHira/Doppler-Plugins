@@ -1,0 +1,676 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "problems": [],
+      "failure": null,
+      "stay_days": 7,
+      "rewards": 3
+    },
+    "GET /leaderboard": {
+      "total": 31,
+      "per_page": 25,
+      "max_bonus": 100000,
+      "members": [
+        {
+          "id": "1234567890123456701",
+          "name": "Robin",
+          "username": "robin",
+          "rank": 1,
+          "invites": 42,
+          "bonus": 0,
+          "waiting": 6,
+          "left": 5,
+          "refused": 2
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "Kim <img src=x onerror=alert(1)>",
+          "username": "kim",
+          "rank": 2,
+          "invites": 27,
+          "bonus": 5,
+          "waiting": 3,
+          "left": 1,
+          "refused": 0
+        },
+        {
+          "id": "1234567890123456703",
+          "name": "AVeryLongMemberNameWithoutAnySpaces",
+          "username": "long.name",
+          "rank": 3,
+          "invites": 18,
+          "bonus": 0,
+          "waiting": 0,
+          "left": 4,
+          "refused": 0
+        },
+        {
+          "id": "1234567890123456704",
+          "name": "Sam",
+          "username": "sam",
+          "rank": 4,
+          "invites": 9,
+          "bonus": 0,
+          "waiting": 2,
+          "left": 0,
+          "refused": 0
+        },
+        {
+          "id": "1234567890123456705",
+          "name": "Alex",
+          "username": "alex",
+          "rank": 5,
+          "invites": 5,
+          "bonus": 0,
+          "waiting": 0,
+          "left": 0,
+          "refused": 1
+        },
+        {
+          "id": "1234567890123456706",
+          "name": "Jo",
+          "username": "jo",
+          "rank": 6,
+          "invites": 1,
+          "bonus": -2,
+          "waiting": 1,
+          "left": 0,
+          "refused": 0
+        }
+      ]
+    },
+    "GET /leaderboard?q=nobody&page=1": {
+      "total": 0,
+      "per_page": 25,
+      "max_bonus": 100000,
+      "members": []
+    },
+    "POST /bonus": {
+      "invites": 47
+    },
+    "POST /reset": {},
+    "GET /joins": {
+      "total": 8,
+      "per_page": 25,
+      "inviter": null,
+      "joins": [
+        {
+          "id": "1234567890123456721",
+          "present": true,
+          "name": "Mika",
+          "username": "mika",
+          "code": "dRk7Wq2",
+          "joined_at": 1798700000,
+          "status": "waiting",
+          "explanation": "Counts in 6 days",
+          "inviter": {
+            "id": "1234567890123456701",
+            "present": true,
+            "name": "Robin",
+            "username": "robin"
+          }
+        },
+        {
+          "id": "1234567890123456722",
+          "present": true,
+          "name": "Noa",
+          "username": "noa",
+          "code": "pL9xTz4",
+          "joined_at": 1798610000,
+          "status": "waiting",
+          "explanation": "Needs the Verified role first",
+          "inviter": {
+            "id": "1234567890123456702",
+            "present": true,
+            "name": "Kim <img src=x onerror=alert(1)>",
+            "username": "kim"
+          }
+        },
+        {
+          "id": "1234567890123456723",
+          "present": false,
+          "name": "Member 1234567890123456723",
+          "username": "",
+          "code": "dRk7Wq2",
+          "joined_at": 1798300000,
+          "status": "left",
+          "explanation": "Left after 2 days",
+          "inviter": {
+            "id": "1234567890123456701",
+            "present": true,
+            "name": "Robin",
+            "username": "robin"
+          }
+        },
+        {
+          "id": "1234567890123456724",
+          "present": true,
+          "name": "AVeryLongMemberNameWithoutAnySpaces",
+          "username": "averylongmembernamewithoutanyspaces",
+          "code": "dRk7Wq2",
+          "joined_at": 1798200000,
+          "status": "young",
+          "explanation": "Does not count: the account was 3 hours old",
+          "inviter": {
+            "id": "1234567890123456701",
+            "present": true,
+            "name": "Robin",
+            "username": "robin"
+          }
+        },
+        {
+          "id": "1234567890123456725",
+          "present": true,
+          "name": "Sasha",
+          "username": "sasha",
+          "code": "",
+          "joined_at": 1798100000,
+          "status": "unknown",
+          "explanation": "It is not known who invited them",
+          "inviter": null
+        },
+        {
+          "id": "1234567890123456726",
+          "present": true,
+          "name": "Lou",
+          "username": "lou",
+          "code": "pL9xTz4",
+          "joined_at": 1797800000,
+          "status": "counted",
+          "explanation": "Counts",
+          "inviter": {
+            "id": "1234567890123456702",
+            "present": true,
+            "name": "Kim <img src=x onerror=alert(1)>",
+            "username": "kim"
+          }
+        },
+        {
+          "id": "1234567890123456727",
+          "present": true,
+          "name": "Toni",
+          "username": "toni",
+          "code": "pL9xTz4",
+          "joined_at": 1797750000,
+          "status": "void",
+          "explanation": "Does not count: staff decided so",
+          "inviter": {
+            "id": "1234567890123456702",
+            "present": true,
+            "name": "Kim <img src=x onerror=alert(1)>",
+            "username": "kim"
+          }
+        },
+        {
+          "id": "1234567890123456728",
+          "present": true,
+          "name": "Uli",
+          "username": "uli",
+          "code": "",
+          "joined_at": 1797710000,
+          "status": "returned",
+          "explanation": "Does not count: was on the server before",
+          "inviter": {
+            "id": "1234567890123456701",
+            "present": true,
+            "name": "Robin",
+            "username": "robin"
+          }
+        }
+      ]
+    },
+    "POST /joins/void": {},
+    "GET /rewards": {
+      "connected": true,
+      "stay_days": 7,
+      "max_invites": 100000,
+      "rewards": [
+        {
+          "id": "1234567890123456801",
+          "invites": 5,
+          "name": "Recruiter",
+          "color": "#57f287",
+          "problem": null
+        },
+        {
+          "id": "1234567890123456802",
+          "invites": 20,
+          "name": "Ambassador",
+          "color": "#5865f2",
+          "problem": null
+        },
+        {
+          "id": "1234567890123456803",
+          "invites": 50,
+          "name": "Legend <img src=x onerror=alert(1)>",
+          "color": null,
+          "problem": "Move the bot's own role above @Legend in Server Settings > Roles."
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456804",
+          "name": "VIP"
+        },
+        {
+          "id": "1234567890123456805",
+          "name": "Artist"
+        }
+      ]
+    },
+    "POST /rewards": {
+      "connected": true,
+      "stay_days": 7,
+      "max_invites": 100000,
+      "rewards": [
+        {
+          "id": "1234567890123456801",
+          "invites": 5,
+          "name": "Recruiter",
+          "color": "#57f287",
+          "problem": null
+        },
+        {
+          "id": "1234567890123456802",
+          "invites": 20,
+          "name": "Ambassador",
+          "color": "#5865f2",
+          "problem": null
+        },
+        {
+          "id": "1234567890123456803",
+          "invites": 50,
+          "name": "Legend <img src=x onerror=alert(1)>",
+          "color": null,
+          "problem": "Move the bot's own role above @Legend in Server Settings > Roles."
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456804",
+          "name": "VIP"
+        },
+        {
+          "id": "1234567890123456805",
+          "name": "Artist"
+        }
+      ]
+    },
+    "POST /rewards/delete": {
+      "connected": true,
+      "stay_days": 7,
+      "max_invites": 100000,
+      "rewards": [
+        {
+          "id": "1234567890123456801",
+          "invites": 5,
+          "name": "Recruiter",
+          "color": "#57f287",
+          "problem": null
+        },
+        {
+          "id": "1234567890123456802",
+          "invites": 20,
+          "name": "Ambassador",
+          "color": "#5865f2",
+          "problem": null
+        },
+        {
+          "id": "1234567890123456803",
+          "invites": 50,
+          "name": "Legend <img src=x onerror=alert(1)>",
+          "color": null,
+          "problem": "Move the bot's own role above @Legend in Server Settings > Roles."
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456804",
+          "name": "VIP"
+        },
+        {
+          "id": "1234567890123456805",
+          "name": "Artist"
+        }
+      ]
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "stay_days",
+          "type": "int",
+          "label": "Days a new member has to stay",
+          "description": "An invite counts once the new member has been here this long. Whoever leaves earlier never counts. With 0, invites count right away.",
+          "min": 0,
+          "max": 365,
+          "value": 7
+        },
+        {
+          "key": "min_account_days",
+          "type": "int",
+          "label": "Age of the account in days",
+          "description": "Accounts that were newer than this when they joined never count, which stops people from inviting themselves with fresh accounts. 0 turns this off.",
+          "min": 0,
+          "max": 365,
+          "value": 7
+        },
+        {
+          "key": "keep_leavers",
+          "type": "bool",
+          "label": "Keep counting people who leave later",
+          "description": "If this is off, an invite that already counted is lost when the member leaves the server.",
+          "value": true
+        },
+        {
+          "key": "stack",
+          "type": "select",
+          "label": "Role rewards",
+          "description": "",
+          "choices": [
+            {
+              "value": "all",
+              "label": "Members keep every reward they reach"
+            },
+            {
+              "value": "highest",
+              "label": "Members only have their highest reward"
+            }
+          ],
+          "value": "all"
+        },
+        {
+          "key": "demote",
+          "type": "bool",
+          "label": "Take rewards back when invites are lost",
+          "description": "Only roles that Invite Tracker gave are ever taken away.",
+          "value": true
+        },
+        {
+          "key": "who",
+          "type": "select",
+          "label": "Who counts",
+          "description": "This is for the people who are invited and for those who get rewards. While the Verifier plugin is installed, nothing counts with the first choice, so that nobody gets in unverified by accident.",
+          "choices": [
+            {
+              "value": "everyone",
+              "label": "Everyone on the server"
+            },
+            {
+              "value": "role",
+              "label": "Only members with the role below, for example after verification"
+            },
+            {
+              "value": "always",
+              "label": "Everyone on the server, also before verification"
+            }
+          ],
+          "value": "everyone"
+        },
+        {
+          "key": "need_role_id",
+          "type": "role",
+          "label": "Role they need",
+          "description": "Only used with the second choice above. For Verifier, choose its verified role.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456903",
+              "label": "@Verified",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "announce_channel_id",
+          "type": "channel",
+          "label": "Channel for rewards",
+          "description": "Posts a message here when a member earns a role. A normal text channel, or none.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456901",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456902",
+              "label": "#staff-log",
+              "group": "Staff"
+            }
+          ],
+          "value": "1234567890123456901"
+        },
+        {
+          "key": "announce_message",
+          "type": "text",
+          "label": "Reward message",
+          "description": "You can use {member}, {name}, {role}, {invites} and {server}, and Discord's formatting. {member} mentions the member.",
+          "value": "🎉 {member} earned the **{role}** role. Invites so far: **{invites}**"
+        },
+        {
+          "key": "log_channel_id",
+          "type": "channel",
+          "label": "Log channel for staff",
+          "description": "Shows who invited each new member, who leaves too early and when an invite counts. Choose a channel that only staff can see, or none.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456901",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456902",
+              "label": "#staff-log",
+              "group": "Staff"
+            }
+          ],
+          "value": "1234567890123456902"
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "stay_days",
+          "type": "int",
+          "label": "Days a new member has to stay",
+          "description": "An invite counts once the new member has been here this long. Whoever leaves earlier never counts. With 0, invites count right away.",
+          "min": 0,
+          "max": 365,
+          "value": 7
+        },
+        {
+          "key": "min_account_days",
+          "type": "int",
+          "label": "Age of the account in days",
+          "description": "Accounts that were newer than this when they joined never count, which stops people from inviting themselves with fresh accounts. 0 turns this off.",
+          "min": 0,
+          "max": 365,
+          "value": 7
+        },
+        {
+          "key": "keep_leavers",
+          "type": "bool",
+          "label": "Keep counting people who leave later",
+          "description": "If this is off, an invite that already counted is lost when the member leaves the server.",
+          "value": true
+        },
+        {
+          "key": "stack",
+          "type": "select",
+          "label": "Role rewards",
+          "description": "",
+          "choices": [
+            {
+              "value": "all",
+              "label": "Members keep every reward they reach"
+            },
+            {
+              "value": "highest",
+              "label": "Members only have their highest reward"
+            }
+          ],
+          "value": "all"
+        },
+        {
+          "key": "demote",
+          "type": "bool",
+          "label": "Take rewards back when invites are lost",
+          "description": "Only roles that Invite Tracker gave are ever taken away.",
+          "value": true
+        },
+        {
+          "key": "who",
+          "type": "select",
+          "label": "Who counts",
+          "description": "This is for the people who are invited and for those who get rewards. While the Verifier plugin is installed, nothing counts with the first choice, so that nobody gets in unverified by accident.",
+          "choices": [
+            {
+              "value": "everyone",
+              "label": "Everyone on the server"
+            },
+            {
+              "value": "role",
+              "label": "Only members with the role below, for example after verification"
+            },
+            {
+              "value": "always",
+              "label": "Everyone on the server, also before verification"
+            }
+          ],
+          "value": "everyone"
+        },
+        {
+          "key": "need_role_id",
+          "type": "role",
+          "label": "Role they need",
+          "description": "Only used with the second choice above. For Verifier, choose its verified role.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456903",
+              "label": "@Verified",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "announce_channel_id",
+          "type": "channel",
+          "label": "Channel for rewards",
+          "description": "Posts a message here when a member earns a role. A normal text channel, or none.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456901",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456902",
+              "label": "#staff-log",
+              "group": "Staff"
+            }
+          ],
+          "value": "1234567890123456901"
+        },
+        {
+          "key": "announce_message",
+          "type": "text",
+          "label": "Reward message",
+          "description": "You can use {member}, {name}, {role}, {invites} and {server}, and Discord's formatting. {member} mentions the member.",
+          "value": "🎉 {member} earned the **{role}** role. Invites so far: **{invites}**"
+        },
+        {
+          "key": "log_channel_id",
+          "type": "channel",
+          "label": "Log channel for staff",
+          "description": "Shows who invited each new member, who leaves too early and when an invite counts. Choose a channel that only staff can see, or none.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456901",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456902",
+              "label": "#staff-log",
+              "group": "Staff"
+            }
+          ],
+          "value": "1234567890123456902"
+        }
+      ],
+      "problems": 0
+    }
+  },
+  "empty": {
+    "GET /leaderboard": {
+      "total": 0,
+      "per_page": 25,
+      "max_bonus": 100000,
+      "members": []
+    },
+    "GET /joins": {
+      "total": 0,
+      "per_page": 25,
+      "inviter": null,
+      "joins": []
+    },
+    "GET /rewards": {
+      "connected": true,
+      "stay_days": 7,
+      "max_invites": 100000,
+      "rewards": [],
+      "roles": [
+        {
+          "id": "1234567890123456804",
+          "name": "VIP"
+        },
+        {
+          "id": "1234567890123456805",
+          "name": "Artist"
+        }
+      ]
+    },
+    "GET /overview": {
+      "connected": true,
+      "problems": [
+        "The bot is missing the Manage Server permission, so it cannot see who invited new members."
+      ],
+      "failure": null,
+      "stay_days": 7,
+      "rewards": 0
+    }
+  }
+}
