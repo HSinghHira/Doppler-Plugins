@@ -42,6 +42,7 @@ PAGES = {
     "scheduled": ("text=Weekly game night",),
     "birthdays": (),
     "starboard": (),
+    "sticky": ("text=#introductions",),
 }
 WITHOUT_PAGE = ("autorole", "serverlog")
 

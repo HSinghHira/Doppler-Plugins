@@ -2,6 +2,18 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Sticky Message
+
+### 1.0.0
+
+- Keeps a message at the bottom of a channel: when members write below it, it is posted again and the old copy is deleted.
+- One for each text channel, as a normal message or a card with a title, colour and picture.
+- Choose after how many messages it moves, how often at most, and whether other bots count.
+- Comes back when the channel is cleared, and catches up after a restart. Notifies nobody.
+- Tries again when something fails, and says on the page what is wrong.
+- Dashboard page with all sticky messages and a preview.
+- `/sticky write`, `on`, `off`, `delete` and `list`.
+
 ## Starboard
 
 ### 1.0.0

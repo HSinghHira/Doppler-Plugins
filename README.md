@@ -61,6 +61,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/scheduled.png"><img src="docs/screenshots/scheduled.png" width="440" alt="Scheduled Messages preview"></a></td>
 </tr>
 <tr>
+<td><h3>📌 Sticky Message</h3><hr>Keeps a message at the bottom of a channel, however much members write. One for each channel, as a normal message or a card with a picture.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-sticky-message"><b>Set up Sticky Message →</b></a></td>
+<td><a href="docs/screenshots/sticky.png"><img src="docs/screenshots/sticky.png" width="440" alt="Sticky Message preview"></a></td>
+</tr>
+<tr>
 <td><h3>🎁 Free Games Alert</h3><hr>Posts one message a day with the games that are free to keep, sorted by store with each store's logo. Covers Epic Games, Steam, GOG, itch.io, PlayStation, Xbox, Google Play and more.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-free-games-alert"><b>Set up Free Games Alert →</b></a></td>
 <td><a href="docs/screenshots/freegames.png"><img src="docs/screenshots/freegames.png" width="440" alt="Free Games Alert preview"></a></td>
 </tr>
@@ -624,6 +628,37 @@ All commands need Manage Server.
 - There can be 100 messages.
 
 Scheduled Messages stores the messages you plan and where it posted each of them last. It stores nothing about members.
+
+## Set up Sticky Message
+
+1. On the **Sticky** page, press **+ New sticky message**, or use `/sticky write` in the channel.
+2. Choose the channel and write the message. The bot needs View Channel and Send Messages there, and Embed Links for cards. With Read Message History, it also notices after a restart whether the message is still the last one.
+3. Press **Save and post**.
+
+When somebody writes below it, the bot posts the message again and deletes the old copy, so it stays the last one in the channel. It is posted without a sound, and mentions in it notify nobody.
+
+| Choice | At first |
+|---|---|
+| After new messages | 1. Up to 100, for channels where it may scroll away a little. |
+| At most every | 10 seconds, from 5 seconds to an hour. In a busy channel it moves once for everything written in that time. |
+| Count messages from other bots | Off. What Doppler itself posts always counts. |
+
+| Command | What it does |
+|---|---|
+| `/sticky write` | Opens a form for the title and text. Also changes an existing message. With `messages` and `seconds` you choose when it moves. |
+| `/sticky off`, `on` | Takes the message out of the channel but keeps its text, and shows it again |
+| `/sticky delete` | Deletes it for good |
+| `/sticky list` | Shows all sticky messages and any problems |
+
+All commands need Manage Server, and work in the current channel unless you choose another one.
+
+- Deleting the message in Discord, or clearing the channel, brings it back. Use `/sticky off` or `/sticky delete` instead.
+- Each text channel can have one, and there can be 50 in all. Threads, forums and voice channels are not supported.
+- `{server}` and `{members}` are filled in each time it is posted.
+- If the bot cannot post, the page says why, and it tries again every 5 minutes.
+- In a channel with a sticky message, Scheduled Messages cannot tell whether somebody has written since its last post, so its option to skip quiet times has no effect there.
+
+Sticky Message stores the messages you write and where each was posted last. It stores nothing about members.
 
 ## Set up Free Games Alert
 
