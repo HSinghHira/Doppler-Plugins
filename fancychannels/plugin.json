@@ -1,0 +1,18 @@
+{
+  "id": "fancychannels",
+  "name": "Fancy Channels",
+  "version": "1.0.0",
+  "api_version": "2.1",
+  "description": "Creates and renames channels and categories with an emoji, a separator and fancy letters, such as 📢┋𝐀𝐧𝐧𝐨𝐮𝐧𝐜𝐞𝐦𝐞𝐧𝐭𝐬.",
+  "author": "Hira",
+  "icon": "✨",
+  "entrypoint": "plugin.py",
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "Fancy Channels",
+    "entry": "page.html",
+    "icon": "✨"
+  }
+}
