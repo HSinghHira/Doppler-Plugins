@@ -1,0 +1,213 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "server": "The Tavern",
+      "members": 1284,
+      "stickies": [
+        {
+          "channel_id": "1234567890123456701",
+          "channel": "introductions",
+          "spec": {
+            "style": "card",
+            "text": "**Name or nickname:**\n**Games you play:**\n**Something you love:**\n\nYou are one of {members} members of {server}!",
+            "title": "👋 New here? Introduce yourself",
+            "colour": "#22c55e",
+            "image": "",
+            "after": 1,
+            "wait": 10,
+            "bots": false
+          },
+          "enabled": true,
+          "excerpt": "👋 New here? Introduce yourself",
+          "problem": null
+        },
+        {
+          "channel_id": "1234567890123456702",
+          "channel": "looking-for-group",
+          "spec": {
+            "style": "text",
+            "text": "🎮 **Looking for a group?** Write the game, the platform and when you want to play.",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "after": 5,
+            "wait": 60,
+            "bots": false
+          },
+          "enabled": true,
+          "excerpt": "🎮 **Looking for a group?** Write the game, the platform and when you want to pla",
+          "problem": null
+        },
+        {
+          "channel_id": "1234567890123456703",
+          "channel": "trading",
+          "spec": {
+            "style": "text",
+            "text": "Never share your password, and trade only through the bot. <img src=x onerror=alert(1)>",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "after": 1,
+            "wait": 10,
+            "bots": false
+          },
+          "enabled": false,
+          "excerpt": "Never share your password, and trade only through the bot. <img src=x onerror=al",
+          "problem": null
+        },
+        {
+          "channel_id": "1234567890123456706",
+          "channel": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "spec": {
+            "style": "text",
+            "text": "Use tickets for anything about a member.",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "after": 1,
+            "wait": 10,
+            "bots": true
+          },
+          "enabled": true,
+          "excerpt": "Use tickets for anything about a member.",
+          "problem": "The bot needs Send Messages in #staff."
+        }
+      ],
+      "channels": [
+        {
+          "id": "1234567890123456701",
+          "name": "introductions",
+          "category": "Welcome",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "looking-for-group",
+          "category": "Gaming",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456703",
+          "name": "trading",
+          "category": "Gaming",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456704",
+          "name": "general",
+          "category": "Chat",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456705",
+          "name": "suggestions",
+          "category": "Chat",
+          "missing": [
+            "Embed Links"
+          ]
+        },
+        {
+          "id": "1234567890123456706",
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "category": "Staff",
+          "missing": [
+            "Send Messages"
+          ]
+        }
+      ],
+      "limits": {
+        "stickies": 50,
+        "title": 256,
+        "address": 500,
+        "text": {
+          "text": 1900,
+          "card": 4000
+        },
+        "after": 100,
+        "least_wait": 5,
+        "wait": 3600
+      }
+    },
+    "POST /save": {
+      "channel": "introductions",
+      "enabled": true,
+      "problem": null
+    },
+    "POST /turn": {
+      "channel": "introductions",
+      "enabled": true,
+      "problem": null
+    },
+    "POST /delete": {
+      "channel": "introductions"
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "server": "The Tavern",
+      "members": 1284,
+      "stickies": [],
+      "channels": [
+        {
+          "id": "1234567890123456701",
+          "name": "introductions",
+          "category": "Welcome",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "looking-for-group",
+          "category": "Gaming",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456703",
+          "name": "trading",
+          "category": "Gaming",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456704",
+          "name": "general",
+          "category": "Chat",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456705",
+          "name": "suggestions",
+          "category": "Chat",
+          "missing": [
+            "Embed Links"
+          ]
+        },
+        {
+          "id": "1234567890123456706",
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "category": "Staff",
+          "missing": [
+            "Send Messages"
+          ]
+        }
+      ],
+      "limits": {
+        "stickies": 50,
+        "title": 256,
+        "address": 500,
+        "text": {
+          "text": 1900,
+          "card": 4000
+        },
+        "after": 100,
+        "least_wait": 5,
+        "wait": 3600
+      }
+    }
+  }
+}

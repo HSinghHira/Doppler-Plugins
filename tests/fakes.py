@@ -78,6 +78,8 @@ class Member:
 
 
 class Message:
+    webhook_id = None
+
     def __init__(self, channel, content=None, embed=None, view=None, allowed_mentions=None, file=None):
         self.id = next_id()
         self.channel = channel
