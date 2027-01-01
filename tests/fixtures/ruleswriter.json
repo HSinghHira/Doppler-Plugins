@@ -1,0 +1,758 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /rules": {
+      "sets": [
+        {
+          "id": "1",
+          "title": "Server Rules",
+          "intro": "Welcome! These rules keep this a **friendly place** for everyone. Read them, then say hello in <#1234567890123456702>.",
+          "footer": "Questions? Ask the staff.",
+          "look": "classic",
+          "numbering": "number",
+          "image": "",
+          "image_on_top": true,
+          "thumbnail": "",
+          "show_updated": true,
+          "colour": "#5865f2",
+          "rules": [
+            {
+              "title": "Be respectful",
+              "text": "Treat everyone the way you want to be treated. Insults, harassment and personal attacks are not welcome here.",
+              "emoji": "🤝"
+            },
+            {
+              "title": "No hate speech",
+              "text": "Racism, sexism, homophobia, transphobia and any other kind of discrimination lead to a ban.",
+              "emoji": "🚫"
+            },
+            {
+              "title": "No spam",
+              "text": "Do not flood the chat with repeated messages, emojis, capital letters or needless mentions.",
+              "emoji": "📵"
+            },
+            {
+              "title": "Use the right channel",
+              "text": "Read the channel's description before you post, and keep conversations on topic.",
+              "emoji": "🧭"
+            },
+            {
+              "title": "Keep it suitable for everyone",
+              "text": "No sexual, violent or shocking messages, pictures, links or emojis.",
+              "emoji": "🔞"
+            },
+            {
+              "title": "No advertising",
+              "text": "Do not promote servers, channels, shops or social media without permission, also not in private messages to members.",
+              "emoji": "📣"
+            },
+            {
+              "title": "Protect privacy",
+              "text": "Never share personal details of others, such as names, photos, addresses or private messages. Be careful with your own, too.",
+              "emoji": "🔒"
+            },
+            {
+              "title": "Listen to the staff",
+              "text": "The <@&1234567890123456721> team has the last word. If you disagree with a decision, open a ticket and *not* an argument in the chat.",
+              "emoji": "🛡️"
+            },
+            {
+              "title": "Follow Discord's rules",
+              "text": "Discord's [Terms of Service](https://discord.com/terms) and [Community Guidelines](https://discord.com/guidelines) apply here, too. You must be at least 13 years old, or older where your country requires it.",
+              "emoji": "📘"
+            }
+          ],
+          "updated_at": 1798700000,
+          "channel_id": "1234567890123456701",
+          "channel_name": "rules"
+        },
+        {
+          "id": "2",
+          "title": "Voice Rules",
+          "intro": "",
+          "footer": "",
+          "look": "quotes",
+          "numbering": "keycap",
+          "image": "",
+          "image_on_top": true,
+          "thumbnail": "",
+          "show_updated": false,
+          "colour": "#9b59b6",
+          "rules": [
+            {
+              "title": "Be respectful",
+              "text": "Treat everyone the way you want to be treated. Insults, harassment and personal attacks are not welcome here.",
+              "emoji": "🤝"
+            },
+            {
+              "title": "Be considerate in voice channels",
+              "text": "Use push to talk if it is loud around you. No screaming, soundboard spam or music through your microphone.",
+              "emoji": "🎙️"
+            },
+            {
+              "title": "Ask before you record",
+              "text": "Do not record or stream a voice channel unless everyone in it agrees.",
+              "emoji": "⏺️"
+            },
+            {
+              "title": "Listen to the staff",
+              "text": "The staff have the last word. If you disagree with a decision, talk to them in private and not in the chat.",
+              "emoji": "🛡️"
+            }
+          ],
+          "updated_at": 1798700000,
+          "channel_id": null,
+          "channel_name": null
+        },
+        {
+          "id": "3",
+          "title": "Test <img src=x onerror=alert(1)> AVeryLongTitleWithoutAnySpacesAVeryLongTitleWithoutAnySpaces",
+          "intro": "",
+          "footer": "",
+          "look": "cards",
+          "numbering": "icon",
+          "image": "",
+          "image_on_top": true,
+          "thumbnail": "upload:00000000000000000000000000000000.png",
+          "show_updated": false,
+          "colour": "#5865f2",
+          "rules": [
+            {
+              "title": "<b>Not bold</b> **bold** __under__ ~~no~~ ||secret||",
+              "text": "> a quote\n- an item\n`code` and https://example.com/a_b_c\n-# small <@&1> <#1> <:doppler:123456789012345678>",
+              "emoji": "<:doppler:123456789012345678>"
+            },
+            {
+              "title": "",
+              "text": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+              "emoji": "🔞"
+            }
+          ],
+          "updated_at": 1798700000,
+          "channel_id": "1234567890123456703",
+          "channel_name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>"
+        }
+      ],
+      "limits": {
+        "sets": 10,
+        "rules": 25,
+        "title": 100,
+        "intro": 1000,
+        "rule_title": 100,
+        "rule_text": 1000,
+        "footer": 200,
+        "address": 500,
+        "embeds": 10,
+        "description": 4096,
+        "total": 6000
+      }
+    },
+    "GET /options": {
+      "rules_channel_id": "1234567890123456701",
+      "channels": [
+        {
+          "id": "1234567890123456701",
+          "name": "rules",
+          "category": "Welcome",
+          "text": true,
+          "missing": []
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "general",
+          "category": "",
+          "text": true,
+          "missing": [
+            "Attach Files"
+          ]
+        },
+        {
+          "id": "1234567890123456703",
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "category": "Staff",
+          "text": true,
+          "missing": []
+        },
+        {
+          "id": "1234567890123456704",
+          "name": "announcements",
+          "category": "Welcome",
+          "text": true,
+          "missing": [
+            "Send Messages",
+            "Embed Links"
+          ]
+        },
+        {
+          "id": "1234567890123456705",
+          "name": "Lounge",
+          "category": "Voice",
+          "text": false,
+          "missing": []
+        }
+      ],
+      "only_for_pictures": "Attach Files",
+      "roles": [
+        {
+          "id": "1234567890123456720",
+          "name": "Admin"
+        },
+        {
+          "id": "1234567890123456721",
+          "name": "Staff"
+        },
+        {
+          "id": "1234567890123456722",
+          "name": "Member <img src=x onerror=alert(1)>"
+        }
+      ],
+      "emojis": [
+        {
+          "text": "<:doppler:123456789012345678>",
+          "name": "doppler",
+          "url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNjAnIGhlaWdodD0nOTAnPjxyZWN0IHdpZHRoPScxNjAnIGhlaWdodD0nOTAnIGZpbGw9JyM0ZjQ2ZTUnLz48Y2lyY2xlIGN4PSc4MCcgY3k9JzQ1JyByPScyOCcgZmlsbD0nI2ZiYmYyNCcvPjwvc3ZnPg=="
+        }
+      ]
+    },
+    "GET /library": {
+      "rules": [
+        {
+          "id": "respect",
+          "group": "Getting along",
+          "emoji": "🤝",
+          "title": "Be respectful",
+          "text": "Treat everyone the way you want to be treated. Insults, harassment and personal attacks are not welcome here."
+        },
+        {
+          "id": "hate",
+          "group": "Getting along",
+          "emoji": "🚫",
+          "title": "No hate speech",
+          "text": "Racism, sexism, homophobia, transphobia and any other kind of discrimination lead to a ban."
+        },
+        {
+          "id": "drama",
+          "group": "Getting along",
+          "emoji": "🕊️",
+          "title": "Leave arguments outside",
+          "text": "Do not bring fights from elsewhere into this server. Settle them in private messages, or ask the staff for help."
+        },
+        {
+          "id": "topics",
+          "group": "Getting along",
+          "emoji": "🗳️",
+          "title": "Avoid heated topics",
+          "text": "Politics and religion tend to end in arguments. Please discuss them somewhere else."
+        },
+        {
+          "id": "names",
+          "group": "Getting along",
+          "emoji": "🏷️",
+          "title": "Use a suitable name and picture",
+          "text": "Your name, picture and status must not be offensive, sexual or made to look like somebody else."
+        },
+        {
+          "id": "spam",
+          "group": "Chatting",
+          "emoji": "📵",
+          "title": "No spam",
+          "text": "Do not flood the chat with repeated messages, emojis, capital letters or needless mentions."
+        },
+        {
+          "id": "channels",
+          "group": "Chatting",
+          "emoji": "🧭",
+          "title": "Use the right channel",
+          "text": "Read the channel's description before you post, and keep conversations on topic."
+        },
+        {
+          "id": "language",
+          "group": "Chatting",
+          "emoji": "💬",
+          "title": "Write in English",
+          "text": "Please use English in the public channels, so that everyone can follow along."
+        },
+        {
+          "id": "mentions",
+          "group": "Chatting",
+          "emoji": "🔔",
+          "title": "Do not ping without a reason",
+          "text": "Only mention people and roles when it matters. The staff read the chat anyway."
+        },
+        {
+          "id": "advertising",
+          "group": "Chatting",
+          "emoji": "📣",
+          "title": "No advertising",
+          "text": "Do not promote servers, channels, shops or social media without permission, also not in private messages to members."
+        },
+        {
+          "id": "spoilers",
+          "group": "Chatting",
+          "emoji": "🤫",
+          "title": "Hide spoilers",
+          "text": "Put spoilers for games, films and series between two bars, like ||this||, and say what they are about."
+        },
+        {
+          "id": "nsfw",
+          "group": "Staying safe",
+          "emoji": "🔞",
+          "title": "Keep it suitable for everyone",
+          "text": "No sexual, violent or shocking messages, pictures, links or emojis."
+        },
+        {
+          "id": "privacy",
+          "group": "Staying safe",
+          "emoji": "🔒",
+          "title": "Protect privacy",
+          "text": "Never share personal details of others, such as names, photos, addresses or private messages. Be careful with your own, too."
+        },
+        {
+          "id": "scams",
+          "group": "Staying safe",
+          "emoji": "🎣",
+          "title": "No scams or harmful links",
+          "text": "Links to scams, malware, fake giveaways or cracked software lead to a ban."
+        },
+        {
+          "id": "illegal",
+          "group": "Staying safe",
+          "emoji": "⚖️",
+          "title": "Nothing illegal",
+          "text": "Do not share or ask for anything that is against the law, such as pirated games or films."
+        },
+        {
+          "id": "tos",
+          "group": "Staying safe",
+          "emoji": "📘",
+          "title": "Follow Discord's rules",
+          "text": "Discord's [Terms of Service](https://discord.com/terms) and [Community Guidelines](https://discord.com/guidelines) apply here, too. You must be at least 13 years old, or older where your country requires it."
+        },
+        {
+          "id": "cheating",
+          "group": "Gaming",
+          "emoji": "🎮",
+          "title": "No cheating",
+          "text": "Do not use, share or ask for cheats, hacks or exploits, and do not trade or sell accounts."
+        },
+        {
+          "id": "sportsmanship",
+          "group": "Gaming",
+          "emoji": "🏆",
+          "title": "Be a good sport",
+          "text": "Win and lose with good grace. Help new players instead of making fun of them."
+        },
+        {
+          "id": "voice",
+          "group": "Voice",
+          "emoji": "🎙️",
+          "title": "Be considerate in voice channels",
+          "text": "Use push to talk if it is loud around you. No screaming, soundboard spam or music through your microphone."
+        },
+        {
+          "id": "recording",
+          "group": "Voice",
+          "emoji": "⏺️",
+          "title": "Ask before you record",
+          "text": "Do not record or stream a voice channel unless everyone in it agrees."
+        },
+        {
+          "id": "homework",
+          "group": "Learning",
+          "emoji": "🧠",
+          "title": "Help, do not hand over answers",
+          "text": "Explain how to get to the solution. Do not ask others to do your homework or exams for you."
+        },
+        {
+          "id": "questions",
+          "group": "Learning",
+          "emoji": "❓",
+          "title": "Ask good questions",
+          "text": "Say what you want to do, what you have tried and where you are stuck. There are no stupid questions."
+        },
+        {
+          "id": "credit",
+          "group": "Creating",
+          "emoji": "🎨",
+          "title": "Give credit",
+          "text": "Only share work as your own if it is. Name the artist when you post somebody else's."
+        },
+        {
+          "id": "criticism",
+          "group": "Creating",
+          "emoji": "✍️",
+          "title": "Be kind when you criticise",
+          "text": "Say what works and what could be better. Only give criticism when somebody asks for it."
+        },
+        {
+          "id": "staff",
+          "group": "Staff",
+          "emoji": "🛡️",
+          "title": "Listen to the staff",
+          "text": "The staff have the last word. If you disagree with a decision, talk to them in private and not in the chat."
+        },
+        {
+          "id": "report",
+          "group": "Staff",
+          "emoji": "🚨",
+          "title": "Report problems",
+          "text": "Tell the staff when somebody breaks the rules, instead of handling it yourself."
+        },
+        {
+          "id": "alts",
+          "group": "Staff",
+          "emoji": "👥",
+          "title": "One account only",
+          "text": "Do not use a second account to get around a mute or a ban."
+        },
+        {
+          "id": "sense",
+          "group": "Staff",
+          "emoji": "💡",
+          "title": "Use common sense",
+          "text": "Not everything can be listed here. The staff may act on anything that harms the community."
+        }
+      ],
+      "examples": [
+        {
+          "id": "community",
+          "name": "🌍 Community",
+          "title": "Server Rules",
+          "intro": "Welcome! These rules keep this a friendly place for everyone.",
+          "footer": "",
+          "look": "classic",
+          "numbering": "number",
+          "image": "",
+          "image_on_top": true,
+          "thumbnail": "",
+          "show_updated": false,
+          "colour": "#5865f2",
+          "rules": [
+            {
+              "title": "Be respectful",
+              "text": "Treat everyone the way you want to be treated. Insults, harassment and personal attacks are not welcome here.",
+              "emoji": "🤝"
+            },
+            {
+              "title": "No hate speech",
+              "text": "Racism, sexism, homophobia, transphobia and any other kind of discrimination lead to a ban.",
+              "emoji": "🚫"
+            },
+            {
+              "title": "No spam",
+              "text": "Do not flood the chat with repeated messages, emojis, capital letters or needless mentions.",
+              "emoji": "📵"
+            },
+            {
+              "title": "Use the right channel",
+              "text": "Read the channel's description before you post, and keep conversations on topic.",
+              "emoji": "🧭"
+            },
+            {
+              "title": "Keep it suitable for everyone",
+              "text": "No sexual, violent or shocking messages, pictures, links or emojis.",
+              "emoji": "🔞"
+            },
+            {
+              "title": "No advertising",
+              "text": "Do not promote servers, channels, shops or social media without permission, also not in private messages to members.",
+              "emoji": "📣"
+            },
+            {
+              "title": "Protect privacy",
+              "text": "Never share personal details of others, such as names, photos, addresses or private messages. Be careful with your own, too.",
+              "emoji": "🔒"
+            },
+            {
+              "title": "Listen to the staff",
+              "text": "The staff have the last word. If you disagree with a decision, talk to them in private and not in the chat.",
+              "emoji": "🛡️"
+            },
+            {
+              "title": "Follow Discord's rules",
+              "text": "Discord's [Terms of Service](https://discord.com/terms) and [Community Guidelines](https://discord.com/guidelines) apply here, too. You must be at least 13 years old, or older where your country requires it.",
+              "emoji": "📘"
+            }
+          ]
+        },
+        {
+          "id": "gaming",
+          "name": "🎮 Gaming",
+          "title": "Game On, Play Fair",
+          "intro": "Read these before you jump into a match.",
+          "footer": "",
+          "look": "headlines",
+          "numbering": "icon",
+          "image": "",
+          "image_on_top": true,
+          "thumbnail": "",
+          "show_updated": false,
+          "colour": "#57f287",
+          "rules": [
+            {
+              "title": "Be respectful",
+              "text": "Treat everyone the way you want to be treated. Insults, harassment and personal attacks are not welcome here.",
+              "emoji": "🤝"
+            },
+            {
+              "title": "No cheating",
+              "text": "Do not use, share or ask for cheats, hacks or exploits, and do not trade or sell accounts.",
+              "emoji": "🎮"
+            },
+            {
+              "title": "Be a good sport",
+              "text": "Win and lose with good grace. Help new players instead of making fun of them.",
+              "emoji": "🏆"
+            },
+            {
+              "title": "Be considerate in voice channels",
+              "text": "Use push to talk if it is loud around you. No screaming, soundboard spam or music through your microphone.",
+              "emoji": "🎙️"
+            },
+            {
+              "title": "Hide spoilers",
+              "text": "Put spoilers for games, films and series between two bars, like ||this||, and say what they are about.",
+              "emoji": "🤫"
+            },
+            {
+              "title": "No advertising",
+              "text": "Do not promote servers, channels, shops or social media without permission, also not in private messages to members.",
+              "emoji": "📣"
+            },
+            {
+              "title": "Listen to the staff",
+              "text": "The staff have the last word. If you disagree with a decision, talk to them in private and not in the chat.",
+              "emoji": "🛡️"
+            }
+          ]
+        },
+        {
+          "id": "friends",
+          "name": "🛋️ Friends",
+          "title": "House Rules",
+          "intro": "Few rules, good times.",
+          "footer": "",
+          "look": "classic",
+          "numbering": "icon",
+          "image": "",
+          "image_on_top": true,
+          "thumbnail": "",
+          "show_updated": false,
+          "colour": "#fee75c",
+          "rules": [
+            {
+              "title": "Be respectful",
+              "text": "Treat everyone the way you want to be treated. Insults, harassment and personal attacks are not welcome here.",
+              "emoji": "🤝"
+            },
+            {
+              "title": "Keep it suitable for everyone",
+              "text": "No sexual, violent or shocking messages, pictures, links or emojis.",
+              "emoji": "🔞"
+            },
+            {
+              "title": "Leave arguments outside",
+              "text": "Do not bring fights from elsewhere into this server. Settle them in private messages, or ask the staff for help.",
+              "emoji": "🕊️"
+            },
+            {
+              "title": "Use common sense",
+              "text": "Not everything can be listed here. The staff may act on anything that harms the community.",
+              "emoji": "💡"
+            }
+          ]
+        },
+        {
+          "id": "learning",
+          "name": "📚 Learning",
+          "title": "Study Hall Rules",
+          "intro": "So that everyone can learn in peace.",
+          "footer": "",
+          "look": "quotes",
+          "numbering": "paragraph",
+          "image": "",
+          "image_on_top": true,
+          "thumbnail": "",
+          "show_updated": false,
+          "colour": "#3498db",
+          "rules": [
+            {
+              "title": "Be respectful",
+              "text": "Treat everyone the way you want to be treated. Insults, harassment and personal attacks are not welcome here.",
+              "emoji": "🤝"
+            },
+            {
+              "title": "Ask good questions",
+              "text": "Say what you want to do, what you have tried and where you are stuck. There are no stupid questions.",
+              "emoji": "❓"
+            },
+            {
+              "title": "Help, do not hand over answers",
+              "text": "Explain how to get to the solution. Do not ask others to do your homework or exams for you.",
+              "emoji": "🧠"
+            },
+            {
+              "title": "Use the right channel",
+              "text": "Read the channel's description before you post, and keep conversations on topic.",
+              "emoji": "🧭"
+            },
+            {
+              "title": "No spam",
+              "text": "Do not flood the chat with repeated messages, emojis, capital letters or needless mentions.",
+              "emoji": "📵"
+            },
+            {
+              "title": "Nothing illegal",
+              "text": "Do not share or ask for anything that is against the law, such as pirated games or films.",
+              "emoji": "⚖️"
+            },
+            {
+              "title": "Listen to the staff",
+              "text": "The staff have the last word. If you disagree with a decision, talk to them in private and not in the chat.",
+              "emoji": "🛡️"
+            }
+          ]
+        },
+        {
+          "id": "creators",
+          "name": "🎨 Creators",
+          "title": "Studio Rules",
+          "intro": "A place to show what you make.",
+          "footer": "",
+          "look": "cards",
+          "numbering": "icon",
+          "image": "",
+          "image_on_top": true,
+          "thumbnail": "",
+          "show_updated": false,
+          "colour": "#eb459e",
+          "rules": [
+            {
+              "title": "Be respectful",
+              "text": "Treat everyone the way you want to be treated. Insults, harassment and personal attacks are not welcome here.",
+              "emoji": "🤝"
+            },
+            {
+              "title": "Give credit",
+              "text": "Only share work as your own if it is. Name the artist when you post somebody else's.",
+              "emoji": "🎨"
+            },
+            {
+              "title": "Be kind when you criticise",
+              "text": "Say what works and what could be better. Only give criticism when somebody asks for it.",
+              "emoji": "✍️"
+            },
+            {
+              "title": "No advertising",
+              "text": "Do not promote servers, channels, shops or social media without permission, also not in private messages to members.",
+              "emoji": "📣"
+            },
+            {
+              "title": "Keep it suitable for everyone",
+              "text": "No sexual, violent or shocking messages, pictures, links or emojis.",
+              "emoji": "🔞"
+            },
+            {
+              "title": "Listen to the staff",
+              "text": "The staff have the last word. If you disagree with a decision, talk to them in private and not in the chat.",
+              "emoji": "🛡️"
+            }
+          ]
+        },
+        {
+          "id": "voice",
+          "name": "🎙️ Voice channels",
+          "title": "Voice Rules",
+          "intro": "",
+          "footer": "",
+          "look": "quotes",
+          "numbering": "keycap",
+          "image": "",
+          "image_on_top": true,
+          "thumbnail": "",
+          "show_updated": false,
+          "colour": "#9b59b6",
+          "rules": [
+            {
+              "title": "Be respectful",
+              "text": "Treat everyone the way you want to be treated. Insults, harassment and personal attacks are not welcome here.",
+              "emoji": "🤝"
+            },
+            {
+              "title": "Be considerate in voice channels",
+              "text": "Use push to talk if it is loud around you. No screaming, soundboard spam or music through your microphone.",
+              "emoji": "🎙️"
+            },
+            {
+              "title": "Ask before you record",
+              "text": "Do not record or stream a voice channel unless everyone in it agrees.",
+              "emoji": "⏺️"
+            },
+            {
+              "title": "Listen to the staff",
+              "text": "The staff have the last word. If you disagree with a decision, talk to them in private and not in the chat.",
+              "emoji": "🛡️"
+            }
+          ]
+        },
+        {
+          "id": "empty",
+          "name": "📄 Empty",
+          "title": "",
+          "intro": "",
+          "footer": "",
+          "look": "classic",
+          "numbering": "number",
+          "image": "",
+          "image_on_top": true,
+          "thumbnail": "",
+          "show_updated": false,
+          "colour": "#5865f2",
+          "rules": []
+        }
+      ]
+    },
+    "POST /rules/save": {
+      "id": "1",
+      "warning": null
+    },
+    "POST /rules/delete": {
+      "warning": null
+    },
+    "GET /picture": {
+      "data": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNjAnIGhlaWdodD0nOTAnPjxyZWN0IHdpZHRoPScxNjAnIGhlaWdodD0nOTAnIGZpbGw9JyM0ZjQ2ZTUnLz48Y2lyY2xlIGN4PSc4MCcgY3k9JzQ1JyByPScyOCcgZmlsbD0nI2ZiYmYyNCcvPjwvc3ZnPg=="
+    },
+    "POST /pictures": {
+      "id": "upload:00000000000000000000000000000000.png"
+    }
+  },
+  "empty": {
+    "GET /rules": {
+      "sets": [],
+      "limits": {
+        "sets": 10,
+        "rules": 25,
+        "title": 100,
+        "intro": 1000,
+        "rule_title": 100,
+        "rule_text": 1000,
+        "footer": 200,
+        "address": 500,
+        "embeds": 10,
+        "description": 4096,
+        "total": 6000
+      }
+    },
+    "GET /options": {
+      "rules_channel_id": null,
+      "channels": [],
+      "only_for_pictures": "Attach Files",
+      "roles": [],
+      "emojis": []
+    }
+  }
+}
