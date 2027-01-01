@@ -93,6 +93,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/serverlog.png"><img src="docs/screenshots/serverlog.png" width="440" alt="Server Log preview"></a></td>
 </tr>
 <tr>
+<td><h3>💡 Suggestions</h3><hr>Members post ideas with a form, others vote with buttons, and staff approve or decline them with an answer. Approved ideas can become GitHub issues.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-suggestions"><b>Set up Suggestions →</b></a></td>
+<td><a href="docs/screenshots/suggestions.png"><img src="docs/screenshots/suggestions.png" width="440" alt="Suggestions preview"></a></td>
+</tr>
+<tr>
 <td><h3>🐙 GitHub Issues Writer</h3><hr>Members report bugs and ideas with a form in Discord, staff approve them, and the bot writes them as issues into your GitHub repository. Members hear when theirs is closed.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-github-issues-writer"><b>Set up GitHub Issues Writer →</b></a></td>
 <td><a href="docs/screenshots/githubissues.png"><img src="docs/screenshots/githubissues.png" width="440" alt="GitHub Issues Writer preview"></a></td>
 </tr>
@@ -756,6 +760,34 @@ Requirements are checked when somebody enters and again in the draw. Whoever lef
 
 Giveaways stores your giveaways, the IDs of who entered and when, and who won. All of that is deleted 30 days after the end, which you can change. Drawing again is possible until then.
 
+## Set up Suggestions
+
+1. On the **Suggestions** page, open **Settings** and choose a **channel for ideas**. The bot needs View Channel, Send Messages, Embed Links and, for the threads, Create Public Threads there. Members only need to see the channel. Take away their Send Messages, so that it holds nothing but ideas.
+2. Choose a **staff role**. People with Manage Server can always decide.
+3. Under **Panel**, choose a channel and press **Post panel**, so that members can send ideas with a button.
+
+| Command | Who can use it |
+|---|---|
+| `/suggest` | Everyone who can see the channel for ideas, or the role you choose. Opens a form with a title and a description. |
+| `/suggestion top` | Everyone. Shows the ten open ideas with the most votes. |
+| `/suggestion mine` | Everyone. Shows your last ten ideas and what became of them. |
+| `/suggestion delete` | Everyone for their own ideas until staff decide, staff for all. |
+| `/suggestion-panel` | Manage Server. Posts the panel in the current channel and removes the previous one. |
+
+**Voting:** members press 👍 or 👎 below an idea, and press again to take the vote back. Nobody can vote on their own idea. Only the numbers are shown, not who voted. Voting ends when staff decide.
+
+**Deciding:** staff press **Staff** below an idea, or use the page. They can approve or decline it, mark it as done or open it again, and add an answer that everybody can read. Members do not see who decided. The author gets a direct message, which you can turn off, and a **channel for decisions** can list them.
+
+**Checking first:** turn on **Staff check ideas before others see them** to keep advertising and insults out. The Moderation plugin does not filter ideas, because they are sent with a form. New ideas then wait on the page and in the **channel for ideas to check**.
+
+**GitHub:** with the [GitHub Issues Writer](#set-up-github-issues-writer) plugin 1.2.0 or newer connected to a repository, staff can choose **Approve and create a GitHub issue**, or press **Create GitHub issue** on the page later. You can also send every approved idea. The issue gets the labels and repository of the form you choose, the votes and a link to the idea. When it is closed as completed, the idea is marked as done within about six minutes. If GitHub cannot be reached, the issue is created later, and not twice. The link to the issue is shown below the idea, also if the repository is private.
+
+- Members can send 3 ideas in 24 hours, which you can change.
+- If you do not show who had an idea, staff still see it on the page. Changing this does not affect ideas that were already sent.
+- If an idea's message is deleted in Discord, the idea and its votes stay, and the page can post it again. **Delete** on the page removes everything, except an issue on GitHub.
+
+Suggestions stores each idea with its author, and who voted for or against it, until the idea is deleted.
+
 ## Set up GitHub Issues Writer
 
 1. On GitHub, create a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new). Let it use only the repositories you need, and give it **Issues: Read and write**. Issues appear as written by the token's account.
@@ -782,6 +814,8 @@ The categories are your forms. There are two at first, for bugs and for features
 - Pictures and files cannot be passed on, because GitHub offers no way for bots to upload them to issues. From a message, only their names are included.
 - Whether the token may write can only be seen with the first issue.
 - Issues are not deleted or closed from Discord. Deleting an entry on the page leaves the issue on GitHub.
+
+Approved ideas from [Suggestions](#set-up-suggestions) can become issues, too. They appear on the page as reports.
 
 GitHub Issues Writer stores who sent each report, its title and what became of it. The text is deleted once the issue exists or the report is rejected. The token is stored in Doppler's settings and never shown on the page.
 

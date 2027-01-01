@@ -2,6 +2,17 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Suggestions
+
+### 1.0.0
+
+- Members send ideas with `/suggest` or a button on a panel. Each is posted with 👍 and 👎 buttons and, if you like, a thread.
+- Staff approve, decline, finish or reopen ideas with an answer, in Discord or on the page. Authors get a direct message, and decisions can be announced in a channel.
+- Approved ideas can become GitHub issues through GitHub Issues Writer, one by one or all of them. When the issue is closed as completed, the idea is marked as done.
+- Optional: staff check ideas before others see them, ideas without names, categories, and roles for sending and voting.
+- Dashboard page with all ideas, search, the panel and the settings.
+- `/suggestion top`, `mine` and `delete`.
+
 ## Giveaways
 
 ### 1.0.0
@@ -16,6 +27,10 @@ Versions belong to each plugin, not to the repository.
 - `/giveaway start`, `list`, `end`, `reroll` and `cancel`.
 
 ## GitHub Issues Writer
+
+### 1.2.0
+
+- Takes over approved ideas from Suggestions and makes issues from them.
 
 ### 1.1.0
 
@@ -34,6 +49,10 @@ Versions belong to each plugin, not to the repository.
 - Dashboard page with the reports, forms, panel, connection and settings.
 
 ## Custom Commands
+
+### 1.0.2
+
+- The names of Suggestions' commands are no longer available for your own.
 
 ### 1.0.1
 
