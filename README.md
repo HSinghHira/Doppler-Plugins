@@ -92,6 +92,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><h3>📜 Server Log</h3><hr>Tells staff who joins and leaves, and which roles, names and channels change, with who did it.<br><br><sub>⚙️ Settings form and commands</sub><br><br><a href="#set-up-server-log"><b>Set up Server Log →</b></a></td>
 <td><a href="docs/screenshots/serverlog.png"><img src="docs/screenshots/serverlog.png" width="440" alt="Server Log preview"></a></td>
 </tr>
+<tr>
+<td><h3>🐙 GitHub Issues Writer</h3><hr>Members report bugs and ideas with a form in Discord, staff approve them, and the bot writes them as issues into your GitHub repository. Members hear when theirs is closed.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-github-issues-writer"><b>Set up GitHub Issues Writer →</b></a></td>
+<td><a href="docs/screenshots/githubissues.png"><img src="docs/screenshots/githubissues.png" width="440" alt="GitHub Issues Writer preview"></a></td>
+</tr>
 </table>
 
 Select a picture to enlarge it. All names and messages in the pictures are samples. Auto Role and Server Log have no page, so theirs are drawings of what they write in Discord.
@@ -751,6 +755,35 @@ Requirements are checked when somebody enters and again in the draw. Whoever lef
 - In **Settings** you can change the message to the winners and also send them a private message.
 
 Giveaways stores your giveaways, the IDs of who entered and when, and who won. All of that is deleted 30 days after the end, which you can change. Drawing again is possible until then.
+
+## Set up GitHub Issues Writer
+
+1. On GitHub, create a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new). Let it use only the repositories you need, and give it **Issues: Read and write**. Issues appear as written by the token's account.
+2. On the **GitHub Issues** page, open **Connection**, paste the token, enter the repository as `owner/name` and press **Check and save**.
+3. Open **Settings** and choose a **staff role** and a private **channel for reports to check**. The bot needs View Channel, Send Messages and Embed Links there. Without a channel, reports wait on the page.
+4. Under **Panel**, choose a channel and press **Post panel**, so that members can report with a button.
+
+There are two forms at first, for bugs and for features. Under **Forms** you can change them or add others, up to ten, each with its own questions, labels and, if you like, another repository.
+
+| Command | Who can use it |
+|---|---|
+| `/issue new` | Everyone, or the role you choose. Opens a form. |
+| `/issue mine` | Everyone. Shows your last ten reports and what became of them. |
+| `/issue-panel` | Manage Server. Posts the panel in the current channel and removes the previous one. |
+| **Apps > Create GitHub issue**, in a message's menu | Staff. Makes an issue from the message. Discord shows it only to people with Manage Messages; change that under **Server Settings > Integrations**. |
+
+**Who decides:** staff approve or reject reports from members, in the channel or on the page. Reports by staff go straight to GitHub. You can turn the check off, but then anybody who may report can write into your repository. Members can send 5 reports in 24 hours, which you can change.
+
+**What GitHub shows:** the answers and "Reported on Discord". The member's name is only added if you turn that on, and the form tells members which it is. Issues made from a message also link to it. Nobody on GitHub is notified by an `@name` in a report: an invisible character follows each `@`, also in code and email addresses. Links to issues in other repositories are changed so that they leave no trace there.
+
+**Afterwards:** every 5 minutes, the bot looks for issues that were closed, reopened or renamed. It sends the member a direct message when staff decide and when the issue is closed, and updates the post in the **channel that lists the issues**, if you chose one. Comments on GitHub are not shown in Discord.
+
+- If GitHub cannot be reached or the token has expired, reports are kept and sent later. The page says what is wrong. When an answer from GitHub gets lost, the bot first looks for the issue, so that it is not created twice.
+- Pictures and files cannot be passed on, because GitHub offers no way for bots to upload them to issues. From a message, only their names are included.
+- Whether the token may write can only be seen with the first issue.
+- Issues are not deleted or closed from Discord. Deleting an entry on the page leaves the issue on GitHub.
+
+GitHub Issues Writer stores who sent each report, its title and what became of it. The text is deleted once the issue exists or the report is rejected. The token is stored in Doppler's settings and never shown on the page.
 
 ## Set up Free Games Alert
 

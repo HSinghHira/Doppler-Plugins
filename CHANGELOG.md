@@ -15,7 +15,24 @@ Versions belong to each plugin, not to the repository.
 - Dashboard page with all giveaways, a preview, who entered and who cannot win.
 - `/giveaway start`, `list`, `end`, `reroll` and `cancel`.
 
+## GitHub Issues Writer
+
+### 1.0.0
+
+- Members report bugs and ideas with `/issue new` or buttons on a panel, and the bot creates GitHub issues from them.
+- Staff approve or reject reports first, in a channel or on the page. This can be turned off.
+- Up to ten forms with their own questions, labels and repository.
+- Staff can make an issue from any message.
+- Members get a direct message about decisions and closed issues. An optional channel lists the issues and shows their state.
+- Reports are kept and sent later when GitHub cannot be reached, without creating an issue twice.
+- Reports notify nobody on GitHub.
+- Dashboard page with the reports, forms, panel, connection and settings.
+
 ## Custom Commands
+
+### 1.0.1
+
+- The names of GitHub Issues Writer's commands are no longer available for your own.
 
 ### 1.0.0
 
