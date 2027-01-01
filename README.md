@@ -45,7 +45,7 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/economy.png"><img src="docs/screenshots/economy.png" width="440" alt="Economy preview"></a></td>
 </tr>
 <tr>
-<td><h3>🎮 Games</h3><hr>20 games with their own pictures and animations: Poker, Blackjack, Slots, Roulette, Crash, Mines, Plinko, Tower, Keno, Baccarat, Video Poker, Scratch Cards, a Lottery, Higher or Lower, Rock Paper Scissors, Connect 4, Tic-Tac-Toe, Hangman, Counting with a podium every 100 numbers, and Trivia. Turn on the ones you want. Members bet your server's coins, with limits for bets and losses.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-games"><b>Set up Games →</b></a></td>
+<td><h3>🎮 Games</h3><hr>20 games with their own pictures and animations: Poker, Blackjack, Slots, Roulette, Crash, Mines, Plinko, Tower, Keno, Baccarat, Video Poker, Scratch Cards, a Lottery, Higher or Lower, Rock Paper Scissors, Connect 4, Tic-Tac-Toe, Hangman, Counting with a podium every 100 numbers, and Trivia. Turn on the ones you want. Everything is played just for fun. Servers for adults can turn on bets with their coins, which is off at first.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-games"><b>Set up Games →</b></a></td>
 <td><a href="docs/screenshots/games.png"><img src="docs/screenshots/games.png" width="440" alt="Games preview"></a></td>
 </tr>
 <tr>
@@ -513,16 +513,15 @@ Economy stores the shop, each member's bank account and items, when they last di
 
 **Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
 
-1. Trivia, Hangman, Poker, Tic-Tac-Toe, Rock Paper Scissors and Connect 4 are on from the start. On the **Games** page, turn on the others you want. They are played for coins, so they start turned off. For the lottery, also choose a **channel for lottery results** under **Settings**. For Counting, choose a **counting channel** there.
-2. Members need coins for those. Install [Economy](#set-up-economy), where they earn them. Games uses the same coins, and they have no value outside your server.
-3. Open **Lobby**, choose a channel and press **Post the lobby**. The bot needs View Channel, Send Messages, Embed Links and Attach Files there. Under **Where members can play** you can allow only some channels.
-4. Look at the limits under **Settings**.
+1. All games are on from the start, except Counting. On the **Games** page, turn off those you do not want. They are played just for fun, so you need no other plugin.
+2. Open **Lobby**, choose a channel and press **Post the lobby**. The bot needs View Channel, Send Messages, Embed Links and Attach Files there. Under **Where members can play** you can allow only some channels.
+3. For Counting, choose a **counting channel** under **Settings** and turn it on. For the lottery, you can choose a **channel for lottery results** there.
 
-![Twelve of the games in Discord](docs/screenshots/games-discord.png)
+![Eight of the games in Discord](docs/screenshots/games-discord.png)
 
-| Game | How it works | Goes back to members in the long run |
+| Game | How it works | With bets, goes back to members in the long run |
 |---|---|---|
-| Blackjack | Six decks, hit, stand, double and split. The dealer stands on 17, and a blackjack pays 3:2. | Up to 99.5%, if played well |
+| Blackjack | Six decks, hit, stand, double and split. The dealer stands on 17, and a blackjack counts one and a half times. | Up to 99.5%, if played well |
 | Slots | Three reels and five lines. The star stands for any symbol. | 96.4% |
 | Roulette | Up to 12 chips on numbers, colours, dozens, rows and halves. One zero. | 97.3% |
 | Crash | Get out before the rocket explodes, by hand or automatically. | 97% |
@@ -530,11 +529,11 @@ Economy stores the shop, each member's bank account and items, when they last di
 | Plinko | 12 rows of pegs, with low, medium or high risk. | 97.1 to 97.9% |
 | Higher or Lower | Guess the next card, as often as you dare. | 97% |
 | Baccarat | Bet on the player, the banker or a tie. Eight decks. | 95.2% for a tie, up to 98.9% for the others |
-| Video Poker | Five cards, hold the good ones and change the rest once. Pays from a pair of jacks. | Up to 97.3%, if played well |
+| Video Poker | Five cards, hold the good ones and change the rest once. | Up to 97.3%, if played well |
 | Tower | Eight floors with two to four doors, and one or two traps on each. Stop whenever you like. | 97% |
 | Keno | Choose 1 to 8 of 40 numbers, or take lucky ones. Ten are drawn. | 95.9 to 96.4% |
 | Scratch Cards | Nine fields. Three of the same symbol win up to 100 times the price. | 96% |
-| Lottery | Everybody buys tickets for the next draw, and up to three members share the pot. | 95% |
+| Lottery | Everybody gets a free ticket for the next draw, and up to three members win. With bets, tickets cost coins and the winners share the pot. | 95% |
 | Poker | Texas Hold'em for two to six members. Bots can fill the seats when it is not for coins. | |
 | Tic-Tac-Toe | Against a member, or the bot on three levels. | |
 | Rock Paper Scissors | Against a member or the bot, up to several wins. | |
@@ -543,24 +542,36 @@ Economy stores the shop, each member's bank account and items, when they last di
 | Counting | Everybody counts up together in a channel. Every 100 numbers, the three who counted the most stand on the podium. | |
 | Trivia | Everybody in the channel answers. 270 questions in nine categories, and your own. | |
 
-For Crash, Mines, Tower and Higher or Lower, you choose the share that the house keeps in the settings.
+Without bets, a round shows how well it went as a multiplier, such as 3.2×. The leaderboard ranks wins, wins in a row and the best multipliers.
+
+For Crash, Mines, Tower and Higher or Lower, you choose the advantage of the house in the settings.
 
 | Command | Who can use it |
 |---|---|
 | `/games` | Everyone. Shows the lobby with all games that are on, your results, the leaderboard and your limits. |
-| `/game` | Everyone. Starts a game. For games with coins, you can add a **bet** such as 250, 2.5k, half or all, and an **opponent** for games with two players. |
+| `/game` | Everyone. Starts a game. You can add an **opponent** for games with two players, and where gambling is on, a **bet** such as 250, 2.5k, half or all. |
 
-**Limits:** bets go from 10 to 1,000 coins, and each game can have a highest bet of its own. Nobody can lose more than 5,000 coins in 24 hours, and no round pays more than 100,000. You can change all of this, and name a role that members need to bet. Members can give themselves a lower limit or take a break from betting under **My limits** in `/games`. A lower limit counts at once, a higher one after a day, and a break cannot be taken back.
+**Gambling:** a switch at the top of the page lets members bet the coins of your server, which come from [Economy](#set-up-economy). It is off at first, and turning it on asks you to confirm the age of your members.
 
-**Poker:** `/game` opens a table where members sit down, and whoever opened it presses **Start**. Cards are only shown to their owner, in a private message behind **My cards** that changes with every hand. Each turn has 40 seconds. After that the bot checks or folds, and after two turns without a press the member has to stand up. The blinds double every six hands. Without a bet, everybody gets 1,000 chips that are worth nothing. With a bet, which you have to allow under **Members can play each other for coins**, everybody buys in for the same amount and can leave with the chips they have at any time.
+> [!WARNING]
+> Gambling is **only allowed on servers where every member is 18 or older**. Never turn it on where children or teenagers can join. It can be addictive, also without real money, and most servers are better off without it. The coins have no value outside your server: never sell them or exchange them for money or prizes.
 
-**Lottery:** the draw is 24 hours after the first ticket. A ticket costs 50 coins, and each member can have up to 50. 95% of what the tickets cost go into the pot, and you can add coins of your own. The first prize is 70% of it, the second 20% and the third 10%, and nobody wins two of them. The winners are mentioned in the channel for lottery results. If only one member took part, they get their coins back. Tickets stay valid when the bot restarts or you turn the lottery off.
+- It applies to all games under **Cards and luck** that are on. Members can play each other for coins once you allow it in the settings.
+- Bets go from 10 to 1,000 coins, and each game can have a highest bet of its own. Nobody can lose more than 5,000 coins in 24 hours, and no round pays more than 100,000. You can change all of this, and name a role that members need to bet.
+- Members can give themselves a lower limit or take a break from betting under **My limits** in `/games`. A lower limit counts at once, a higher one after a day, and a break cannot be taken back.
+- Rounds that are running when you flip the switch end the way they began.
+
+**Coins as prizes:** a second switch, also off at first, gives coins for right answers in Trivia, for words in Hangman and for the podium in Counting. There are no bets, and nobody can lose any.
+
+**Poker:** `/game` opens a table where members sit down, and whoever opened it presses **Start**. Cards are only shown to their owner, in a private message behind **My cards** that changes with every hand. Each turn has 40 seconds. After that the bot checks or folds, and after two turns without a press the member has to stand up. The blinds double every six hands. Everybody gets 1,000 chips that are worth nothing. With a bet, which needs gambling and **Members can play each other for coins**, everybody buys in for the same amount and can leave with the chips they have at any time.
+
+**Lottery:** the draw is 24 hours after the first ticket. Every member can take one free ticket, and up to three win, but never everybody. The winners are mentioned in the channel for lottery results. Where gambling is on, a ticket costs 50 coins instead, and each member can have up to 50. 95% of what they cost go into the pot, and you can add coins of your own. The first prize is 70% of it, the second 20% and the third 10%, and nobody wins two of them. If only one member took part, they get their coins back. Tickets stay valid when the bot restarts or you turn the lottery off.
 
 **Counting:** turn it on, choose its channel under **Settings**, and the bot posts a banner with the rules there. It needs View Channel, Send Messages, Attach Files, Read Message History and Add Reactions. Members then write the next number, taking turns.
 
 ![Counting in Discord, with its banner, the podium and a restart](docs/screenshots/games-counting.png)
 
-- Every 100 numbers, a picture shows the three members with the most right numbers since the last one, with their profile pictures. They share 100 coins: 50% for the first, 30% for the second and 20% for the third. Somebody who counts alone gets no coins. When two have as many, fewer mistakes count, and then who was done first. You can change the number and the coins.
+- Every 100 numbers, a picture shows the three members with the most right numbers since the last one, with their profile pictures. With **Coins as prizes**, they share 100 coins: 50% for the first, 30% for the second and 20% for the third. Somebody who counts alone gets none. When two have as many, fewer mistakes count, and then who was done first. You can change the number and the coins.
 - A wrong number starts the count again from 1, with a banner that says how far you got. Or let it go back to the last full hundred or ten, cost nothing, or forgive up to 10 mistakes first. What members counted for the next podium stays.
 - Sums such as `6*7+1` count as their result, and a wrong one costs nothing. Everything else in the channel is chat, which the bot can delete for you.
 - The bot says so when somebody deletes or edits the last number. Numbers written while it was offline are counted when it is back.
@@ -570,11 +581,10 @@ For Crash, Mines, Tower and Higher or Lower, you choose the share that the house
 
 **Your own questions:** open **Questions**, and add them one by one or many at once. They form a category of their own.
 
-- Members play each other only without coins, until you allow it in the settings. Then all put in the same.
-- Each right answer in Trivia gives 10 coins, and each word in Hangman gives 20 to everybody who helped to find it. Members get up to 200 a day from each of the two, and from Counting. Set them to 0 to give none.
-- Games with coins that are started in the lobby are private. Those started with `/game` can be seen by all, unless you change it.
-- After three minutes without a press, a game ends. Blackjack stands, Mines, Tower and Higher or Lower cash out what was won so far, Video Poker keeps the best cards, and whoever does not move in a game for two loses. If nothing has happened yet, the bet goes back.
-- If the bot stops during a round, the bets go back when it starts again. In Poker, everybody gets what they had before the hand. In the rare case that it stops in the moment in which coins are on their way, the round is listed first under **History** as undecided, and you choose whether to give them.
+- With **Coins as prizes**, each right answer in Trivia gives 10 coins, and each word in Hangman gives 20 to everybody who helped to find it. Members get up to 200 a day from each of the two, and from Counting. Set them to 0 to give none.
+- Games under Cards and luck that are started in the lobby are private. Those started with `/game` can be seen by all.
+- After three minutes without a press, a game ends. Blackjack stands, Mines, Tower and Higher or Lower stop with what was won so far, Video Poker keeps the best cards, and whoever does not move in a game for two loses. If nothing has happened yet, the round does not count, and a bet goes back.
+- If the bot stops during a round, bets go back when it starts again. In Poker, everybody gets what they had before the hand. In the rare case that it stops in the moment in which coins are on their way, the round is listed first under **History** as undecided, and you choose whether to give them.
 - The logos appear as emojis that belong to your bot. The plugin adds them when it starts.
 
 Games stores each member's results, the rounds of the last 90 days, lottery tickets, the last lottery winners, and the limits that members give themselves. **Forget** under **Members** deletes the results and rounds of a member. For Counting, it stores how many numbers each member had right and wrong, the last podium and the last 50 mistakes. **Forget** and **Reset Counting** delete that. It stores no messages.

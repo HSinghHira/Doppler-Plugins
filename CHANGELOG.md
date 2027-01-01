@@ -4,6 +4,15 @@ Versions belong to each plugin, not to the repository.
 
 ## Games
 
+### 1.3.0
+
+- All games can now be played just for fun, without bets, coins or the Economy plugin. New servers start this way, with every game on except Counting.
+- **Gambling** is a switch of its own at the top of the page, off at first, with a warning. It is only allowed on servers where every member is 18 or older, and turning it on asks you to confirm that. Bets show an 18+ note in Discord.
+- **Coins as prizes** is a second switch for Trivia, Hangman and the Counting podium, also off at first.
+- Without bets, rounds show a multiplier such as 3.2×, Lottery tickets are free, and everything about bets is hidden from members and from the settings.
+- New on the leaderboard: most wins in a row and best multipliers.
+- Servers that already had a game with bets turned on keep gambling on, and those whose members already got coins as rewards keep them.
+
 ### 1.2.0
 
 - New game: **Counting**. Members count up together in a channel of its own, with sums, second chances, a record and a choice of what a mistake costs.
