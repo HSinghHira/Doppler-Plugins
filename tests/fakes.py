@@ -121,13 +121,14 @@ def _labels(view):
 
 
 class _Sends:
-    async def send(self, content=None, *, embed=None, view=None, allowed_mentions=None, file=None, silent=False):
+    async def send(self, content=None, *, embed=None, view=None, allowed_mentions=None, file=None, silent=False,
+                   reference=None):
         # Give simultaneous actions a chance to interleave, as real requests do.
         await asyncio.sleep(0)
         if self.send_error:
             raise self.send_error
         message = Message(self, content, embed, view, allowed_mentions, file)
-        message.silent = silent
+        message.silent, message.reference = silent, reference
         if view and not view.is_finished():
             self.guild.bot._connection.store_view(view, message.id)
         self.messages.append(message)

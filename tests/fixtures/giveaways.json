@@ -1,0 +1,557 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "now": 1798779600,
+      "hold_up": null,
+      "giveaways": [
+        {
+          "id": "1",
+          "spec": {
+            "prize": "Discord Nitro for a year",
+            "text": "Thank you for **1,000 members**! Press the button to take part.",
+            "image": "",
+            "colour": "#f472b6",
+            "channel_id": "1234567890123456701",
+            "mention": "everyone",
+            "winners": 2,
+            "roles": [
+              "1234567890123456801",
+              "1234567890123456802"
+            ],
+            "roles_mode": "any",
+            "blocked": [],
+            "level": 5,
+            "invites": 0,
+            "member_days": 7,
+            "account_days": 0
+          },
+          "status": "open",
+          "started_at": 1798606800,
+          "ends_at": 1799038800,
+          "closed_at": null,
+          "entries": 248,
+          "winners": [],
+          "host": "Alex",
+          "channel": "giveaways",
+          "posted": true,
+          "problem": null
+        },
+        {
+          "id": "2",
+          "spec": {
+            "prize": "Steam key of your choice <img src=x onerror=alert(1)>",
+            "text": "",
+            "image": "",
+            "colour": "#5865f2",
+            "channel_id": "1234567890123456701",
+            "mention": "none",
+            "winners": 1,
+            "roles": [],
+            "roles_mode": "any",
+            "blocked": [
+              "1234567890123456803"
+            ],
+            "level": 0,
+            "invites": 3,
+            "member_days": 0,
+            "account_days": 0
+          },
+          "status": "open",
+          "started_at": 1798606800,
+          "ends_at": 1798797600,
+          "closed_at": null,
+          "entries": 31,
+          "winners": [],
+          "host": "Dashboard",
+          "channel": "giveaways",
+          "posted": true,
+          "problem": null
+        },
+        {
+          "id": "3",
+          "spec": {
+            "prize": "Server hoodie",
+            "text": "In your size.",
+            "image": "https://example.com/hoodie.png",
+            "colour": "#5865f2",
+            "channel_id": "1234567890123456701",
+            "mention": "none",
+            "winners": 1,
+            "roles": [],
+            "roles_mode": "any",
+            "blocked": [],
+            "level": 0,
+            "invites": 0,
+            "member_days": 0,
+            "account_days": 0
+          },
+          "status": "open",
+          "started_at": 1798606800,
+          "ends_at": 1799038800,
+          "closed_at": null,
+          "entries": 12,
+          "winners": [],
+          "host": "Alex",
+          "channel": "giveaways",
+          "posted": false,
+          "problem": "The message was deleted in Discord, so nobody can enter. Post it again, or cancel the giveaway."
+        },
+        {
+          "id": "4",
+          "spec": {
+            "prize": "Three custom roles",
+            "text": "",
+            "image": "",
+            "colour": "#22c55e",
+            "channel_id": "1234567890123456701",
+            "mention": "none",
+            "winners": 3,
+            "roles": [],
+            "roles_mode": "any",
+            "blocked": [],
+            "level": 0,
+            "invites": 0,
+            "member_days": 0,
+            "account_days": 0
+          },
+          "status": "ended",
+          "started_at": 1798606800,
+          "ends_at": 1798693200,
+          "closed_at": 1798693200,
+          "entries": 87,
+          "winners": [
+            {
+              "id": "1234567890123456901",
+              "name": "Robin",
+              "present": true
+            },
+            {
+              "id": "1234567890123456902",
+              "name": "AVeryLongMemberNameWithoutAnySpacesAVeryLongMemberNameWithoutAnySpacesAVeryLongMemberNameWithoutAnySpaces",
+              "present": true
+            },
+            {
+              "id": "1234567890123456903",
+              "name": "Kim",
+              "present": false
+            }
+          ],
+          "host": "Alex",
+          "channel": "giveaways",
+          "posted": true,
+          "problem": null
+        },
+        {
+          "id": "5",
+          "spec": {
+            "prize": "Minecraft account",
+            "text": "",
+            "image": "",
+            "colour": "#5865f2",
+            "channel_id": "1234567890123456701",
+            "mention": "none",
+            "winners": 1,
+            "roles": [],
+            "roles_mode": "any",
+            "blocked": [],
+            "level": 0,
+            "invites": 0,
+            "member_days": 0,
+            "account_days": 0
+          },
+          "status": "cancelled",
+          "started_at": 1798606800,
+          "ends_at": 1798520400,
+          "closed_at": 1798347600,
+          "entries": 4,
+          "winners": [],
+          "host": "Alex",
+          "channel": "giveaways",
+          "posted": true,
+          "problem": null
+        }
+      ],
+      "limits": {
+        "prize": 200,
+        "text": 1500,
+        "address": 500,
+        "roles": 10,
+        "winners": 20,
+        "level": 500,
+        "invites": 100000,
+        "member_days": 3650,
+        "account_days": 3650,
+        "open": 50
+      }
+    },
+    "GET /options": {
+      "channels": [
+        {
+          "id": "1234567890123456701",
+          "name": "giveaways",
+          "category": "Info",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "general",
+          "category": "Chat",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456704",
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "category": "Staff",
+          "missing": [
+            "Send Messages"
+          ]
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456803",
+          "name": "Staff",
+          "mentionable": false
+        },
+        {
+          "id": "1234567890123456801",
+          "name": "Gamers",
+          "mentionable": true
+        },
+        {
+          "id": "1234567890123456802",
+          "name": "Artists",
+          "mentionable": true
+        },
+        {
+          "id": "1234567890123456804",
+          "name": "Verified",
+          "mentionable": false
+        }
+      ],
+      "everyone": true,
+      "levels": true,
+      "invites": false
+    },
+    "GET /entries": {
+      "total": 6,
+      "offset": 0,
+      "size": 50,
+      "entries": [
+        {
+          "id": "1234567890123456900",
+          "name": "Robin",
+          "present": true,
+          "problem": null
+        },
+        {
+          "id": "1234567890123456901",
+          "name": "Kim",
+          "present": true,
+          "problem": null
+        },
+        {
+          "id": "1234567890123456902",
+          "name": "Sam",
+          "present": true,
+          "problem": "Level 3 of 5"
+        },
+        {
+          "id": "1234567890123456903",
+          "name": "AVeryLongMemberNameWithoutAnySpacesAVeryLongMemberNameWithoutAnySpacesAVeryLongMemberNameWithoutAnySpaces",
+          "present": true,
+          "problem": null
+        },
+        {
+          "id": "1234567890123456904",
+          "name": "Charlie <img src=x onerror=alert(1)>",
+          "present": true,
+          "problem": null
+        },
+        {
+          "id": "1234567890123456905",
+          "name": "Noor",
+          "present": true,
+          "problem": "Missing one of the roles: @Gamers, @Artists"
+        }
+      ]
+    },
+    "GET /entries?id=1&offset=0": {
+      "total": 248,
+      "offset": 0,
+      "size": 50,
+      "entries": [
+        {
+          "id": "1234567890123456900",
+          "name": "Robin",
+          "present": true,
+          "problem": null
+        },
+        {
+          "id": "1234567890123456901",
+          "name": "Kim",
+          "present": true,
+          "problem": null
+        },
+        {
+          "id": "1234567890123456902",
+          "name": "Sam",
+          "present": true,
+          "problem": "Level 3 of 5"
+        },
+        {
+          "id": "1234567890123456903",
+          "name": "AVeryLongMemberNameWithoutAnySpacesAVeryLongMemberNameWithoutAnySpacesAVeryLongMemberNameWithoutAnySpaces",
+          "present": true,
+          "problem": null
+        },
+        {
+          "id": "1234567890123456904",
+          "name": "Charlie <img src=x onerror=alert(1)>",
+          "present": true,
+          "problem": null
+        },
+        {
+          "id": "1234567890123456905",
+          "name": "Noor",
+          "present": true,
+          "problem": "Missing one of the roles: @Gamers, @Artists"
+        }
+      ]
+    },
+    "GET /entries?id=1&offset=50": {
+      "total": 248,
+      "offset": 50,
+      "size": 50,
+      "entries": [
+        {
+          "id": "1234567890123456900",
+          "name": "Robin",
+          "present": true,
+          "problem": null
+        },
+        {
+          "id": "1234567890123456901",
+          "name": "Kim",
+          "present": true,
+          "problem": null
+        }
+      ]
+    },
+    "POST /giveaways/start": {
+      "id": "6",
+      "prize": "Steam key",
+      "ends_at": 1798866000,
+      "channel": "giveaways"
+    },
+    "POST /giveaways/save": {
+      "id": "1",
+      "prize": "Discord Nitro for a year",
+      "ends_at": 1799038800
+    },
+    "POST /giveaways/end": {
+      "prize": "Discord Nitro for a year",
+      "problem": null,
+      "winners": [
+        {
+          "id": "1234567890123456901",
+          "name": "Robin",
+          "present": true
+        }
+      ]
+    },
+    "POST /giveaways/reroll": {
+      "prize": "Three custom roles",
+      "problem": null,
+      "winners": [
+        {
+          "id": "1234567890123456905",
+          "name": "Noor",
+          "present": true
+        }
+      ],
+      "new": [
+        {
+          "id": "1234567890123456905",
+          "name": "Noor",
+          "present": true
+        }
+      ]
+    },
+    "POST /giveaways/cancel": {
+      "prize": "Discord Nitro for a year"
+    },
+    "POST /giveaways/post-again": {
+      "channel": "giveaways"
+    },
+    "POST /giveaways/delete": {
+      "prize": "Minecraft account"
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "win_message",
+          "type": "text",
+          "label": "Message to the winners",
+          "description": "Posted below the giveaway when it ends. You can use {winners}, {prize}, {host} and {server}, and Discord's formatting. {winners} mentions them.",
+          "value": "🎉 Congratulations {winners}! You won **{prize}**."
+        },
+        {
+          "key": "dm",
+          "type": "bool",
+          "label": "Also send winners a private message",
+          "description": "Members who do not accept private messages still see the message in the channel.",
+          "value": false
+        },
+        {
+          "key": "who",
+          "type": "select",
+          "label": "Who can enter",
+          "description": "This is for all giveaways. Each one can ask for more. While the Verifier plugin is installed, nobody can enter with the first choice, so that nobody wins unverified by accident.",
+          "choices": [
+            {
+              "value": "everyone",
+              "label": "Everyone on the server"
+            },
+            {
+              "value": "role",
+              "label": "Only members with the role below, for example after verification"
+            },
+            {
+              "value": "always",
+              "label": "Everyone on the server, also before verification"
+            }
+          ],
+          "value": "role"
+        },
+        {
+          "key": "need_role_id",
+          "type": "role",
+          "label": "Role they need",
+          "description": "Only used with the second choice above. For Verifier, choose its verified role.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456804",
+              "label": "@Verified",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456804"
+        },
+        {
+          "key": "keep_days",
+          "type": "int",
+          "label": "Keep ended giveaways for (days)",
+          "description": "You can draw new winners for this long. After that, the giveaway and the list of who entered are deleted here. The messages in Discord stay.",
+          "min": 1,
+          "max": 365,
+          "value": 30
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "win_message",
+          "type": "text",
+          "label": "Message to the winners",
+          "description": "Posted below the giveaway when it ends. You can use {winners}, {prize}, {host} and {server}, and Discord's formatting. {winners} mentions them.",
+          "value": "🎉 Congratulations {winners}! You won **{prize}**."
+        },
+        {
+          "key": "dm",
+          "type": "bool",
+          "label": "Also send winners a private message",
+          "description": "Members who do not accept private messages still see the message in the channel.",
+          "value": false
+        },
+        {
+          "key": "who",
+          "type": "select",
+          "label": "Who can enter",
+          "description": "This is for all giveaways. Each one can ask for more. While the Verifier plugin is installed, nobody can enter with the first choice, so that nobody wins unverified by accident.",
+          "choices": [
+            {
+              "value": "everyone",
+              "label": "Everyone on the server"
+            },
+            {
+              "value": "role",
+              "label": "Only members with the role below, for example after verification"
+            },
+            {
+              "value": "always",
+              "label": "Everyone on the server, also before verification"
+            }
+          ],
+          "value": "role"
+        },
+        {
+          "key": "need_role_id",
+          "type": "role",
+          "label": "Role they need",
+          "description": "Only used with the second choice above. For Verifier, choose its verified role.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456804",
+              "label": "@Verified",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456804"
+        },
+        {
+          "key": "keep_days",
+          "type": "int",
+          "label": "Keep ended giveaways for (days)",
+          "description": "You can draw new winners for this long. After that, the giveaway and the list of who entered are deleted here. The messages in Discord stay.",
+          "min": 1,
+          "max": 365,
+          "value": 30
+        }
+      ]
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "now": 1798779600,
+      "hold_up": null,
+      "giveaways": [],
+      "limits": {
+        "prize": 200,
+        "text": 1500,
+        "address": 500,
+        "roles": 10,
+        "winners": 20,
+        "level": 500,
+        "invites": 100000,
+        "member_days": 3650,
+        "account_days": 3650,
+        "open": 50
+      }
+    },
+    "GET /entries": {
+      "total": 0,
+      "offset": 0,
+      "size": 50,
+      "entries": []
+    }
+  }
+}
