@@ -713,6 +713,151 @@
         }
       ],
       "problems": 0
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "#welcome"
+        ],
+        "settings": [
+          "Welcome channel"
+        ]
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "welcome",
+          "label": "Welcome channel",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #welcome"
+            },
+            {
+              "value": "1234567890123457512",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457513",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457514",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457515",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "goodbye",
+          "label": "Goodbye channel",
+          "value": "none",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #goodbye"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457512",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457513",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457514",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457515",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457509",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457510",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457511",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #welcome. Members can read it, but not write there.",
+        "Fill in these settings: Welcome channel.",
+        "Post a short explanation in each new channel for members."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "94763c269dfee71e22e8815406029a46dc7c7c8175d297f0b066edfc82d42201"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #welcome."
+        },
+        {
+          "level": "good",
+          "text": "#welcome is set up properly."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

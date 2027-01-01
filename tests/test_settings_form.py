@@ -60,7 +60,7 @@ async def test_update_keeps_values_and_moves_the_form(doppler, plugin_id):
     doppler.set_trusted(False)
     assert await doppler.registry.load(plugin_id)
     shown, before = await generated_form(doppler, plugin_id)
-    assert shown == list(before)
+    assert shown == [key for key in before if key != "auto_setup"]
 
     doppler.set_trusted(True)
     assert await doppler.registry.reload(plugin_id)
@@ -71,12 +71,13 @@ async def test_update_keeps_values_and_moves_the_form(doppler, plugin_id):
 
     doppler.set_trusted(False)
     assert await doppler.registry.reload(plugin_id)
-    assert (await generated_form(doppler, plugin_id))[0] == list(before)
+    assert (await generated_form(doppler, plugin_id))[0] == [key for key in before if key != "auto_setup"]
 
 
 async def test_page_shows_and_saves_every_setting(tickets, verifier):
     for harness in (tickets, verifier):
-        assert list(await fields(harness)) == [setting.key for setting in harness.plugin.SETTINGS]
+        assert list(await fields(harness)) == [
+                setting.key for setting in harness.plugin.SETTINGS if setting.key != "auto_setup"]
     shown = await fields(tickets)
     assert shown["ticket_channel_id"]["value"] == str(tickets.support.id)
     assert str(tickets.logs.id) in choices(shown["ticket_channel_id"])

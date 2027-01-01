@@ -534,10 +534,19 @@ class GiveawayService:
         role = self.guild.get_role(int(role_id)) if self.guild else None
         return f"@{role.name}" if role else "a deleted role"
 
-    def options(self) -> dict:
+    @staticmethod
+    def _usual(item) -> str:
+        return str(item.id) if item is not None else ""
+
+    async def options(self) -> dict:
         guild = self._connected()
         everyone = guild.me.guild_permissions.mention_everyone
         return {
+            # Only what exists: the form would otherwise show a deleted channel or role.
+            "usual": {
+                "channel_id": self._usual(guild.get_channel(await self.settings.get("default_channel_id"))),
+                "mention": self._usual(guild.get_role(await self.settings.get("default_role_id"))) or "none",
+            },
             "channels": [
                 {"id": str(channel.id), "name": channel.name, "category": category.name if category else "",
                  "missing": self.missing(channel)}

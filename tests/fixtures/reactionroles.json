@@ -294,6 +294,261 @@
     },
     "POST /pictures": {
       "id": "upload:11111111111111111111111111111111.png"
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "@Announcements",
+          "@Events",
+          "@Giveaways",
+          "@Free Games",
+          "#roles"
+        ],
+        "settings": []
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "channel",
+          "label": "Channel",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #roles"
+            },
+            {
+              "value": "1234567890123457397",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457398",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457399",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457400",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "news",
+          "label": "📢 Role",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Announcements"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457401",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457402",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457403",
+              "label": "@Member",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "events",
+          "label": "📅 Role",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Events"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457401",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457402",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457403",
+              "label": "@Member",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "giveaways",
+          "label": "🎁 Role",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Giveaways"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457401",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457402",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457403",
+              "label": "@Member",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "games",
+          "label": "🎮 Role",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Free Games"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457401",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457402",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457403",
+              "label": "@Member",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457394",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457395",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457396",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #roles. Members can read it, but not write there.",
+        "Create the role @Announcements, without any permissions.",
+        "Create the role @Events, without any permissions.",
+        "Create the role @Giveaways, without any permissions.",
+        "Create the role @Free Games, without any permissions.",
+        "Post a message with a button for each role in #roles."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "5ea3d608cc639881c4263536b781f60dfbe5314a281529f505c20d70930a315a"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #roles."
+        },
+        {
+          "level": "good",
+          "text": "#roles is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "@Announcements is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "@Events is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "@Giveaways is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "@Free Games is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "The message is posted in #roles."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

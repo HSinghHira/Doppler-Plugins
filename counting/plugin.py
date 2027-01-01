@@ -2,8 +2,10 @@
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
+from .auto_setup import MEMORY, AutoSetup
 from .cog import CountingCog
 from .endpoints import register
+from .recipe import Counting
 from .service import CountingService
 
 
@@ -59,6 +61,7 @@ class CountingPlugin(Plugin):
             description="Chat and numbers that do not count are deleted. Mistakes stay, and so does anything "
                         "written by bots and by members with Manage Messages.",
         ),
+        MEMORY,
     )
 
     async def setup(self):
@@ -67,6 +70,8 @@ class CountingPlugin(Plugin):
             await self.service.start()
             await self.ctx.add_cog(CountingCog(self.service))
             register(self, self.service)
+            self.auto_setup = AutoSetup(self, Counting(self))
+            self.auto_setup.add_endpoints()
             self.service.begin()
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
@@ -75,5 +80,6 @@ class CountingPlugin(Plugin):
             raise
 
     async def teardown(self):
+        await self.auto_setup.stop()
         # Let running actions finish before Doppler closes the database.
         await self.service.stop()

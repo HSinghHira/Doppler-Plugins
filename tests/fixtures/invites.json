@@ -632,6 +632,194 @@
         }
       ],
       "problems": 0
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "#invite-rewards",
+          "#invite-log"
+        ],
+        "settings": [
+          "Channel for rewards",
+          "Log channel for staff"
+        ]
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "rewards",
+          "label": "Channel for rewards",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #invite-rewards"
+            },
+            {
+              "value": "1234567890123457365",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457366",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457367",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457368",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "staff",
+          "label": "Staff role that sees the log",
+          "value": "1234567890123457370",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Staff"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457361",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457369",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457370",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457371",
+              "label": "@Member",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "log",
+          "label": "Log channel for staff",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #invite-log"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457365",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457366",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457367",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457368",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457362",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457363",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457364",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #invite-rewards. Members can read it, but not write there.",
+        "Use @Staff as it is.",
+        "Create #invite-log. Only @Staff and administrators can see it.",
+        "Fill in these settings: Channel for rewards, Log channel for staff.",
+        "Post a short explanation in each new channel for members."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "e5d0dcd6bb6704d130f75ebafa07724d4a9c6523a4525e63f3e0509312ea9b79"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #invite-rewards."
+        },
+        {
+          "level": "good",
+          "text": "#invite-rewards is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "#invite-log is set up properly."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

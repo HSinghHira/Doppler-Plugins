@@ -287,6 +287,12 @@ class TicketStore:
     async def save_draft(self, panel_id: int, panel: dict):
         await self.db.execute("UPDATE panels SET draft = ? WHERE id = ?", (json.dumps(panel), panel_id))
 
+    async def forget_published(self, message_id: int):
+        await self.db.execute(
+            "UPDATE panels SET published = NULL, channel_id = NULL, message_id = NULL WHERE message_id = ?",
+            (message_id,),
+        )
+
     async def save_published(self, panel_id: int, panel: dict, channel_id: int, message_id: int):
         await self.db.execute(
             "UPDATE panels SET published = ?, channel_id = ?, message_id = ? WHERE id = ?",

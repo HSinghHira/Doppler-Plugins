@@ -2,8 +2,10 @@
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
+from .auto_setup import MEMORY, AutoSetup
 from .cog import CommandsCog
 from .endpoints import register
+from .recipe import CommandsSetup
 from .service import CommandService
 
 
@@ -23,6 +25,7 @@ class CustomCommandsPlugin(Plugin):
                         "staff can see.",
         ),
         PluginSetting("off", SettingType.STRING, default="[]", hidden=True),
+        MEMORY,
     )
 
     async def setup(self):
@@ -31,6 +34,8 @@ class CustomCommandsPlugin(Plugin):
             await self.service.start()
             await self.ctx.add_cog(CommandsCog(self.service))
             register(self, self.service)
+            self.auto_setup = AutoSetup(self, CommandsSetup(self))
+            self.auto_setup.add_endpoints()
             self.service.begin()
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
@@ -39,5 +44,6 @@ class CustomCommandsPlugin(Plugin):
             raise
 
     async def teardown(self):
+        await self.auto_setup.stop()
         # Let running actions finish before Doppler closes the database.
         await self.service.stop()

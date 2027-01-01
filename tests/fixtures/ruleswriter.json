@@ -728,6 +728,117 @@
     },
     "POST /pictures": {
       "id": "upload:00000000000000000000000000000000.png"
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "#rules"
+        ],
+        "settings": []
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "channel",
+          "label": "Channel for the rules",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #rules"
+            },
+            {
+              "value": "1234567890123457416",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457417",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457418",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457419",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457413",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457414",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457415",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #rules. Members can read it, but not write there.",
+        "Post nine ready-made rules, which you can change afterwards, in #rules."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "c5d35ede2c6f25fda0015bd6e3749470069373df3167035ada9399796c8381d7"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #rules."
+        },
+        {
+          "level": "good",
+          "text": "#rules is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "The message is posted in #rules."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

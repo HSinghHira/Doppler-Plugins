@@ -57,7 +57,7 @@ class Endpoints:
         return await self.service.overview()
 
     async def options(self, request) -> dict:
-        return self.service.options()
+        return await self.service.options()
 
     async def people(self, request) -> dict:
         query = request.query

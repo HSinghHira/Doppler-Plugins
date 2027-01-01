@@ -382,6 +382,116 @@
           "value": false
         }
       ]
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "#counting"
+        ],
+        "settings": [
+          "Counting channel"
+        ]
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "channel",
+          "label": "Counting channel",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #counting"
+            },
+            {
+              "value": "1234567890123457256",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457257",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457258",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457259",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457253",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457254",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457255",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #counting. Members can read it and write there.",
+        "Fill in these settings: Counting channel.",
+        "Post the rules of the game in #counting."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "e3e9dc5356110106ee10da467fbaab38cb9312c2a241dc85563917ca73fb0f77"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #counting."
+        },
+        {
+          "level": "good",
+          "text": "#counting is set up properly."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

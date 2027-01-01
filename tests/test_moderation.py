@@ -152,7 +152,7 @@ async def test_reloading_leaves_nothing_behind(mod):
     for _ in range(2):
         background = mod.plugin._background
         assert await mod.registry.reload("automod"), mod.registry.errors
-        assert background.done() and names(mod) == ALL and len(endpoints.declared()) == 9
+        assert background.done() and names(mod) == ALL and len(endpoints.declared()) == 14
     await mod.registry.unload("automod")
     assert names(mod) == set() and not any(mod.bot.extra_events.values()) and endpoints.declared() == []
 

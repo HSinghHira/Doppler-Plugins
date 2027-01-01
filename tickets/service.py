@@ -849,6 +849,12 @@ class TicketService:
                     view.stop()
 
     @operation
+    async def forget_message(self, message_id: int):
+        """A panel's message was deleted. The panel stays, and can be published again."""
+        async with self._panel_lock:
+            await self.store.forget_published(message_id)
+
+    @operation
     async def publish(self, channel, panel_id: int | None = None, raw=None, always_new: bool = False) -> dict:
         """Post a panel in a channel, or update the message that is already there."""
         if not isinstance(channel, discord.TextChannel):

@@ -2,9 +2,11 @@
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
+from .auto_setup import MEMORY, AutoSetup
 from .cog import GiveawayCog
 from .endpoints import register
 from .messages import DEFAULT_MESSAGE
+from .recipe import GiveawaysSetup
 from .service import GiveawayService
 
 
@@ -38,6 +40,15 @@ class GiveawaysPlugin(Plugin):
             description="You can draw new winners for this long. After that, the giveaway and the list of who entered "
                         "are deleted here. The messages in Discord stay.",
         ),
+        PluginSetting(
+            "default_channel_id", SettingType.CHANNEL, default=0, label="Usual channel",
+            description="Chosen for you when you add a giveaway on the page.",
+        ),
+        PluginSetting(
+            "default_role_id", SettingType.ROLE, default=0, label="Usual role to notify",
+            description="Chosen for you when you add a giveaway on the page.",
+        ),
+        MEMORY,
     )
 
     async def setup(self):
@@ -46,6 +57,8 @@ class GiveawaysPlugin(Plugin):
             await self.service.start()
             await self.ctx.add_cog(GiveawayCog(self.service))
             register(self, self.service)
+            self.auto_setup = AutoSetup(self, GiveawaysSetup(self))
+            self.auto_setup.add_endpoints()
             self.service.begin()
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
@@ -54,5 +67,6 @@ class GiveawaysPlugin(Plugin):
             raise
 
     async def teardown(self):
+        await self.auto_setup.stop()
         # Let running actions finish before Doppler closes the database.
         await self.service.stop()

@@ -1126,6 +1126,227 @@
           "max": 3650
         }
       ]
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "@Trial Moderator",
+          "#apply",
+          "#staff-applications"
+        ],
+        "settings": [
+          "Channel for new applications",
+          "Role that decides"
+        ]
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "panel",
+          "label": "Channel to apply in",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #apply"
+            },
+            {
+              "value": "1234567890123457208",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457209",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457210",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457211",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "review",
+          "label": "Channel for new applications",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #staff-applications"
+            },
+            {
+              "value": "1234567890123457208",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457209",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457210",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457211",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "staff",
+          "label": "Role that decides",
+          "value": "1234567890123457213",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Staff"
+            },
+            {
+              "value": "1234567890123457204",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457212",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457213",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457214",
+              "label": "@Member",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "team",
+          "label": "Role for accepted members",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Trial Moderator"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457212",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457213",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457214",
+              "label": "@Member",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457205",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457206",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457207",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #apply. Members can read it, but not write there.",
+        "Create #staff-applications. Only @Staff and administrators can see it.",
+        "Use @Staff as it is.",
+        "Create the role @Trial Moderator, without any permissions.",
+        "Fill in these settings: Channel for new applications, Role that decides.",
+        "Open the position Moderator, which gives @Trial Moderator.",
+        "Post the panel with the buttons to apply in #apply."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "3875205315459a9d9cf6d247939e0aad5e5bd0cdc992d9b08adc9c3705ed269a"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #apply."
+        },
+        {
+          "level": "good",
+          "text": "#apply is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "#staff-applications is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "@Staff is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "The message is posted in #apply."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

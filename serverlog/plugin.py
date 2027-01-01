@@ -4,7 +4,9 @@ import asyncio
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
+from .auto_setup import MEMORY, AutoSetup
 from .cog import ServerLogCog
+from .recipe import ServerLogSetup
 from .service import ServerLogService
 
 
@@ -49,6 +51,7 @@ class ServerLogPlugin(Plugin):
             description="Optional. Changes to channels in it are not logged, for example where temporary voice "
                         "channels come and go.",
         ),
+        MEMORY,
     )
 
     _background: asyncio.Task | None = None
@@ -56,7 +59,8 @@ class ServerLogPlugin(Plugin):
     async def setup(self):
         try:
             self.service = ServerLogService(self)
-            await self.ctx.add_cog(ServerLogCog(self.service))
+            self.auto_setup = AutoSetup(self, ServerLogSetup(self))
+            await self.ctx.add_cog(ServerLogCog(self.service, self.auto_setup))
             self._background = asyncio.create_task(self.service.run(), name="serverlog-background")
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
@@ -65,6 +69,7 @@ class ServerLogPlugin(Plugin):
             raise
 
     async def teardown(self):
+        await self.auto_setup.stop()
         await self.service.stop()
         if self._background is not None:
             # Whatever was noted before the unload still gets sent, if Discord answers.

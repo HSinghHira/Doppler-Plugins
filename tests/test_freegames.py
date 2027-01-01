@@ -496,7 +496,7 @@ async def test_untrusted_source(doppler, http):
     doppler.set_trusted(False)
     harness = await Harness(doppler, http).load()
     assert (await harness.call("GET", "/overview"))[0] == 404
-    assert all(not setting.hidden for setting in harness.plugin.settings.schema)
+    assert [setting.key for setting in harness.plugin.settings.schema if setting.hidden] == ["auto_setup"]
     await harness.set(channel_id=harness.channel.id)
     await harness.service.tick()
     await harness.service.tick(await harness.due())

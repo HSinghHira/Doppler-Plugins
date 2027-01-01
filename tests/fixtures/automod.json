@@ -1124,6 +1124,187 @@
           }
         ]
       }
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "#mod-log"
+        ],
+        "settings": [
+          "Log channel"
+        ]
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "staff",
+          "label": "Staff role that sees the logs",
+          "value": "1234567890123457230",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Staff"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457221",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457229",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457230",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457231",
+              "label": "@Member",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "log",
+          "label": "Log channel",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #mod-log"
+            },
+            {
+              "value": "1234567890123457225",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457226",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457227",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457228",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "messages",
+          "label": "Log of edited and deleted messages",
+          "value": "none",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #message-log"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457225",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457226",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457227",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457228",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457222",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457223",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457224",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Use @Staff as it is.",
+        "Create #mod-log. Only @Staff and administrators can see it.",
+        "Fill in these settings: Log channel.",
+        "Post a short explanation in each new channel for members."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "742df186baf319a2138471f1ad88d66e3cca6ee288fe2dd3e043b5c2366aa0f0"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #mod-log."
+        },
+        {
+          "level": "good",
+          "text": "#mod-log is set up properly."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

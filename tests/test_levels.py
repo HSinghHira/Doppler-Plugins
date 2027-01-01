@@ -501,7 +501,7 @@ async def test_untrusted_works_in_discord(doppler, http):
     assert len(harness.chat.messages) == 1
     await harness.call("GET", "/overview", status=404)
     (entry,) = await doppler.registry.describe()
-    assert len(entry["settings_schema"]) == len(harness.plugin.SETTINGS)
+    assert len(entry["settings_schema"]) == sum(not setting.hidden for setting in harness.plugin.SETTINGS)
 
 
 async def test_reload_keeps_everything(levels):

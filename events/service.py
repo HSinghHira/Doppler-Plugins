@@ -635,13 +635,22 @@ class EventService:
         return {"id": str(user_id), "name": member.display_name if member else f"User {user_id}",
                 "present": member is not None}
 
-    def options(self) -> dict:
+    @staticmethod
+    def _usual(item) -> str:
+        return str(item.id) if item is not None else ""
+
+    async def options(self) -> dict:
         """What can be chosen for an event."""
         guild = self._connected()
         everyone = guild.me.guild_permissions.mention_everyone
         channels = [(category.name if category else "", channel)
                     for category, channels in guild.by_category() for channel in channels]
         return {
+            # Only what exists: the form would otherwise show a deleted channel or role.
+            "usual": {
+                "channel_id": self._usual(guild.get_channel(await self.settings.get("default_channel_id"))),
+                "mention": self._usual(guild.get_role(await self.settings.get("default_role_id"))) or "none",
+            },
             "channels": [{"id": str(channel.id), "name": channel.name, "category": category,
                           "missing": self.missing(channel)}
                          for category, channel in channels if isinstance(channel, discord.TextChannel)],

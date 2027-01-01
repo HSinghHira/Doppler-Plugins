@@ -2,8 +2,10 @@
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
+from .auto_setup import MEMORY, AutoSetup
 from .cog import EventCog
 from .endpoints import register
+from .recipe import EventsSetup
 from .service import EventService
 
 
@@ -44,6 +46,15 @@ class EventsPlugin(Plugin):
             description="After that, the event and the list of who signed up are deleted here. The messages in Discord "
                         "stay.",
         ),
+        PluginSetting(
+            "default_channel_id", SettingType.CHANNEL, default=0, label="Usual channel",
+            description="Chosen for you when you add an event on the page.",
+        ),
+        PluginSetting(
+            "default_role_id", SettingType.ROLE, default=0, label="Usual role to notify",
+            description="Chosen for you when you add an event on the page.",
+        ),
+        MEMORY,
     )
 
     async def setup(self):
@@ -52,6 +63,8 @@ class EventsPlugin(Plugin):
             await self.service.start()
             await self.ctx.add_cog(EventCog(self.service))
             register(self, self.service)
+            self.auto_setup = AutoSetup(self, EventsSetup(self))
+            self.auto_setup.add_endpoints()
             self.service.begin()
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
@@ -60,5 +73,6 @@ class EventsPlugin(Plugin):
             raise
 
     async def teardown(self):
+        await self.auto_setup.stop()
         # Let running actions finish before Doppler closes the database.
         await self.service.stop()

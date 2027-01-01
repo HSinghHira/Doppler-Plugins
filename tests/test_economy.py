@@ -643,4 +643,5 @@ async def test_sample_answers_match_the_endpoints(eco):
         for key, value in answer.items():
             if isinstance(value, list) and value and isinstance(value[0], dict):
                 assert set(value[0]) == set(sample[key][0]), (path, key)
-    assert [field["key"] for field in samples["GET /settings"]["fields"]] == list(eco.plugin.settings._schema)
+    assert [field["key"] for field in samples["GET /settings"]["fields"]] == [
+        key for key in eco.plugin.settings._schema if key != "auto_setup"]

@@ -280,7 +280,11 @@
           "mentionable": false
         }
       ],
-      "everyone": true
+      "everyone": true,
+      "usual": {
+        "channel_id": "1234567890123456701",
+        "mention": "1234567890123456803"
+      }
     },
     "GET /people": {
       "total": 6,
@@ -593,6 +597,67 @@
           "value": 30,
           "min": 1,
           "max": 365
+        },
+        {
+          "key": "default_channel_id",
+          "type": "channel",
+          "label": "Usual channel",
+          "description": "Chosen for you when you add an event on the page.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#events",
+              "group": "Info"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#general",
+              "group": "Chat"
+            },
+            {
+              "value": "1234567890123456704",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            }
+          ],
+          "value": "1234567890123456701"
+        },
+        {
+          "key": "default_role_id",
+          "type": "role",
+          "label": "Usual role to notify",
+          "description": "Chosen for you when you add an event on the page.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456803",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@Gamers",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "@Artists",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456804",
+              "label": "@Verified",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456803"
         }
       ]
     },
@@ -672,6 +737,158 @@
           "max": 365
         }
       ]
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "@Events",
+          "#events"
+        ],
+        "settings": [
+          "Usual channel",
+          "Usual role to notify"
+        ]
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "channel",
+          "label": "Channel",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #events"
+            },
+            {
+              "value": "1234567890123457301",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457302",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457303",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457304",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "role",
+          "label": "Role to notify",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Events"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457297",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457305",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457306",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457307",
+              "label": "@Member",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457298",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457299",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457300",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #events. Members can read it, but not write there.",
+        "Create the role @Events, without any permissions.",
+        "Fill in these settings: Usual channel, Usual role to notify.",
+        "Post a short explanation in each new channel for members."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "359beed535cde77b40b97016e3f790a65a3732c2ea3b1488c1cae3e0394f0efd"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #events."
+        },
+        {
+          "level": "good",
+          "text": "#events is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "@Events is set up properly."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

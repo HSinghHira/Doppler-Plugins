@@ -571,7 +571,8 @@ async def test_the_page_replaces_the_form(team):
     (entry,) = await team.registry.describe()
     assert entry["settings_schema"] == []
     status, settings = await team.call("PUT", "/settings", {"values": {"wait_days": 3}})
-    assert status == 200 and [field["key"] for field in settings["fields"]] == [s.key for s in team.plugin.SETTINGS]
+    assert status == 200 and [field["key"] for field in settings["fields"]] == [
+        s.key for s in team.plugin.SETTINGS if s.key != "auto_setup"]
     assert team.service._wake.is_set()
 
 

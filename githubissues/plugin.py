@@ -2,8 +2,10 @@
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
+from .auto_setup import MEMORY, AutoSetup
 from .cog import IssuesCog
 from .endpoints import register
+from .recipe import IssuesSetup
 from .service import IssueService
 
 
@@ -55,6 +57,7 @@ class GitHubIssuesPlugin(Plugin):
             description="Sends them a direct message when staff decide about their report and when the issue is "
                         "closed.",
         ),
+        MEMORY,
     )
 
     async def setup(self):
@@ -65,6 +68,8 @@ class GitHubIssuesPlugin(Plugin):
             cog = IssuesCog(self.service)
             await self.ctx.add_cog(cog)
             register(self, self.service)
+            self.auto_setup = AutoSetup(self, IssuesSetup(self))
+            self.auto_setup.add_endpoints()
             self.service.begin()
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
@@ -75,5 +80,6 @@ class GitHubIssuesPlugin(Plugin):
             raise
 
     async def teardown(self):
+        await self.auto_setup.stop()
         # Let running actions finish before Doppler closes the database.
         await self.service.stop()

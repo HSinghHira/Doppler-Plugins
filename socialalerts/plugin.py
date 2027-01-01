@@ -4,8 +4,10 @@ import asyncio
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
+from .auto_setup import MEMORY, AutoSetup
 from .cog import AlertsCog
 from .endpoints import register
+from .recipe import AlertsSetup
 from .service import AlertService
 
 
@@ -37,6 +39,15 @@ class SocialAlertsPlugin(Plugin):
             "x_token", SettingType.SECRET, label="X: bearer token",
             description="X charges for every post that is read.",
         ),
+        PluginSetting(
+            "default_channel_id", SettingType.CHANNEL, default=0, label="Usual channel",
+            description="Chosen for you when you add an alert on the page.",
+        ),
+        PluginSetting(
+            "default_role_id", SettingType.ROLE, default=0, label="Usual role to notify",
+            description="Chosen for you when you add an alert on the page.",
+        ),
+        MEMORY,
     )
 
     _background: asyncio.Task | None = None
@@ -47,6 +58,8 @@ class SocialAlertsPlugin(Plugin):
             await self.service.start()
             await self.ctx.add_cog(AlertsCog(self.service))
             register(self, self.service)
+            self.auto_setup = AutoSetup(self, AlertsSetup(self))
+            self.auto_setup.add_endpoints()
             self._background = asyncio.create_task(self.service.run(), name="socialalerts-background")
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
@@ -55,6 +68,7 @@ class SocialAlertsPlugin(Plugin):
             raise
 
     async def teardown(self):
+        await self.auto_setup.stop()
         # Let running actions finish before Doppler closes the database.
         await self.service.stop()
         if self._background is not None:

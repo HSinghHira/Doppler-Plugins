@@ -9,12 +9,14 @@ import asyncio
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
 from . import clash
+from .auto_setup import MEMORY, AutoSetup
 from .checker import Checker
 from .cog import CommandsCog, EventsCog
 from .config import MAX_RECENT, MAX_TIMEOUT_MINUTES
 from .endpoints import register_endpoints
 from .messagelog import MessageLog
 from .moderation import Moderation
+from .recipe import ModerationSetup
 from .store import Store
 
 
@@ -146,6 +148,7 @@ class ModerationPlugin(Plugin):
         PluginSetting("immune_roles", SettingType.STRING, default="[]", hidden=True),
         PluginSetting("unlogged_channels", SettingType.STRING, default="[]", hidden=True),
         PluginSetting("rules", SettingType.STRING, default="{}", hidden=True),
+        MEMORY,
     )
 
     _background: asyncio.Task | None = None
@@ -161,6 +164,8 @@ class ModerationPlugin(Plugin):
                 EventsCog(self.moderation, self.checker, MessageLog(self.moderation, self.checker))
             )
             register_endpoints(self)
+            self.auto_setup = AutoSetup(self, ModerationSetup(self))
+            self.auto_setup.add_endpoints()
             self._background = asyncio.create_task(self.moderation.run(), name="moderation-background")
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
@@ -178,6 +183,7 @@ class ModerationPlugin(Plugin):
             self.log.warning("%s", await clash.notice(self.bot, missing))
 
     async def teardown(self):
+        await self.auto_setup.stop()
         # Let running work finish before Doppler closes the database.
         if not await self.moderation.work.stop(10):
             self.log.warning("Stopped while something was still running.")

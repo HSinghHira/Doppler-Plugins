@@ -2,8 +2,10 @@
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
+from .auto_setup import MEMORY, AutoSetup
 from .cog import InvitesCog
 from .endpoints import register
+from .recipe import InvitesSetup
 from .service import MAX_DAYS, InviteService
 
 
@@ -65,6 +67,7 @@ class InviteTrackerPlugin(Plugin):
             description="Shows who invited each new member, who leaves too early and when an invite counts. Choose a "
                         "channel that only staff can see, or none.",
         ),
+        MEMORY,
     )
 
     async def setup(self):
@@ -73,6 +76,8 @@ class InviteTrackerPlugin(Plugin):
             await self.service.start()
             await self.ctx.add_cog(InvitesCog(self.service))
             register(self, self.service)
+            self.auto_setup = AutoSetup(self, InvitesSetup(self))
+            self.auto_setup.add_endpoints()
             self.service.start_tasks()
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
@@ -81,5 +86,6 @@ class InviteTrackerPlugin(Plugin):
             raise
 
     async def teardown(self):
+        await self.auto_setup.stop()
         # Let running actions finish before Doppler closes the database.
         await self.service.stop()

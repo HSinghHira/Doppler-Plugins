@@ -578,6 +578,116 @@
           "value": "1234567890123456801"
         }
       ]
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "#starboard"
+        ],
+        "settings": [
+          "Highlights channel"
+        ]
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "channel",
+          "label": "Highlights channel",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #starboard"
+            },
+            {
+              "value": "1234567890123457447",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457448",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457449",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457450",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457444",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457445",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457446",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #starboard. Members can read it, but not write there.",
+        "Fill in these settings: Highlights channel.",
+        "Post a short explanation in each new channel for members."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "70612a3235c36a303c4f2c9a55fcc984fadcd33493be4261036b1beef9ccdd9a"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #starboard."
+        },
+        {
+          "level": "good",
+          "text": "#starboard is set up properly."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

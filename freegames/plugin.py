@@ -2,8 +2,10 @@
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
+from .auto_setup import MEMORY, AutoSetup
 from .cog import GamesCog
 from .endpoints import register
+from .recipe import FreeGames
 from .service import GamesService
 from .stores import STORES
 
@@ -50,6 +52,7 @@ class FreeGamesPlugin(Plugin):
         ),
         *(PluginSetting(f"store_{store}", SettingType.BOOL, default=True, label=f"Store: {shop.name}")
           for store, shop in STORES.items()),
+        MEMORY,
     )
 
     async def setup(self):
@@ -58,6 +61,8 @@ class FreeGamesPlugin(Plugin):
             await self.service.start()
             await self.ctx.add_cog(GamesCog(self.service))
             register(self, self.service)
+            self.auto_setup = AutoSetup(self, FreeGames(self))
+            self.auto_setup.add_endpoints()
             self.service.begin()
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
@@ -66,4 +71,5 @@ class FreeGamesPlugin(Plugin):
             raise
 
     async def teardown(self):
+        await self.auto_setup.stop()
         await self.service.stop()

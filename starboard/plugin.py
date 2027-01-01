@@ -2,8 +2,10 @@
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
+from .auto_setup import MEMORY, AutoSetup
 from .cog import StarboardCog
 from .endpoints import register
+from .recipe import StarboardSetup
 from .service import StarboardService
 
 
@@ -50,6 +52,7 @@ class StarboardPlugin(Plugin):
             description="For members who do not want to appear.",
         ),
         PluginSetting("ignored", SettingType.STRING, default="[]", hidden=True),
+        MEMORY,
     )
 
     async def setup(self):
@@ -58,6 +61,8 @@ class StarboardPlugin(Plugin):
             await self.service.start()
             await self.ctx.add_cog(StarboardCog(self.service))
             register(self, self.service)
+            self.auto_setup = AutoSetup(self, StarboardSetup(self))
+            self.auto_setup.add_endpoints()
             self.service.begin()
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
@@ -66,5 +71,6 @@ class StarboardPlugin(Plugin):
             raise
 
     async def teardown(self):
+        await self.auto_setup.stop()
         # Let running actions finish before Doppler closes the database.
         await self.service.stop()

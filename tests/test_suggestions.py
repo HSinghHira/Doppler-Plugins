@@ -162,7 +162,7 @@ async def test_works_without_trust(ideas):
     await ideas.prepare()
     assert endpoints.declared() == []
     (entry,) = await ideas.registry.describe()
-    assert len(entry["settings_schema"]) == len(ideas.plugin.SETTINGS)
+    assert len(entry["settings_schema"]) == sum(not setting.hidden for setting in ideas.plugin.SETTINGS)
     await ideas.suggest()
     assert ideas.ideas.messages
 
@@ -528,7 +528,8 @@ async def test_the_page_replaces_the_form(ideas):
     (entry,) = await ideas.registry.describe()
     assert entry["settings_schema"] == []
     _, settings = await ideas.call("GET", "/settings")
-    assert [field["key"] for field in settings["fields"]] == [setting.key for setting in ideas.plugin.SETTINGS]
+    assert [field["key"] for field in settings["fields"]] == [
+        setting.key for setting in ideas.plugin.SETTINGS if setting.key != "auto_setup"]
     assert settings["fields"][-1]["type"] == "string"
     await ideas.connect_github()
     _, settings = await ideas.call("PUT", "/settings", {"values": {"github_form": "feature request"}})

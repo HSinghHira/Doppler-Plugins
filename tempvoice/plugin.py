@@ -2,10 +2,12 @@
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
+from .auto_setup import MEMORY, AutoSetup
 from .cog import VoiceCog
 from .endpoints import register
+from .recipe import VoiceSetup
 from .service import VoiceService
-from .views import PanelView, panel_embed, stop_waiting
+from .views import PanelView, controls_embed, controls_view, panel_embed, stop_waiting
 
 
 class TempVoicePlugin(Plugin):
@@ -59,6 +61,8 @@ class TempVoicePlugin(Plugin):
             "log_channel_id", SettingType.CHANNEL, default=0, label="Log channel for staff",
             description="Notes who created a channel, and when it was deleted. Leave empty for no notes.",
         ),
+        PluginSetting("controls", SettingType.STRING, default="", label="Control message", hidden=True),
+        MEMORY,
     )
 
     async def setup(self):
@@ -66,10 +70,13 @@ class TempVoicePlugin(Plugin):
             self.service = VoiceService(self)
             self.service.make_panel_view = lambda room: PanelView(self.service, room)
             self.service.make_panel_embed = panel_embed
+            self.service.make_controls = lambda: (controls_embed(), controls_view(self.service))
             await self.service.start()
             await self.ctx.add_cog(VoiceCog(self.service))
             self.ctx.add_view(PanelView(self.service))
             register(self, self.service)
+            self.auto_setup = AutoSetup(self, VoiceSetup(self))
+            self.auto_setup.add_endpoints()
             self.service.begin()
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
@@ -78,6 +85,7 @@ class TempVoicePlugin(Plugin):
             raise
 
     async def teardown(self):
+        await self.auto_setup.stop()
         # Let running actions finish before Doppler closes the database.
         await self.service.stop()
         stop_waiting()

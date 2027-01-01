@@ -361,7 +361,7 @@ async def test_bad_uploads_are_refused(welcome):
 async def test_settings_are_on_the_page(welcome):
     status, body = await welcome.call("GET", "/settings")
     keys = [field["key"] for field in body["fields"]]
-    assert status == 200 and keys == [setting.key for setting in type(welcome.plugin).SETTINGS]
+    assert status == 200 and keys == [setting.key for setting in type(welcome.plugin).SETTINGS if not setting.hidden]
     (entry,) = await welcome.registry.describe()
     assert entry["settings_schema"] == []
     status, body = await welcome.call("PUT", "/settings", {"values": {"style": "text", "welcome_channel_id": "0"}})
@@ -374,7 +374,7 @@ async def test_untrusted_source_keeps_the_generated_form(welcome):
     welcome.doppler.set_trusted(False)
     assert await welcome.registry.reload("welcome")
     (entry,) = await welcome.registry.describe()
-    assert len(entry["settings_schema"]) == len(type(welcome.plugin).SETTINGS)
+    assert len(entry["settings_schema"]) == sum(not setting.hidden for setting in type(welcome.plugin).SETTINGS)
     await welcome.join()
     assert welcome.hello.messages[0].file
 

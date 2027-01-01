@@ -547,5 +547,233 @@ $('refresh').addEventListener('click', () => {
 });
 load('list');
 </script>
+<!-- Auto Setup: the same in every page. Change template/shared/auto_setup.html.tmpl, then run scripts/sync_shared.py. -->
+<template id="auto-setup">
+  <style>
+    :host { all: initial; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    dialog { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 0; overflow: auto; background: #2b2d31; color: #dbdee1; border: 1px solid #3f4147; border-radius: 8px; font: 14px/1.5 system-ui, sans-serif; }
+    dialog::backdrop { background: rgb(0 0 0 / .65); }
+    .body { padding: 16px; display: grid; gap: 14px; }
+    h2 { margin: 0; color: #fff; font-size: 16px; }
+    h3, label { display: block; margin: 0 0 4px; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+    p { margin: 0; overflow-wrap: anywhere; }
+    ol, ul { margin: 0; padding-left: 22px; overflow-wrap: anywhere; }
+    li + li { margin-top: 4px; }
+    .rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    select { width: 100%; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+    button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+    button:hover:not(:disabled) { background: #35373c; }
+    button.primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+    button.primary:hover:not(:disabled) { background: #4338ca; }
+    button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+    button:disabled, select:disabled { opacity: .5; cursor: default; }
+    :focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .notices { display: grid; gap: 8px; }
+    .notice { padding: 8px 12px; border-left: 3px solid #fbbf24; background: #1e1f22; border-radius: 4px; overflow-wrap: anywhere; }
+    .notice.error { border-color: #f87171; }
+    .notice.good { border-color: #4ade80; }
+    .undo { padding-top: 14px; border-top: 1px solid #3f4147; display: grid; gap: 10px; }
+    label.check { display: flex; gap: 8px; align-items: center; margin: 0; color: #dbdee1; font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; cursor: pointer; }
+    input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; }
+  </style>
+  <dialog aria-labelledby="title">
+    <div class="body">
+      <h2 id="title"></h2>
+      <p id="status" role="status" aria-live="polite"></p>
+      <div class="notices" id="notices" hidden></div>
+      <div id="plan" hidden>
+        <div class="rows" id="rows"></div>
+        <h3 style="margin-top: 14px">What happens</h3>
+        <ol id="steps"></ol>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="start" hidden>Set up now</button>
+        <button type="button" id="again" hidden>Check again</button>
+        <button type="button" id="close">Close</button>
+      </div>
+      <div class="undo" id="undo" hidden>
+        <h3 style="margin: 0">Undo the setup</h3>
+        <p id="undo-text"></p>
+        <label class="check" id="undo-delete-row"><input type="checkbox" id="undo-delete"><span id="undo-delete-text"></span></label>
+        <div class="actions"><button type="button" class="danger" id="undo-start">Undo setup</button></div>
+      </div>
+    </div>
+  </dialog>
+</template>
+<script>
+(() => {
+  // In a shadow root, so that the rest of the page and this cannot get in each other's way.
+  const host = document.createElement('div');
+  const root = host.attachShadow({ mode: 'open' });
+  root.append(document.getElementById('auto-setup').content.cloneNode(true));
+  document.body.append(host);
+  const $ = (id) => root.getElementById(id);
+  const dialog = root.querySelector('dialog');
+  let working = false;    // while a request runs
+  let choices = {};
+  let plan = null;
+  let undo = null;
+  let changed = false;    // whether the page behind is out of date
+  let timer;
+
+  const make = (tag, values = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), values);
+    node.append(...children);
+    return node;
+  };
+  const notices = (list) => {
+    $('notices').replaceChildren(...list.map(([kind, text]) => make('div', { className: `notice ${kind}`, textContent: text })));
+    $('notices').hidden = !list.length;
+  };
+  const controls = (running = false) => {
+    root.querySelectorAll('button, select, input').forEach((control) => { control.disabled = working || running; });
+    $('close').disabled = false;
+    if (plan?.blockers.length) $('start').disabled = true;
+  };
+  const only = (...shown) => ['plan', 'start', 'again', 'undo'].forEach((id) => { $(id).hidden = !shown.includes(id); });
+
+  async function request(task) {
+    if (working) return;
+    working = true;
+    const focused = root.activeElement;
+    controls();
+    try {
+      await task();
+    } catch (error) {
+      if (!plan) $('status').textContent = '';
+      notices([['error', error.message]]);
+    } finally {
+      working = false;
+      controls(timer !== undefined);
+      if (focused?.isConnected && !focused.disabled && !focused.hidden) focused.focus();
+      else $('close').focus();
+    }
+  }
+
+  function drawPlan() {
+    $('rows').replaceChildren(...plan.rows.map((row) => {
+      const select = make('select', { id: `row-${row.key}` });
+      const groups = new Map();
+      for (const option of row.options) {
+        const item = make('option', { value: option.value, textContent: option.label });
+        if (!option.group) { select.append(item); continue; }
+        if (!groups.has(option.group)) {
+          groups.set(option.group, make('optgroup', { label: option.group }));
+          select.append(groups.get(option.group));
+        }
+        groups.get(option.group).append(item);
+      }
+      select.value = row.value;
+      select.addEventListener('change', () => {
+        choices = { ...Object.fromEntries(plan.rows.map((other) => [other.key, other.value])), [row.key]: select.value };
+        request(loadPlan).then(() => $(`row-${row.key}`)?.focus());
+      });
+      const label = make('label', { textContent: row.label });
+      label.htmlFor = select.id;
+      return make('div', {}, label, select);
+    }));
+    $('steps').replaceChildren(...plan.steps.map((text) => make('li', { textContent: text })));
+    $('status').textContent = plan.steps.length ? 'Nothing is changed until you press Set up now. Choose existing channels and roles instead if you have them.' : 'Everything is set up already.';
+    notices([...plan.blockers.map((text) => ['error', text]), ...plan.warnings.map((text) => ['', text])]);
+    only('plan', ...(plan.steps.length ? ['start'] : []), ...(undo ? ['undo'] : []));
+    if (undo) {
+      $('undo-text').textContent = undo.settings.length ? `This puts these settings back: ${undo.settings.join(', ')}.` : 'This takes back what the setup did.';
+      $('undo-delete-row').hidden = !undo.created.length;
+      $('undo-delete-text').textContent = `Also delete ${undo.created.join(', ')}, with everything written in them`;
+      $('undo-delete').checked = false;
+    }
+  }
+
+  async function loadPlan() {
+    plan = await doppler.call('POST', '/auto-setup/plan', { choices });
+    drawPlan();
+  }
+
+  // Shows a run that is going on, or the plan when there is none.
+  async function follow(announce) {
+    clearTimeout(timer);
+    timer = undefined;
+    const { connected, progress, undo: last } = await doppler.call('GET', '/auto-setup');
+    undo = last;
+    if (!connected) {
+      plan = null;
+      only();
+      $('status').textContent = 'The bot is not connected to Discord yet. Try again in a moment.';
+      return;
+    }
+    if (progress.running) {
+      plan = null;
+      only();
+      notices([]);
+      $('status').textContent = `${progress.text || 'Starting'}…`;
+      if (dialog.open) timer = setTimeout(() => request(() => follow(true)), 1000);
+      return;
+    }
+    if (!announce) { await loadPlan(); return; }
+    changed = true;
+    plan = null;
+    only();
+    const undone = progress.kind === 'undo';
+    $('status').textContent = progress.error ? (undone ? 'The undo stopped.' : 'The setup stopped.') : undone ? 'The setup is undone.' : 'Everything is set up.';
+    notices([...(progress.error ? [['error', progress.error]] : []), ...progress.notes.map((text) => ['', text])]);
+  }
+
+  async function check() {
+    const { items } = await doppler.call('GET', '/auto-setup/check');
+    const wrong = items.filter((item) => item.level !== 'good').length;
+    $('status').textContent = !items.length ? 'There is nothing to check yet.' : wrong ? `${wrong} ${wrong === 1 ? 'thing needs' : 'things need'} your attention.` : 'Everything is set up properly.';
+    notices(items.map((item) => [item.level === 'warning' ? '' : item.level, item.text]));
+  }
+
+  function open(title, task, ...shown) {
+    plan = null;
+    choices = {};
+    $('title').textContent = title;
+    $('status').textContent = 'Loading…';
+    notices([]);
+    only(...shown);
+    dialog.showModal();
+    request(task);
+  }
+
+  $('start').addEventListener('click', () => request(async () => {
+    const shown = { choices: Object.fromEntries(plan.rows.map((row) => [row.key, row.value])), plan: plan.plan };
+    await doppler.call('POST', '/auto-setup', shown);
+    changed = true;
+    await follow(true);
+  }));
+  $('undo-start').addEventListener('click', () => {
+    const remove = undo.created.length > 0 && $('undo-delete').checked;
+    if (!confirm(remove ? `Undo the setup and delete ${undo.created.join(', ')}? Messages in them are lost, and other plugins that use them stop working.` : 'Undo the setup? What it created stays on your server.')) return;
+    request(async () => {
+      await doppler.call('POST', '/auto-setup/undo', { delete: remove });
+      changed = true;
+      await follow(true);
+    });
+  });
+  $('again').addEventListener('click', () => request(check));
+  $('close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => {
+    clearTimeout(timer);
+    timer = undefined;
+    if (changed) document.getElementById('refresh').click();
+    changed = false;
+  });
+
+  const refresh = document.getElementById('refresh');
+  const buttons = make('div', { className: 'auto-setup-buttons' });
+  buttons.style.cssText = 'display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto';
+  const setup = make('button', { type: 'button', id: 'auto-setup-open', textContent: '🪄 Auto Setup' });
+  const look = make('button', { type: 'button', id: 'auto-setup-check', textContent: 'Check permissions' });
+  setup.addEventListener('click', () => open('Auto Setup', () => follow(false)));
+  look.addEventListener('click', () => open('Check permissions', check, 'again'));
+  refresh.before(buttons);
+  buttons.append(setup, look, refresh);
+})();
+</script>
+<!-- /Auto Setup -->
 </body>
 </html>

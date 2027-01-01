@@ -3,8 +3,10 @@
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
 from .access import LIMITS
+from .auto_setup import MEMORY, AutoSetup
 from .cog import EconomyCog
 from .endpoints import register
+from .recipe import EconomySetup
 from .service import EconomyService
 
 
@@ -48,6 +50,7 @@ class EconomyPlugin(Plugin):
             "need_role_id", SettingType.ROLE, default=0, label="Role they need",
             description="Only used with the second choice above. For Verifier, choose its verified role.",
         ),
+        MEMORY,
     )
 
     async def setup(self):
@@ -56,6 +59,8 @@ class EconomyPlugin(Plugin):
             await self.service.start()
             await self.ctx.add_cog(EconomyCog(self.service))
             register(self, self.service)
+            self.auto_setup = AutoSetup(self, EconomySetup(self))
+            self.auto_setup.add_endpoints()
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
             # would make the next attempt fail as well.
@@ -64,5 +69,6 @@ class EconomyPlugin(Plugin):
             raise
 
     async def teardown(self):
+        await self.auto_setup.stop()
         # Let running purchases finish before Doppler closes the database.
         await self.service.stop()

@@ -2,9 +2,11 @@
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
+from .auto_setup import MEMORY, AutoSetup
 from .cog import BirthdaysCog
 from .endpoints import register
 from .messages import DEFAULT
+from .recipe import Birthdays
 from .service import BirthdayService
 
 
@@ -65,6 +67,7 @@ class BirthdaysPlugin(Plugin):
             "need_role_id", SettingType.ROLE, default=0, label="Role they need",
             description="Only used with the second choice above. For Verifier, choose its verified role.",
         ),
+        MEMORY,
     )
 
     async def setup(self):
@@ -73,6 +76,8 @@ class BirthdaysPlugin(Plugin):
             await self.service.start()
             await self.ctx.add_cog(BirthdaysCog(self.service))
             register(self, self.service)
+            self.auto_setup = AutoSetup(self, Birthdays(self))
+            self.auto_setup.add_endpoints()
             self.service.begin()
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
@@ -81,5 +86,6 @@ class BirthdaysPlugin(Plugin):
             raise
 
     async def teardown(self):
+        await self.auto_setup.stop()
         # Let running actions finish before Doppler closes the database.
         await self.service.stop()

@@ -810,6 +810,153 @@
           "value": "0"
         }
       ]
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "@Birthday",
+          "#birthdays"
+        ],
+        "settings": [
+          "Channel",
+          "Role for the day"
+        ]
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "channel",
+          "label": "Channel",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #birthdays"
+            },
+            {
+              "value": "1234567890123457240",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457241",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457242",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457243",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "role",
+          "label": "Role for the day",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Birthday"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457244",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457245",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457246",
+              "label": "@Member",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457237",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457238",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457239",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #birthdays. Members can read it and write there.",
+        "Create the role @Birthday, without any permissions.",
+        "Fill in these settings: Channel, Role for the day.",
+        "Post a short explanation in each new channel for members."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "3ed9e8161735757ecc13eced849fb7d657cffed13bb8e2f0f4f2da15cfb35833"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #birthdays."
+        },
+        {
+          "level": "good",
+          "text": "#birthdays is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "@Birthday is set up properly."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

@@ -2,8 +2,10 @@
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
+from .auto_setup import MEMORY, AutoSetup
 from .cog import LevelsCog
 from .endpoints import register
+from .recipe import LevelsSetup
 from .service import LevelsService
 
 
@@ -72,6 +74,7 @@ class LevelsPlugin(Plugin):
             "need_role_id", SettingType.ROLE, default=0, label="Role they need",
             description="Only used with the second choice above. For Verifier, choose its verified role.",
         ),
+        MEMORY,
     )
 
     async def setup(self):
@@ -80,6 +83,8 @@ class LevelsPlugin(Plugin):
             await self.service.start()
             await self.ctx.add_cog(LevelsCog(self.service))
             register(self, self.service)
+            self.auto_setup = AutoSetup(self, LevelsSetup(self))
+            self.auto_setup.add_endpoints()
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
             # would make the next attempt fail as well.
@@ -87,5 +92,6 @@ class LevelsPlugin(Plugin):
             raise
 
     async def teardown(self):
+        await self.auto_setup.stop()
         # Let running actions finish before Doppler closes the database.
         await self.service.stop()

@@ -1228,6 +1228,240 @@
         "placeholder": 100
       },
       "warning": null
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "@Support",
+          "#support",
+          "#ticket-log"
+        ],
+        "settings": [
+          "Ticket channel",
+          "Support role",
+          "Log channel"
+        ]
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "channel",
+          "label": "Ticket channel",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #support"
+            },
+            {
+              "value": "1234567890123457494",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457495",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457496",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457497",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "staff",
+          "label": "Support role",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Support"
+            },
+            {
+              "value": "1234567890123457490",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457498",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457499",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457500",
+              "label": "@Member",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "log",
+          "label": "Log channel",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #ticket-log"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457494",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457495",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457496",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457497",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "transcripts",
+          "label": "Transcript channel",
+          "value": "none",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #ticket-transcripts"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457494",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457495",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457496",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457497",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457491",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457492",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457493",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #support. Members can read it, but not write there.",
+        "Create the role @Support, without any permissions.",
+        "Create #ticket-log. Only @Support and administrators can see it.",
+        "Fill in these settings: Ticket channel, Support role, Log channel.",
+        "Post a short explanation in each new channel for members.",
+        "Post the panel with the button to open a ticket in #support."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "bb9376d8d759de2d63e3be3d866a63af7ded8f69b4f1bf339680513099cbd47d"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #support."
+        },
+        {
+          "level": "warning",
+          "text": "The first message of a ticket is not pinned. Give the bot Pin Messages in #support."
+        },
+        {
+          "level": "good",
+          "text": "#support is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "@Support is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "#ticket-log is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "The message is posted in #support."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

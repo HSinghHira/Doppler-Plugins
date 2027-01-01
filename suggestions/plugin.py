@@ -2,8 +2,10 @@
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
+from .auto_setup import MEMORY, AutoSetup
 from .cog import SuggestionsCog
 from .endpoints import register
+from .recipe import SuggestionsSetup
 from .service import SuggestionService
 
 
@@ -68,6 +70,7 @@ class SuggestionsPlugin(Plugin):
             "github_form", SettingType.STRING, default="Feature request", label="Form in GitHub Issues Writer",
             description="Issues get the labels and the repository of this form.",
         ),
+        MEMORY,
     )
 
     async def setup(self):
@@ -78,6 +81,8 @@ class SuggestionsPlugin(Plugin):
             cog = SuggestionsCog(self.service)
             await self.ctx.add_cog(cog)
             register(self, self.service)
+            self.auto_setup = AutoSetup(self, SuggestionsSetup(self))
+            self.auto_setup.add_endpoints()
             self.service.begin()
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
@@ -88,5 +93,6 @@ class SuggestionsPlugin(Plugin):
             raise
 
     async def teardown(self):
+        await self.auto_setup.stop()
         # Let running actions finish before Doppler closes the database.
         await self.service.stop()

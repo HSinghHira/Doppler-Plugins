@@ -703,6 +703,152 @@
           "value": "1234567890123456711"
         }
       ]
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "#command-log"
+        ],
+        "settings": [
+          "Log channel"
+        ]
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "staff",
+          "label": "Staff role that sees the log",
+          "value": "1234567890123457276",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Staff"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457267",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457275",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457276",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457277",
+              "label": "@Member",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "log",
+          "label": "Log channel",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #command-log"
+            },
+            {
+              "value": "1234567890123457271",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457272",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457273",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457274",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457268",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457269",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457270",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Use @Staff as it is.",
+        "Create #command-log. Only @Staff and administrators can see it.",
+        "Fill in these settings: Log channel.",
+        "Post a short explanation in each new channel for members."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "1c72c4acf3f2754fd4a63745103d2f553d18b4ae55fc58f8f2a1b59e1d617326"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #command-log."
+        },
+        {
+          "level": "good",
+          "text": "#command-log is set up properly."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

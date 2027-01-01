@@ -223,7 +223,8 @@ async def test_the_page_replaces_the_form(issues):
     assert entry["settings_schema"] == []
     _, settings = await issues.call("GET", "/settings")
     assert [field["key"] for field in settings["fields"]] == [
-        setting.key for setting in issues.plugin.SETTINGS if setting.key not in ("github_token", "repository")]
+        setting.key for setting in issues.plugin.SETTINGS
+        if setting.key not in ("github_token", "repository", "auto_setup")]
     assert (await issues.call("PUT", "/settings", {"values": {"repository": "a/b"}}))[0] == 400
 
 

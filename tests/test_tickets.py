@@ -35,7 +35,7 @@ async def test_reloading_leaves_nothing_behind(tickets):
         assert list(bot.cogs) == ["TicketsCog"]
         assert len(bot.extra_events["on_message"]) == 1
         assert len(view_store(bot).persistent_views) == 3
-        assert len(endpoints.declared()) == 14
+        assert len(endpoints.declared()) == 19
         running = [task for task in asyncio.all_tasks() if task.get_name() == "tickets-housekeeping"]
         assert len(running) == 1
 
@@ -414,7 +414,8 @@ async def test_ids_are_strings_everywhere(tickets):
         await tickets.call("GET", "/settings"),
         await tickets.call("PUT", "/settings", {"values": {"ticket_channel_id": channel}}),
     ]
-    assert len(answers) == len(endpoints.declared()) + 1  # Closing is used twice.
+    assert len(answers) == sum(
+        "auto-setup" not in endpoint["path"] for endpoint in endpoints.declared()) + 1  # Closing is used twice.
     for status, body in answers:
         assert status == 200, body
         # No bare number is long enough to be a Discord id.

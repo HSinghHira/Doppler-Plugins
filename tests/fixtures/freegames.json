@@ -1006,6 +1006,158 @@
           "value": false
         }
       ]
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "@Free Games",
+          "#free-games"
+        ],
+        "settings": [
+          "Channel",
+          "Role to notify"
+        ]
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "channel",
+          "label": "Channel",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #free-games"
+            },
+            {
+              "value": "1234567890123457317",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457318",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457319",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457320",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "role",
+          "label": "Role to notify",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Free Games"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457313",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457321",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457322",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457323",
+              "label": "@Member",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457314",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457315",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457316",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #free-games. Members can read it, but not write there.",
+        "Create the role @Free Games, without any permissions.",
+        "Fill in these settings: Channel, Role to notify.",
+        "Post today's free games in #free-games."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "59f68b5f080cc2e64eb7309788bfc7a1e1b71b005d80b17dd9053326d8175981"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #free-games."
+        },
+        {
+          "level": "good",
+          "text": "#free-games is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "@Free Games is set up properly."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

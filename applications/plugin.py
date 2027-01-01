@@ -2,8 +2,10 @@
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
+from .auto_setup import MEMORY, AutoSetup
 from .cog import ApplicationsCog
 from .endpoints import register
+from .recipe import Applications
 from .service import ApplicationService
 
 
@@ -42,6 +44,7 @@ class ApplicationsPlugin(Plugin):
             description="Counted from the decision. After that, the answers are deleted here and in the channel, and "
                         "only the decision is kept. 0 keeps them for good.",
         ),
+        MEMORY,
     )
 
     async def setup(self):
@@ -52,6 +55,8 @@ class ApplicationsPlugin(Plugin):
             cog = ApplicationsCog(self.service)
             await self.ctx.add_cog(cog)
             self.service.has_page = register(self, self.service)
+            self.auto_setup = AutoSetup(self, Applications(self))
+            self.auto_setup.add_endpoints()
             self.service.begin()
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
@@ -62,5 +67,6 @@ class ApplicationsPlugin(Plugin):
             raise
 
     async def teardown(self):
+        await self.auto_setup.stop()
         # Let running actions finish before Doppler closes the database.
         await self.service.stop()

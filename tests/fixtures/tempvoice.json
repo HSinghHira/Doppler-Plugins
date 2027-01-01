@@ -460,6 +460,152 @@
           "value": "1234567890123457189"
         }
       ]
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "Voice channels",
+          "➕ Create a channel",
+          "#voice-controls"
+        ],
+        "settings": []
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "category",
+          "label": "Category",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create Voice channels"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457474",
+              "label": "Information",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457475",
+              "label": "Community",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457476",
+              "label": "Staff",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "hub",
+          "label": "Channel to join for a channel of your own",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create ➕ Create a channel"
+            }
+          ]
+        },
+        {
+          "key": "controls",
+          "label": "Channel with the control buttons",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #voice-controls"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457477",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457478",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457479",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457480",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        "Create the category Voice channels.",
+        "Create the voice channel ➕ Create a channel.",
+        "Create #voice-controls. Members can read it, but not write there.",
+        "Give everybody who joins ➕ Create a channel a voice channel of their own.",
+        "Post a message with the control buttons in #voice-controls."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "5cb178cabef446d807d26b721f363a3ca1beb1299b87fcf66e588417b5de59e5"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #voice-controls."
+        },
+        {
+          "level": "good",
+          "text": "Voice channels is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "➕ Create a channel is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "#voice-controls is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "The message is posted in #voice-controls."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

@@ -237,7 +237,11 @@
       ],
       "everyone": true,
       "levels": true,
-      "invites": false
+      "invites": false,
+      "usual": {
+        "channel_id": "1234567890123456701",
+        "mention": "1234567890123456803"
+      }
     },
     "GET /entries": {
       "total": 6,
@@ -457,6 +461,67 @@
           "min": 1,
           "max": 365,
           "value": 30
+        },
+        {
+          "key": "default_channel_id",
+          "type": "channel",
+          "label": "Usual channel",
+          "description": "Chosen for you when you add a giveaway on the page.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#giveaways",
+              "group": "Info"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#general",
+              "group": "Chat"
+            },
+            {
+              "value": "1234567890123456704",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            }
+          ],
+          "value": "1234567890123456701"
+        },
+        {
+          "key": "default_role_id",
+          "type": "role",
+          "label": "Usual role to notify",
+          "description": "Chosen for you when you add a giveaway on the page.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456803",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@Gamers",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "@Artists",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456804",
+              "label": "@Verified",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456803"
         }
       ]
     },
@@ -526,6 +591,158 @@
           "value": 30
         }
       ]
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "@Giveaways",
+          "#giveaways"
+        ],
+        "settings": [
+          "Usual channel",
+          "Usual role to notify"
+        ]
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "channel",
+          "label": "Channel",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #giveaways"
+            },
+            {
+              "value": "1234567890123457349",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457350",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457351",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457352",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "role",
+          "label": "Role to notify",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Giveaways"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457345",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457353",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457354",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457355",
+              "label": "@Member",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457346",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457347",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457348",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #giveaways. Members can read it, but not write there.",
+        "Create the role @Giveaways, without any permissions.",
+        "Fill in these settings: Usual channel, Usual role to notify.",
+        "Post a short explanation in each new channel for members."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "6cfc252c360906666ef4730eeb2cd92dd5c8190936c16304a0691caf393d351d"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #giveaways."
+        },
+        {
+          "level": "good",
+          "text": "#giveaways is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "@Giveaways is set up properly."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

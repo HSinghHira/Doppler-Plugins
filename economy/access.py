@@ -1,6 +1,6 @@
 """Who takes part, and which roles can be sold."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 
 VERIFIER_ID = "verifier"
 MAX_COINS = 1_000_000_000
@@ -56,7 +56,8 @@ class Config:
         """The settings, brought back into range: Doppler's own form does not check them."""
         numbers = {key: max(low, min(high, values[key])) for key, (low, high) in LIMITS.items()}
         numbers["chat_max"] = max(numbers["chat_min"], numbers["chat_max"])
-        return cls(**{**values, **numbers})
+        known = {field.name for field in fields(cls)}
+        return cls(**{key: value for key, value in {**values, **numbers}.items() if key in known})
 
     def need_problem(self, guild) -> str | None:
         """Why nobody can take part, or None."""

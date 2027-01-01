@@ -791,6 +791,113 @@
           ]
         }
       ]
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "#economy"
+        ],
+        "settings": []
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "channel",
+          "label": "Channel for coins and the shop",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #economy"
+            },
+            {
+              "value": "1234567890123457286",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457287",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457288",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457289",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457283",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457284",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457285",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #economy. Members can read it and write there.",
+        "Post a short explanation in each new channel for members."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "b93184619252850c270696227cf6eb2d6256ca00fa69743591871d1212ace59d"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #economy."
+        },
+        {
+          "level": "good",
+          "text": "#economy is set up properly."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

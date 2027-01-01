@@ -291,7 +291,11 @@
           "name": "Moderators",
           "mentionable": false
         }
-      ]
+      ],
+      "usual": {
+        "channel_id": "1234567890123456701",
+        "mention": "1234567890123456721"
+      }
     },
     "POST /alerts/save": {
       "name": "RobinPlays",
@@ -523,6 +527,57 @@
           "label": "Allow feeds from your own network",
           "description": "Only needed if you run something like RSSHub or FreshRSS at a private address. Leave this off otherwise, so that nobody can make the bot read pages inside your network.",
           "value": false
+        },
+        {
+          "key": "default_channel_id",
+          "type": "channel",
+          "label": "Usual channel",
+          "description": "Chosen for you when you add an alert on the page.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#announcements",
+              "group": "Info"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#games",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#news",
+              "group": "Info"
+            }
+          ],
+          "value": "1234567890123456701"
+        },
+        {
+          "key": "default_role_id",
+          "type": "role",
+          "label": "Usual role to notify",
+          "description": "Chosen for you when you add an alert on the page.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456721",
+              "label": "@Stream fans",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456722",
+              "label": "@Moderators",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456721"
         }
       ]
     },
@@ -555,6 +610,158 @@
           "value": false
         }
       ]
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "@Social Alerts",
+          "#social-alerts"
+        ],
+        "settings": [
+          "Usual channel",
+          "Usual role to notify"
+        ]
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "channel",
+          "label": "Channel",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #social-alerts"
+            },
+            {
+              "value": "1234567890123457431",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457432",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457433",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457434",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "role",
+          "label": "Role to notify",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Social Alerts"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457427",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457435",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457436",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457437",
+              "label": "@Member",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457428",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457429",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457430",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #social-alerts. Members can read it, but not write there.",
+        "Create the role @Social Alerts, without any permissions.",
+        "Fill in these settings: Usual channel, Usual role to notify.",
+        "Post a short explanation in each new channel for members."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "48446c586e0950e17999e3f5ffd6d269ec1d2e949721e317e55664b853266622"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #social-alerts."
+        },
+        {
+          "level": "good",
+          "text": "#social-alerts is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "@Social Alerts is set up properly."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

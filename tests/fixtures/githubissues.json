@@ -676,6 +676,234 @@
           "value": true
         }
       ]
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "#report-a-bug",
+          "#report-review"
+        ],
+        "settings": [
+          "Channel for reports to check",
+          "Staff role"
+        ]
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "panel",
+          "label": "Channel to report in",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #report-a-bug"
+            },
+            {
+              "value": "1234567890123457332",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457333",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457334",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457335",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "review",
+          "label": "Channel for reports to check",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #report-review"
+            },
+            {
+              "value": "1234567890123457332",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457333",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457334",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457335",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "staff",
+          "label": "Staff role",
+          "value": "1234567890123457337",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Staff"
+            },
+            {
+              "value": "1234567890123457328",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457336",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457337",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457338",
+              "label": "@Member",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "log",
+          "label": "Channel that lists the issues",
+          "value": "none",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #issues"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457332",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457333",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457334",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457335",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457329",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457330",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457331",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #report-a-bug. Members can read it, but not write there.",
+        "Create #report-review. Only @Staff and administrators can see it.",
+        "Use @Staff as it is.",
+        "Fill in these settings: Channel for reports to check, Staff role.",
+        "Post a short explanation in each new channel for members.",
+        "Post the button to report in #report-a-bug."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "fd56f81e44bfd30b9884003e0c932f2cebf543463968c520e7d7882c7786821e"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #report-a-bug."
+        },
+        {
+          "level": "warning",
+          "text": "Connect GitHub first, under Connection."
+        },
+        {
+          "level": "good",
+          "text": "#report-a-bug is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "#report-review is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "@Staff is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "The message is posted in #report-a-bug."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

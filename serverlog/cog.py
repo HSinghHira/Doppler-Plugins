@@ -4,6 +4,8 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from .auto_setup import AutoSetup, explanation
+from .auto_setup_command import show
 from .service import ServerLogError, ServerLogService
 
 
@@ -22,8 +24,8 @@ class ServerLogCog(commands.Cog):
         default_permissions=discord.Permissions(manage_guild=True),
     )
 
-    def __init__(self, service: ServerLogService):
-        self.service = service
+    def __init__(self, service: ServerLogService, setup: AutoSetup):
+        self.service, self.setup = service, setup
 
     async def cog_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError):
         original = error.original if isinstance(error, app_commands.CommandInvokeError) else error
@@ -31,9 +33,18 @@ class ServerLogCog(commands.Cog):
             await reply(interaction, "❌ You need the Manage Server permission to do that.")
         elif isinstance(original, ServerLogError):
             await reply(interaction, f"❌ {original.message}")
+        elif text := explanation(original):
+            await reply(interaction, f"❌ {text}")
         else:
             self.service.log.error("A Server Log command failed.", exc_info=original)
             await reply(interaction, "❌ Something went wrong. The details are in the bot's log.")
+
+    @serverlog.command(name="setup", description="Create a private log channel and check its permissions, with buttons")
+    @app_commands.describe(staff_role="Who can see the log, besides administrators")
+    @app_commands.checks.has_permissions(manage_guild=True)
+    async def set_up(self, interaction: discord.Interaction, staff_role: discord.Role | None = None):
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        await show(self.setup, interaction, staff=staff_role)
 
     @serverlog.command(name="status", description="Show what is logged, and anything that is in the way")
     @app_commands.checks.has_permissions(manage_guild=True)

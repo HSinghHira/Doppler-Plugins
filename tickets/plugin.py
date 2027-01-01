@@ -4,8 +4,10 @@ import asyncio
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
+from .auto_setup import MEMORY, AutoSetup
 from .cog import TicketsCog
 from .endpoints import register_endpoints
+from .recipe import TicketsSetup
 from .service import HIGHEST_LIMIT, TicketService
 from .views import ClosedView, PanelView, TicketView, stop_waiting
 
@@ -47,6 +49,7 @@ class TicketsPlugin(Plugin):
             description="0 turns this off. Tickets that are already inactive for this long close within "
                         "a few minutes of saving.",
         ),
+        MEMORY,
     )
 
     _housekeeping: asyncio.Task | None = None
@@ -64,6 +67,8 @@ class TicketsPlugin(Plugin):
             self.ctx.add_view(TicketView(self.service))
             self.ctx.add_view(ClosedView(self.service))
             register_endpoints(self, self.service)
+            self.auto_setup = AutoSetup(self, TicketsSetup(self))
+            self.auto_setup.add_endpoints()
             self._housekeeping = asyncio.create_task(self.service.run(), name="tickets-housekeeping")
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
@@ -72,6 +77,7 @@ class TicketsPlugin(Plugin):
             raise
 
     async def teardown(self):
+        await self.auto_setup.stop()
         # Let running actions finish before the housekeeping task is cancelled
         # and Doppler closes the database.
         await self.service.stop()

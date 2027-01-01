@@ -4,8 +4,10 @@ import asyncio
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
+from .auto_setup import MEMORY, AutoSetup
 from .cog import WelcomeCog
 from .endpoints import register
+from .recipe import WelcomeSetup
 from .service import WelcomeService
 
 PLACEHOLDERS = "You can use {mention}, {name}, {username}, {server} and {count}, and Discord's formatting."
@@ -78,6 +80,7 @@ class WelcomePlugin(Plugin):
             "image_url", SettingType.STRING, default="", label="Simple card: welcome image",
             description="Optional. An https:// address of an image, shown at the bottom of the simple card.",
         ),
+        MEMORY,
     )
 
     _background: asyncio.Task | None = None
@@ -88,6 +91,8 @@ class WelcomePlugin(Plugin):
             await self.service.start()
             await self.ctx.add_cog(WelcomeCog(self.service))
             register(self, self.service)
+            self.auto_setup = AutoSetup(self, WelcomeSetup(self))
+            self.auto_setup.add_endpoints()
             self._background = asyncio.create_task(self.service.run(), name="welcome-background")
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
@@ -96,6 +101,7 @@ class WelcomePlugin(Plugin):
             raise
 
     async def teardown(self):
+        await self.auto_setup.stop()
         # Let running actions finish before Doppler closes the database.
         await self.service.stop()
         if self._background is not None:

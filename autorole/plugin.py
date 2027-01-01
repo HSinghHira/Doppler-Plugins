@@ -4,7 +4,9 @@ import asyncio
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
+from .auto_setup import MEMORY, AutoSetup
 from .cog import AutoRoleCog
+from .recipe import AutoRoleSetup
 from .service import AutoRoleService
 
 
@@ -35,6 +37,7 @@ class AutoRolePlugin(Plugin):
             "bot_role_id", SettingType.ROLE, default=0, label="Role for new bots",
             description="Optional. Bots get only this one, as soon as they are added.",
         ),
+        MEMORY,
     )
 
     _background: asyncio.Task | None = None
@@ -42,8 +45,9 @@ class AutoRolePlugin(Plugin):
     async def setup(self):
         try:
             self.service = AutoRoleService(self)
+            self.auto_setup = AutoSetup(self, AutoRoleSetup(self))
             await self.service.start()
-            await self.ctx.add_cog(AutoRoleCog(self.service))
+            await self.ctx.add_cog(AutoRoleCog(self.service, self.auto_setup))
             self._background = asyncio.create_task(self.service.run(), name="autorole-background")
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
@@ -52,6 +56,7 @@ class AutoRolePlugin(Plugin):
             raise
 
     async def teardown(self):
+        await self.auto_setup.stop()
         # Let running actions finish before Doppler closes the database.
         await self.service.stop()
         if self._background is not None:

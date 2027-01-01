@@ -2052,6 +2052,117 @@
         }
       ],
       "problems": 1
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "#level-ups"
+        ],
+        "settings": [
+          "Level-up channel",
+          "Announce level-ups"
+        ]
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "channel",
+          "label": "Level-up channel",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #level-ups"
+            },
+            {
+              "value": "1234567890123457382",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457383",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457384",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457385",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457379",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457380",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457381",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #level-ups. Members can read it, but not write there.",
+        "Fill in these settings: Level-up channel, Announce level-ups.",
+        "Post a short explanation in each new channel for members."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "359cec3f1eb68d3b1b9e1daa27ab9b2d47cdb0e350541619af98f5a7ce879e38"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #level-ups."
+        },
+        {
+          "level": "good",
+          "text": "#level-ups is set up properly."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

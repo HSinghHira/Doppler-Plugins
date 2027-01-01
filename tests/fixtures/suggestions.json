@@ -1032,6 +1032,192 @@
           "value": "Feature request"
         }
       ]
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "#suggestions"
+        ],
+        "settings": [
+          "Channel for ideas",
+          "Staff role"
+        ]
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "panel",
+          "label": "Channel for ideas",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #suggestions"
+            },
+            {
+              "value": "1234567890123457462",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457463",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457464",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457465",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "staff",
+          "label": "Staff role",
+          "value": "1234567890123457467",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Staff"
+            },
+            {
+              "value": "1234567890123457458",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457466",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457467",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457468",
+              "label": "@Member",
+              "group": ""
+            }
+          ]
+        },
+        {
+          "key": "review",
+          "label": "Channel for ideas to check first",
+          "value": "none",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #idea-review"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457462",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457463",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457464",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457465",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457459",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457460",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457461",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #suggestions. Members can read it, but not write there.",
+        "Use @Staff as it is.",
+        "Fill in these settings: Channel for ideas, Staff role.",
+        "Post the button to send ideas in #suggestions."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "396fab49dfe00dc5c5265f93c4979170027b44d10bcbcd689d1813ae132c4276"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #suggestions."
+        },
+        {
+          "level": "good",
+          "text": "#suggestions is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "@Staff is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "The message is posted in #suggestions."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {
