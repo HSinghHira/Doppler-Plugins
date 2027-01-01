@@ -1,0 +1,18 @@
+{
+  "id": "customcommands",
+  "name": "Custom Commands",
+  "version": "1.0.0",
+  "api_version": "2.1",
+  "description": "Make slash commands of your own, and use ready-made ones such as /clear, which empties a channel.",
+  "author": "Hira",
+  "icon": "🧰",
+  "entrypoint": "plugin.py",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "Commands",
+    "entry": "page.html",
+    "icon": "🧰"
+  },
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins"
+}

@@ -1,0 +1,740 @@
+<!-- Runs in a sandboxed frame. It reaches the plugin only through window.doppler. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom Commands</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 12px; background: #1e1f22; color: #dbdee1; font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+p { margin: 0; }
+.bar, .head, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar, .head { justify-content: space-between; }
+.bar { margin-bottom: 12px; }
+.tabs { display: flex; gap: 4px; padding: 4px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; }
+.card { background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+.head { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid #3f4147; }
+h2, label { margin: 0; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.hint { color: #a3a8b0; font-size: 12px; }
+input, select, textarea { width: 100%; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+textarea { min-height: 90px; resize: vertical; }
+input[type=color] { width: 56px; height: 36px; padding: 3px; }
+button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #35373c; }
+button.primary, .tabs [aria-selected=true] { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+button.primary:hover:not(:disabled) { background: #4338ca; }
+button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+button.danger:hover:not(:disabled) { background: #991b1b; }
+.tabs button { border-color: transparent; background: transparent; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.notice { padding: 10px 12px; margin-top: 8px; border-left: 3px solid; background: #1e1f22; border-radius: 4px; overflow-wrap: anywhere; }
+.notice.error { border-color: #f87171; }
+.notice.warning { border-color: #fbbf24; }
+.notice.good { border-color: #4ade80; }
+.actions .grow { flex: 1 1 180px; min-width: 0; }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.field { margin-bottom: 12px; }
+.message { display: flex; gap: 12px; padding: 12px; background: #313338; border-radius: 6px; }
+.avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #4f46e5; color: #fff; display: grid; place-items: center; font-weight: 700; object-fit: cover; }
+.message > div:last-child { min-width: 0; flex: 1; }
+.app { padding: 1px 5px; margin-left: 4px; border-radius: 3px; background: #4f46e5; color: #fff; font-size: 10px; font-weight: 700; }
+.embed { padding: 10px 14px; margin-top: 4px; background: #2b2d31; border-left: 4px solid; border-radius: 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.embed strong { display: block; color: #fff; }
+.embed > strong { font-size: 15px; }
+.setting + .setting { margin-top: 16px; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; cursor: pointer; }
+input[type=number] { max-width: 160px; }
+.setting label { display: block; margin-bottom: 4px; }
+.setting label.check { display: flex; }
+#settings-actions { margin-top: 16px; }
+#settings-offline { margin-bottom: 16px; }
+#message { position: sticky; bottom: 8px; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; font-weight: 600; text-align: center; }
+#message.error { border-color: #f87171; color: #fca5a5; }
+#message.success { border-color: #4ade80; color: #86efac; }
+#message.warning { border-color: #fbbf24; color: #fcd34d; }
+.row { display: flex; justify-content: space-between; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; margin-bottom: 8px; text-align: left; font-weight: 400; }
+.row .what { min-width: 0; overflow-wrap: anywhere; }
+.row b { color: #fff; }
+.row small { display: block; color: #a3a8b0; font-size: 12px; }
+.row small.next { color: #dbdee1; }
+.row small.trouble { color: #fde68a; }
+.badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #3f4147; color: #dbdee1; }
+.badge.good { background: #14532d; color: #bbf7d0; }
+.badge.bad { background: #713f12; color: #fef08a; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.sticky { position: sticky; top: 12px; }
+.content { white-space: pre-wrap; overflow-wrap: anywhere; }
+.mention { padding: 0 2px; border-radius: 3px; background: #3c4270; color: #c9cdfb; }
+.embed .picture { display: grid; place-items: center; height: 110px; margin-top: 8px; background: #1e1f22; border-radius: 4px; color: #a3a8b0; font-size: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips label { position: relative; padding: 6px 10px; background: #1e1f22; border: 1px solid #3f4147; border-radius: 4px; color: #dbdee1; font-size: 13px; letter-spacing: 0; text-transform: none; cursor: pointer; }
+.chips label:has(:checked) { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+.chips label:has(:focus-visible) { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.chips input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.chips button { padding: 3px 8px; font-size: 12px; font-weight: 400; }
+.options label { color: #dbdee1; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.options label + label { margin-top: 8px; }
+.slash { display: flex; align-items: center; }
+.slash span { padding: 8px 10px; background: #2b2d31; border: 1px solid #3f4147; border-right: 0; border-radius: 4px 0 0 4px; color: #b5bac1; }
+.slash input { border-radius: 0 4px 4px 0; }
+.used { margin-bottom: 6px; color: #a3a8b0; font-size: 12px; }
+.used b { color: #c9cdfb; font-weight: 600; }
+.tool { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; }
+.tool + .tool { border-top: 1px solid #3f4147; }
+.tool .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tool label { color: #fff; font-size: 13px; letter-spacing: 0; text-transform: none; cursor: pointer; }
+.tool small { display: block; color: #a3a8b0; font-size: 12px; }
+.tool small.trouble { color: #fde68a; }
+.tool input { margin-top: 2px; }
+@media (max-width: 700px) {
+  .editor { grid-template-columns: minmax(0, 1fr); }
+  .sticky { position: static; }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="tabs" role="tablist" aria-label="Custom Commands sections">
+    <button type="button" role="tab" id="tab-commands" aria-controls="view-commands" aria-selected="true">Your commands</button>
+    <button type="button" role="tab" id="tab-tools" aria-controls="view-tools" aria-selected="false" tabindex="-1">Ready-made</button>
+    <button type="button" role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1">Settings</button>
+  </div>
+  <button type="button" id="refresh">Refresh</button>
+</div>
+
+<p id="offline" class="notice warning" style="margin: 0 0 12px" hidden>The bot is not connected to Discord yet. Use Refresh in a moment.</p>
+<p id="sync-problem" class="notice warning" style="margin: 0 0 12px" hidden></p>
+
+<div id="view-commands" role="tabpanel" aria-labelledby="tab-commands">
+  <p id="commands-state" class="card">Loading…</p>
+  <div id="overview" hidden>
+    <div class="card">
+      <div class="head"><h2>Your commands <span id="count" class="hint"></span></h2><button type="button" id="new" class="primary">+ New command</button></div>
+      <div id="list"></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Start with an example</h2></div>
+      <div class="chips" id="examples"></div>
+    </div>
+  </div>
+
+  <div id="editor" hidden>
+    <div class="bar"><button type="button" id="back">← All commands</button><span id="status" class="hint" role="status"></span></div>
+    <p id="problem" class="notice warning" style="margin: 0 0 12px" hidden></p>
+    <div class="editor">
+      <div>
+        <div class="card">
+          <div class="head"><h2>Command</h2></div>
+          <div class="field"><label for="name">Name</label><div class="slash"><span aria-hidden="true">/</span><input id="name" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="name-hint"></div>
+            <p id="name-hint" class="hint">Letters, numbers and hyphens, such as server-ip.</p></div>
+          <label for="description">Description</label><input id="description" autocomplete="off" aria-describedby="description-hint">
+          <p id="description-hint" class="hint">Discord shows it next to the name.</p>
+        </div>
+        <div class="card">
+          <div class="head"><h2>Answer</h2></div>
+          <div class="field"><label for="style">Look</label><select id="style">
+            <option value="text">Normal message</option><option value="card">Card with a title, colour and picture</option></select></div>
+          <div class="field card-only"><label for="title">Title</label><input id="title" autocomplete="off"></div>
+          <div class="field"><label for="text">Text</label><textarea id="text" aria-describedby="text-hint"></textarea>
+            <div class="chips" id="placeholders" style="margin-top: 6px"></div>
+            <p id="text-hint" class="hint" style="margin-top: 4px"></p>
+            <p id="asks" class="notice" style="border-color: #818cf8" hidden></p></div>
+          <div class="field card-only"><label for="image">Picture (optional)</label><input id="image" autocomplete="off" placeholder="https://…" aria-describedby="image-hint">
+            <p id="image-hint" class="hint">The address of a picture on the internet.</p></div>
+          <div class="card-only"><label for="colour">Colour</label><br><input type="color" id="colour"></div>
+        </div>
+        <div class="card">
+          <div class="head"><h2>Who</h2></div>
+          <div class="field"><label for="who">Who can use it</label><select id="who">
+            <option value="everyone">Everyone</option><option value="role">Members with a role</option>
+            <option value="staff">Staff with Manage Messages</option></select></div>
+          <div class="field" id="role-field"><label for="role">Role</label><select id="role" aria-describedby="role-hint"></select>
+            <p id="role-hint" class="hint">Others still see the command in Discord, but get no answer. Administrators can always use it.</p></div>
+          <div class="options"><label class="check"><input type="checkbox" id="private">Only whoever uses it sees the answer</label></div>
+        </div>
+      </div>
+      <div class="sticky">
+        <div class="card">
+          <div class="head"><h2>Preview</h2><button type="button" id="another">Another answer</button></div>
+          <p class="used" id="used"></p>
+          <div class="message">
+            <div id="avatar" class="avatar" aria-hidden="true">D</div>
+            <div>
+              <b id="bot-name">Doppler</b><span class="app">APP</span>
+              <div class="content" id="preview"></div>
+              <div class="embed" id="embed"></div>
+              <p class="hint" id="private-note">Only you can see this</p>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="actions">
+            <button type="button" id="save" class="primary">Save</button>
+            <button type="button" id="copy">Duplicate</button>
+            <button type="button" id="delete" class="danger">Delete</button>
+          </div>
+          <p id="save-hint" class="hint" style="margin-top: 8px"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="view-tools" role="tabpanel" aria-labelledby="tab-tools" hidden>
+  <p id="tools-state" class="card">Loading…</p>
+  <div id="tools-body" hidden>
+    <div class="card" id="clears" hidden>
+      <div class="head"><h2>Clearing channels</h2></div>
+      <div id="clears-list"></div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Ready-made commands</h2></div>
+      <p class="hint">Turn off what you do not need, or what another bot does already. You can change who sees a command in Discord under Server Settings &gt; Integrations.</p>
+      <div id="tools-list"></div>
+    </div>
+  </div>
+</div>
+
+<div id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+  <p id="settings-state" class="card">Loading…</p>
+  <div class="card" id="settings-form" hidden>
+    <p id="settings-offline" class="hint" hidden>The bot is not connected to Discord, so channels and roles cannot be changed right now.</p>
+    <div id="settings-fields"></div>
+    <div class="actions" id="settings-actions">
+      <button type="button" id="settings-save" class="primary" data-off="1">Save settings</button>
+      <span id="settings-status" class="hint" role="status"></span>
+    </div>
+  </div>
+</div>
+
+<p id="message" role="status" aria-live="polite" hidden></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const TEXTS = ['name', 'description', 'style', 'title', 'text', 'image', 'colour', 'who', 'role_id'];
+const controlOf = (key) => $(key === 'role_id' ? 'role' : key);
+const PLACEHOLDERS = {
+  user: ['who uses it', '@Ann'], name: ['their name', 'Ann'], member: ['a member they choose', '@Robin'],
+  input: ['a text they enter', 'their text'], server: ['server name', null], members: ['number of members', null],
+  channel: ['this channel', '#general'],
+};
+const EXAMPLES = {
+  'Server address': { name: 'server-ip', description: 'How to join our game server', text: '🎮 Join us at **play.example.com**' },
+  Hug: { name: 'hug', description: 'Hug somebody', text: '🤗 {user} hugs {member}!\n---\n💞 {user} gives {member} a very big hug.' },
+  'Magic 8-ball': { name: 'ask-8ball', description: 'Ask the magic 8-ball', text: '❓ {input}\n🎱 Yes, definitely.\n---\n❓ {input}\n🎱 Ask again later.\n---\n❓ {input}\n🎱 Better not.' },
+  'Our links': { name: 'links', description: 'Where to find us', style: 'card', title: '🔗 Find us here', text: '**Website:** https://example.com\n**YouTube:** https://youtube.com/@example' },
+};
+let busy = false;
+let view = 'commands';
+let bot = { name: 'Doppler', avatar: null };
+let data = null;          // the server's last answer
+let draft = null;         // { id, spec } of the command being edited, or null while the list is shown
+let savedDraft = '';      // JSON of its last saved version, to spot unsaved changes
+let shown = 0;            // which of several answers the preview shows
+let settings = [];        // the settings as the server last described them
+let savedSettings = {};   // their saved values, to spot unsaved changes
+
+// ------------------------------------------------------------------ helpers
+
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name === 'text') node.textContent = value;
+    else if (name === 'on') for (const [event, handler] of Object.entries(value)) node.addEventListener(event, handler);
+    else if (name in node) node[name] = value;
+    else node.setAttribute(name, value);
+  }
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+
+function button(text, handler, className = '') {
+  return el('button', { type: 'button', text, className, on: { click: handler } });
+}
+
+let messageTimer;
+function say(text, kind = 'success') {
+  clearTimeout(messageTimer);
+  $('message').hidden = !text;
+  $('message').textContent = text;
+  $('message').className = kind;
+  if (kind === 'success') messageTimer = setTimeout(() => { $('message').hidden = true; }, 6000);
+}
+
+// Buttons whose state depends on something other than a running request.
+function updateControls() {
+  document.querySelectorAll('button, select, input, textarea').forEach((control) => {
+    control.disabled = busy || control.dataset.off === '1';
+  });
+}
+
+function setOff(control, off) {
+  control.dataset.off = off ? '1' : '';
+  updateControls();
+}
+
+// One request at a time, with the controls off until it finishes.
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  const focused = document.activeElement;
+  updateControls();
+  try {
+    await task();
+  } catch (error) {
+    say(error.message, 'error');
+  } finally {
+    busy = false;
+    updateControls();
+    // A disabled button loses focus, which would strand keyboard users.
+    if (focused !== document.body && focused?.isConnected && document.activeElement === document.body) focused.focus();
+  }
+}
+
+// ----------------------------------------------------------------- commands
+
+const isDirty = () => draft !== null && JSON.stringify(draft) !== savedDraft;
+const stored = () => data?.commands.find((command) => command.id === draft?.id);
+
+async function fetchOverview() {
+  data = await doppler.call('GET', '/overview');
+  $('offline').hidden = data.connected;
+  $('sync-problem').hidden = !data.problem;
+  $('sync-problem').textContent = data.problem || '';
+}
+
+async function loadCommands() {
+  const [overview, identity] = await Promise.allSettled([fetchOverview(), doppler.bot()]);
+  if (identity.status === 'fulfilled') {
+    bot = { name: identity.value.global_name || identity.value.username || 'Doppler', avatar: identity.value.avatar_url };
+  }
+  drawBot();
+  if (overview.status === 'rejected') {
+    data = draft = null;
+    $('overview').hidden = $('editor').hidden = true;
+    $('commands-state').hidden = false;
+    $('commands-state').textContent = 'The commands could not be loaded. Use Refresh to try again.';
+    throw overview.reason;
+  }
+  $('commands-state').hidden = true;
+  if (draft?.id && stored()) edit(stored());
+  else showList();
+}
+
+function showList() {
+  draft = null;
+  $('editor').hidden = true;
+  $('overview').hidden = false;
+  const { commands, limits } = data;
+  $('count').textContent = commands.length ? `${commands.length} of ${limits.commands}` : '';
+  $('list').replaceChildren(...(commands.length ? commands.map(listRow)
+    : [el('p', { className: 'hint', text: 'You have no commands yet. Press “New command”, or start with an example.' })]));
+  const full = commands.length >= limits.commands;
+  $('examples').replaceChildren(...Object.entries(EXAMPLES).map(([name, spec]) => {
+    const node = button(name, () => create(spec));
+    node.dataset.off = full ? '1' : '';
+    return node;
+  }));
+  setOff($('new'), full);
+}
+
+const roleName = (id) => data.roles.find((role) => role.id === id)?.name;
+
+function listRow(command) {
+  const { spec } = command;
+  const who = { everyone: 'Everyone', staff: 'Staff', role: `@${roleName(spec.role_id) || 'unknown role'}` }[spec.who];
+  const facts = [who, spec.private ? 'private answer' : '', `used ${command.uses.toLocaleString('en-US')} ${command.uses === 1 ? 'time' : 'times'}`];
+  return el('button', { type: 'button', className: 'row', on: { click: () => { say(''); edit(command); } } },
+    el('span', { className: 'what' },
+      el('b', { text: `/${spec.name}${command.asks.map((name) => ` ${name}`).join('')}` }),
+      spec.description ? el('small', { className: 'next', text: spec.description }) : null,
+      el('small', { text: facts.filter(Boolean).join(' · ') }),
+      command.problem ? el('small', { className: 'trouble', text: command.problem }) : null),
+    command.problem ? el('span', { className: 'badge bad', text: 'Needs attention' }) : null);
+}
+
+// ------------------------------------------------------------------- editor
+
+function open(id, spec) {
+  draft = { id, spec };
+  savedDraft = JSON.stringify(draft);
+  shown = 0;
+  drawEditor();
+}
+
+const edit = (command) => open(command.id, { ...command.spec });
+
+function create(spec = {}) {
+  say('');
+  open(null, {
+    name: '', description: '', style: 'text', text: '', title: '', colour: '#5865f2', image: '', who: 'everyone',
+    role_id: '0', private: false, ...spec,
+  });
+}
+
+$('new').addEventListener('click', () => create());
+
+function drawEditor() {
+  const { spec } = draft;
+  const current = stored();
+  $('overview').hidden = true;
+  $('editor').hidden = false;
+  $('problem').hidden = !current?.problem;
+  $('problem').textContent = current?.problem || '';
+  const roles = data.roles.map((role) => el('option', { value: role.id, text: `@${role.name}` }));
+  if (spec.role_id !== '0' && !roleName(spec.role_id)) {
+    roles.unshift(el('option', { value: spec.role_id, text: data.connected ? 'A deleted role' : 'The saved role' }));
+  }
+  $('role').replaceChildren(el('option', { value: '0', text: 'Choose a role' }), ...roles);
+  for (const key of TEXTS) controlOf(key).value = spec[key];
+  $('private').checked = spec.private;
+  // One more, for people who type the slash as well.
+  $('name').maxLength = data.limits.name + 1;
+  $('description').maxLength = data.limits.description;
+  $('title').maxLength = data.limits.title;
+  $('image').maxLength = data.limits.address;
+  $('copy').hidden = $('delete').hidden = !current;
+  drawPreview();
+}
+
+const answersOf = (text) => text.split(/^[ \t]*---[ \t]*$/m).map((part) => part.trim()).filter(Boolean);
+
+// Placeholders are filled in and **bold** is shown. Other formatting stays as typed.
+function filled(text) {
+  const values = Object.fromEntries(Object.entries(PLACEHOLDERS).map(([key, [, sample]]) => [key, sample]));
+  values.server = data.server || 'Your server';
+  values.members = (data.members || 0).toLocaleString('en-US');
+  return text.split(/(\*\*.+?\*\*)/s).flatMap((part) => {
+    const bold = /^\*\*(.+)\*\*$/s.exec(part);
+    const nodes = (bold ? bold[1] : part).split(/(\{[a-z]+\})/).filter(Boolean).map((piece) => {
+      const value = values[piece.slice(1, -1)];
+      if (!/^\{[a-z]+\}$/.test(piece) || value === undefined) return document.createTextNode(piece);
+      return /^[@#]/.test(value) ? el('span', { className: 'mention', text: value }) : document.createTextNode(value);
+    });
+    return bold ? [el('b', {}, ...nodes)] : nodes;
+  });
+}
+
+function drawPreview() {
+  const { spec } = draft;
+  const card = spec.style === 'card';
+  const answers = answersOf(spec.text);
+  const text = answers[shown % (answers.length || 1)] || '';
+  const all = `${spec.title}\n${spec.text}`;
+  const asks = [all.includes('{member}') && 'member', all.includes('{input}') && 'text'].filter(Boolean);
+  const empty = el('span', { className: 'hint', text: 'The answer appears here.' });
+  document.querySelectorAll('.card-only').forEach((node) => { node.hidden = !card; });
+  $('role-field').hidden = spec.who !== 'role';
+  $('another').hidden = answers.length < 2;
+  $('used').replaceChildren('Ann used ', el('b', { text: `/${cleanName(spec.name) || 'name'}` }), asks.map((name) => ` ${name}`).join(''));
+  $('preview').replaceChildren(...(card ? [] : text ? filled(text) : [empty]));
+  $('embed').hidden = !card;
+  $('embed').style.borderColor = spec.colour;
+  $('embed').replaceChildren(...(spec.title.trim() ? [el('strong', {}, ...filled(spec.title.trim()))] : []),
+    ...(text ? filled(text) : spec.title.trim() || spec.image.trim() ? [] : [empty]),
+    // Pictures from elsewhere are not loaded here: the page would tell that website who is looking.
+    ...(spec.image.trim() ? [el('div', { className: 'picture', text: 'Your picture' })] : []));
+  $('private-note').hidden = !spec.private;
+  $('text-hint').textContent = `${spec.text.length} of ${data.limits.text[spec.style]} characters. `
+    + (answers.length > 1 ? `The bot picks one of ${answers.length} answers.` : 'For several answers, put a line with --- between them, and the bot picks one.');
+  $('asks').hidden = !asks.length;
+  $('asks').textContent = `Discord asks for a ${asks.join(' and a ')} when somebody uses the command.`
+    + (asks.includes('text') ? ' The bot repeats that text, and word filters do not check what bots write.' : '');
+  drawStatus();
+}
+
+const cleanName = (name) => name.trim().replace(/^\/+/, '').trim().toLowerCase().split(/\s+/).join('-');
+
+function drawStatus() {
+  const { spec } = draft;
+  const dirty = isDirty();
+  const most = data.limits.text[spec.style];
+  const missing = !cleanName(spec.name) ? 'Give the command a name.'
+    : spec.text.length > most ? `The text is ${spec.text.length - most} characters too long.`
+      : !answersOf(spec.text).length && !(spec.style === 'card' && (spec.title.trim() || spec.image.trim())) ? 'Write an answer.'
+        : spec.who === 'role' && spec.role_id === '0' ? 'Choose the role that can use it.' : '';
+  $('status').textContent = !draft.id ? 'Not saved yet' : dirty ? 'Unsaved changes' : 'Saved';
+  $('save-hint').textContent = missing || 'Nobody is notified by an answer, whoever it mentions.';
+  setOff($('copy'), dirty || data.commands.length >= data.limits.commands);
+  setOff($('save'), Boolean(missing) || (draft.id !== null && !dirty));
+}
+
+function drawBot() {
+  const initial = el('div', { id: 'avatar', className: 'avatar', text: [...bot.name][0] || 'D', 'aria-hidden': 'true' });
+  $('bot-name').textContent = bot.name;
+  if (!bot.avatar) {
+    $('avatar').replaceWith(initial);
+    return;
+  }
+  $('avatar').replaceWith(el('img', {
+    id: 'avatar', className: 'avatar', alt: '', src: bot.avatar, on: { error: () => $('avatar').replaceWith(initial) },
+  }));
+}
+
+for (const key of TEXTS) {
+  controlOf(key).addEventListener('input', () => {
+    draft.spec[key] = controlOf(key).value;
+    drawPreview();
+  });
+}
+$('private').addEventListener('input', () => { draft.spec.private = $('private').checked; drawPreview(); });
+$('another').addEventListener('click', () => { shown += 1; drawPreview(); });
+$('placeholders').replaceChildren(...Object.entries(PLACEHOLDERS).map(([key, [name]]) => button(`+ ${name}`, () => {
+  const box = $('text');
+  box.setRangeText(`{${key}}`, box.selectionStart, box.selectionEnd, 'end');
+  box.focus();
+  draft.spec.text = box.value;
+  drawPreview();
+})));
+
+$('back').addEventListener('click', () => {
+  if (isDirty() && !confirm('Discard your unsaved changes?')) return;
+  draft = null;
+  say('');
+  run(loadCommands);
+});
+
+$('save').addEventListener('click', () => run(async () => {
+  const result = await doppler.call('POST', '/commands/save', { id: draft.id, command: draft.spec });
+  draft = null;
+  await loadCommands();
+  say(`Saved /${result.name}.${result.waits ? ' It can take a minute until Discord shows it.' : ''}`);
+}));
+
+$('copy').addEventListener('click', () => {
+  const spec = { ...draft.spec };
+  spec.name = `${spec.name.slice(0, data.limits.name - 2)}-2`;
+  open(null, spec);
+  say('This is a copy. Change it, then save it.', 'warning');
+});
+
+$('delete').addEventListener('click', () => {
+  if (!confirm(`Delete /${stored().spec.name}?`)) return;
+  run(async () => {
+    const { name } = await doppler.call('POST', '/commands/delete', { id: draft.id });
+    draft = null;
+    await loadCommands();
+    say(`Deleted /${name}.`);
+  });
+});
+
+// ------------------------------------------------------------- ready-made
+
+async function loadTools() {
+  try {
+    await fetchOverview();
+  } catch (error) {
+    $('tools-body').hidden = true;
+    $('tools-state').hidden = false;
+    $('tools-state').textContent = 'The commands could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  drawTools();
+}
+
+function drawTools() {
+  $('tools-state').hidden = true;
+  $('tools-body').hidden = false;
+  $('clears').hidden = !data.clears.length;
+  $('clears-list').replaceChildren(...data.clears.map(clearRow));
+  $('tools-list').replaceChildren(...data.tools.map(toolRow));
+  updateControls();
+  watch();
+}
+
+function toolRow(tool) {
+  const id = `tool-${tool.name}`;
+  const box = el('input', { type: 'checkbox', id, checked: tool.on });
+  box.addEventListener('change', () => run(async () => {
+    try {
+      data = await doppler.call('POST', '/tools/turn', { name: tool.name, on: box.checked });
+    } catch (error) {
+      box.checked = tool.on;
+      throw error;
+    }
+    const { on } = data.tools.find((other) => other.name === tool.name);
+    drawTools();
+    $(id).focus();
+    say(`/${tool.name} is ${on ? 'on' : 'off'}. It can take a minute until Discord ${on ? 'shows' : 'hides'} it.`);
+  }));
+  return el('div', { className: 'tool' }, box, el('span', { className: 'what' }, el('label', { htmlFor: id, text: `/${tool.name}` }),
+    el('small', { text: `${tool.summary} · ${tool.who}` }),
+    tool.problem ? el('small', { className: 'trouble', text: tool.problem }) : null));
+}
+
+function clearRow(job) {
+  const number = `${job.deleted.toLocaleString('en-US')} ${job.deleted === 1 ? 'message' : 'messages'} deleted`;
+  const state = { running: 'Running', done: 'Finished', stopped: 'Stopped', failed: 'Failed' }[job.state];
+  return el('div', { className: 'tool' }, el('span', { className: 'what' }, el('b', { text: `#${job.channel}` }),
+    el('small', { text: `${state} · ${number} · started by ${job.by}` }),
+    job.failed ? el('small', { className: 'trouble', text: `Discord refused to delete ${job.failed.toLocaleString('en-US')}.` }) : null,
+    job.problem ? el('small', { className: 'trouble', text: job.problem }) : null),
+  job.state === 'running' ? button('Stop', () => run(async () => {
+    data = await doppler.call('POST', '/clears/stop', { channel_id: job.channel_id });
+    drawTools();
+    say(`Stopped clearing #${job.channel}.`);
+  })) : null);
+}
+
+// Only while something is being cleared and somebody is looking.
+let watching;
+function watch() {
+  clearTimeout(watching);
+  if (!data?.clears.some((job) => job.state === 'running')) return;
+  watching = setTimeout(async () => {
+    if (view !== 'tools') return;
+    if (!busy && !document.hidden) {
+      try {
+        const fresh = await doppler.call('GET', '/overview');
+        if (!busy && view === 'tools') {
+          data = fresh;
+          $('clears-list').replaceChildren(...data.clears.map(clearRow));
+          updateControls();
+        }
+      } catch { /* The next attempt may work, and Refresh says what is wrong. */ }
+    }
+    watch();
+  }, 4000);
+}
+
+// ----------------------------------------------------------------- settings
+
+function settingValue(field) {
+  const control = $(`setting-${field.key}`);
+  if (field.type === 'bool') return control.checked;
+  if (field.type === 'int') return control.value === '' ? null : Number(control.value);
+  return control.value;
+}
+
+// Only what was changed is sent, so a deleted channel does not get in the way of the rest.
+function changedSettings() {
+  return Object.fromEntries(settings.map((field) => [field.key, settingValue(field)])
+    .filter(([key, value]) => value !== savedSettings[key]));
+}
+
+const settingsDirty = () => Object.keys(changedSettings()).length > 0;
+
+function settingChoices(field) {
+  const options = field.choices.map((choice) => [choice.group || '', el('option', { value: choice.value, text: choice.label })]);
+  const nodes = [];
+  for (const [group, option] of options) {
+    const last = nodes.at(-1);
+    if (!group) nodes.push(option);
+    else if (last?.label === group && last.tagName === 'OPTGROUP') last.append(option);
+    else nodes.push(el('optgroup', { label: group }, option));
+  }
+  return nodes;
+}
+
+function drawSetting(field, connected) {
+  const id = `setting-${field.key}`;
+  const hint = el('p', { className: 'hint', id: `${id}-hint`, text: field.description });
+  const options = { id, 'aria-describedby': hint.id };
+  if (field.type === 'bool') {
+    const box = el('input', { ...options, type: 'checkbox', checked: field.value });
+    return el('div', { className: 'setting' }, el('label', { className: 'check' }, box, field.label), hint);
+  }
+  let control;
+  if (field.choices) {
+    control = el('select', options, ...settingChoices(field));
+    control.dataset.off = !connected && field.type !== 'select' ? '1' : '';
+  } else if (field.type === 'text') {
+    control = el('textarea', options);
+  } else {
+    control = el('input', { ...options, autocomplete: 'off', type: field.type === 'int' ? 'number' : 'text' });
+    if (field.type === 'int') for (const limit of ['min', 'max']) if (field[limit] !== null) control[limit] = field[limit];
+  }
+  control.value = field.value;
+  return el('div', { className: 'setting' }, el('label', { htmlFor: id, text: field.label }), control, hint);
+}
+
+function drawSettingsStatus() {
+  const dirty = settingsDirty();
+  $('settings-status').textContent = dirty ? 'Unsaved changes' : '';
+  setOff($('settings-save'), !dirty);
+}
+
+function useSettings(data) {
+  settings = data.fields;
+  $('settings-fields').replaceChildren(...settings.map((field) => drawSetting(field, data.connected)));
+  savedSettings = Object.fromEntries(settings.map((field) => [field.key, settingValue(field)]));
+  $('settings-offline').hidden = data.connected;
+  drawSettingsStatus();
+}
+
+async function loadSettings() {
+  let data;
+  try {
+    data = await doppler.call('GET', '/settings');
+  } catch (error) {
+    settings = [];
+    $('settings-form').hidden = true;
+    $('settings-state').hidden = false;
+    $('settings-state').textContent = 'The settings could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  $('settings-state').hidden = true;
+  $('settings-form').hidden = false;
+  useSettings(data);
+}
+
+function saveSettings() {
+  const values = changedSettings();
+  if (busy || !Object.keys(values).length) return;
+  run(async () => {
+    const data = await doppler.call('PUT', '/settings', { values });
+    useSettings(data);
+    say('Settings saved.');
+  });
+}
+
+$('settings-fields').addEventListener('input', drawSettingsStatus);
+$('settings-fields').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing && event.target.tagName === 'INPUT') saveSettings();
+});
+$('settings-save').addEventListener('click', saveSettings);
+
+// --------------------------------------------------------------------- page
+
+const LOADERS = { commands: loadCommands, tools: loadTools, settings: loadSettings };
+const DIRTY = { commands: isDirty, tools: () => false, settings: settingsDirty };
+
+const load = (name) => run(LOADERS[name]);
+
+function show(name) {
+  if (busy) return undefined;
+  view = name;
+  for (const other of Object.keys(LOADERS)) {
+    const selected = other === name;
+    $(`view-${other}`).hidden = !selected;
+    $(`tab-${other}`).setAttribute('aria-selected', String(selected));
+    $(`tab-${other}`).tabIndex = selected ? 0 : -1;
+  }
+  say('');
+  // Unsaved edits must stay.
+  return DIRTY[name]() ? undefined : load(name);
+}
+
+for (const name of Object.keys(LOADERS)) $(`tab-${name}`).addEventListener('click', () => show(name));
+document.querySelector('.tabs').addEventListener('keydown', (event) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!step || busy) return;
+  const names = Object.keys(LOADERS);
+  const name = names[(names.indexOf(view) + step + names.length) % names.length];
+  $(`tab-${name}`).focus();
+  show(name);
+});
+$('refresh').addEventListener('click', () => {
+  if (DIRTY[view]() && !confirm('Discard your unsaved changes?')) return;
+  if (view === 'commands' && !draft?.id) draft = null;
+  say('');
+  load(view);
+});
+load('commands');
+</script>
+</body>
+</html>
