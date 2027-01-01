@@ -1,0 +1,797 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "server": "The Tavern",
+      "members": 1284,
+      "roles": [
+        {
+          "id": "1234567890123456801",
+          "name": "Staff"
+        },
+        {
+          "id": "1234567890123456802",
+          "name": "Gamers"
+        }
+      ],
+      "commands": [
+        {
+          "id": "4",
+          "spec": {
+            "name": "ask-8ball",
+            "description": "Ask the magic 8-ball",
+            "style": "text",
+            "text": "❓ {input}\n🎱 Yes, definitely.\n---\n❓ {input}\n🎱 Ask again later.\n---\n❓ {input}\n🎱 Better not.",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "who": "everyone",
+            "role_id": "0",
+            "private": false
+          },
+          "uses": 312,
+          "asks": [
+            "text"
+          ],
+          "problem": null
+        },
+        {
+          "id": "2",
+          "spec": {
+            "name": "hug",
+            "description": "Hug somebody",
+            "style": "text",
+            "text": "🤗 {user} hugs {member}!\n---\n💞 {user} gives {member} a very big hug.",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "who": "everyone",
+            "role_id": "0",
+            "private": false
+          },
+          "uses": 1840,
+          "asks": [
+            "member"
+          ],
+          "problem": null
+        },
+        {
+          "id": "3",
+          "spec": {
+            "name": "links",
+            "description": "Where to find us",
+            "style": "card",
+            "text": "**Website:** https://example.com\n**YouTube:** https://youtube.com/@example",
+            "title": "🔗 Find us here",
+            "colour": "#22c55e",
+            "image": "https://example.com/banner.png",
+            "who": "everyone",
+            "role_id": "0",
+            "private": false
+          },
+          "uses": 97,
+          "asks": [],
+          "problem": null
+        },
+        {
+          "id": "5",
+          "spec": {
+            "name": "raid-party",
+            "description": "Call the raid team <img src=x onerror=alert(1)>",
+            "style": "text",
+            "text": "⚔️ The raid starts in {channel}",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "who": "role",
+            "role_id": "1234567890123456809",
+            "private": false
+          },
+          "uses": 1,
+          "asks": [],
+          "problem": "The role that can use it no longer exists, so only administrators can."
+        },
+        {
+          "id": "1",
+          "spec": {
+            "name": "server-ip",
+            "description": "How to join our game server",
+            "style": "text",
+            "text": "🎮 Join us at **play.example.com**",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "who": "everyone",
+            "role_id": "0",
+            "private": true
+          },
+          "uses": 526,
+          "asks": [],
+          "problem": null
+        }
+      ],
+      "tools": [
+        {
+          "name": "clear",
+          "summary": "Deletes all messages in a channel, or only some of them",
+          "who": "Manage Messages",
+          "on": true,
+          "problem": null
+        },
+        {
+          "name": "lock",
+          "summary": "Stops members from writing in a channel",
+          "who": "Manage Channels",
+          "on": true,
+          "problem": "The bot needs Manage Roles."
+        },
+        {
+          "name": "unlock",
+          "summary": "Lets members write again, as before the lock",
+          "who": "Manage Channels",
+          "on": true,
+          "problem": "The bot needs Manage Roles."
+        },
+        {
+          "name": "say",
+          "summary": "Posts a message as the bot",
+          "who": "Manage Messages",
+          "on": true,
+          "problem": null
+        },
+        {
+          "name": "move-all",
+          "summary": "Moves everybody from one voice channel to another",
+          "who": "Move Members",
+          "on": true,
+          "problem": null
+        },
+        {
+          "name": "avatar",
+          "summary": "Shows a member's profile picture in full size",
+          "who": "Everyone",
+          "on": true,
+          "problem": null
+        },
+        {
+          "name": "roll",
+          "summary": "Rolls dice, such as 2d6+1",
+          "who": "Everyone",
+          "on": true,
+          "problem": null
+        },
+        {
+          "name": "coin-flip",
+          "summary": "Flips a coin",
+          "who": "Everyone",
+          "on": false,
+          "problem": null
+        }
+      ],
+      "clears": [
+        {
+          "channel_id": "1234567890123456702",
+          "channel": "bot-spam",
+          "state": "running",
+          "deleted": 1432,
+          "failed": 0,
+          "by": "AVeryLongMemberNameWithoutAnySpaces",
+          "problem": null
+        },
+        {
+          "channel_id": "1234567890123456703",
+          "channel": "general",
+          "state": "failed",
+          "deleted": 12,
+          "failed": 5,
+          "by": "Sam",
+          "problem": "Discord refuses to delete these messages."
+        }
+      ],
+      "problem": null,
+      "limits": {
+        "commands": 25,
+        "name": 32,
+        "description": 100,
+        "title": 256,
+        "address": 500,
+        "text": {
+          "text": 1800,
+          "card": 3500
+        }
+      }
+    },
+    "POST /commands/save": {
+      "id": "2",
+      "name": "hug",
+      "waits": true
+    },
+    "POST /commands/delete": {
+      "name": "hug"
+    },
+    "POST /tools/turn": {
+      "connected": true,
+      "server": "The Tavern",
+      "members": 1284,
+      "roles": [
+        {
+          "id": "1234567890123456801",
+          "name": "Staff"
+        },
+        {
+          "id": "1234567890123456802",
+          "name": "Gamers"
+        }
+      ],
+      "commands": [
+        {
+          "id": "4",
+          "spec": {
+            "name": "ask-8ball",
+            "description": "Ask the magic 8-ball",
+            "style": "text",
+            "text": "❓ {input}\n🎱 Yes, definitely.\n---\n❓ {input}\n🎱 Ask again later.\n---\n❓ {input}\n🎱 Better not.",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "who": "everyone",
+            "role_id": "0",
+            "private": false
+          },
+          "uses": 312,
+          "asks": [
+            "text"
+          ],
+          "problem": null
+        },
+        {
+          "id": "2",
+          "spec": {
+            "name": "hug",
+            "description": "Hug somebody",
+            "style": "text",
+            "text": "🤗 {user} hugs {member}!\n---\n💞 {user} gives {member} a very big hug.",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "who": "everyone",
+            "role_id": "0",
+            "private": false
+          },
+          "uses": 1840,
+          "asks": [
+            "member"
+          ],
+          "problem": null
+        },
+        {
+          "id": "3",
+          "spec": {
+            "name": "links",
+            "description": "Where to find us",
+            "style": "card",
+            "text": "**Website:** https://example.com\n**YouTube:** https://youtube.com/@example",
+            "title": "🔗 Find us here",
+            "colour": "#22c55e",
+            "image": "https://example.com/banner.png",
+            "who": "everyone",
+            "role_id": "0",
+            "private": false
+          },
+          "uses": 97,
+          "asks": [],
+          "problem": null
+        },
+        {
+          "id": "5",
+          "spec": {
+            "name": "raid-party",
+            "description": "Call the raid team <img src=x onerror=alert(1)>",
+            "style": "text",
+            "text": "⚔️ The raid starts in {channel}",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "who": "role",
+            "role_id": "1234567890123456809",
+            "private": false
+          },
+          "uses": 1,
+          "asks": [],
+          "problem": "The role that can use it no longer exists, so only administrators can."
+        },
+        {
+          "id": "1",
+          "spec": {
+            "name": "server-ip",
+            "description": "How to join our game server",
+            "style": "text",
+            "text": "🎮 Join us at **play.example.com**",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "who": "everyone",
+            "role_id": "0",
+            "private": true
+          },
+          "uses": 526,
+          "asks": [],
+          "problem": null
+        }
+      ],
+      "tools": [
+        {
+          "name": "clear",
+          "summary": "Deletes all messages in a channel, or only some of them",
+          "who": "Manage Messages",
+          "on": true,
+          "problem": null
+        },
+        {
+          "name": "lock",
+          "summary": "Stops members from writing in a channel",
+          "who": "Manage Channels",
+          "on": true,
+          "problem": "The bot needs Manage Roles."
+        },
+        {
+          "name": "unlock",
+          "summary": "Lets members write again, as before the lock",
+          "who": "Manage Channels",
+          "on": true,
+          "problem": "The bot needs Manage Roles."
+        },
+        {
+          "name": "say",
+          "summary": "Posts a message as the bot",
+          "who": "Manage Messages",
+          "on": false,
+          "problem": null
+        },
+        {
+          "name": "move-all",
+          "summary": "Moves everybody from one voice channel to another",
+          "who": "Move Members",
+          "on": true,
+          "problem": null
+        },
+        {
+          "name": "avatar",
+          "summary": "Shows a member's profile picture in full size",
+          "who": "Everyone",
+          "on": true,
+          "problem": null
+        },
+        {
+          "name": "roll",
+          "summary": "Rolls dice, such as 2d6+1",
+          "who": "Everyone",
+          "on": true,
+          "problem": null
+        },
+        {
+          "name": "coin-flip",
+          "summary": "Flips a coin",
+          "who": "Everyone",
+          "on": false,
+          "problem": null
+        }
+      ],
+      "clears": [
+        {
+          "channel_id": "1234567890123456702",
+          "channel": "bot-spam",
+          "state": "running",
+          "deleted": 1432,
+          "failed": 0,
+          "by": "AVeryLongMemberNameWithoutAnySpaces",
+          "problem": null
+        },
+        {
+          "channel_id": "1234567890123456703",
+          "channel": "general",
+          "state": "failed",
+          "deleted": 12,
+          "failed": 5,
+          "by": "Sam",
+          "problem": "Discord refuses to delete these messages."
+        }
+      ],
+      "problem": null,
+      "limits": {
+        "commands": 25,
+        "name": 32,
+        "description": 100,
+        "title": 256,
+        "address": 500,
+        "text": {
+          "text": 1800,
+          "card": 3500
+        }
+      }
+    },
+    "POST /clears/stop": {
+      "connected": true,
+      "server": "The Tavern",
+      "members": 1284,
+      "roles": [
+        {
+          "id": "1234567890123456801",
+          "name": "Staff"
+        },
+        {
+          "id": "1234567890123456802",
+          "name": "Gamers"
+        }
+      ],
+      "commands": [
+        {
+          "id": "4",
+          "spec": {
+            "name": "ask-8ball",
+            "description": "Ask the magic 8-ball",
+            "style": "text",
+            "text": "❓ {input}\n🎱 Yes, definitely.\n---\n❓ {input}\n🎱 Ask again later.\n---\n❓ {input}\n🎱 Better not.",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "who": "everyone",
+            "role_id": "0",
+            "private": false
+          },
+          "uses": 312,
+          "asks": [
+            "text"
+          ],
+          "problem": null
+        },
+        {
+          "id": "2",
+          "spec": {
+            "name": "hug",
+            "description": "Hug somebody",
+            "style": "text",
+            "text": "🤗 {user} hugs {member}!\n---\n💞 {user} gives {member} a very big hug.",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "who": "everyone",
+            "role_id": "0",
+            "private": false
+          },
+          "uses": 1840,
+          "asks": [
+            "member"
+          ],
+          "problem": null
+        },
+        {
+          "id": "3",
+          "spec": {
+            "name": "links",
+            "description": "Where to find us",
+            "style": "card",
+            "text": "**Website:** https://example.com\n**YouTube:** https://youtube.com/@example",
+            "title": "🔗 Find us here",
+            "colour": "#22c55e",
+            "image": "https://example.com/banner.png",
+            "who": "everyone",
+            "role_id": "0",
+            "private": false
+          },
+          "uses": 97,
+          "asks": [],
+          "problem": null
+        },
+        {
+          "id": "5",
+          "spec": {
+            "name": "raid-party",
+            "description": "Call the raid team <img src=x onerror=alert(1)>",
+            "style": "text",
+            "text": "⚔️ The raid starts in {channel}",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "who": "role",
+            "role_id": "1234567890123456809",
+            "private": false
+          },
+          "uses": 1,
+          "asks": [],
+          "problem": "The role that can use it no longer exists, so only administrators can."
+        },
+        {
+          "id": "1",
+          "spec": {
+            "name": "server-ip",
+            "description": "How to join our game server",
+            "style": "text",
+            "text": "🎮 Join us at **play.example.com**",
+            "title": "",
+            "colour": "#5865f2",
+            "image": "",
+            "who": "everyone",
+            "role_id": "0",
+            "private": true
+          },
+          "uses": 526,
+          "asks": [],
+          "problem": null
+        }
+      ],
+      "tools": [
+        {
+          "name": "clear",
+          "summary": "Deletes all messages in a channel, or only some of them",
+          "who": "Manage Messages",
+          "on": true,
+          "problem": null
+        },
+        {
+          "name": "lock",
+          "summary": "Stops members from writing in a channel",
+          "who": "Manage Channels",
+          "on": true,
+          "problem": "The bot needs Manage Roles."
+        },
+        {
+          "name": "unlock",
+          "summary": "Lets members write again, as before the lock",
+          "who": "Manage Channels",
+          "on": true,
+          "problem": "The bot needs Manage Roles."
+        },
+        {
+          "name": "say",
+          "summary": "Posts a message as the bot",
+          "who": "Manage Messages",
+          "on": true,
+          "problem": null
+        },
+        {
+          "name": "move-all",
+          "summary": "Moves everybody from one voice channel to another",
+          "who": "Move Members",
+          "on": true,
+          "problem": null
+        },
+        {
+          "name": "avatar",
+          "summary": "Shows a member's profile picture in full size",
+          "who": "Everyone",
+          "on": true,
+          "problem": null
+        },
+        {
+          "name": "roll",
+          "summary": "Rolls dice, such as 2d6+1",
+          "who": "Everyone",
+          "on": true,
+          "problem": null
+        },
+        {
+          "name": "coin-flip",
+          "summary": "Flips a coin",
+          "who": "Everyone",
+          "on": false,
+          "problem": null
+        }
+      ],
+      "clears": [
+        {
+          "channel_id": "1234567890123456702",
+          "channel": "bot-spam",
+          "state": "stopped",
+          "deleted": 1432,
+          "failed": 0,
+          "by": "AVeryLongMemberNameWithoutAnySpaces",
+          "problem": null
+        },
+        {
+          "channel_id": "1234567890123456703",
+          "channel": "general",
+          "state": "failed",
+          "deleted": 12,
+          "failed": 5,
+          "by": "Sam",
+          "problem": "Discord refuses to delete these messages."
+        }
+      ],
+      "problem": null,
+      "limits": {
+        "commands": 25,
+        "name": 32,
+        "description": 100,
+        "title": 256,
+        "address": 500,
+        "text": {
+          "text": 1800,
+          "card": 3500
+        }
+      }
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "cooldown",
+          "type": "int",
+          "label": "Pause between two uses, in seconds",
+          "description": "How long a member waits before using the same one of your own commands again. Staff with Manage Messages never wait, and neither does anybody for private answers.",
+          "min": 0,
+          "max": 3600,
+          "value": 5
+        },
+        {
+          "key": "announce_locks",
+          "type": "bool",
+          "label": "Say in the channel when it is locked or unlocked",
+          "description": "",
+          "value": true
+        },
+        {
+          "key": "log_channel_id",
+          "type": "channel",
+          "label": "Log channel",
+          "description": "Notes who used /clear, /lock, /unlock, /say and /move-all. Choose a channel that only staff can see.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "#staff-log",
+              "group": "Staff"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#bot-spam",
+              "group": "Community"
+            }
+          ],
+          "value": "1234567890123456711"
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "cooldown",
+          "type": "int",
+          "label": "Pause between two uses, in seconds",
+          "description": "How long a member waits before using the same one of your own commands again. Staff with Manage Messages never wait, and neither does anybody for private answers.",
+          "min": 0,
+          "max": 3600,
+          "value": 5
+        },
+        {
+          "key": "announce_locks",
+          "type": "bool",
+          "label": "Say in the channel when it is locked or unlocked",
+          "description": "",
+          "value": true
+        },
+        {
+          "key": "log_channel_id",
+          "type": "channel",
+          "label": "Log channel",
+          "description": "Notes who used /clear, /lock, /unlock, /say and /move-all. Choose a channel that only staff can see.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "#staff-log",
+              "group": "Staff"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#bot-spam",
+              "group": "Community"
+            }
+          ],
+          "value": "1234567890123456711"
+        }
+      ]
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "server": "The Tavern",
+      "members": 1284,
+      "roles": [
+        {
+          "id": "1234567890123456801",
+          "name": "Staff"
+        },
+        {
+          "id": "1234567890123456802",
+          "name": "Gamers"
+        }
+      ],
+      "commands": [],
+      "tools": [
+        {
+          "name": "clear",
+          "summary": "Deletes all messages in a channel, or only some of them",
+          "who": "Manage Messages",
+          "on": true,
+          "problem": null
+        },
+        {
+          "name": "lock",
+          "summary": "Stops members from writing in a channel",
+          "who": "Manage Channels",
+          "on": true,
+          "problem": "The bot needs Manage Roles."
+        },
+        {
+          "name": "unlock",
+          "summary": "Lets members write again, as before the lock",
+          "who": "Manage Channels",
+          "on": true,
+          "problem": "The bot needs Manage Roles."
+        },
+        {
+          "name": "say",
+          "summary": "Posts a message as the bot",
+          "who": "Manage Messages",
+          "on": true,
+          "problem": null
+        },
+        {
+          "name": "move-all",
+          "summary": "Moves everybody from one voice channel to another",
+          "who": "Move Members",
+          "on": true,
+          "problem": null
+        },
+        {
+          "name": "avatar",
+          "summary": "Shows a member's profile picture in full size",
+          "who": "Everyone",
+          "on": true,
+          "problem": null
+        },
+        {
+          "name": "roll",
+          "summary": "Rolls dice, such as 2d6+1",
+          "who": "Everyone",
+          "on": true,
+          "problem": null
+        },
+        {
+          "name": "coin-flip",
+          "summary": "Flips a coin",
+          "who": "Everyone",
+          "on": false,
+          "problem": null
+        }
+      ],
+      "clears": [],
+      "problem": null,
+      "limits": {
+        "commands": 25,
+        "name": 32,
+        "description": 100,
+        "title": 256,
+        "address": 500,
+        "text": {
+          "text": 1800,
+          "card": 3500
+        }
+      }
+    }
+  }
+}
