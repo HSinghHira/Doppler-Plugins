@@ -65,6 +65,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/sticky.png"><img src="docs/screenshots/sticky.png" width="440" alt="Sticky Message preview"></a></td>
 </tr>
 <tr>
+<td><h3>🧰 Custom Commands</h3><hr>Make slash commands of your own, such as /server-ip or /hug, with your text or card as the answer. Comes with ready-made ones: /clear empties a channel, /lock closes it, and more.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-custom-commands"><b>Set up Custom Commands →</b></a></td>
+<td><a href="docs/screenshots/customcommands.png"><img src="docs/screenshots/customcommands.png" width="440" alt="Custom Commands preview"></a></td>
+</tr>
+<tr>
 <td><h3>🎁 Free Games Alert</h3><hr>Posts one message a day with the games that are free to keep, sorted by store with each store's logo. Covers Epic Games, Steam, GOG, itch.io, PlayStation, Xbox, Google Play and more.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-free-games-alert"><b>Set up Free Games Alert →</b></a></td>
 <td><a href="docs/screenshots/freegames.png"><img src="docs/screenshots/freegames.png" width="440" alt="Free Games Alert preview"></a></td>
 </tr>
@@ -659,6 +663,48 @@ All commands need Manage Server, and work in the current channel unless you choo
 - In a channel with a sticky message, Scheduled Messages cannot tell whether somebody has written since its last post, so its option to skip quiet times has no effect there.
 
 Sticky Message stores the messages you write and where each was posted last. It stores nothing about members.
+
+## Set up Custom Commands
+
+The ready-made commands work as soon as the plugin is installed. Give the bot Manage Messages and Read Message History for `/clear`, Manage Roles for `/lock`, and Connect and Move Members for `/move-all`.
+
+| Ready-made command | Who can use it |
+|---|---|
+| `/clear` | Manage Messages. Deletes all messages in the channel, after asking. With `amount`, `member` or `only`, it deletes just some of them. |
+| `/lock`, `/unlock` | Manage Channels. Members can read a locked channel but not write in it. Unlocking puts the permissions back as they were. |
+| `/say` | Manage Messages. Posts a message as the bot. Write `\n` for a new line. |
+| `/move-all` | Move Members. Moves everybody from one voice channel to another. |
+| `/avatar`, `/roll`, `/coin-flip` | Everyone. Shows a profile picture, rolls dice such as `2d6+1`, or flips a coin. |
+
+Turn off the ones you do not need under **Ready-made** on the **Commands** page.
+
+**Your own commands:**
+
+1. On the **Commands** page, press **+ New command** or start with an example.
+2. Choose a name and write the answer, as a normal message or as a card with a title, colour and picture.
+3. Choose who can use it: everyone, members with a role, or staff with Manage Messages. Press **Save**. It can take a minute until Discord shows the command.
+
+These are filled in for you: `{user}`, `{name}`, `{server}`, `{members}` and `{channel}`. With `{member}`, Discord asks for a member, and with `{input}` for a text. For several answers, put a line with `---` between them, and the bot picks one each time.
+
+| Command | What it does |
+|---|---|
+| `/custom-command add`, `edit` | Opens a form for the name, description and answer |
+| `/custom-command list` | Shows your commands and any problems |
+| `/custom-command delete` | Deletes a command |
+
+These need Manage Server. Cards and roles can only be set on the page.
+
+- **`/clear` cannot be undone.** Pinned messages stay unless you set `pinned`. Panels and other posts from bots are deleted like any message. With `amount`, it starts without asking.
+- Discord deletes messages older than 14 days only one by one, so a busy channel can take hours. You can stop it at any time in Discord or on the page. If the bot restarts, use `/clear` again to go on.
+- `/purge` from Moderation deletes up to 500 recent messages. You can use both.
+- In a locked channel, staff can only write if they are administrators or the channel explicitly allows a role with Manage Messages or Manage Channels to. `/lock` works in text channels, not in threads or voice channels.
+- Nobody is notified by the answers of your own commands. `/say` notifies whoever the person using it could notify themselves.
+- Members wait 5 seconds before they use the same command of yours again, which you can change in **Settings**.
+- Moderation's filters do not check what bots write, so somebody can get around them with a command that repeats `{input}`.
+- There can be 25 commands of your own. Names that Doppler or the plugins here use are not available, because a plugin whose command is taken does not start. If a plugin from elsewhere does not start for that reason, rename your command or turn off the ready-made one.
+- If you choose a **log channel**, it notes who used `/clear`, `/lock`, `/unlock`, `/say` and `/move-all`.
+
+Custom Commands stores your commands, how often each was used, and the earlier permissions of locked channels. It does not store who used a command or any messages.
 
 ## Set up Free Games Alert
 

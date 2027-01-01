@@ -43,6 +43,7 @@ PAGES = {
     "birthdays": (),
     "starboard": (),
     "sticky": ("text=#introductions",),
+    "customcommands": ("b:has-text('/hug')",),
 }
 WITHOUT_PAGE = ("autorole", "serverlog")
 

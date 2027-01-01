@@ -2,6 +2,18 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Custom Commands
+
+### 1.0.0
+
+- `/clear` deletes all messages in a channel, or only the newest ones, those of one member, or those from bots, with links or with files. It shows its progress and can be stopped.
+- `/lock` and `/unlock`, `/say`, `/move-all`, `/avatar`, `/roll` and `/coin-flip`. Each can be turned off.
+- Up to 25 slash commands of your own, with a text or card as the answer, for everyone, a role or staff.
+- Answers can include names, a chosen member or an entered text, and the bot can pick one of several.
+- Optional log of who cleared, locked, moved or spoke as the bot.
+- Dashboard page with the commands, a preview, examples, the ready-made commands and the settings.
+- `/custom-command add`, `edit`, `list` and `delete`.
+
 ## Sticky Message
 
 ### 1.0.0
