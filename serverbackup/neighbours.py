@@ -33,6 +33,7 @@ LISTS = {
     "serverguard": "the warning in the trap channel, and roles to give back",
     "serverstats": "counters for a role",
     "socialalerts": "the channel and role of each alert",
+    "statsbot": "the activity roles, and channels and roles that do not count",
     "sticky": "the channel of each message",
     "suggestions": "the message to send ideas",
     "tempvoice": "the channels to join",

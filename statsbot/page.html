@@ -1,0 +1,1259 @@
+<!-- Runs in a sandboxed frame. It reaches the plugin only through window.doppler. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StatsBot</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 12px; background: #1e1f22; color: #dbdee1; font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+p { margin: 0; }
+.bar, .head, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar, .head { justify-content: space-between; }
+.bar { margin-bottom: 12px; }
+.tabs { display: flex; gap: 4px; padding: 4px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; }
+.card { background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+.head { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid #3f4147; }
+h2, label { margin: 0; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.hint { color: #a3a8b0; font-size: 12px; }
+input, select, textarea { width: 100%; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #35373c; }
+button.primary, .tabs [aria-selected=true] { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+button.primary:hover:not(:disabled) { background: #4338ca; }
+button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+button.danger:hover:not(:disabled) { background: #991b1b; }
+.tabs button { border-color: transparent; background: transparent; }
+.tabs button[aria-selected=true]:hover { background: #4338ca; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.notice { padding: 10px 12px; margin-top: 8px; border-left: 3px solid; background: #1e1f22; border-radius: 4px; overflow-wrap: anywhere; }
+.notice.error { border-color: #f87171; }
+.notice.warning { border-color: #fbbf24; }
+.notice.good { border-color: #4ade80; }
+.actions .grow { flex: 1 1 180px; min-width: 0; }
+.setting + .setting { margin-top: 16px; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; cursor: pointer; }
+input[type=number] { max-width: 160px; }
+.setting label { display: block; margin-bottom: 4px; }
+.setting label.check { display: flex; }
+#settings-actions { margin-top: 16px; }
+#settings-offline { margin-bottom: 16px; }
+#message { position: sticky; bottom: 8px; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; font-weight: 600; text-align: center; }
+#message.error { border-color: #f87171; color: #fca5a5; }
+#message.success { border-color: #4ade80; color: #86efac; }
+#message.warning { border-color: #fbbf24; color: #fcd34d; }
+.summary { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-bottom: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 10px 8px; border-radius: 6px; }
+.row + .row { border-top: 1px solid #3f4147; }
+.row:hover { background: #35373c; }
+.row .rank { flex: none; min-width: 34px; color: #a3a8b0; font-weight: 700; text-align: center; }
+.row .who { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.row b { color: #fff; font-size: 15px; font-weight: 600; }
+.row small { display: block; color: #a3a8b0; font-size: 12px; }
+.row small.bad { color: #fcd34d; }
+.row .number { flex: none; color: #fff; font-size: 18px; font-weight: 700; text-align: right; }
+.row .actions { margin-left: auto; }
+.row button, .pager button { padding: 4px 10px; }
+.pager { justify-content: center; margin-top: 12px; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #1e1f22; border: 1px solid #5c5f66; color: #dbdee1; font-size: 11px; font-weight: 600; }
+.dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: #99aab5; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 12px; }
+.filters > div { flex: 0 1 190px; min-width: 130px; }
+.filters .wide { flex: 1 1 220px; }
+.filters label, .add label { display: block; margin-bottom: 4px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.tile { background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; padding: 12px 16px; }
+.tile b { display: block; margin-top: 2px; color: #fff; font-size: 24px; font-weight: 600; line-height: 1.25; }
+.tile small { color: #a3a8b0; font-size: 12px; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; margin-bottom: 12px; }
+.columns .card { margin: 0; min-width: 0; }
+.chart { position: relative; border-radius: 4px; }
+.chart svg { display: block; width: 100%; }
+.chart text { fill: #a3a8b0; font: 11px system-ui, sans-serif; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.legend i, .key { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; }
+.tip { position: absolute; z-index: 2; top: 0; padding: 6px 10px; background: #111214; border: 1px solid #5c5f66; border-radius: 4px; color: #fff; font-size: 12px; white-space: nowrap; pointer-events: none; }
+.tip span { display: block; color: #b5bac1; }
+details { margin-top: 8px; }
+summary { color: #a3a8b0; font-size: 12px; cursor: pointer; }
+.scroll { max-height: 260px; margin-top: 8px; overflow: auto; }
+.data { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.data th, .data td { padding: 4px 8px; border-bottom: 1px solid #3f4147; text-align: right; }
+.data th { color: #b5bac1; font-size: 12px; }
+.data tr > :first-child { text-align: left; white-space: nowrap; }
+.week { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 2px; }
+.week th { padding: 0; color: #a3a8b0; font-size: 11px; font-weight: 400; text-align: left; white-space: nowrap; }
+.week th:first-child { width: 32px; }
+.week td { height: 20px; padding: 0; border-radius: 3px; }
+.week td:hover { outline: 2px solid #fff; }
+.scale { display: inline-block; width: 90px; height: 10px; margin: 0 6px; border-radius: 3px; vertical-align: -1px; }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 6px 0; }
+.top span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top b { color: #fff; font-weight: 600; }
+.top div { grid-column: 1 / -1; height: 6px; }
+.top div i { display: block; height: 6px; min-width: 2px; border-radius: 0 3px 3px 0; }
+.row .numbers { flex: none; color: #fff; font-weight: 600; text-align: right; }
+.row .numbers small { font-weight: 400; }
+.add { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 12px; align-items: end; }
+.add input, .add select { height: 37px; max-width: none; }
+.list { margin-top: 8px; }
+@media (max-width: 560px) {
+  .filters > div { flex: 1 1 130px; }
+  .filters .wide { flex-basis: 100%; }
+  .row { gap: 6px 10px; }
+  .row .who { flex-basis: 110px; }
+  .row .rank { min-width: 22px; }
+  .tabs { width: 100%; }
+  .tabs button { flex: 1 1 auto; padding: 7px 5px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tile { padding: 10px 12px; }
+  .tile b { font-size: 19px; }
+  .week { border-spacing: 1px; }
+  .week th:first-child { width: 28px; }
+  .week td { height: 16px; border-radius: 2px; }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="tabs" role="tablist" aria-label="StatsBot sections">
+    <button type="button" role="tab" id="tab-overview" aria-controls="view-overview" aria-selected="true">Overview</button>
+    <button type="button" role="tab" id="tab-channels" aria-controls="view-channels" aria-selected="false" tabindex="-1">Channels</button>
+    <button type="button" role="tab" id="tab-members" aria-controls="view-members" aria-selected="false" tabindex="-1">Members</button>
+    <button type="button" role="tab" id="tab-roles" aria-controls="view-roles" aria-selected="false" tabindex="-1">Roles</button>
+    <button type="button" role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1">Settings</button>
+  </div>
+  <button type="button" id="refresh">Refresh</button>
+</div>
+<div id="trouble"></div>
+
+<div class="filters" id="filters">
+  <div id="list-part" hidden><label for="list">List</label><select id="list">
+    <option value="active">Most active members</option><option value="quiet">Quiet members</option></select></div>
+  <div id="days-part"><label for="days">Period</label><select id="days">
+    <option value="7">Last 7 days</option><option value="28" selected>Last 4 weeks</option>
+    <option value="91">Last 13 weeks</option><option value="364">Last 52 weeks</option></select></div>
+  <div id="sort-part"><label for="sort">Compare by</label><select id="sort">
+    <option value="messages">Messages</option><option value="voice">Voice time</option></select></div>
+  <div id="quiet-part" hidden><label for="quiet-days">Nothing for</label><select id="quiet-days">
+    <option value="7">7 days</option><option value="14">14 days</option><option value="30" selected>30 days</option>
+    <option value="60">60 days</option><option value="90">90 days</option></select></div>
+  <div id="search-part" class="wide" hidden><label for="search">Find a member</label><div class="actions">
+    <input id="search" class="grow" type="search" maxlength="100" autocomplete="off">
+    <button type="button" id="search-go">Search</button></div></div>
+</div>
+
+<div id="view-overview" role="tabpanel" aria-labelledby="tab-overview">
+  <p id="overview-state" class="card">Loading…</p>
+  <div id="overview"></div>
+</div>
+
+<div id="view-channels" role="tabpanel" aria-labelledby="tab-channels" hidden>
+  <div class="card" id="channels-list">
+    <div class="head"><h2>Channels</h2><span id="channels-total" class="hint"></span></div>
+    <p id="channels-state" class="hint">Loading…</p>
+    <div id="channels"></div>
+    <div class="actions pager" id="channels-pager" hidden></div>
+  </div>
+  <div id="channels-detail"></div>
+</div>
+
+<div id="view-members" role="tabpanel" aria-labelledby="tab-members" hidden>
+  <div class="card" id="members-list">
+    <div class="head"><h2 id="members-title">Most active members</h2><span id="members-total" class="hint"></span></div>
+    <p id="members-state" class="hint">Loading…</p>
+    <div id="members"></div>
+    <div class="actions pager" id="members-pager" hidden></div>
+  </div>
+  <div id="members-detail"></div>
+</div>
+
+<div id="view-roles" role="tabpanel" aria-labelledby="tab-roles" hidden>
+  <p id="roles-state" class="card">Loading…</p>
+  <div id="roles-part" hidden>
+    <div class="card">
+      <div class="head"><h2>Give a role for activity</h2></div>
+      <div class="add">
+        <div><label for="rule-role">Role</label><select id="rule-role"></select></div>
+        <div><label for="rule-kind">Who gets it</label><select id="rule-kind">
+          <option value="messages">Members who write a lot</option>
+          <option value="voice">Members who talk a lot</option>
+          <option value="quiet">Quiet members</option></select></div>
+        <div id="rule-amount-part"><label for="rule-amount" id="rule-amount-label">Messages</label><input id="rule-amount" type="number" min="1" step="1" value="100" autocomplete="off"></div>
+        <div><label for="rule-days">Days to look back</label><input id="rule-days" type="number" min="1" step="1" value="30" autocomplete="off"></div>
+        <button type="button" id="rule-save" class="primary">Save</button>
+      </div>
+      <p id="rule-hint" class="hint" style="margin-top: 8px"></p>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Activity roles</h2><span id="roles-running" class="hint"></span></div>
+      <div id="rules"></div>
+    </div>
+  </div>
+</div>
+
+<div id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+  <p id="settings-state" class="card">Loading…</p>
+  <div class="card" id="settings-form" hidden>
+    <p id="settings-offline" class="hint" hidden>The bot is not connected to Discord, so channels and roles cannot be changed right now.</p>
+    <div id="settings-fields"></div>
+    <div class="actions" id="settings-actions">
+      <button type="button" id="settings-save" class="primary" data-off="1">Save settings</button>
+      <button type="button" id="report-now">Post the report now</button>
+      <span id="settings-status" class="hint" role="status"></span>
+    </div>
+  </div>
+  <div id="settings-more" hidden>
+    <div class="columns">
+      <div class="card">
+        <div class="head"><h2>Channels that do not count</h2></div>
+        <div class="actions"><select id="exclude-channel" class="grow" aria-label="Channel or category"></select><button type="button" id="exclude-channel-add">Add</button></div>
+        <div id="excluded-channel" class="list"></div>
+      </div>
+      <div class="card">
+        <div class="head"><h2>Roles that do not count</h2></div>
+        <div class="actions"><select id="exclude-role" class="grow" aria-label="Role"></select><button type="button" id="exclude-role-add">Add</button></div>
+        <div id="excluded-role" class="list"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Start over</h2></div>
+      <div class="actions"><button type="button" id="reset" class="danger">Delete all statistics</button>
+        <span class="hint">Your settings and activity roles stay.</span></div>
+    </div>
+  </div>
+</div>
+
+<p id="message" role="status" aria-live="polite" hidden></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let busy = false;
+let view = 'overview';
+let settings = [];        // the settings as the server last described them
+let savedSettings = {};   // their saved values, to spot unsaved changes
+let searched = '';        // the search whose results are shown
+const pages = { channels: 1, members: 1 };
+const opened = { channels: null, members: null };   // the channel or member whose details are shown
+
+// ------------------------------------------------------------------ helpers
+
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name === 'text') node.textContent = value;
+    else if (name === 'on') for (const [event, handler] of Object.entries(value)) node.addEventListener(event, handler);
+    else if (name in node) node[name] = value;
+    else node.setAttribute(name, value);
+  }
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+
+function button(text, handler, className = '') {
+  return el('button', { type: 'button', text, className, on: { click: handler } });
+}
+
+let messageTimer;
+function say(text, kind = 'success') {
+  clearTimeout(messageTimer);
+  $('message').hidden = !text;
+  $('message').textContent = text;
+  $('message').className = kind;
+  if (kind === 'success') messageTimer = setTimeout(() => { $('message').hidden = true; }, 6000);
+}
+
+// Buttons whose state depends on something other than a running request.
+function updateControls() {
+  document.querySelectorAll('button, select, input, textarea').forEach((control) => {
+    control.disabled = busy || control.dataset.off === '1';
+  });
+}
+
+function setOff(control, off) {
+  control.dataset.off = off ? '1' : '';
+  updateControls();
+}
+
+// One request at a time, with the controls off until it finishes.
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  const focused = document.activeElement;
+  updateControls();
+  try {
+    await task();
+  } catch (error) {
+    say(error.message, 'error');
+  } finally {
+    busy = false;
+    updateControls();
+    // A disabled button loses focus, which would strand keyboard users.
+    if (focused !== document.body && focused?.isConnected && document.activeElement === document.body) focused.focus();
+  }
+}
+
+const number = (value) => value.toLocaleString('en-US');
+const count = (value, word) => `${number(value)} ${word}${value === 1 ? '' : 's'}`;
+// The dashboard refuses a path with two dots in it, even in a search.
+const query = (values) => `?${new URLSearchParams(values)}`.replaceAll('.', '%2E');
+// Days come as 2027-01-31. Read as a date, they would move with the browser's time zone.
+const day = (text, options = { day: 'numeric', month: 'short' }) => new Date(`${text}T12:00:00Z`).toLocaleDateString('en-GB', { ...options, timeZone: 'UTC' });
+const fullDay = (text) => day(text, { day: 'numeric', month: 'short', year: 'numeric' });
+const span = (bar) => (bar.from === bar.to ? day(bar.from, { weekday: 'short', day: 'numeric', month: 'short' }) : `${day(bar.from)} to ${day(bar.to)}`);
+
+function duration(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  return minutes % 60 && hours < 100 ? `${hours} h ${minutes % 60} min` : `${number(hours)} h`;
+}
+
+const MEASURES = {
+  messages: { name: 'Messages', color: '#338ced', show: (value) => count(value, 'message'), plain: number, unit: 1 },
+  voice: { name: 'Voice time', color: '#e76624', show: duration, plain: duration, unit: 3600 },
+};
+
+async function loadStatus() {
+  const data = await doppler.call('GET', '/status');
+  const notes = data.connected ? data.problems : ['The bot is not connected to Discord yet. Use Refresh in a moment.'];
+  $('trouble').replaceChildren(...notes.map((text) => el('p', { className: 'notice warning', style: 'margin: 0 0 12px', text })));
+  setOff($('report-now'), !data.connected || data.report === 'off');
+  return data;
+}
+
+function pager(id, page, data, turn) {
+  const pages = Math.max(1, Math.ceil(data.total / data.per_page));
+  const previous = button('Previous', () => turn(page - 1));
+  const next = button('Next', () => turn(page + 1));
+  previous.dataset.off = page <= 1 ? '1' : '';
+  next.dataset.off = page >= pages ? '1' : '';
+  $(id).hidden = pages <= 1;
+  $(id).replaceChildren(previous, el('span', { className: 'hint', text: `Page ${page} of ${pages}` }), next);
+}
+
+// After something was taken off the list, its last page may be gone.
+async function getPage(name, path, values) {
+  let data = await doppler.call('GET', path + query({ ...values, page: pages[name] }));
+  const last = Math.max(1, Math.ceil(data.total / data.per_page));
+  if (pages[name] > last) {
+    pages[name] = last;
+    data = await doppler.call('GET', path + query({ ...values, page: last }));
+  }
+  return data;
+}
+
+function failed(name, text) {
+  for (const id of [name, `${name}-pager`]) $(id).replaceChildren();
+  $(`${name}-total`).textContent = '';
+  $(`${name}-state`).hidden = false;
+  $(`${name}-state`).textContent = text;
+}
+
+const card = (title, ...children) => el('div', { className: 'card' }, el('div', { className: 'head' }, el('h2', { text: title })), ...children);
+const tile = (label, value, note = '') => el('div', { className: 'tile' }, el('h2', { text: label }), el('b', { text: value }), el('small', { text: note }));
+
+// ------------------------------------------------------------------- charts
+
+const SVG = 'http://www.w3.org/2000/svg';
+function draw(tag, attributes, text = '') {
+  const node = document.createElementNS(SVG, tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  node.textContent = text;
+  return node;
+}
+
+// A round number that the highest value fits under, and that can be halved.
+function niceTop(highest) {
+  if (highest <= 0) return 2;
+  const size = 10 ** Math.floor(Math.log10(highest));
+  const top = [1, 2, 4, 5, 6, 8, 10].find((step) => step * size >= highest * 0.999999) * size;
+  return top;
+}
+
+const short = (value) => new Intl.NumberFormat('en-US', { notation: value >= 10000 ? 'compact' : 'standard', maximumFractionDigits: value < 10 ? 2 : 1 }).format(value);
+
+/* One chart over time. `parts` are what it shows: a key, a name, a colour, how to write a value, and
+   `down` for bars below the line. With `line`, it is a line that does not begin at zero. */
+function chart(title, bars, parts, { line = false, height = 170 } = {}) {
+  const box = el('div', { className: 'chart', tabindex: 0, role: 'img', 'aria-label': `${title}. Use the arrow keys to read the values, or open the table below.` });
+  const tip = el('div', { className: 'tip', hidden: true });
+  const unit = parts[0].unit || 1;
+  let chosen = null;
+  let middle = () => 0;
+  let marker = null;
+
+  function point(index) {
+    chosen = index;
+    tip.hidden = index === null;
+    marker?.setAttribute('visibility', index === null ? 'hidden' : 'visible');
+    if (index === null) return;
+    const bar = bars[index];
+    tip.replaceChildren(el('span', { text: span(bar) }), ...parts.map((part) => el('div', {},
+      el('i', { className: 'key', style: `background: ${part.color}` }),
+      bar[part.key] === null ? 'Not known' : `${parts.length > 1 ? `${part.name}: ` : ''}${part.show(bar[part.key])}`)));
+    const x = middle(index);
+    marker?.setAttribute('x', x - marker.getAttribute('width') / 2);
+    const left = x + 14 + tip.offsetWidth > box.clientWidth ? x - 14 - tip.offsetWidth : x + 14;
+    tip.style.left = `${Math.max(0, left)}px`;
+  }
+
+  function paint() {
+    const width = box.clientWidth;
+    if (!width) return;
+    const [left, right, top, bottom] = [44, 8, 8, 22];
+    const svg = draw('svg', { viewBox: `0 0 ${width} ${height}`, height, 'aria-hidden': 'true' });
+    const values = (down) => parts.filter((part) => Boolean(part.down) === down)
+      .flatMap((part) => bars.map((bar) => bar[part.key]).filter((value) => value !== null)).map((value) => value / unit);
+    let high = niceTop(Math.max(0, ...values(false)));
+    let low = parts.some((part) => part.down) ? -niceTop(Math.max(0, ...values(true))) : 0;
+    if (low) { high = Math.max(high, -low); low = -high; }
+    if (line) {
+      // Around the values, because a growth of ten cannot be seen next to zero.
+      const [least, most] = [Math.min(...values(false)), Math.max(...values(false))];
+      const room = Math.max(2, Math.ceil((most - least) * 0.15));
+      low = Math.max(0, least - room);
+      high = most + room;
+      if ((high - low) % 2) high += 1;
+    }
+    const plot = height - top - bottom;
+    const y = (value) => top + plot * (high - value) / (high - low);
+    const slot = (width - left - right) / bars.length;
+    middle = (index) => left + slot * (index + 0.5);
+    for (const value of [low, (low + high) / 2, high]) {
+      svg.append(draw('line', { x1: left, x2: width - right, y1: Math.round(y(value)) + 0.5, y2: Math.round(y(value)) + 0.5, stroke: '#43454c' }),
+        draw('text', { x: left - 6, y: y(value) + 4, 'text-anchor': 'end' }, short(Math.abs(value))));
+    }
+    marker = draw('rect', { width: Math.max(2, slot), height: plot, y: top, fill: '#fff', 'fill-opacity': 0.08, visibility: 'hidden' });
+    svg.append(marker);
+    if (line) {
+      const part = parts[0];
+      const known = bars.map((bar, index) => [index, bar[part.key]]).filter(([, value]) => value !== null);
+      svg.append(draw('path', { d: known.map(([index, value], at) => `${at ? 'L' : 'M'}${middle(index)},${y(value)}`).join(''), fill: 'none', stroke: part.color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+      const end = known.at(-1);
+      if (end) svg.append(draw('circle', { cx: middle(end[0]), cy: y(end[1]), r: 4, fill: part.color, stroke: '#2b2d31', 'stroke-width': 2 }));
+    } else {
+      const thick = Math.max(1, Math.min(24, slot - 2));
+      for (const part of parts) bars.forEach((bar, index) => {
+        if (!bar[part.key]) return;
+        const tall = Math.max(2, Math.abs(y(bar[part.key] / unit) - y(0)) - (part.down ? 1 : 0));
+        const round = Math.min(4, thick / 2, tall);
+        const x = middle(index) - thick / 2;
+        const sign = part.down ? 1 : -1;
+        const base = y(0) + (part.down ? 1 : 0);
+        svg.append(draw('path', { fill: part.color, d: `M${x},${base}v${sign * (tall - round)}q0,${sign * round} ${round},${sign * round}h${thick - 2 * round}q${round},0 ${round},${-sign * round}v${-sign * (tall - round)}z` }));
+      });
+    }
+    // As many dates as fit, evenly spread and always with the newest.
+    const step = Math.ceil(bars.length / Math.max(1, Math.floor((width - left) / 62)));
+    for (let index = bars.length - 1; index >= 0; index -= step) {
+      const x = Math.min(middle(index), width - 20);
+      svg.append(draw('text', { x, y: height - 6, 'text-anchor': 'middle' }, day(bars[index].from)));
+    }
+    box.replaceChildren(svg, tip);
+    point(chosen);
+  }
+
+  const find = (event) => {
+    const x = event.clientX - box.getBoundingClientRect().left;
+    const near = bars.map((_, index) => Math.abs(middle(index) - x));
+    point(near.indexOf(Math.min(...near)));
+  };
+  box.addEventListener('pointermove', find);
+  box.addEventListener('pointerdown', find);
+  box.addEventListener('pointerleave', () => point(null));
+  box.addEventListener('blur', () => point(null));
+  box.addEventListener('keydown', (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    point(Math.max(0, Math.min(bars.length - 1, (chosen ?? (step > 0 ? -1 : bars.length)) + step)));
+  });
+  new ResizeObserver(paint).observe(box);
+
+  const legend = parts.length > 1 ? el('div', { className: 'legend' }, ...parts.map((part) => el('span', {}, el('i', { style: `background: ${part.color}` }), part.name))) : null;
+  return card(title, legend, box, table(bars, parts));
+}
+
+function table(bars, parts) {
+  const cell = (part, bar) => (bar[part.key] === null ? 'Not known' : (part.plain || part.show)(bar[part.key]));
+  const details = el('details', {}, el('summary', { text: 'Show as a table' }));
+  details.append(el('div', { className: 'scroll' }, el('table', { className: 'data' },
+    el('thead', {}, el('tr', {}, el('th', { text: 'When' }), ...parts.map((part) => el('th', { text: part.name })))),
+    el('tbody', {}, ...[...bars].reverse().map((bar) => el('tr', {}, el('td', { text: span(bar) }), ...parts.map((part) => el('td', { text: cell(part, bar) }))))))));
+  return details;
+}
+
+const activityCharts = (data) => el('div', { className: 'columns' },
+  ...Object.entries(MEASURES).filter(([key]) => data.series.some((bar) => bar[key])).map(([key, measure]) => chart(key === 'voice' ? 'Voice time in hours' : measure.name, data.series, [{ ...measure, key }])));
+
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+function weekCard(week, sort) {
+  const { color, name } = MEASURES[sort];
+  const rows = week[sort];
+  const most = Math.max(...rows.flat());
+  const mix = (share) => `#${[1, 3, 5].map((at) => {
+    const [from, to] = ['#383a40', color].map((text) => parseInt(text.slice(at, at + 2), 16));
+    return Math.round(from + (to - from) * share).toString(16).padStart(2, '0');
+  }).join('')}`;
+  const show = (value) => (sort === 'voice' ? duration(value) : count(value, 'message'));
+  const body = rows.map((hours, index) => el('tr', {}, el('th', { scope: 'row', text: DAYS[index].slice(0, 3), 'aria-label': DAYS[index] }),
+    ...hours.map((value, hour) => {
+      const text = `${DAYS[index]}, ${hour}:00 to ${hour + 1}:00: ${show(value)}`;
+      const cell = el('td', { title: text, 'aria-label': text });
+      cell.style.background = mix(most ? value / most : 0);
+      return cell;
+    })));
+  const heads = Array.from({ length: 8 }, (_, index) => el('th', { colSpan: 3, text: `${index * 3}:00`.replace(':00', innerWidth < 560 ? '' : ':00') }));
+  let best = '';
+  if (most) {
+    const index = rows.findIndex((hours) => hours.includes(most));
+    const hour = rows[index].indexOf(most);
+    best = `Busiest on ${DAYS[index]} from ${hour}:00 to ${hour + 1}:00, with ${show(most)} on average.`;
+  }
+  const scale = el('i', { className: 'scale' });
+  scale.style.background = `linear-gradient(90deg, ${mix(0)}, ${mix(1)})`;
+  return card(`Busy hours: ${name.toLowerCase()}`,
+    el('table', { className: 'week' }, el('thead', {}, el('tr', {}, el('th', {}), ...heads)), el('tbody', {}, ...body)),
+    el('div', { className: 'bar', style: 'margin: 8px 0 0' }, el('p', { className: 'hint', text: best || 'Nothing was counted yet.' }),
+      el('p', { className: 'hint' }, 'Less', scale, 'More')));
+}
+
+function topCard(title, rows, sort, open) {
+  const { color, plain } = MEASURES[sort];
+  const most = Math.max(...rows.map((row) => row.value), 1);
+  return card(title, ...(rows.length ? rows.map((row) => {
+    const bar = el('i');
+    bar.style.cssText = `width: ${row.value / most * 100}%; background: ${color}`;
+    const text = `${SIGNS[row.kind] || ''}${row.name}`;
+    const name = el('button', { type: 'button', text, style: 'padding: 0; border: 0; background: none; font-weight: 400', on: { click: () => open(row) } });
+    return el('div', { className: 'top' }, el('span', { title: text }, name), el('b', { text: plain(row.value) }), el('div', {}, bar));
+  }) : [el('p', { className: 'hint', text: 'Nothing was counted yet.' })]));
+}
+
+// ----------------------------------------------------------------- overview
+
+let overview = null;
+
+function compared(now, before) {
+  if (!before) return '';
+  const percent = Math.round((now - before) * 100 / before);
+  return `${percent > 0 ? '▲ ' : percent < 0 ? '▼ ' : ''}${number(Math.abs(percent))}% ${percent < 0 ? 'less' : 'more'} than before`.replace(/^0% more than/, 'As much as');
+}
+
+async function loadOverview() {
+  let data;
+  try {
+    const status = await loadStatus();
+    if (!status.connected) {
+      overviewState('The numbers appear once the bot is connected.');
+      return;
+    }
+    data = await doppler.call('GET', `/overview${query({ days: $('days').value })}`);
+    data.status = status;
+  } catch (error) {
+    overviewState('The numbers could not be loaded. Use Refresh to try again.');
+    throw error;
+  }
+  overview = data;
+  drawOverview();
+}
+
+function overviewState(text) {
+  overview = null;
+  $('overview').replaceChildren();
+  $('overview-state').hidden = false;
+  $('overview-state').textContent = text;
+}
+
+function drawOverview() {
+  if (!overview) return;
+  const { totals, status } = overview;
+  const sort = $('sort').value;
+  const nothing = !totals.messages && !totals.voice;
+  $('overview-state').hidden = !nothing;
+  $('overview-state').textContent = `Nothing was counted in this time. StatsBot counts since ${fullDay(status.since)}, and only what happens from then on.`;
+  const wanted = Number($('days').value);
+  const known = Math.round((Date.parse(status.today) - Date.parse(status.since)) / 86400000) + 1;
+  const people = overview.series.filter((bar) => bar.members !== null);
+  $('overview').replaceChildren(
+    ...(known < wanted && !nothing ? [el('p', { className: 'hint', style: 'margin-bottom: 12px', text: `StatsBot counts since ${fullDay(status.since)}, so this is not the whole period yet.` })] : []),
+    el('div', { className: 'tiles' },
+      tile('Messages', number(totals.messages), compared(totals.messages, totals.before?.messages)),
+      tile('Voice time', duration(totals.voice), compared(totals.voice, totals.before?.voice)),
+      tile('Active members', number(totals.active), `of ${number(totals.members)}`),
+      tile('Joined', number(totals.joins), `${number(totals.leaves)} left`)),
+    ...(nothing ? [] : [
+      activityCharts(overview),
+      weekCard(overview.week, sort),
+      el('div', { className: 'columns' },
+        topCard('Top channels', overview.channels[sort], sort, (row) => open('channels', row)),
+        topCard('Top members', overview.members[sort], sort, (row) => open('members', row)))]),
+    el('div', { className: 'columns' },
+      ...(people.length > 1 ? [chart('Members', overview.series, [{ key: 'members', name: 'Members', color: '#9887ef', show: (value) => count(value, 'member'), plain: number }], { line: true })] : []),
+      ...(totals.joins || totals.leaves ? [chart('Joined and left', overview.series, [
+        { key: 'joins', name: 'Joined', color: '#00a888', show: number }, { key: 'leaves', name: 'Left', color: '#d28e05', show: number, down: true }])] : [])),
+    el('p', { className: 'hint', text: `Days and hours are in the time zone ${status.timezone}. Bots are not counted.` }));
+}
+
+// ------------------------------------------------------- channels and members
+
+function open(name, row) {
+  if (busy) return;
+  opened[name] = { id: row.id, name: row.name };
+  if (view === name) load(name);
+  else show(name, true);
+}
+
+const SIGNS = { text: '#', voice: '🔊 ', gone: '' };
+
+function listRow(sort, { rank, name, sub, badge, value, other, action }) {
+  return el('div', { className: 'row' }, rank === undefined ? null : el('span', { className: 'rank', text: rank ? `#${rank}` : '–' }),
+    el('div', { className: 'who' }, el('b', { text: name }), badge ? ' ' : null, badge ? el('span', { className: 'badge', text: badge }) : null, el('small', { text: sub })),
+    value === undefined ? null : el('div', { className: 'numbers' }, MEASURES[sort].show(value), el('small', { text: MEASURES[sort === 'voice' ? 'messages' : 'voice'].show(other) })),
+    el('div', { className: 'actions' }, action));
+}
+
+function detailsButton(name, row) {
+  const node = button('Details', () => open(name, row));
+  node.setAttribute('aria-label', `Details of ${row.name}`);
+  return node;
+}
+
+async function loadList(name, fill) {
+  const detail = opened[name];
+  try {
+    const status = await loadStatus();
+    $(`${name}-list`).hidden = Boolean(detail) && status.connected;
+    $(`${name}-detail`).replaceChildren();
+    if (!status.connected) failed(name, 'The list appears once the bot is connected.');
+    else if (detail) await loadDetail(name, detail);
+    else await fill(status);
+  } catch (error) {
+    if (detail) {
+      $(`${name}-list`).hidden = true;
+      $(`${name}-detail`).replaceChildren(el('div', { className: 'card actions' }, back(name), el('span', { text: 'The details could not be loaded.' })));
+    } else failed(name, 'The list could not be loaded. Use Refresh to try again.');
+    throw error;
+  } finally {
+    drawFilters();
+  }
+}
+
+const loadChannels = () => loadList('channels', async () => {
+  const sort = $('sort').value;
+  const data = await getPage('channels', '/channels', { days: $('days').value, sort });
+  $('channels-state').hidden = data.total > 0;
+  $('channels-state').textContent = 'There are no channels that the bot can see.';
+  $('channels-total').textContent = count(data.total, 'channel');
+  $('channels').replaceChildren(...data.channels.map((row) => listRow(sort, {
+    name: SIGNS[row.kind] + row.name, badge: row.left_out ? 'Not counted' : '', value: row[sort], other: row[sort === 'voice' ? 'messages' : 'voice'],
+    sub: row.kind === 'gone' ? 'Their numbers still belong to the server' : [count(row.people, 'member'), row.last ? `last used ${fullDay(row.last)}` : 'not used so far'].join(' · '),
+    action: row.id ? detailsButton('channels', row) : null,
+  })));
+  pager('channels-pager', pages.channels, data, (page) => { pages.channels = page; load('channels'); });
+});
+
+const loadMembers = () => loadList('members', async (status) => {
+  const quiet = $('list').value === 'quiet';
+  const sort = $('sort').value;
+  $('members-title').textContent = quiet ? 'Quiet members' : searched ? 'Members found' : 'Most active members';
+  const data = await (quiet ? getPage('members', '/quiet', { days: $('quiet-days').value })
+    : getPage('members', '/members', { days: $('days').value, sort, q: searched }));
+  $('members-state').hidden = data.total > 0;
+  $('members-total').textContent = data.total ? count(data.total, 'member') : '';
+  if (quiet) {
+    $('members-state').textContent = data.missing_days
+      ? `StatsBot counts since ${fullDay(status.since)}. This list works in ${count(data.missing_days, 'day')}, or choose a shorter time.`
+      : 'Nobody was quiet for so long.';
+    $('members').replaceChildren(...data.members.map((row) => listRow(sort, {
+      name: row.name, sub: `@${row.username} · ${row.last ? `last active ${fullDay(row.last)}` : `nothing since ${fullDay(status.since)}`} · joined ${fullDay(row.joined)}`,
+      action: detailsButton('members', row),
+    })));
+  } else {
+    $('members-state').textContent = searched ? 'Nobody has a name like that.' : 'Nobody was active in this time.';
+    $('members').replaceChildren(...data.members.map((row) => listRow(sort, {
+      rank: row.rank, name: row.name, badge: row.hidden ? 'Wants no statistics' : '', value: row[sort], other: row[sort === 'voice' ? 'messages' : 'voice'],
+      sub: [`@${row.username}`, row.last ? `last active ${fullDay(row.last)}` : ''].filter(Boolean).join(' · '),
+      action: row.hidden ? null : detailsButton('members', row),
+    })));
+  }
+  pager('members-pager', pages.members, data, (page) => { pages.members = page; load('members'); });
+});
+
+const back = (name) => button('← Back to the list', () => { opened[name] = null; load(name); });
+
+async function loadDetail(name, { id }) {
+  const member = name === 'members';
+  const sort = $('sort').value;
+  const data = await doppler.call('GET', (member ? '/member' : '/channel') + query({ id, days: $('days').value }));
+  const note = (measure) => (member && data.ranks[measure] ? `#${number(data.ranks[measure])} on the server` : '');
+  $(`${name}-detail`).replaceChildren(
+    el('div', { className: 'card bar' }, el('div', {}, el('b', { style: 'color: #fff; font-size: 16px', text: member ? data.name : SIGNS[data.kind] + data.name }),
+      member ? el('p', { className: 'hint', text: [`@${data.username}`, data.joined ? `joined ${fullDay(data.joined)}` : '', data.last ? `last active ${fullDay(data.last)}` : 'not active so far'].filter(Boolean).join(' · ') }) : null), back(name)),
+    el('div', { className: 'tiles' }, tile('Messages', number(data.messages), note('messages')), tile('Voice time', duration(data.voice), note('voice')),
+      tile('Active on', count(data.active_days, 'day')), ...(member ? [] : [tile('Members', number(data.people), 'who wrote or talked here')])),
+    ...(data.messages || data.voice ? [activityCharts(data), ...(member ? [topCard('Their channels', data.channels[sort], sort, (row) => open('channels', row))]
+      : [weekCard(data.week, sort), topCard('Top members', data.members[sort], sort, (row) => open('members', row))])]
+      : [el('p', { className: 'card', text: 'Nothing was counted in this time.' })]),
+    member ? el('div', { className: 'card actions' }, button('Delete their statistics', () => forget(data), 'danger'),
+      el('span', { className: 'hint grow', text: 'The numbers stay in the totals, without their name.' })) : '');
+}
+
+function forget(member) {
+  if (!confirm(`Delete the statistics of ${member.name}? Roles they got for being active are taken back. This cannot be undone.`)) return;
+  run(async () => {
+    await doppler.call('POST', '/member/forget', { id: member.id });
+    opened.members = null;
+    await loadMembers();
+    say(`The statistics of ${member.name} are deleted. They are counted again from now on.`);
+  });
+}
+
+function search() {
+  if (busy) return;
+  searched = $('search').value.trim();
+  pages.members = 1;
+  load('members');
+}
+
+$('search-go').addEventListener('click', search);
+$('search').addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) search(); });
+
+// What can be chosen above the lists depends on the list.
+function drawFilters() {
+  const quiet = view === 'members' && $('list').value === 'quiet' && !opened.members;
+  const list = view === 'members' && !opened.members;
+  $('filters').hidden = !['overview', 'channels', 'members'].includes(view);
+  $('list-part').hidden = !list;
+  $('search-part').hidden = !list || quiet;
+  $('quiet-part').hidden = !quiet;
+  $('days-part').hidden = $('sort-part').hidden = quiet;
+}
+
+for (const id of ['days', 'list', 'quiet-days', 'sort']) $(id).addEventListener('change', () => {
+  pages.channels = pages.members = 1;
+  if (id === 'sort' && view === 'overview') drawOverview();
+  else load(view);
+});
+
+// -------------------------------------------------------------------- roles
+
+let rules = [];
+
+async function loadRoles() {
+  try {
+    await loadStatus();
+    useRoles(await doppler.call('GET', '/roles'));
+  } catch (error) {
+    $('roles-part').hidden = true;
+    $('roles-state').hidden = false;
+    $('roles-state').textContent = 'The activity roles could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+}
+
+const RULES = {
+  messages: (rule) => `${count(rule.amount, 'message')} in the last ${count(rule.days, 'day')}`,
+  voice: (rule) => `${count(rule.amount, 'minute')} in voice in the last ${count(rule.days, 'day')}`,
+  quiet: (rule) => `Nothing written and not in voice for ${count(rule.days, 'day')}`,
+};
+
+function useRoles(data) {
+  rules = data.rules;
+  $('roles-state').hidden = data.connected;
+  $('roles-state').textContent = 'Activity roles can be changed once the bot is connected.';
+  $('roles-part').hidden = !data.connected;
+  $('rule-amount').max = data.max_amount;
+  $('rule-days').max = data.max_days;
+  const chosen = $('rule-role').value;
+  $('rule-role').replaceChildren(el('option', { value: '', text: data.roles.length ? 'Choose a role' : 'No role can be used' }),
+    ...data.roles.map((role) => el('option', { value: role.id, text: `@${role.name}` })));
+  if (data.roles.some((role) => role.id === chosen)) $('rule-role').value = chosen;
+  $('roles-running').textContent = data.running ? 'Roles are being updated' : '';
+  $('rules').replaceChildren(...(rules.length ? rules.map(ruleRow)
+    : [el('p', { className: 'hint', text: 'There are none yet. For example, give a role to everybody who wrote 100 messages in the last 30 days.' })]));
+  drawRule();
+}
+
+function ruleRow(rule) {
+  const remove = button('Remove', () => removeRule(rule));
+  remove.setAttribute('aria-label', `Remove @${rule.name}`);
+  const dot = el('span', { className: 'dot' });
+  if (rule.color) dot.style.background = rule.color;
+  return el('div', { className: 'row' },
+    el('div', { className: 'who' }, el('b', {}, dot, `@${rule.name}`), el('small', { text: RULES[rule.kind](rule) }),
+      rule.starts ? el('small', { text: `Given from ${fullDay(rule.starts)}, when enough days were counted.` }) : null,
+      rule.problem ? el('small', { className: 'bad', text: rule.problem }) : null),
+    el('div', { className: 'numbers' }, number(rule.members), el('small', { text: 'got it' })),
+    el('div', { className: 'actions' }, remove));
+}
+
+const wholeNumber = (id) => $(id).value !== '' && Number.isInteger(Number($(id).value)) && Number($(id).value) >= 1 && Number($(id).value) <= Number($(id).max);
+
+function drawRule() {
+  const kind = $('rule-kind').value;
+  $('rule-amount-part').hidden = kind === 'quiet';
+  $('rule-amount-label').textContent = kind === 'voice' ? 'Minutes in voice' : 'Messages';
+  $('rule-hint').textContent = `${kind === 'quiet' ? 'Members lose the role as soon as they are active again. Those who joined more recently are left alone.' : 'Members lose the role when they no longer reach this.'} Checked every hour. Roles with staff permissions are not offered, and only roles that StatsBot gave are taken back.`;
+  const replaces = rules.some((rule) => rule.id === $('rule-role').value);
+  $('rule-save').textContent = replaces ? 'Change' : 'Add';
+  setOff($('rule-save'), !$('rule-role').value || (kind !== 'quiet' && !wholeNumber('rule-amount')) || !wholeNumber('rule-days'));
+}
+
+function saveRule() {
+  if ($('rule-save').disabled) return;
+  const kind = $('rule-kind').value;
+  const rule = { id: $('rule-role').value, kind, days: Number($('rule-days').value), ...(kind === 'quiet' ? {} : { amount: Number($('rule-amount').value) }) };
+  const name = $('rule-role').selectedOptions[0].textContent;
+  if (!confirm(`Give ${name} to every member for this? "${RULES[kind](rule)}". Members who fit get it right away.`)) return;
+  run(async () => {
+    useRoles(await doppler.call('POST', '/roles', rule));
+    await loadStatus();
+    say(`${name} is now an activity role.`);
+  });
+}
+
+function removeRule(rule) {
+  if (!confirm(`Stop giving @${rule.name}? Members who have the role keep it.`)) return;
+  run(async () => {
+    useRoles(await doppler.call('POST', '/roles/delete', { id: rule.id }));
+    await loadStatus();
+    say(`@${rule.name} is no longer an activity role.`);
+  });
+}
+
+$('rule-role').addEventListener('change', () => {
+  const rule = rules.find((one) => one.id === $('rule-role').value);
+  if (rule) {
+    $('rule-kind').value = rule.kind;
+    $('rule-days').value = rule.days;
+    if (rule.kind !== 'quiet') $('rule-amount').value = rule.amount;
+  }
+  drawRule();
+});
+$('rule-kind').addEventListener('change', drawRule);
+for (const id of ['rule-amount', 'rule-days']) {
+  $(id).addEventListener('input', drawRule);
+  $(id).addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing) saveRule(); });
+}
+$('rule-save').addEventListener('click', saveRule);
+
+// ----------------------------------------------------------------- settings
+
+function settingValue(field) {
+  const control = $(`setting-${field.key}`);
+  if (field.type === 'bool') return control.checked;
+  if (field.type === 'int') return control.value === '' ? null : Number(control.value);
+  return control.value;
+}
+
+// Only what was changed is sent, so a deleted channel does not get in the way of the rest.
+function changedSettings() {
+  return Object.fromEntries(settings.map((field) => [field.key, settingValue(field)])
+    .filter(([key, value]) => value !== savedSettings[key]));
+}
+
+const settingsDirty = () => Object.keys(changedSettings()).length > 0;
+
+function settingChoices(field) {
+  const options = field.choices.map((choice) => [choice.group || '', el('option', { value: choice.value, text: choice.label })]);
+  const nodes = [];
+  for (const [group, option] of options) {
+    const last = nodes.at(-1);
+    if (!group) nodes.push(option);
+    else if (last?.label === group && last.tagName === 'OPTGROUP') last.append(option);
+    else nodes.push(el('optgroup', { label: group }, option));
+  }
+  return nodes;
+}
+
+function drawSetting(field, connected) {
+  const id = `setting-${field.key}`;
+  const hint = el('p', { className: 'hint', id: `${id}-hint`, text: field.description });
+  const options = { id, 'aria-describedby': hint.id };
+  if (field.type === 'bool') {
+    const box = el('input', { ...options, type: 'checkbox', checked: field.value });
+    return el('div', { className: 'setting' }, el('label', { className: 'check' }, box, field.label), hint);
+  }
+  let control;
+  if (field.choices) {
+    control = el('select', options, ...settingChoices(field));
+    control.dataset.off = !connected && field.type !== 'select' ? '1' : '';
+  } else if (field.type === 'text') {
+    control = el('textarea', options);
+  } else {
+    control = el('input', { ...options, autocomplete: 'off', type: field.type === 'int' ? 'number' : 'text' });
+    if (field.type === 'int') for (const limit of ['min', 'max']) if (field[limit] !== null) control[limit] = field[limit];
+  }
+  control.value = field.value;
+  return el('div', { className: 'setting' }, el('label', { htmlFor: id, text: field.label }), control, hint);
+}
+
+function drawSettingsStatus() {
+  const dirty = settingsDirty();
+  $('settings-status').textContent = dirty ? 'Unsaved changes' : '';
+  setOff($('settings-save'), !dirty);
+}
+
+function useSettings(data) {
+  settings = data.fields;
+  $('settings-fields').replaceChildren(...settings.map((field) => drawSetting(field, data.connected)));
+  savedSettings = Object.fromEntries(settings.map((field) => [field.key, settingValue(field)]));
+  $('settings-offline').hidden = data.connected;
+  drawSettingsStatus();
+}
+
+async function loadSettings() {
+  let data;
+  let left;
+  try {
+    await loadStatus();
+    [data, left] = await Promise.all([doppler.call('GET', '/settings'), doppler.call('GET', '/excluded')]);
+  } catch (error) {
+    settings = [];
+    $('settings-form').hidden = $('settings-more').hidden = true;
+    $('settings-state').hidden = false;
+    $('settings-state').textContent = 'The settings could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  $('settings-state').hidden = true;
+  $('settings-form').hidden = $('settings-more').hidden = false;
+  useSettings(data);
+  useExcluded(left);
+}
+
+function saveSettings() {
+  const values = changedSettings();
+  if (busy || !Object.keys(values).length) return;
+  if ('keep_days' in values && values.keep_days !== '0' && (savedSettings.keep_days === '0' || Number(values.keep_days) < Number(savedSettings.keep_days))
+    && !confirm('Keep the numbers for a shorter time? Older ones are deleted within a minute. This cannot be undone.')) return;
+  run(async () => {
+    useSettings(await doppler.call('PUT', '/settings', { values }));
+    await loadStatus();
+    say('Settings saved.');
+  });
+}
+
+$('settings-fields').addEventListener('input', drawSettingsStatus);
+$('settings-fields').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing && event.target.tagName === 'INPUT') saveSettings();
+});
+$('settings-save').addEventListener('click', saveSettings);
+$('report-now').addEventListener('click', () => {
+  if (settingsDirty()) { say('Save the settings first.', 'warning'); return; }
+  if (!confirm('Post the report about the last full week or month now?')) return;
+  run(async () => {
+    const { channel } = await doppler.call('POST', '/report', {});
+    await loadStatus();
+    say(`The report is posted in #${channel}.`);
+  });
+});
+
+function useExcluded(data) {
+  for (const kind of ['channel', 'role']) {
+    const sign = kind === 'role' ? '@' : '';
+    const choices = data[`${kind}s`];
+    $(`exclude-${kind}`).replaceChildren(el('option', { value: '', text: data.connected ? `Choose a ${kind}` : 'Not connected' }),
+      ...choices.map((item) => el('option', { value: item.id, text: item.category ? `Category: ${item.name}` : `${sign || '#'}${item.name}` })));
+    setOff($(`exclude-${kind}-add`), true);
+    const rows = data.excluded.filter((item) => item.kind === kind);
+    $(`excluded-${kind}`).replaceChildren(...(rows.length ? rows.map((item) => {
+      const remove = button('Count again', () => run(async () => { useExcluded(await doppler.call('POST', '/excluded/delete', { id: item.id })); say(`${item.name} counts again.`); }));
+      remove.setAttribute('aria-label', `Count ${item.name} again`);
+      return el('div', { className: 'row' }, el('div', { className: 'who' }, el('b', { text: sign + item.name })), el('div', { className: 'actions' }, remove));
+    }) : [el('p', { className: 'hint', text: kind === 'role' ? 'Everybody except bots is counted.' : 'All channels are counted.' })]));
+  }
+}
+
+for (const kind of ['channel', 'role']) {
+  $(`exclude-${kind}`).addEventListener('change', () => setOff($(`exclude-${kind}-add`), !$(`exclude-${kind}`).value));
+  $(`exclude-${kind}-add`).addEventListener('click', () => run(async () => {
+    useExcluded(await doppler.call('POST', '/excluded', { kind, id: $(`exclude-${kind}`).value }));
+    say('Left out from now on. What was counted before stays.');
+  }));
+}
+
+$('reset').addEventListener('click', () => {
+  if (!confirm('Delete all statistics? Roles that members got for being active are taken back, because nobody was active any more. This cannot be undone.')) return;
+  run(async () => {
+    await doppler.call('POST', '/reset', { confirm: true });
+    await loadStatus();
+    say('All statistics are deleted. Counting starts again now.');
+  });
+});
+
+// --------------------------------------------------------------------- page
+
+const LOADERS = { overview: loadOverview, channels: loadChannels, members: loadMembers, roles: loadRoles, settings: loadSettings };
+const dirty = () => view === 'settings' && settingsDirty();
+
+const load = (name) => run(LOADERS[name]);
+
+function show(name, details = false) {
+  if (busy) return undefined;
+  view = name;
+  if (!details && name in opened) opened[name] = null;
+  for (const other of Object.keys(LOADERS)) {
+    const selected = other === name;
+    $(`view-${other}`).hidden = !selected;
+    $(`tab-${other}`).setAttribute('aria-selected', String(selected));
+    $(`tab-${other}`).tabIndex = selected ? 0 : -1;
+  }
+  drawFilters();
+  say('');
+  // Unsaved edits must stay.
+  return dirty() ? undefined : load(name);
+}
+
+for (const name of Object.keys(LOADERS)) $(`tab-${name}`).addEventListener('click', () => show(name));
+document.querySelector('.tabs').addEventListener('keydown', (event) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!step || busy) return;
+  const names = Object.keys(LOADERS);
+  const name = names[(names.indexOf(view) + step + names.length) % names.length];
+  $(`tab-${name}`).focus();
+  show(name);
+});
+$('refresh').addEventListener('click', () => {
+  if (dirty() && !confirm('Discard your unsaved changes?')) return;
+  say('');
+  load(view);
+});
+load('overview');
+</script>
+<!-- Auto Setup: the same in every page. Change template/shared/auto_setup.html.tmpl, then run scripts/sync_shared.py. -->
+<template id="auto-setup">
+  <style>
+    :host { all: initial; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    dialog { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 0; overflow: auto; background: #2b2d31; color: #dbdee1; border: 1px solid #3f4147; border-radius: 8px; font: 14px/1.5 system-ui, sans-serif; }
+    dialog::backdrop { background: rgb(0 0 0 / .65); }
+    .body { padding: 16px; display: grid; gap: 14px; }
+    h2 { margin: 0; color: #fff; font-size: 16px; }
+    h3, label { display: block; margin: 0 0 4px; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+    p { margin: 0; overflow-wrap: anywhere; }
+    ol, ul { margin: 0; padding-left: 22px; overflow-wrap: anywhere; }
+    li + li { margin-top: 4px; }
+    .rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    select { width: 100%; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+    button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+    button:hover:not(:disabled) { background: #35373c; }
+    button.primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+    button.primary:hover:not(:disabled) { background: #4338ca; }
+    button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+    button:disabled, select:disabled { opacity: .5; cursor: default; }
+    :focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .notices { display: grid; gap: 8px; }
+    .notice { padding: 8px 12px; border-left: 3px solid #fbbf24; background: #1e1f22; border-radius: 4px; overflow-wrap: anywhere; }
+    .notice.error { border-color: #f87171; }
+    .notice.good { border-color: #4ade80; }
+    .undo { padding-top: 14px; border-top: 1px solid #3f4147; display: grid; gap: 10px; }
+    label.check { display: flex; gap: 8px; align-items: center; margin: 0; color: #dbdee1; font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; cursor: pointer; }
+    input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; }
+  </style>
+  <dialog aria-labelledby="title">
+    <div class="body">
+      <h2 id="title"></h2>
+      <p id="status" role="status" aria-live="polite"></p>
+      <div class="notices" id="notices" hidden></div>
+      <div id="plan" hidden>
+        <div class="rows" id="rows"></div>
+        <h3 style="margin-top: 14px">What happens</h3>
+        <ol id="steps"></ol>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="start" hidden>Set up now</button>
+        <button type="button" id="again" hidden>Check again</button>
+        <button type="button" id="close">Close</button>
+      </div>
+      <div class="undo" id="undo" hidden>
+        <h3 style="margin: 0">Undo the setup</h3>
+        <p id="undo-text"></p>
+        <label class="check" id="undo-delete-row"><input type="checkbox" id="undo-delete"><span id="undo-delete-text"></span></label>
+        <div class="actions"><button type="button" class="danger" id="undo-start">Undo setup</button></div>
+      </div>
+    </div>
+  </dialog>
+</template>
+<script>
+(() => {
+  // In a shadow root, so that the rest of the page and this cannot get in each other's way.
+  const host = document.createElement('div');
+  const root = host.attachShadow({ mode: 'open' });
+  root.append(document.getElementById('auto-setup').content.cloneNode(true));
+  document.body.append(host);
+  const $ = (id) => root.getElementById(id);
+  const dialog = root.querySelector('dialog');
+  let working = false;    // while a request runs
+  let choices = {};
+  let plan = null;
+  let undo = null;
+  let changed = false;    // whether the page behind is out of date
+  let timer;
+
+  const make = (tag, values = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), values);
+    node.append(...children);
+    return node;
+  };
+  const notices = (list) => {
+    $('notices').replaceChildren(...list.map(([kind, text]) => make('div', { className: `notice ${kind}`, textContent: text })));
+    $('notices').hidden = !list.length;
+  };
+  const controls = (running = false) => {
+    root.querySelectorAll('button, select, input').forEach((control) => { control.disabled = working || running; });
+    $('close').disabled = false;
+    if (plan?.blockers.length) $('start').disabled = true;
+  };
+  const only = (...shown) => ['plan', 'start', 'again', 'undo'].forEach((id) => { $(id).hidden = !shown.includes(id); });
+
+  async function request(task) {
+    if (working) return;
+    working = true;
+    const focused = root.activeElement;
+    controls();
+    try {
+      await task();
+    } catch (error) {
+      if (!plan) $('status').textContent = '';
+      notices([['error', error.message]]);
+    } finally {
+      working = false;
+      controls(timer !== undefined);
+      if (focused?.isConnected && !focused.disabled && !focused.hidden) focused.focus();
+      else $('close').focus();
+    }
+  }
+
+  function drawPlan() {
+    $('rows').replaceChildren(...plan.rows.map((row) => {
+      const select = make('select', { id: `row-${row.key}` });
+      const groups = new Map();
+      for (const option of row.options) {
+        const item = make('option', { value: option.value, textContent: option.label });
+        if (!option.group) { select.append(item); continue; }
+        if (!groups.has(option.group)) {
+          groups.set(option.group, make('optgroup', { label: option.group }));
+          select.append(groups.get(option.group));
+        }
+        groups.get(option.group).append(item);
+      }
+      select.value = row.value;
+      select.addEventListener('change', () => {
+        choices = { ...Object.fromEntries(plan.rows.map((other) => [other.key, other.value])), [row.key]: select.value };
+        request(loadPlan).then(() => $(`row-${row.key}`)?.focus());
+      });
+      const label = make('label', { textContent: row.label });
+      label.htmlFor = select.id;
+      return make('div', {}, label, select);
+    }));
+    $('steps').replaceChildren(...plan.steps.map((text) => make('li', { textContent: text })));
+    $('status').textContent = plan.steps.length ? 'Nothing is changed until you press Set up now. Choose existing channels and roles instead if you have them.' : 'Everything is set up already.';
+    notices([...plan.blockers.map((text) => ['error', text]), ...plan.warnings.map((text) => ['', text])]);
+    only('plan', ...(plan.steps.length ? ['start'] : []), ...(undo ? ['undo'] : []));
+    if (undo) {
+      $('undo-text').textContent = undo.settings.length ? `This puts these settings back: ${undo.settings.join(', ')}.` : 'This takes back what the setup did.';
+      $('undo-delete-row').hidden = !undo.created.length;
+      $('undo-delete-text').textContent = `Also delete ${undo.created.join(', ')}, with everything written in them`;
+      $('undo-delete').checked = false;
+    }
+  }
+
+  async function loadPlan() {
+    plan = await doppler.call('POST', '/auto-setup/plan', { choices });
+    drawPlan();
+  }
+
+  // Shows a run that is going on, or the plan when there is none.
+  async function follow(announce) {
+    clearTimeout(timer);
+    timer = undefined;
+    const { connected, progress, undo: last } = await doppler.call('GET', '/auto-setup');
+    undo = last;
+    if (!connected) {
+      plan = null;
+      only();
+      $('status').textContent = 'The bot is not connected to Discord yet. Try again in a moment.';
+      return;
+    }
+    if (progress.running) {
+      plan = null;
+      only();
+      notices([]);
+      $('status').textContent = `${progress.text || 'Starting'}…`;
+      if (dialog.open) timer = setTimeout(() => request(() => follow(true)), 1000);
+      return;
+    }
+    if (!announce) { await loadPlan(); return; }
+    changed = true;
+    plan = null;
+    only();
+    const undone = progress.kind === 'undo';
+    $('status').textContent = progress.error ? (undone ? 'The undo stopped.' : 'The setup stopped.') : undone ? 'The setup is undone.' : 'Everything is set up.';
+    notices([...(progress.error ? [['error', progress.error]] : []), ...progress.notes.map((text) => ['', text])]);
+  }
+
+  async function check() {
+    const { items } = await doppler.call('GET', '/auto-setup/check');
+    const wrong = items.filter((item) => item.level !== 'good').length;
+    $('status').textContent = !items.length ? 'There is nothing to check yet.' : wrong ? `${wrong} ${wrong === 1 ? 'thing needs' : 'things need'} your attention.` : 'Everything is set up properly.';
+    notices(items.map((item) => [item.level === 'warning' ? '' : item.level, item.text]));
+  }
+
+  function open(title, task, ...shown) {
+    plan = null;
+    choices = {};
+    $('title').textContent = title;
+    $('status').textContent = 'Loading…';
+    notices([]);
+    only(...shown);
+    dialog.showModal();
+    request(task);
+  }
+
+  $('start').addEventListener('click', () => request(async () => {
+    const shown = { choices: Object.fromEntries(plan.rows.map((row) => [row.key, row.value])), plan: plan.plan };
+    await doppler.call('POST', '/auto-setup', shown);
+    changed = true;
+    await follow(true);
+  }));
+  $('undo-start').addEventListener('click', () => {
+    const remove = undo.created.length > 0 && $('undo-delete').checked;
+    if (!confirm(remove ? `Undo the setup and delete ${undo.created.join(', ')}? Messages in them are lost, and other plugins that use them stop working.` : 'Undo the setup? What it created stays on your server.')) return;
+    request(async () => {
+      await doppler.call('POST', '/auto-setup/undo', { delete: remove });
+      changed = true;
+      await follow(true);
+    });
+  });
+  $('again').addEventListener('click', () => request(check));
+  $('close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => {
+    clearTimeout(timer);
+    timer = undefined;
+    if (changed) document.getElementById('refresh').click();
+    changed = false;
+  });
+
+  const refresh = document.getElementById('refresh');
+  const buttons = make('div', { className: 'auto-setup-buttons' });
+  buttons.style.cssText = 'display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto';
+  const setup = make('button', { type: 'button', id: 'auto-setup-open', textContent: '🪄 Auto Setup' });
+  const look = make('button', { type: 'button', id: 'auto-setup-check', textContent: 'Check permissions' });
+  setup.addEventListener('click', () => open('Auto Setup', () => follow(false)));
+  look.addEventListener('click', () => open('Check permissions', check, 'again'));
+  refresh.before(buttons);
+  buttons.append(setup, look, refresh);
+})();
+</script>
+<!-- /Auto Setup -->
+</body>
+</html>

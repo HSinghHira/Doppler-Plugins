@@ -1,0 +1,18 @@
+{
+  "id": "statsbot",
+  "name": "StatsBot",
+  "version": "1.0.0",
+  "api_version": "2.1",
+  "description": "Counts messages and voice time, shows busy hours, active channels and quiet members, and gives roles for activity.",
+  "author": "Hira",
+  "icon": "📈",
+  "entrypoint": "plugin.py",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "StatsBot",
+    "entry": "page.html",
+    "icon": "📈"
+  },
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins"
+}
