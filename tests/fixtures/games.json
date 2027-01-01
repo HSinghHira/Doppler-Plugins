@@ -21,6 +21,7 @@
           "kind": "casino",
           "about": "Get closer to 21 than the dealer, without going over.",
           "on": true,
+          "bets": true,
           "most": 0,
           "returns": "Up to 99.5%",
           "played": 412,
@@ -34,6 +35,7 @@
           "kind": "casino",
           "about": "Three reels, five lines, and a star that stands for anything.",
           "on": true,
+          "bets": true,
           "most": 0,
           "returns": "96.4%",
           "played": 903,
@@ -47,6 +49,7 @@
           "kind": "casino",
           "about": "Place chips on numbers and colours, then spin the wheel.",
           "on": true,
+          "bets": true,
           "most": 500,
           "returns": "97.3%",
           "played": 236,
@@ -60,6 +63,7 @@
           "kind": "casino",
           "about": "The multiplier grows until the rocket explodes. Get out in time.",
           "on": false,
+          "bets": true,
           "most": 0,
           "returns": "97%",
           "played": 0,
@@ -73,6 +77,7 @@
           "kind": "casino",
           "about": "Open tiles with gems, and stop before you hit a bomb.",
           "on": true,
+          "bets": true,
           "most": 0,
           "returns": "97%",
           "played": 318,
@@ -86,6 +91,7 @@
           "kind": "casino",
           "about": "Drop a ball through the pegs. The edges pay the most.",
           "on": false,
+          "bets": true,
           "most": 0,
           "returns": "97.1 to 97.9%",
           "played": 0,
@@ -99,6 +105,7 @@
           "kind": "casino",
           "about": "Is the next card higher or lower?",
           "on": true,
+          "bets": true,
           "most": 0,
           "returns": "97%",
           "played": 147,
@@ -107,11 +114,124 @@
           "players": 11
         },
         {
+          "id": "baccarat",
+          "name": "Baccarat",
+          "kind": "casino",
+          "about": "Player, banker or a tie? Closest to nine wins.",
+          "on": false,
+          "bets": true,
+          "most": 0,
+          "returns": "95.2 to 98.9%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "videopoker",
+          "name": "Video Poker",
+          "kind": "casino",
+          "about": "Five cards, one change, and a hand that pays.",
+          "on": true,
+          "bets": true,
+          "most": 0,
+          "returns": "Up to 97.3%",
+          "played": 164,
+          "staked": 18200,
+          "returned": 17400,
+          "players": 12
+        },
+        {
+          "id": "tower",
+          "name": "Tower",
+          "kind": "casino",
+          "about": "Climb floor by floor, and do not open the wrong door.",
+          "on": true,
+          "bets": true,
+          "most": 0,
+          "returns": "97%",
+          "played": 221,
+          "staked": 25100,
+          "returned": 24380,
+          "players": 17
+        },
+        {
+          "id": "keno",
+          "name": "Keno",
+          "kind": "casino",
+          "about": "Choose up to eight numbers. Ten are drawn.",
+          "on": true,
+          "bets": true,
+          "most": 0,
+          "returns": "95.9 to 96.4%",
+          "played": 98,
+          "staked": 7600,
+          "returned": 7310,
+          "players": 9
+        },
+        {
+          "id": "scratch",
+          "name": "Scratch Cards",
+          "kind": "casino",
+          "about": "Scratch nine fields and find three of a kind.",
+          "on": false,
+          "bets": true,
+          "most": 0,
+          "returns": "96%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "lottery",
+          "name": "Lottery",
+          "kind": "casino",
+          "about": "Everybody buys tickets, and three members share the pot.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "95%",
+          "played": 46,
+          "staked": 20700,
+          "returned": 19665,
+          "players": 27
+        },
+        {
+          "id": "poker",
+          "name": "Poker",
+          "kind": "friends",
+          "about": "Texas Hold'em for two to six, with bots if you like.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "",
+          "played": 57,
+          "staked": 0,
+          "returned": 0,
+          "players": 14
+        },
+        {
+          "id": "tictactoe",
+          "name": "Tic-Tac-Toe",
+          "kind": "friends",
+          "about": "Three in a row wins, against a friend or the bot.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "",
+          "played": 143,
+          "staked": 0,
+          "returned": 0,
+          "players": 22
+        },
+        {
           "id": "rps",
           "name": "Rock Paper Scissors",
           "kind": "friends",
           "about": "Against a friend or the bot.",
           "on": true,
+          "bets": false,
           "most": 0,
           "returns": "",
           "played": 96,
@@ -125,6 +245,7 @@
           "kind": "friends",
           "about": "Four in a row wins, against a friend or the bot.",
           "on": true,
+          "bets": false,
           "most": 0,
           "returns": "",
           "played": 61,
@@ -133,11 +254,26 @@
           "players": 12
         },
         {
+          "id": "hangman",
+          "name": "Hangman",
+          "kind": "quiz",
+          "about": "Guess the word letter by letter, alone or together.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "",
+          "played": 208,
+          "staked": 0,
+          "returned": 0,
+          "players": 30
+        },
+        {
           "id": "trivia",
           "name": "Trivia",
           "kind": "quiz",
           "about": "A quiz for everybody in the channel.",
           "on": true,
+          "bets": false,
           "most": 0,
           "returns": "",
           "played": 540,
@@ -364,6 +500,26 @@
         "posted": true,
         "channel_id": "1234567890123457287",
         "channel": "games"
+      },
+      "lottery": {
+        "due": 1798858800,
+        "tickets": 184,
+        "members": 21,
+        "pot": 8740,
+        "last": [
+          {
+            "name": "Robin",
+            "prize": 6405
+          },
+          {
+            "name": "Kim",
+            "prize": 1830
+          },
+          {
+            "name": "Alex",
+            "prize": 915
+          }
+        ]
       }
     },
     "POST /game": {
@@ -382,6 +538,7 @@
           "kind": "casino",
           "about": "Get closer to 21 than the dealer, without going over.",
           "on": true,
+          "bets": true,
           "most": 0,
           "returns": "Up to 99.5%",
           "played": 412,
@@ -395,6 +552,7 @@
           "kind": "casino",
           "about": "Three reels, five lines, and a star that stands for anything.",
           "on": true,
+          "bets": true,
           "most": 0,
           "returns": "96.4%",
           "played": 903,
@@ -408,6 +566,7 @@
           "kind": "casino",
           "about": "Place chips on numbers and colours, then spin the wheel.",
           "on": true,
+          "bets": true,
           "most": 500,
           "returns": "97.3%",
           "played": 236,
@@ -421,6 +580,7 @@
           "kind": "casino",
           "about": "The multiplier grows until the rocket explodes. Get out in time.",
           "on": false,
+          "bets": true,
           "most": 0,
           "returns": "97%",
           "played": 0,
@@ -434,6 +594,7 @@
           "kind": "casino",
           "about": "Open tiles with gems, and stop before you hit a bomb.",
           "on": true,
+          "bets": true,
           "most": 0,
           "returns": "97%",
           "played": 318,
@@ -447,6 +608,7 @@
           "kind": "casino",
           "about": "Drop a ball through the pegs. The edges pay the most.",
           "on": false,
+          "bets": true,
           "most": 0,
           "returns": "97.1 to 97.9%",
           "played": 0,
@@ -460,6 +622,7 @@
           "kind": "casino",
           "about": "Is the next card higher or lower?",
           "on": true,
+          "bets": true,
           "most": 0,
           "returns": "97%",
           "played": 147,
@@ -468,11 +631,124 @@
           "players": 11
         },
         {
+          "id": "baccarat",
+          "name": "Baccarat",
+          "kind": "casino",
+          "about": "Player, banker or a tie? Closest to nine wins.",
+          "on": false,
+          "bets": true,
+          "most": 0,
+          "returns": "95.2 to 98.9%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "videopoker",
+          "name": "Video Poker",
+          "kind": "casino",
+          "about": "Five cards, one change, and a hand that pays.",
+          "on": true,
+          "bets": true,
+          "most": 0,
+          "returns": "Up to 97.3%",
+          "played": 164,
+          "staked": 18200,
+          "returned": 17400,
+          "players": 12
+        },
+        {
+          "id": "tower",
+          "name": "Tower",
+          "kind": "casino",
+          "about": "Climb floor by floor, and do not open the wrong door.",
+          "on": true,
+          "bets": true,
+          "most": 0,
+          "returns": "97%",
+          "played": 221,
+          "staked": 25100,
+          "returned": 24380,
+          "players": 17
+        },
+        {
+          "id": "keno",
+          "name": "Keno",
+          "kind": "casino",
+          "about": "Choose up to eight numbers. Ten are drawn.",
+          "on": true,
+          "bets": true,
+          "most": 0,
+          "returns": "95.9 to 96.4%",
+          "played": 98,
+          "staked": 7600,
+          "returned": 7310,
+          "players": 9
+        },
+        {
+          "id": "scratch",
+          "name": "Scratch Cards",
+          "kind": "casino",
+          "about": "Scratch nine fields and find three of a kind.",
+          "on": false,
+          "bets": true,
+          "most": 0,
+          "returns": "96%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "lottery",
+          "name": "Lottery",
+          "kind": "casino",
+          "about": "Everybody buys tickets, and three members share the pot.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "95%",
+          "played": 46,
+          "staked": 20700,
+          "returned": 19665,
+          "players": 27
+        },
+        {
+          "id": "poker",
+          "name": "Poker",
+          "kind": "friends",
+          "about": "Texas Hold'em for two to six, with bots if you like.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "",
+          "played": 57,
+          "staked": 0,
+          "returned": 0,
+          "players": 14
+        },
+        {
+          "id": "tictactoe",
+          "name": "Tic-Tac-Toe",
+          "kind": "friends",
+          "about": "Three in a row wins, against a friend or the bot.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "",
+          "played": 143,
+          "staked": 0,
+          "returned": 0,
+          "players": 22
+        },
+        {
           "id": "rps",
           "name": "Rock Paper Scissors",
           "kind": "friends",
           "about": "Against a friend or the bot.",
           "on": true,
+          "bets": false,
           "most": 0,
           "returns": "",
           "played": 96,
@@ -486,6 +762,7 @@
           "kind": "friends",
           "about": "Four in a row wins, against a friend or the bot.",
           "on": true,
+          "bets": false,
           "most": 0,
           "returns": "",
           "played": 61,
@@ -494,11 +771,26 @@
           "players": 12
         },
         {
+          "id": "hangman",
+          "name": "Hangman",
+          "kind": "quiz",
+          "about": "Guess the word letter by letter, alone or together.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "",
+          "played": 208,
+          "staked": 0,
+          "returned": 0,
+          "players": 30
+        },
+        {
           "id": "trivia",
           "name": "Trivia",
           "kind": "quiz",
           "about": "A quiz for everybody in the channel.",
           "on": true,
+          "bets": false,
           "most": 0,
           "returns": "",
           "played": 540,
@@ -725,6 +1017,26 @@
         "posted": true,
         "channel_id": "1234567890123457287",
         "channel": "games"
+      },
+      "lottery": {
+        "due": 1798858800,
+        "tickets": 184,
+        "members": 21,
+        "pot": 8740,
+        "last": [
+          {
+            "name": "Robin",
+            "prize": 6405
+          },
+          {
+            "name": "Kim",
+            "prize": 1830
+          },
+          {
+            "name": "Alex",
+            "prize": 915
+          }
+        ]
       }
     },
     "GET /standings": {
@@ -1277,7 +1589,7 @@
           "key": "edge",
           "type": "int",
           "label": "Share the house keeps, in percent",
-          "description": "In Crash, Mines and Higher or Lower. With 3, 97% of all bets go back to members in the long run. The other games have fixed odds, which the Games tab shows.",
+          "description": "In Crash, Mines, Tower and Higher or Lower. With 3, 97% of all bets go back to members in the long run. The other games have fixed odds, which the Games tab shows.",
           "min": 0,
           "max": 20,
           "value": 3
@@ -1312,7 +1624,7 @@
           "key": "stakes",
           "type": "bool",
           "label": "Members can play each other for coins",
-          "description": "In Rock Paper Scissors and Connect 4. Both put in the same, and the winner takes it all.",
+          "description": "In Poker, Tic-Tac-Toe, Rock Paper Scissors and Connect 4. All put in the same.",
           "value": false
         },
         {
@@ -1326,7 +1638,7 @@
           "key": "movies",
           "type": "bool",
           "label": "Animations",
-          "description": "Spinning reels, the rolling ball and the falling ball. Without them, results come right away.",
+          "description": "Spinning reels, falling balls, drawn numbers and cards that are turned over. Without them, results come right away.",
           "value": true
         },
         {
@@ -1348,13 +1660,91 @@
           "value": 10
         },
         {
+          "key": "hangman_coins",
+          "type": "int",
+          "label": "Coins for a word in Hangman",
+          "description": "For each member who found a letter of a solved word, or the word. 0 gives none.",
+          "min": 0,
+          "max": 10000,
+          "value": 20
+        },
+        {
           "key": "trivia_day",
           "type": "int",
-          "label": "Most coins from Trivia in 24 hours",
-          "description": "For each member. 0 means no limit.",
+          "label": "Most coins from Trivia and from Hangman in 24 hours",
+          "description": "For each member and each of the two. 0 means no limit.",
           "min": 0,
           "max": 1000000,
           "value": 200
+        },
+        {
+          "key": "ticket_price",
+          "type": "int",
+          "label": "Price of a lottery ticket",
+          "description": "For the tickets that are sold from now on.",
+          "min": 1,
+          "max": 1000000,
+          "value": 50
+        },
+        {
+          "key": "ticket_most",
+          "type": "int",
+          "label": "Most lottery tickets for a member",
+          "description": "In each draw.",
+          "min": 1,
+          "max": 10000,
+          "value": 50
+        },
+        {
+          "key": "draw_hours",
+          "type": "int",
+          "label": "Hours until the lottery is drawn",
+          "description": "Counted from the first ticket.",
+          "min": 1,
+          "max": 720,
+          "value": 24
+        },
+        {
+          "key": "pot_extra",
+          "type": "int",
+          "label": "Coins you add to each pot",
+          "description": "New coins, as a gift. 95% of what the tickets cost are in it anyway.",
+          "min": 0,
+          "max": 1000000000,
+          "value": 0
+        },
+        {
+          "key": "lottery_channel_id",
+          "type": "channel",
+          "label": "Channel for lottery results",
+          "description": "Without one, members see the last winners when they open the lottery.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457286",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457287",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457288",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457289",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ],
+          "value": "0"
         },
         {
           "key": "wins_channel_id",
@@ -1452,7 +1842,7 @@
           "key": "edge",
           "type": "int",
           "label": "Share the house keeps, in percent",
-          "description": "In Crash, Mines and Higher or Lower. With 3, 97% of all bets go back to members in the long run. The other games have fixed odds, which the Games tab shows.",
+          "description": "In Crash, Mines, Tower and Higher or Lower. With 3, 97% of all bets go back to members in the long run. The other games have fixed odds, which the Games tab shows.",
           "min": 0,
           "max": 20,
           "value": 3
@@ -1487,7 +1877,7 @@
           "key": "stakes",
           "type": "bool",
           "label": "Members can play each other for coins",
-          "description": "In Rock Paper Scissors and Connect 4. Both put in the same, and the winner takes it all.",
+          "description": "In Poker, Tic-Tac-Toe, Rock Paper Scissors and Connect 4. All put in the same.",
           "value": false
         },
         {
@@ -1501,7 +1891,7 @@
           "key": "movies",
           "type": "bool",
           "label": "Animations",
-          "description": "Spinning reels, the rolling ball and the falling ball. Without them, results come right away.",
+          "description": "Spinning reels, falling balls, drawn numbers and cards that are turned over. Without them, results come right away.",
           "value": true
         },
         {
@@ -1523,13 +1913,91 @@
           "value": 10
         },
         {
+          "key": "hangman_coins",
+          "type": "int",
+          "label": "Coins for a word in Hangman",
+          "description": "For each member who found a letter of a solved word, or the word. 0 gives none.",
+          "min": 0,
+          "max": 10000,
+          "value": 20
+        },
+        {
           "key": "trivia_day",
           "type": "int",
-          "label": "Most coins from Trivia in 24 hours",
-          "description": "For each member. 0 means no limit.",
+          "label": "Most coins from Trivia and from Hangman in 24 hours",
+          "description": "For each member and each of the two. 0 means no limit.",
           "min": 0,
           "max": 1000000,
           "value": 200
+        },
+        {
+          "key": "ticket_price",
+          "type": "int",
+          "label": "Price of a lottery ticket",
+          "description": "For the tickets that are sold from now on.",
+          "min": 1,
+          "max": 1000000,
+          "value": 50
+        },
+        {
+          "key": "ticket_most",
+          "type": "int",
+          "label": "Most lottery tickets for a member",
+          "description": "In each draw.",
+          "min": 1,
+          "max": 10000,
+          "value": 50
+        },
+        {
+          "key": "draw_hours",
+          "type": "int",
+          "label": "Hours until the lottery is drawn",
+          "description": "Counted from the first ticket.",
+          "min": 1,
+          "max": 720,
+          "value": 24
+        },
+        {
+          "key": "pot_extra",
+          "type": "int",
+          "label": "Coins you add to each pot",
+          "description": "New coins, as a gift. 95% of what the tickets cost are in it anyway.",
+          "min": 0,
+          "max": 1000000000,
+          "value": 0
+        },
+        {
+          "key": "lottery_channel_id",
+          "type": "channel",
+          "label": "Channel for lottery results",
+          "description": "Without one, members see the last winners when they open the lottery.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457286",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457287",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457288",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457289",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ],
+          "value": "0"
         },
         {
           "key": "wins_channel_id",
@@ -1698,6 +2166,7 @@
           "kind": "casino",
           "about": "Get closer to 21 than the dealer, without going over.",
           "on": false,
+          "bets": true,
           "most": 0,
           "returns": "Up to 99.5%",
           "played": 0,
@@ -1711,6 +2180,7 @@
           "kind": "casino",
           "about": "Three reels, five lines, and a star that stands for anything.",
           "on": false,
+          "bets": true,
           "most": 0,
           "returns": "96.4%",
           "played": 0,
@@ -1724,6 +2194,7 @@
           "kind": "casino",
           "about": "Place chips on numbers and colours, then spin the wheel.",
           "on": false,
+          "bets": true,
           "most": 0,
           "returns": "97.3%",
           "played": 0,
@@ -1737,6 +2208,7 @@
           "kind": "casino",
           "about": "The multiplier grows until the rocket explodes. Get out in time.",
           "on": false,
+          "bets": true,
           "most": 0,
           "returns": "97%",
           "played": 0,
@@ -1750,6 +2222,7 @@
           "kind": "casino",
           "about": "Open tiles with gems, and stop before you hit a bomb.",
           "on": false,
+          "bets": true,
           "most": 0,
           "returns": "97%",
           "played": 0,
@@ -1763,6 +2236,7 @@
           "kind": "casino",
           "about": "Drop a ball through the pegs. The edges pay the most.",
           "on": false,
+          "bets": true,
           "most": 0,
           "returns": "97.1 to 97.9%",
           "played": 0,
@@ -1776,8 +2250,121 @@
           "kind": "casino",
           "about": "Is the next card higher or lower?",
           "on": false,
+          "bets": true,
           "most": 0,
           "returns": "97%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "baccarat",
+          "name": "Baccarat",
+          "kind": "casino",
+          "about": "Player, banker or a tie? Closest to nine wins.",
+          "on": false,
+          "bets": true,
+          "most": 0,
+          "returns": "95.2 to 98.9%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "videopoker",
+          "name": "Video Poker",
+          "kind": "casino",
+          "about": "Five cards, one change, and a hand that pays.",
+          "on": false,
+          "bets": true,
+          "most": 0,
+          "returns": "Up to 97.3%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "tower",
+          "name": "Tower",
+          "kind": "casino",
+          "about": "Climb floor by floor, and do not open the wrong door.",
+          "on": false,
+          "bets": true,
+          "most": 0,
+          "returns": "97%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "keno",
+          "name": "Keno",
+          "kind": "casino",
+          "about": "Choose up to eight numbers. Ten are drawn.",
+          "on": false,
+          "bets": true,
+          "most": 0,
+          "returns": "95.9 to 96.4%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "scratch",
+          "name": "Scratch Cards",
+          "kind": "casino",
+          "about": "Scratch nine fields and find three of a kind.",
+          "on": false,
+          "bets": true,
+          "most": 0,
+          "returns": "96%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "lottery",
+          "name": "Lottery",
+          "kind": "casino",
+          "about": "Everybody buys tickets, and three members share the pot.",
+          "on": false,
+          "bets": false,
+          "most": 0,
+          "returns": "95%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "poker",
+          "name": "Poker",
+          "kind": "friends",
+          "about": "Texas Hold'em for two to six, with bots if you like.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "tictactoe",
+          "name": "Tic-Tac-Toe",
+          "kind": "friends",
+          "about": "Three in a row wins, against a friend or the bot.",
+          "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "",
           "played": 0,
           "staked": 0,
           "returned": 0,
@@ -1789,6 +2376,7 @@
           "kind": "friends",
           "about": "Against a friend or the bot.",
           "on": true,
+          "bets": false,
           "most": 0,
           "returns": "",
           "played": 0,
@@ -1802,6 +2390,21 @@
           "kind": "friends",
           "about": "Four in a row wins, against a friend or the bot.",
           "on": true,
+          "bets": false,
+          "most": 0,
+          "returns": "",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "hangman",
+          "name": "Hangman",
+          "kind": "quiz",
+          "about": "Guess the word letter by letter, alone or together.",
+          "on": true,
+          "bets": false,
           "most": 0,
           "returns": "",
           "played": 0,
@@ -1815,6 +2418,7 @@
           "kind": "quiz",
           "about": "A quiz for everybody in the channel.",
           "on": true,
+          "bets": false,
           "most": 0,
           "returns": "",
           "played": 0,
@@ -2041,6 +2645,13 @@
         "posted": false,
         "channel_id": "0",
         "channel": ""
+      },
+      "lottery": {
+        "due": 0,
+        "tickets": 0,
+        "members": 0,
+        "pot": 0,
+        "last": []
       }
     },
     "GET /standings": {

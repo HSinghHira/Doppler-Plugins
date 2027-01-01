@@ -12,7 +12,8 @@ from conftest import ROOT
 
 from dopplerbot import database
 
-CASINO = ("blackjack", "slots", "roulette", "crash", "mines", "plinko", "higherlower")
+CASINO = ("blackjack", "slots", "roulette", "crash", "mines", "plinko", "higherlower", "baccarat", "videopoker",
+          "tower", "keno", "scratch")
 
 
 class Interaction(fakes.Interaction):
@@ -135,7 +136,7 @@ async def games(doppler, http):
     harness = Harness(doppler, http)
     doppler.install(ROOT / "games")
     assert await doppler.registry.load("games"), doppler.registry.errors
-    await harness.set(**{f"on_{game}": True for game in CASINO}, movies=False, wait=0, loss_day=0)
+    await harness.set(**{f"on_{game}": True for game in (*CASINO, "lottery")}, movies=False, wait=0, loss_day=0)
     return harness
 
 
@@ -162,7 +163,7 @@ async def test_casino_games_start_switched_off(doppler, http):
     doppler.install(ROOT / "games")
     assert await doppler.registry.load("games"), doppler.registry.errors
     config = await harness.service.config()
-    assert config.off == set(CASINO) and not config.stakes
+    assert config.off == {*CASINO, "lottery"} and not config.stakes
     robin = await harness.member()
     assert "turned off" in (await harness.command(robin, play="slots", bet="10")).last
     assert await harness.coins(robin) == 1000
@@ -180,9 +181,12 @@ async def test_every_casino_game_keeps_count_of_coins(games, game):
     for _ in range(100):
         session = games.session(robin)
         view = (await session._render())[0]
-        usable = [action for action, button in buttons(view).items() if not button.disabled and action != "bet"]
+        usable = [action for action, button in buttons(view).items()
+                  if not button.disabled and action not in ("bet", "numbers")]
         if game == "roulette" and session.phase == "bet" and not session.chips:
             pressed = await games.press(robin, "place", luck.choice(("red", "dozen2", "column1")))
+        elif game == "baccarat" and not session.side:
+            pressed = await games.press(robin, "side", "banker")
         elif session.phase != "play" and "play" in usable:
             pressed = await games.press(robin, "play")
         else:
@@ -220,7 +224,7 @@ async def test_animations_show_the_result_afterwards(games, rules, monkeypatch):
         naps.append(seconds)
         await real(0)
 
-    for game in ("slots", "plinko"):
+    for game in ("slots", "plinko", "keno"):
         played = await games.command(robin, play=game, bet="50")
         session = games.session(robin)
         assert played.file.startswith(b"GIF89a") and session.phase == "movie"
@@ -533,7 +537,7 @@ async def test_bets_are_checked(games):
     assert (await games.command(robin, play="plinko", bet="20")).last is None
     assert "without a bet" in (await games.command(robin, play="trivia", bet="20")).last
     assert "not played against" in (await games.command(robin, play="plinko", opponent=robin)).last
-    assert "no such game" in (await games.command(robin, play="poker")).last
+    assert "no such game" in (await games.command(robin, play="chess")).last
 
 
 def test_reading_amounts():
@@ -667,7 +671,11 @@ async def test_a_failing_message_never_keeps_a_bet(games):
 async def test_lobby_and_private_answers(games):
     robin = await games.member()
     lobby = await games.command(robin, "games")
-    assert lobby.private and len([key for key in buttons(lobby.shown) if key.startswith("go-")]) == 10
+    assert "before you hit a bomb" not in text(lobby.shown)     # All 19 games are on, so it is kept short.
+    await games.set(**{f"on_{game}": False for game in CASINO if game != "mines"})
+    assert "before you hit a bomb" in text((await games.command(robin, "games")).shown)
+    await games.set(**{f"on_{game}": True for game in CASINO})
+    assert lobby.private and len([key for key in buttons(lobby.shown) if key.startswith("go-")]) == 19
     casino, quiz_ = await games.raw(robin, "games:lobby:go-slots"), await games.raw(robin, "games:lobby:go-trivia")
     assert casino.private and not quiz_.private
     await games.command(robin, play="slots", bet="100")
@@ -740,20 +748,20 @@ async def test_large_wins_are_announced(games):
 
 async def test_logos_become_emojis(games):
     async with asyncio.timeout(5):
-        while len(games.service.logos.ready) < 11:      # noqa: ASYNC110
+        while len(games.service.logos.ready) < 20:      # noqa: ASYNC110
             await asyncio.sleep(0.01)
     robin = await games.member()
     shown = (await games.command(robin, "games")).shown
     assert "games_v1_slots" in text(shown) and buttons(shown)["go-slots"].emoji.id
     await games.service.logos.prepare()
-    assert len(games.emojis) == 11
+    assert len(games.emojis) == 20
 
 
 async def test_autocomplete_offers_what_is_on(games):
     await games.set(on_crash=False)
     cog = games.bot.get_cog("GamesCog")
     found = [choice.value for choice in await cog._names(None, "")]
-    assert "crash" not in found and len(found) == 9
+    assert "crash" not in found and len(found) == 18
     assert [choice.value for choice in await cog._names(None, "conn")] == ["connect4"]
 
 
@@ -854,7 +862,7 @@ def test_all_games_fit_together():
 
 async def test_overview_and_switches(games):
     status, overview = await games.call("GET", "/overview")
-    assert status == 200 and len(overview["games"]) == 10 and len(overview["days"]) == 30
+    assert status == 200 and len(overview["games"]) == 19 and len(overview["days"]) == 30
     assert any("Economy" in problem for problem in overview["problems"])
     status, overview = await games.call("POST", "/game", {"id": "slots", "on": False, "most": 250})
     slots = next(game for game in overview["games"] if game["id"] == "slots")

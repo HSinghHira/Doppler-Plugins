@@ -9,7 +9,9 @@ MAX_COINS = 1_000_000_000
 LIMITS = {
     "bet_min": (1, 1_000_000), "bet_max": (1, 100_000_000), "bet_first": (1, 1_000_000), "loss_day": (0, MAX_COINS),
     "win_max": (0, MAX_COINS), "edge": (0, 20), "wait": (0, 300), "trivia_seconds": (10, 60),
-    "trivia_coins": (0, 10_000), "trivia_day": (0, 1_000_000), "wins_from": (1, MAX_COINS),
+    "trivia_coins": (0, 10_000), "trivia_day": (0, 1_000_000), "hangman_coins": (0, 10_000),
+    "ticket_price": (1, 1_000_000), "ticket_most": (1, 10_000), "draw_hours": (1, 720), "pot_extra": (0, MAX_COINS),
+    "wins_from": (1, MAX_COINS),
     **{f"most_{game}": (0, 100_000_000) for game in BETTING},
 }
 
@@ -30,12 +32,18 @@ class Config:
     trivia_seconds: int
     trivia_coins: int
     trivia_day: int
+    hangman_coins: int
+    ticket_price: int
+    ticket_most: int
+    draw_hours: int
+    pot_extra: int
     wins_from: int
     stakes: bool
     private: bool
     movies: bool
     bet_role_id: int
     wins_channel_id: int
+    lottery_channel_id: int
     lobby_channel_id: int
     lobby_message_id: int
     channels: tuple[int, ...]

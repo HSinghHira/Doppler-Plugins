@@ -15,6 +15,7 @@ from .store import SORTS
 MISSING = (("view_channel", "View Channel"), ("send_messages", "Send Messages"), ("embed_links", "Embed Links"),
            ("attach_files", "Attach Files"))
 HEADINGS = {CASINO: "For coins", FRIENDS: "With a friend or the bot", QUIZ: "For everybody"}
+EXPLAINED = 10      # With more games than this, the lobby only shows their names.
 BOARDS = {"profit": "Most coins won", "best": "Largest wins", "won": "Most games won", "played": "Most games played",
           "points": "Best at Trivia"}
 BREAKS = {1: "1 day", 7: "7 days", 30: "30 days", 365: "1 year"}
@@ -33,9 +34,12 @@ class Lobby:
         parts = []
         for kind, heading in HEADINGS.items():
             games = [game for game in on if game.kind == kind]
-            if games:
-                parts.append(f"**{heading}**\n" + "\n".join(
-                    f"{logos.get(game.id) or game.emoji} **{game.name}** · {game.about}" for game in games))
+            names = [f"{logos.get(game.id) or game.emoji} **{game.name}**" for game in games]
+            if len(on) <= EXPLAINED:
+                parts += ["\n".join([f"**{heading}**", *(
+                    f"{name} · {game.about}" for name, game in zip(names, games, strict=True))])] if games else []
+            elif games:
+                parts.append(f"**{heading}**\n" + " · ".join(names))
         buttons = [Button(f"go-{game.id}", game.name, GREY, logos.get(game.id) or game.emoji) for game in on]
         rows = [buttons[at:at + 5] for at in range(0, len(buttons), 5)]
         rows.append([Button("mine", "My results", BLUE, "📊"), Button("top", "Leaderboard", BLUE, "🏆"),

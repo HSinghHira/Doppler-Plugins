@@ -36,7 +36,7 @@ class GamesPlugin(Plugin):
         _number("win_max", 100_000, "Most a round can pay",
                 "Protects your server's coins from a single lucky round. 0 means no limit."),
         _number("edge", 3, "Share the house keeps, in percent",
-                "In Crash, Mines and Higher or Lower. With 3, 97% of all bets go back to members in the "
+                "In Crash, Mines, Tower and Higher or Lower. With 3, 97% of all bets go back to members in the "
                 "long run. The other games have fixed odds, which the Games tab shows."),
         _number("wait", 2, "Seconds between two rounds", "For games with coins."),
         PluginSetting(
@@ -45,7 +45,7 @@ class GamesPlugin(Plugin):
         ),
         PluginSetting(
             "stakes", SettingType.BOOL, default=False, label="Members can play each other for coins",
-            description="In Rock Paper Scissors and Connect 4. Both put in the same, and the winner takes it all.",
+            description="In Poker, Tic-Tac-Toe, Rock Paper Scissors and Connect 4. All put in the same.",
         ),
         PluginSetting(
             "private", SettingType.BOOL, default=False, label="Only the player sees games with coins",
@@ -53,11 +53,24 @@ class GamesPlugin(Plugin):
         ),
         PluginSetting(
             "movies", SettingType.BOOL, default=True, label="Animations",
-            description="Spinning reels, the rolling ball and the falling ball. Without them, results come right away.",
+            description="Spinning reels, falling balls, drawn numbers and cards that are turned over. "
+                        "Without them, results come right away.",
         ),
         _number("trivia_seconds", 20, "Seconds to answer a Trivia question", "Shorter once everybody has answered."),
         _number("trivia_coins", 10, "Coins for a right Trivia answer", "0 gives none."),
-        _number("trivia_day", 200, "Most coins from Trivia in 24 hours", "For each member. 0 means no limit."),
+        _number("hangman_coins", 20, "Coins for a word in Hangman",
+                "For each member who found a letter of a solved word, or the word. 0 gives none."),
+        _number("trivia_day", 200, "Most coins from Trivia and from Hangman in 24 hours",
+                "For each member and each of the two. 0 means no limit."),
+        _number("ticket_price", 50, "Price of a lottery ticket", "For the tickets that are sold from now on."),
+        _number("ticket_most", 50, "Most lottery tickets for a member", "In each draw."),
+        _number("draw_hours", 24, "Hours until the lottery is drawn", "Counted from the first ticket."),
+        _number("pot_extra", 0, "Coins you add to each pot",
+                "New coins, as a gift. 95% of what the tickets cost are in it anyway."),
+        PluginSetting(
+            "lottery_channel_id", SettingType.CHANNEL, default=0, label="Channel for lottery results",
+            description="Without one, members see the last winners when they open the lottery.",
+        ),
         PluginSetting(
             "wins_channel_id", SettingType.CHANNEL, default=0, label="Channel for large wins",
             description="Tells everybody when a member wins a lot.",

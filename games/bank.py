@@ -37,7 +37,10 @@ class Bank:
                 detail = f"The bot stopped while it paid {-row['moving']:,}"
             else:
                 bet = Bet(row["id"], row["user_id"], row["game"], row["stake"])
-                await self.refund(bet, "The bot restarted")
+                if row["worth"] is None:
+                    await self.refund(bet, "The bot restarted")
+                else:
+                    await self.settle(bet, row["worth"], "The bot restarted", capped=False)
                 continue
             await self.store.unsure(row["id"], detail)
             self.log.warning("A round of %s by %s was interrupted. See History on the Games page.", row["game"],
@@ -52,7 +55,7 @@ class Bank:
         return max(0, min(limits) - await self.store.lost_today(member.id)) if limits else None
 
     async def check(self, member, game: str, amount: int, config, *, more: bool = False):
-        """`more` adds to a bet that was allowed already, so that it may go above the highest one."""
+        """`more` is for what has no lowest and highest bet: adding to one that was allowed, and lottery tickets."""
         currency = await self.service.currency()
         if not config.may_bet(member):
             role = member.guild.get_role(config.bet_role_id)
@@ -75,7 +78,7 @@ class Bank:
 
     # ------------------------------------------------------------------ moving coins
 
-    async def _take(self, member, round_id: int, amount: int):
+    async def _take(self, member, amount: int):
         try:
             await self.economy.take(member, amount)
         except InsufficientFunds:
@@ -83,7 +86,6 @@ class Bank:
             raise GameError(f"You only have {currency.text(have)}.") from None
         except EconomyError as error:
             raise GameError(str(error)) from None
-        await self.store.staked(round_id)
 
     async def open(self, member, game: str, amount: int) -> Bet:
         """Take a bet. Whoever calls this gives it back or settles it, whatever happens."""
@@ -91,10 +93,11 @@ class Bank:
             await self.check(member, game, amount, await self.service.config())
             round_id = await self.store.begin(member.id, game, amount)
             try:
-                await self._take(member, round_id, amount)
+                await self._take(member, amount)
             except GameError:
                 await self.store.drop(round_id)
                 raise
+            await self.store.staked(round_id)
         return Bet(round_id, member.id, game, amount)
 
     async def more(self, member, bet: Bet, amount: int):
@@ -103,11 +106,36 @@ class Bank:
             await self.check(member, bet.game, amount, await self.service.config(), more=True)
             await self.store.move(bet.id, amount)
             try:
-                await self._take(member, bet.id, amount)
+                await self._take(member, amount)
             except GameError:
                 await self.store.move(bet.id, 0)
                 raise
+            await self.store.staked(bet.id)
             bet.stake += amount
+
+    async def buy(self, member, draw_id: int, count: int, config):
+        """Lottery tickets. All those of a member for one draw are a single round."""
+        amount = count * config.ticket_price
+        async with self.service.lock(member.id):
+            own = next((row for row in await self.store.tickets(draw_id) if row["user_id"] == member.id), None)
+            have = own["tickets"] if own else 0
+            if have + count > config.ticket_most:
+                left = max(0, config.ticket_most - have)
+                raise GameError(f"Each member can have up to {config.ticket_most:,} tickets for a draw. " + (
+                    f"You can still buy {left:,}." if left else "You have all of yours."))
+            await self.check(member, "lottery", amount, config, more=True)
+            if own:
+                round_id = own["id"]
+                await self.store.move(round_id, amount)
+            else:
+                round_id = await self.store.begin(member.id, "lottery", amount)
+            try:
+                await self._take(member, amount)
+            except GameError:
+                await (self.store.move(round_id, 0) if own else self.store.drop(round_id))
+                raise
+            await self.store.bought(round_id, draw_id, count)
+            return have + count
 
     async def settle(self, bet: Bet, payout: int, detail: str = "", *, capped: bool = True) -> int:
         """End a bet and pay what came back, including the stake. Returns what was paid."""
@@ -139,7 +167,8 @@ class Bank:
                 self.log.warning("A payout in %s was refused: %s", GAMES[bet.game].name, error)
         await self.store.finish(bet.id, payout, result, detail[:200])
 
-    async def reward(self, member, game: str, amount: int, most_a_day: int) -> int:
+    async def reward(self, member, game: str, amount: int, most_a_day: int,
+                     detail: str = "Right answers") -> int:
         """Coins without a bet, up to a limit in 24 hours."""
         async with self.service.lock(member.id):
             if most_a_day:
@@ -147,7 +176,7 @@ class Bank:
             if amount <= 0:
                 return 0
             round_id = await self.store.begin(member.id, game, 0)
-            await self._pay(Bet(round_id, member.id, game, 0), amount, "won", "Right answers")
+            await self._pay(Bet(round_id, member.id, game, 0), amount, "won", detail)
             return amount
 
     # ------------------------------------------------------------------ own limits

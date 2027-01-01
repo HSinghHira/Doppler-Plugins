@@ -17,10 +17,11 @@ from .errors import GameError
 from .guard import operation
 from .lobby import Lobby
 from .logos import Logos
+from .lottery import Lottery
 from .money import Currency, amount, plain
 from .play import TABLES
 from .play.session import IDLE
-from .rules import plinko, slots
+from .rules import baccarat, hangman, keno, lottery, plinko, scratch, slots, videopoker
 from .screen import NOBODY, reply
 from .store import KEEP_DAYS, SORTS, Store
 
@@ -37,6 +38,7 @@ class GamesService:
         self.rng = random.SystemRandom()
         self.store = Store(plugin.ctx.db)
         self.bank, self.logos, self.lobby = Bank(self), Logos(plugin.bot, plugin.log), Lobby(self)
+        self.lottery = Lottery(self)
         self.stopping = False
         self.running, self.idle = 0, asyncio.Event()    # For guard.py.
         self.idle.set()
@@ -47,6 +49,7 @@ class GamesService:
         self.own_questions: list[dict] = []
         self.failure: str | None = None                 # Why the last large win was not announced.
         self._asked: deque[str] = deque(maxlen=ASKED)
+        self._words: deque[str] = deque(maxlen=ASKED)
         self._recent = {"roulette": deque(maxlen=6), "crash": deque(maxlen=7)}
         self._started: dict[int, float] = {}
         self._locks: WeakValueDictionary = WeakValueDictionary()
@@ -117,6 +120,8 @@ class GamesService:
                     self.log.exception("A game of %s could not be ended. Its bets go back.", session.game)
                     self.forget(session)
                     await session.abandon()
+        if self.guild is not None:
+            await self.lottery.tick()
         if now - self._pruned > 3600 or not self._pruned:
             self._pruned = now
             await self.store.prune()
@@ -197,6 +202,8 @@ class GamesService:
         if bet and bet.strip():
             if kind == "quiz":
                 raise GameError(f"{GAMES[game].name} is played without a bet.")
+            if kind == CASINO and game not in BETTING:
+                raise GameError(f"In {GAMES[game].name}, everybody pays the same. Leave the bet out.")
             if kind == "friends" and not config.stakes:
                 raise GameError("Members cannot play each other for coins on this server. Leave the bet out.")
             stake = amount(bet, await self.economy.balance(member), config.highest(game))
@@ -309,6 +316,14 @@ class GamesService:
         self._asked.extend(question.text for question in chosen)
         return [questions.shuffled(question, self.rng) for question in chosen]
 
+    def word(self, category: str) -> tuple[str, str]:
+        """A word for Hangman with its category, and none that came lately."""
+        pool = [(key, word) for key, found in hangman.words().items() if category in ("all", key) for word in found]
+        new = [pair for pair in pool if pair[1] not in self._words]
+        chosen = self.rng.choice(new or pool)
+        self._words.append(chosen[1])
+        return chosen
+
     @operation
     async def save_questions(self, rows: list[dict], question_id: int = 0) -> int:
         if question_id:
@@ -345,6 +360,7 @@ class GamesService:
             found.append("None of the channels for games exists any more, so nobody can play. Choose "
                          "others under Lobby.")
         for channel_id, what in ((config.wins_channel_id, "large wins"),
+                                 ("lottery" not in config.off and config.lottery_channel_id, "lottery results"),
                                  (config.lobby_message_id and config.lobby_channel_id, "the lobby")):
             if not channel_id:
                 continue
@@ -353,18 +369,23 @@ class GamesService:
                 found.append(f"The channel for {what} no longer exists or is not a text channel.")
             elif problem := self.lobby.channel_problem(channel, what):
                 found.append(problem)
-        if self.failure:
-            found.append(self.failure)
+        found += filter(None, (self.failure, self.lottery.failure))
         return found
 
     def _returns(self, game: str) -> str:
         """What goes back to the players in the long run."""
-        if game in ("crash", "mines", "higherlower"):
+        if game in ("crash", "mines", "tower", "higherlower"):
             return f"{100 - self.edge}%"
         if game == "plinko":
             shares = [plinko.returned(risk) * 100 for risk in plinko.TABLES]
             return f"{min(shares):.1f} to {max(shares):.1f}%"
-        fixed = {"slots": f"{slots.returned() * 100:.1f}%", "roulette": "97.3%", "blackjack": "Up to 99.5%"}
+        if game in ("keno", "baccarat"):
+            shares = [share * 100 for share in (baccarat.RETURNED.values() if game == "baccarat" else
+                                                map(keno.returned, keno.PAYS))]
+            return f"{min(shares):.1f} to {max(shares):.1f}%"
+        fixed = {"slots": f"{slots.returned() * 100:.1f}%", "roulette": "97.3%", "blackjack": "Up to 99.5%",
+                 "videopoker": f"Up to {videopoker.RETURNED * 100:.1f}%", "scratch": f"{scratch.returned() * 100:.0f}%",
+                 "lottery": f"{100 - lottery.KEPT}%"}
         return fixed.get(game, "")
 
     @operation
@@ -379,12 +400,13 @@ class GamesService:
             "problems": await self.problems(),
             "games": [{
                 "id": game.id, "name": game.name, "kind": game.kind, "about": game.about,
-                "on": game.id not in config.off,
+                "on": game.id not in config.off, "bets": game.id in BETTING,
                 "most": values.get(f"most_{game.id}", 0), "returns": self._returns(game.id),
                 **counted.get(game.id, empty),
             } for game in GAMES.values()],
             "bet_max": config.bet_max,
             "days": await self.store.days(STATISTICS_DAYS),
+            "lottery": await self.lottery.describe(),
             "playing": sum(session.busy for session in self.sessions.values()),
             "lobby": {"posted": bool(config.lobby_message_id), "channel_id": str(config.lobby_channel_id),
                       "channel": channel.name if channel else ""},

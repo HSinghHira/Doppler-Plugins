@@ -3,8 +3,12 @@
 Coins are in Doppler's database and rounds in this one, so nothing can change both at once. `moving` says which
 coins are on their way between the two: above zero when they are being taken, below when they are being paid. If the
 bot stops in that moment, nobody can tell whether they arrived, and staff can decide.
+
+A round is 'open' while somebody plays, a 'ticket' while it waits for the lottery, which outlives a restart, and then
+'done', or 'unsure' until staff decide.
 """
 
+import json
 import time
 
 DAY = 86_400
@@ -54,8 +58,26 @@ MIGRATIONS = (
         wrong3 TEXT NOT NULL DEFAULT ''
     );
     """,
+    # What an open bet would pay if the bot stopped now, and the draw and number of lottery tickets.
+    """
+    ALTER TABLE rounds ADD COLUMN worth INTEGER;
+    ALTER TABLE rounds ADD COLUMN draw INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE rounds ADD COLUMN tickets INTEGER NOT NULL DEFAULT 0;
+    CREATE INDEX rounds_by_draw ON rounds (draw) WHERE draw > 0;
+    CREATE TABLE draws (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        due INTEGER NOT NULL,
+        state TEXT NOT NULL DEFAULT 'open',
+        pot INTEGER NOT NULL DEFAULT 0,
+        tickets INTEGER NOT NULL DEFAULT 0,
+        members INTEGER NOT NULL DEFAULT 0,
+        winners TEXT NOT NULL DEFAULT '[]'
+    );
+    """,
 )
-ROUND = ("id", "user_id", "game", "stake", "payout", "moving", "state", "result", "detail", "at")
+ROUND = ("id", "user_id", "game", "stake", "payout", "moving", "state", "result", "detail", "at",
+         "worth", "draw", "tickets")
+DRAW = ("id", "due", "state", "pot", "tickets", "members", "winners")
 TOTAL = ("user_id", "game", "played", "won", "lost", "staked", "returned", "best", "points")
 QUESTION = ("id", "question", "answer", "wrong1", "wrong2", "wrong3")
 # What the leaderboard can be sorted by.
@@ -117,12 +139,19 @@ class Store:
             (user_id, game, result, detail, int(time.time())),
         )
 
+    async def worth(self, amounts: dict[int, int]):
+        """What open rounds would pay, all changed at once."""
+        await self.db.executemany("UPDATE rounds SET worth = ? WHERE id = ?",
+                                  [(amount, round_id) for round_id, amount in amounts.items()])
+
     async def unsure(self, round_id: int, detail: str):
         await self.db.execute("UPDATE rounds SET state = 'unsure', detail = ? WHERE id = ?", (detail, round_id))
 
     async def open_rounds(self) -> list[dict]:
+        """Also lottery tickets whose coins were on their way."""
         return _rows(ROUND, await self.db.fetchall(
-            f"SELECT {', '.join(ROUND)} FROM rounds WHERE state = 'open' ORDER BY id"))  # noqa: S608
+            f"SELECT {', '.join(ROUND)} FROM rounds "  # noqa: S608
+            "WHERE state = 'open' OR state = 'ticket' AND moving != 0 ORDER BY id"))
 
     async def round(self, round_id: int) -> dict | None:
         rows = await self.db.fetchall(f"SELECT {', '.join(ROUND)} FROM rounds WHERE id = ?", (round_id,))  # noqa: S608
@@ -131,7 +160,8 @@ class Store:
     async def lost_today(self, user_id: int) -> int:
         """What a member lost in the last 24 hours, less what they won. Running bets count as lost."""
         (lost,) = await self.db.fetchone(
-            "SELECT COALESCE(SUM(CASE WHEN state = 'open' THEN stake + MAX(moving, 0) ELSE stake - payout END), 0) "
+            "SELECT COALESCE(SUM(CASE WHEN state IN ('open', 'ticket') THEN stake + MAX(moving, 0) "
+            "ELSE stake - payout END), 0) "
             "FROM rounds WHERE user_id = ? AND at > ? AND state != 'unsure' AND result != 'refund' AND "
             "(stake > 0 OR moving > 0)",
             (user_id, int(time.time()) - DAY),
@@ -147,7 +177,7 @@ class Store:
 
     async def rounds(self, game: str, user_ids: list[int] | None, offset: int, limit: int) -> tuple[int, list[dict]]:
         """The newest first. Those that need a decision come before all others."""
-        where, values = ["state != 'open'"], []
+        where, values = ["state IN ('done', 'unsure')"], []
         if game:
             where.append("game = ?")
             values.append(game)
@@ -173,8 +203,53 @@ class Store:
                 for day in range(today - days + 1, today + 1)]
 
     async def prune(self):
-        await self.db.execute("DELETE FROM rounds WHERE state != 'open' AND at < ?",
+        await self.db.execute("DELETE FROM rounds WHERE state IN ('done', 'unsure') AND at < ?",
                               (int(time.time()) - KEEP_DAYS * DAY,))
+
+    # ---------------------------------------------------------------- lottery
+
+    async def draw(self) -> dict | None:
+        """The draw that tickets are sold for, or whose prizes are still being paid."""
+        return self._draw(await self.db.fetchall(
+            f"SELECT {', '.join(DRAW)} FROM draws WHERE state IN ('open', 'drawn') ORDER BY id LIMIT 1"))  # noqa: S608
+
+    async def last_draw(self) -> dict | None:
+        return self._draw(await self.db.fetchall(
+            f"SELECT {', '.join(DRAW)} FROM draws "  # noqa: S608
+            "WHERE state = 'done' AND winners != '[]' ORDER BY id DESC LIMIT 1"))
+
+    @staticmethod
+    def _draw(rows) -> dict | None:
+        found = _rows(DRAW, rows)
+        return {**found[0], "winners": json.loads(found[0]["winners"])} if found else None
+
+    async def open_draw(self, due: int) -> int:
+        return await self.db.execute("INSERT INTO draws (due) VALUES (?)", (due,))
+
+    async def drawn(self, draw_id: int, pot: int, tickets: int, members: int, winners: list):
+        await self.db.execute("UPDATE draws SET state = 'drawn', pot = ?, tickets = ?, members = ?, winners = ? "
+                              "WHERE id = ?", (pot, tickets, members, json.dumps(winners), draw_id))
+
+    async def close_draw(self, draw_id: int):
+        await self.db.execute("UPDATE draws SET state = 'done' WHERE id = ?", (draw_id,))
+        # Only the last winners are still shown.
+        await self.db.execute("DELETE FROM draws WHERE state = 'done' AND id < (SELECT MAX(id) FROM draws "
+                              "WHERE state = 'done' AND winners != '[]')")
+
+    async def drop_draw(self, draw_id: int):
+        await self.db.execute("DELETE FROM draws WHERE id = ?", (draw_id,))
+
+    async def tickets(self, draw_id: int) -> list[dict]:
+        """One round for each member who has tickets."""
+        return _rows(ROUND, await self.db.fetchall(
+            f"SELECT {', '.join(ROUND)} FROM rounds WHERE draw = ? AND state = 'ticket' "  # noqa: S608
+            "AND stake > 0 ORDER BY id", (draw_id,)))
+
+    async def bought(self, round_id: int, draw_id: int, tickets: int):
+        """The coins were taken, so the tickets count."""
+        await self.db.execute(
+            "UPDATE rounds SET stake = stake + moving, moving = 0, state = 'ticket', draw = ?, tickets = tickets + ?, "
+            "at = ? WHERE id = ?", (draw_id, tickets, int(time.time()), round_id))
 
     # ----------------------------------------------------------------- totals
 
@@ -217,6 +292,8 @@ class Store:
                 rule += " AND user_id = ?"
             await self.db.execute(f"DELETE FROM {table} WHERE {rule}",  # noqa: S608
                                   () if user_id is None else (user_id,))
+        await self.db.execute("DELETE FROM draws WHERE state = 'done' AND winners LIKE ?",
+                              ("%" if user_id is None else f"%[{user_id},%",))
 
     # ------------------------------------------------------------- own limits
 

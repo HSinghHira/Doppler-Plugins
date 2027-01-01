@@ -9,6 +9,8 @@ class GamesSetup(Recipe):
               needs=(*POSTING, "attach_files")),
         Piece("wins", TEXT, "Channel for large wins", "big-wins", "wins_channel_id", optional=True, wanted=False,
               topic="The largest wins on this server."),
+        Piece("lottery", TEXT, "Channel for lottery results", "lottery", "lottery_channel_id", optional=True,
+              wanted=False, topic="Who won the lottery.", needs=(*POSTING, "attach_files")),
     )
 
     async def message(self):
