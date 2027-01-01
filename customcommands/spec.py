@@ -29,6 +29,7 @@ RESERVED = frozenset("""
     schedule starboard starboard-admin custom-command sticky sticky-message giveaway issue issue-panel
     suggest suggestion suggestion-panel
     balance daily pay richest shop economy-admin
+    apply application application-admin
 """.split())
 
 

@@ -1,0 +1,784 @@
+<!-- Runs in a sandboxed frame. It reaches the plugin only through window.doppler. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Applications</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 12px; background: #1e1f22; color: #dbdee1; font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+p { margin: 0; }
+.bar, .head, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar, .head { justify-content: space-between; }
+.bar { margin-bottom: 12px; }
+.tabs { display: flex; gap: 4px; padding: 4px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; }
+.card { background: #2b2d31; border: 1px solid #3f4147; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+.head { padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid #3f4147; }
+h2, label { margin: 0; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.hint { color: #a3a8b0; font-size: 12px; }
+input, select, textarea { width: 100%; padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+textarea { min-height: 90px; resize: vertical; }
+button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #35373c; }
+button.primary, .tabs [aria-selected=true] { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+button.primary:hover:not(:disabled) { background: #4338ca; }
+button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+button.danger:hover:not(:disabled) { background: #991b1b; }
+.tabs button { border-color: transparent; background: transparent; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+.notice { padding: 10px 12px; margin-top: 8px; border-left: 3px solid; background: #1e1f22; border-radius: 4px; overflow-wrap: anywhere; }
+.notice.error { border-color: #f87171; }
+.notice.warning { border-color: #fbbf24; }
+.notice.good { border-color: #4ade80; }
+.actions .grow { flex: 1 1 180px; min-width: 0; }
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.field { margin-bottom: 12px; }
+.embed { padding: 10px 14px; margin-top: 4px; background: #2b2d31; border-left: 4px solid; border-radius: 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.embed strong { display: block; color: #fff; }
+.embed > strong { font-size: 15px; }
+.setting + .setting { margin-top: 16px; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; cursor: pointer; }
+input[type=number] { max-width: 160px; }
+.setting label { display: block; margin-bottom: 4px; }
+.setting label.check { display: flex; }
+#settings-actions { margin-top: 16px; }
+#settings-offline { margin-bottom: 16px; }
+#message { position: sticky; bottom: 8px; padding: 10px 12px; background: #2b2d31; border: 1px solid #3f4147; border-radius: 6px; font-weight: 600; text-align: center; }
+#message.error { border-color: #f87171; color: #fca5a5; }
+#message.success { border-color: #4ade80; color: #86efac; }
+#message.warning { border-color: #fbbf24; color: #fcd34d; }
+.row { display: flex; justify-content: space-between; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; margin-bottom: 8px; text-align: left; font-weight: 400; }
+.row .what { min-width: 0; overflow-wrap: anywhere; }
+.row b { color: #fff; }
+.row small { display: block; color: #a3a8b0; font-size: 12px; }
+.badge { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #3f4147; color: #dbdee1; }
+.badge.good { background: #14532d; color: #bbf7d0; }
+.badge.bad { background: #713f12; color: #fef08a; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; }
+.facts dt { color: #a3a8b0; font-size: 12px; }
+.facts dd { margin: 0; color: #fff; font-size: 16px; font-weight: 600; }
+.entry { padding: 12px 0; }
+.entry + .entry { border-top: 1px solid #3f4147; }
+.entry .top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.entry .top > div { min-width: 0; overflow-wrap: anywhere; }
+.entry b { color: #fff; font-size: 14px; }
+.entry .text { max-height: 220px; margin-top: 8px; padding: 10px 12px; overflow-y: auto; background: #1e1f22; border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.entry .actions { margin-top: 10px; }
+.question { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; padding: 12px; margin-bottom: 8px; background: #232428; border: 1px solid #3f4147; border-radius: 6px; }
+.question .wide { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between; }
+label.check { color: #dbdee1; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.pretend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pretend span { padding: 6px 14px; background: #4e5058; color: #fff; border-radius: 4px; font-weight: 600; overflow-wrap: anywhere; }
+.pretend .blue { background: #5865f2; }
+#filter { width: auto; }
+.entry .note { display: block; margin-top: 10px; }
+.entry .text b { font-size: 13px; }
+.entry .text p { margin: 0 0 10px; color: #dbdee1; }
+.entry .text p:last-child { margin-bottom: 0; }
+.entry .text .none { color: #a3a8b0; }
+.entry textarea { min-height: 60px; }
+.roles { max-height: 220px; padding: 8px 10px; overflow-y: auto; background: #1e1f22; border: 1px solid #3f4147; border-radius: 4px; }
+.roles label + label { margin-top: 6px; }
+.roles label span { min-width: 0; overflow-wrap: anywhere; }
+.form { padding: 14px; background: #313338; border: 1px solid #3f4147; border-radius: 8px; overflow-wrap: anywhere; }
+.form + .form { margin-top: 10px; }
+.form strong { display: block; color: #fff; }
+.form .title { font-size: 15px; margin-bottom: 4px; }
+.form .ask { margin-top: 10px; }
+.form .box { padding: 7px 10px; margin-top: 4px; min-height: 34px; background: #1e1f22; border: 1px solid #3f4147; border-radius: 4px; color: #a3a8b0; }
+.form .box.long { min-height: 60px; }
+.form i { color: #f87171; font-style: normal; }
+.embed .field-name { margin-top: 10px; }
+@media (max-width: 700px) {
+  .question { grid-template-columns: minmax(0, 1fr); }
+  .editor { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="tabs" role="tablist" aria-label="Applications sections" style="flex-wrap: wrap">
+    <button type="button" role="tab" id="tab-applications" aria-controls="view-applications" aria-selected="true">Applications</button>
+    <button type="button" role="tab" id="tab-positions" aria-controls="view-positions" aria-selected="false" tabindex="-1">Positions</button>
+    <button type="button" role="tab" id="tab-panel" aria-controls="view-panel" aria-selected="false" tabindex="-1">Panel</button>
+    <button type="button" role="tab" id="tab-settings" aria-controls="view-settings" aria-selected="false" tabindex="-1">Settings</button>
+  </div>
+  <button type="button" id="refresh">Refresh</button>
+</div>
+
+<p id="state" class="card">Loading…</p>
+
+<div id="view-applications" role="tabpanel" aria-labelledby="tab-applications" hidden>
+  <p class="notice warning offline" style="margin: 0 0 12px" hidden>The bot is not connected to Discord yet, so you cannot accept or reject anybody. Use Refresh in a moment.</p>
+  <div id="notices"></div>
+  <div class="card"><dl class="facts" id="facts"></dl></div>
+  <div class="card">
+    <div class="head"><h2>Applications</h2>
+      <select id="filter" aria-label="Which applications to show">
+        <option value="waiting">To decide</option><option value="accepted">Accepted</option><option value="rejected">Rejected</option><option value="all">All</option>
+      </select></div>
+    <div id="applications"></div>
+    <button type="button" id="more" hidden>Show more</button>
+  </div>
+</div>
+
+<div id="view-positions" role="tabpanel" aria-labelledby="tab-positions" hidden>
+  <div class="card" id="positions">
+    <div class="head"><h2>Positions <span id="positions-count" class="hint"></span></h2><button type="button" id="position-new" class="primary">+ New position</button></div>
+    <div id="positions-list"></div>
+    <p class="hint">Members apply with <b>/apply</b> or a button on the panel.</p>
+  </div>
+  <div id="editor" hidden>
+    <div class="bar"><button type="button" id="back">← All positions</button><span id="position-status" class="hint" role="status"></span></div>
+    <div class="editor">
+      <div>
+        <div class="card">
+          <div class="head"><h2>Position</h2></div>
+          <label class="check field"><input type="checkbox" id="open">Members can apply</label>
+          <div class="pair field">
+            <div><label for="name">Name</label><input id="name" autocomplete="off"></div>
+            <div><label for="emoji">Emoji</label><select id="emoji"></select></div>
+          </div>
+          <div class="field"><label for="description">Description (optional)</label><input id="description" autocomplete="off" aria-describedby="description-hint">
+            <p id="description-hint" class="hint">Shown on the panel.</p></div>
+          <div class="field"><label for="min-days" style="display: block">Days on the server</label><input id="min-days" type="number" min="0" step="1" aria-describedby="min-days-hint">
+            <p id="min-days-hint" class="hint">How long somebody must have been here before they can apply. 0 lets everybody.</p></div>
+        </div>
+        <div class="card">
+          <div class="head"><h2 id="roles-title">When accepted</h2><span id="roles-count" class="hint"></span></div>
+          <div class="roles field" id="roles" role="group" aria-labelledby="roles-title"></div>
+          <label for="accepted">Message to the member (optional)</label><textarea id="accepted" aria-describedby="accepted-hint"></textarea>
+          <p id="accepted-hint" class="hint">Sent together with the good news, for example where the staff channel is.</p>
+        </div>
+        <div class="card">
+          <div class="head"><h2>Questions <span id="questions-count" class="hint"></span></h2><button type="button" id="question-add">+ Question</button></div>
+          <div id="questions"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="head"><h2>What members see</h2></div>
+          <div id="forms"></div>
+        </div>
+        <div class="card">
+          <div class="actions">
+            <button type="button" id="position-save" class="primary">Save</button>
+            <button type="button" id="position-delete" class="danger">Delete</button>
+          </div>
+          <p id="position-hint" class="hint" style="margin-top: 8px"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="view-panel" role="tabpanel" aria-labelledby="tab-panel" hidden>
+  <p class="notice warning offline" style="margin: 0 0 12px" hidden>The bot is not connected to Discord yet, so the panel cannot be changed. Use Refresh in a moment.</p>
+  <div class="editor">
+    <div class="card">
+      <div class="head"><h2>Panel</h2><span id="panel-state" class="badge"></span></div>
+      <div class="field"><label for="channel">Channel</label><select id="channel"></select></div>
+      <div class="field"><label for="title">Title</label><input id="title" autocomplete="off"></div>
+      <div class="field"><label for="text">Text</label><textarea id="text"></textarea></div>
+      <div class="actions"><button type="button" id="panel-save" class="primary">Post panel</button>
+        <button type="button" id="panel-delete" class="danger">Remove panel</button></div>
+      <p class="hint" style="margin-top: 8px">There is one panel. Posting it again removes the previous message. Its buttons change by themselves when you open or close a position.</p>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Preview</h2></div>
+      <div class="embed" id="panel-preview" style="border-color: #5865f2; background: #313338"></div>
+      <div class="pretend" id="panel-buttons"></div>
+    </div>
+  </div>
+</div>
+
+<div id="view-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+  <p id="settings-state" class="card">Loading…</p>
+  <div class="card" id="settings-form" hidden>
+    <p id="settings-offline" class="hint" hidden>The bot is not connected to Discord, so channels and roles cannot be changed right now.</p>
+    <div id="settings-fields"></div>
+    <div class="actions" id="settings-actions">
+      <button type="button" id="settings-save" class="primary" data-off="1">Save settings</button>
+      <span id="settings-status" class="hint" role="status"></span>
+    </div>
+  </div>
+</div>
+
+<p id="message" role="status" aria-live="polite" hidden></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let busy = false;
+let view = 'applications';
+let data = null;          // the server's last overview
+let chosen = false;       // whether somebody has picked a filter
+let listed = [];          // the applications shown
+let draft = null;         // the position being edited, or null while the list is shown
+let savedDraft = '';      // JSON of its last saved version, to spot unsaved changes
+let savedPanel = '';
+let settings = [];        // the settings as the server last described them
+let savedSettings = {};   // their saved values, to spot unsaved changes
+
+// ------------------------------------------------------------------ helpers
+
+function el(tag, options = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(options)) {
+    if (name === 'text') node.textContent = value;
+    else if (name === 'on') for (const [event, handler] of Object.entries(value)) node.addEventListener(event, handler);
+    else if (name in node) node[name] = value;
+    else node.setAttribute(name, value);
+  }
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+
+function button(text, handler, className = '') {
+  return el('button', { type: 'button', text, className, on: { click: handler } });
+}
+
+let messageTimer;
+function say(text, kind = 'success') {
+  clearTimeout(messageTimer);
+  $('message').hidden = !text;
+  $('message').textContent = text;
+  $('message').className = kind;
+  if (kind === 'success') messageTimer = setTimeout(() => { $('message').hidden = true; }, 6000);
+}
+
+// Buttons whose state depends on something other than a running request.
+function updateControls() {
+  document.querySelectorAll('button, select, input, textarea').forEach((control) => {
+    control.disabled = busy || control.dataset.off === '1';
+  });
+}
+
+function setOff(control, off) {
+  control.dataset.off = off ? '1' : '';
+  updateControls();
+}
+
+// One request at a time, with the controls off until it finishes.
+async function run(task) {
+  if (busy) return;
+  busy = true;
+  const focused = document.activeElement;
+  updateControls();
+  try {
+    await task();
+  } catch (error) {
+    say(error.message, 'error');
+  } finally {
+    busy = false;
+    updateControls();
+    // A disabled button loses focus, which would strand keyboard users.
+    if (focused !== document.body && focused?.isConnected && document.activeElement === document.body) focused.focus();
+  }
+}
+
+// ------------------------------------------------------------- applications
+
+async function loadOverview() {
+  try {
+    data = await doppler.call('GET', '/overview');
+  } catch (error) {
+    data = null;
+    for (const name of Object.keys(LOADERS)) if (name !== 'settings') $(`view-${name}`).hidden = true;
+    $('state').hidden = false;
+    $('state').textContent = 'This could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  $('state').hidden = true;
+  $(`view-${view}`).hidden = false;
+  document.querySelectorAll('.offline').forEach((node) => { node.hidden = data.connected; });
+}
+
+async function loadApplications() {
+  await loadOverview();
+  const { counts } = data;
+  $('notices').replaceChildren(...data.notices.map((text) =>
+    el('p', { className: 'notice warning', style: 'margin: 0 0 12px', text })));
+  $('facts').replaceChildren(...[['To decide', counts.waiting], ['Accepted', counts.accepted], ['Rejected', counts.rejected],
+    ['Withdrawn or left', counts.withdrawn + counts.left], ['Open positions', data.positions.filter((position) => position.open).length]]
+    .map(([name, value]) => el('div', {}, el('dt', { text: name }), el('dd', { text: value.toLocaleString('en-US') }))));
+  if (!chosen) $('filter').value = counts.waiting ? 'waiting' : 'all';
+  await fetchApplications(false);
+}
+
+async function fetchApplications(more) {
+  const before = more && listed.length ? `&before=${listed.at(-1).id}` : '';
+  let page;
+  try {
+    page = await doppler.call('GET', `/applications?filter=${$('filter').value}${before}`);
+  } catch (error) {
+    if (!more) {
+      listed = [];
+      $('more').hidden = true;
+      $('applications').replaceChildren(el('p', { className: 'hint', text: 'The applications could not be loaded. Use Refresh to try again.' }));
+    }
+    throw error;
+  }
+  const cards = page.applications.map(applicationCard);
+  listed = more ? [...listed, ...page.applications] : page.applications;
+  const empty = { waiting: 'There is nothing to decide.', accepted: 'Nobody was accepted yet.', rejected: 'Nobody was rejected yet.',
+    all: data.positions.some((position) => position.open) ? 'Nobody has applied yet.' : 'Nobody has applied yet. Open a position under Positions first.' };
+  if (more) $('applications').append(...cards);
+  else $('applications').replaceChildren(...(cards.length ? cards : [el('p', { className: 'hint', text: empty[$('filter').value] })]));
+  $('more').hidden = !page.more;
+  updateControls();
+}
+
+const notesTyped = () => [...document.querySelectorAll('.entry textarea')].some((input) => input.value.trim());
+const KINDS = { waiting: 'bad', accepted: 'good' };
+const date = (seconds) => new Date(seconds * 1000).toLocaleDateString([], { dateStyle: 'medium' });
+
+function applicationCard(application) {
+  const about = [`Applied ${date(application.created_at)}`, application.joined_at && `here since ${date(application.joined_at)}`,
+    application.account_at && `account from ${date(application.account_at)}`,
+    application.decided_by && `decided by ${application.decided_by} on ${date(application.decided_at)}`].filter(Boolean).join(' · ');
+  const actions = [];
+  const who = `${application.name}, ${application.position}`;
+  let note = null;
+  if (application.status === 'waiting') {
+    note = el('textarea', { maxLength: data.limits.note, placeholder: 'Message to the member (optional)', 'aria-label': `Message to ${who}` });
+    const accept = button('Accept', () => {
+      const position = data.positions.find((other) => other.id === application.position_id);
+      const names = (position?.roles || []).map((id) => `@${data.roles.find((role) => role.id === id)?.name || 'deleted role'}`);
+      if (!confirm(`Accept ${application.name} as ${application.position}? They get ${names.join(', ') || 'no role'}.`)) return;
+      act('/applications/accept', application, 'Accepted.', { note: note.value });
+    }, 'primary');
+    const reject = button('Reject', () => {
+      if (confirm(`Reject ${application.name} as ${application.position}?`)) act('/applications/reject', application, 'Rejected.', { note: note.value });
+    }, 'danger');
+    accept.setAttribute('aria-label', `Accept ${who}`);
+    reject.setAttribute('aria-label', `Reject ${who}`);
+    for (const control of [accept, reject]) control.dataset.off = data.connected ? '' : '1';
+    actions.push(accept, reject);
+  }
+  const remove = button('Delete', () => {
+    const effect = { waiting: ' They are not told about it, and can apply again.', rejected: ' They can apply again right away.',
+      accepted: ' They keep their roles.' }[application.status] || '';
+    if (confirm(`Delete the application of ${application.name}? Its message in Discord is removed, too.${effect}`)) {
+      act('/applications/delete', application, 'Deleted.');
+    }
+  });
+  remove.setAttribute('aria-label', `Delete the application of ${who}`);
+  actions.push(remove);
+  return el('div', { className: 'entry' },
+    el('div', { className: 'top' },
+      el('div', {}, el('b', { text: `${application.name} · ${application.position}` }), el('div', { className: 'hint', text: about })),
+      el('span', { className: `badge ${KINDS[application.status] || ''}`, text: application.state })),
+    application.answers.length ? el('div', { className: 'text', tabIndex: 0, role: 'group', 'aria-label': `Answers of ${who}` },
+      ...application.answers.flatMap(({ question, answer }) => [el('b', { text: question }),
+        el('p', { className: answer ? '' : 'none', text: answer || 'No answer' })]))
+      : el('p', { className: 'hint', style: 'margin-top: 8px', text: 'The answers are deleted.' }),
+    application.note ? el('p', { className: 'hint', style: 'margin-top: 8px', text: `Message to the member: ${application.note}` }) : null,
+    note ? el('div', { className: 'note' }, note) : null,
+    el('div', { className: 'actions' }, ...actions));
+}
+
+function act(path, application, done, more = {}) {
+  run(async () => {
+    const { warning } = await doppler.call('POST', path, { id: application.id, ...more });
+    await loadApplications();
+    say(warning ? `${done} ${warning}` : done, warning ? 'warning' : 'success');
+  });
+}
+
+$('filter').addEventListener('change', () => { chosen = true; say(''); run(() => fetchApplications(false)); });
+$('more').addEventListener('click', () => run(() => fetchApplications(true)));
+
+// ---------------------------------------------------------------- positions
+
+const positionDirty = () => draft !== null && JSON.stringify(draft) !== savedDraft;
+
+async function loadPositions() {
+  await loadOverview();
+  const current = draft?.id && data.positions.find((position) => position.id === draft.id);
+  if (current) edit(current);
+  else showPositions();
+}
+
+function showPositions() {
+  draft = null;
+  $('editor').hidden = true;
+  $('positions').hidden = false;
+  $('positions-count').textContent = `${data.positions.length} of ${data.limits.positions}`;
+  $('positions-list').replaceChildren(...(data.positions.length ? data.positions.map((position) => {
+    const names = position.roles.map((id) => `@${data.roles.find((role) => role.id === id)?.name || (data.connected ? 'deleted role' : id)}`);
+    const count = position.questions.length === 1 ? '1 question' : `${position.questions.length} questions`;
+    return el('button', { type: 'button', className: 'row', on: { click: () => { say(''); edit(position); } } },
+      el('span', { className: 'what' }, el('b', { text: `${position.emoji} ${position.name}`.trim() }),
+        el('small', { text: [names.join(', ') || 'No role', count, position.waiting && `${position.waiting} to decide`].filter(Boolean).join(' · ') })),
+      el('span', { className: `badge ${position.open ? 'good' : ''}`, text: position.open ? 'Open' : 'Closed' }));
+  }) : [el('p', { className: 'hint', style: 'margin-bottom: 8px', text: 'There are no positions yet.' })]));
+  setOff($('position-new'), data.positions.length >= data.limits.positions);
+}
+
+function edit(position) {
+  draft = structuredClone(position);
+  delete draft.waiting;
+  savedDraft = JSON.stringify(draft);
+  drawEditor();
+}
+
+const question = () => ({ label: '', hint: '', kind: 'long', required: true, options: [] });
+$('position-new').addEventListener('click', () => {
+  say('');
+  edit({ id: null, name: '', emoji: '', description: '', open: false, roles: [], min_days: 0, accepted: '',
+    questions: [{ ...question(), label: 'Why would you like to do this?' }] });
+  $('name').focus();
+});
+
+function drawEditor() {
+  const { limits } = data;
+  $('positions').hidden = true;
+  $('editor').hidden = false;
+  $('emoji').replaceChildren(el('option', { value: '', text: 'None' }), ...data.emojis.map((emoji) => el('option', { value: emoji, text: emoji })));
+  for (const key of ['name', 'description', 'accepted']) $(key).maxLength = limits[key];
+  for (const key of ['name', 'emoji', 'description', 'accepted']) $(key).value = draft[key];
+  $('min-days').max = limits.days;
+  $('min-days').value = draft.min_days;
+  $('open').checked = draft.open;
+  $('position-delete').hidden = draft.id === null;
+  drawRoles();
+  drawQuestions();
+}
+
+function drawRoles() {
+  const known = new Set(data.roles.map((role) => role.id));
+  const gone = draft.roles.filter((id) => !known.has(id)).map((id) => ({ id, name: data.connected ? 'deleted role' : `ID ${id}`, problem: null }));
+  const offered = data.roles.filter((role) => !role.never || draft.roles.includes(role.id));
+  const full = draft.roles.length >= data.limits.roles;
+  $('roles-count').textContent = `${draft.roles.length} of ${data.limits.roles} roles`;
+  const all = [...gone, ...offered];
+  $('roles').replaceChildren(...(all.length ? all.map((role) => {
+    const on = draft.roles.includes(role.id);
+    const box = el('input', { type: 'checkbox', checked: on, on: { change: () => {
+      draft.roles = box.checked ? [...draft.roles, role.id] : draft.roles.filter((id) => id !== role.id);
+      drawRoles();
+      updateControls();
+      drawForms();
+    } } });
+    box.dataset.role = role.id;
+    box.dataset.off = (full && !on) || (!data.connected && !on) ? '1' : '';
+    return el('label', { className: 'check' }, box, el('span', {}, `@${role.name}`, role.problem ? el('small', { className: 'hint', style: 'display: block', text: role.problem }) : null));
+  }) : [el('p', { className: 'hint', text: data.connected ? 'This server has no roles the bot could give.' : 'The bot is not connected to Discord yet.' })]));
+}
+$('roles').addEventListener('change', (event) => {
+  // Redrawing replaced the box that was pressed.
+  document.querySelector(`[data-role="${event.target.dataset.role}"]`)?.focus();
+});
+
+const ANSWERS = [['short', 'One line'], ['long', 'Several lines'], ['choice', 'Choose from a list']];
+
+function drawQuestions() {
+  const { limits } = data;
+  $('questions').replaceChildren(...draft.questions.map((question, index) => {
+    const number = index + 1;
+    const field = (key, label, most) => {
+      const id = `question-${index}-${key}`;
+      return el('div', {}, el('label', { htmlFor: id, text: label }), el('input', {
+        id, value: question[key], maxLength: most, autocomplete: 'off',
+        on: { input: (event) => { question[key] = event.target.value; drawForms(); } },
+      }));
+    };
+    const kind = el('select', { 'aria-label': `Kind of answer for question ${number}`, style: 'width: auto', on: { change: (event) => {
+      question.kind = event.target.value;
+      drawQuestions();
+      document.querySelector(`[aria-label="Kind of answer for question ${number}"]`).focus();
+    } } }, ...ANSWERS.map(([value, text]) => el('option', { value, text })));
+    kind.value = question.kind;
+    const required = el('label', { className: 'check' }, el('input', { type: 'checkbox', checked: question.required,
+      on: { change: (event) => { question.required = event.target.checked; drawForms(); } } }), 'Required');
+    const options = question.kind !== 'choice' ? null : el('div', { style: 'grid-column: 1 / -1' },
+      el('label', { htmlFor: `question-${index}-options`, text: 'Answers, one on each line' }),
+      el('textarea', { id: `question-${index}-options`, value: question.options.join('\n'),
+        on: { input: (event) => { question.options = event.target.value.split('\n').map((line) => line.trim()).filter(Boolean); drawForms(); } } }));
+    const up = button('↑', () => {
+      [draft.questions[index - 1], draft.questions[index]] = [question, draft.questions[index - 1]];
+      drawQuestions();
+    });
+    up.setAttribute('aria-label', `Move question ${number} up`);
+    up.dataset.off = index ? '' : '1';
+    const remove = button('Remove', () => { draft.questions.splice(index, 1); drawQuestions(); });
+    remove.setAttribute('aria-label', `Remove question ${number}`);
+    remove.dataset.off = draft.questions.length === 1 ? '1' : '';
+    return el('div', { className: 'question' },
+      field('label', `Question ${number}`, limits.question), field('hint', 'Explanation (optional)', limits.hint), options,
+      el('div', { className: 'wide' }, el('div', { className: 'actions' }, kind, required), el('div', { className: 'actions' }, up, remove)));
+  }));
+  $('questions-count').textContent = `${draft.questions.length} of ${limits.questions}`;
+  setOff($('question-add'), draft.questions.length >= limits.questions);
+  drawForms();
+}
+$('question-add').addEventListener('click', () => {
+  draft.questions.push(question());
+  drawQuestions();
+  $(`question-${draft.questions.length - 1}-label`).focus();
+});
+
+function wrongPosition() {
+  const { limits } = data;
+  if (!draft.name.trim()) return 'Give the position a name.';
+  if (!Number.isInteger(draft.min_days) || draft.min_days < 0 || draft.min_days > limits.days) return `Enter 0 to ${limits.days} days.`;
+  for (const [index, { label, kind, options }] of draft.questions.entries()) {
+    if (!label.trim()) return `Write question ${index + 1}.`;
+    if (kind !== 'choice') continue;
+    if (options.length < 2 || options.length > limits.options) return `Question ${index + 1} needs 2 to ${limits.options} answers to choose from.`;
+    if (options.some((option) => option.length > limits.option)) return `An answer of question ${index + 1} is longer than ${limits.option} characters.`;
+    if (new Set(options).size < options.length) return `Question ${index + 1} has the same answer twice.`;
+  }
+  return '';
+}
+
+function drawForms() {
+  const size = data.limits.per_form;
+  const total = Math.ceil(draft.questions.length / size);
+  $('forms').replaceChildren(...Array.from({ length: total }, (_, part) => el('div', { className: 'form' },
+    el('strong', { className: 'title', text: `${draft.name || '…'}${total > 1 ? ` (${part + 1}/${total})` : ''}` }),
+    ...draft.questions.slice(part * size, (part + 1) * size).map((question) => el('div', { className: 'ask' },
+      el('strong', {}, question.label || '…', question.required ? el('i', { text: ' *' }) : null),
+      question.hint ? el('div', { className: 'hint', text: question.hint }) : null,
+      el('div', { className: `box ${question.kind === 'long' ? 'long' : ''}`, text: question.kind === 'choice' ? `▾ ${question.options.join(' / ') || '…'}` : '' }))))),
+  ...(total > 1 ? [el('p', { className: 'hint', style: 'margin-top: 8px', text: `Discord shows ${size} questions at a time. A button leads to the next part.` })] : []));
+  const wrong = wrongPosition();
+  const dirty = positionDirty();
+  $('position-status').textContent = draft.id === null ? 'Not saved yet' : dirty ? 'Unsaved changes' : 'Saved';
+  $('position-hint').textContent = wrong || (draft.open && !draft.roles.length ? 'Without a role, accepted members only get a message.'
+    : 'Applications that were already sent keep their questions.');
+  setOff($('position-save'), Boolean(wrong) || (draft.id !== null && !dirty));
+}
+
+for (const key of ['name', 'emoji', 'description', 'accepted']) $(key).addEventListener('input', () => { draft[key] = $(key).value; drawForms(); });
+$('open').addEventListener('change', () => { draft.open = $('open').checked; drawForms(); });
+$('min-days').addEventListener('input', () => { draft.min_days = $('min-days').value === '' ? null : Number($('min-days').value); drawForms(); });
+$('back').addEventListener('click', () => {
+  if (positionDirty() && !confirm('Discard your unsaved changes?')) return;
+  say('');
+  showPositions();
+});
+$('position-save').addEventListener('click', () => run(async () => {
+  const { id, ...position } = draft;
+  await doppler.call('POST', '/positions/save', { id, position });
+  draft = null;
+  await loadPositions();
+  say('Saved.');
+}));
+$('position-delete').addEventListener('click', () => {
+  if (!confirm('Delete this position? Applications that were decided stay in the list.')) return;
+  run(async () => {
+    await doppler.call('POST', '/positions/delete', { id: draft.id });
+    draft = null;
+    await loadPositions();
+    say('Deleted.');
+  });
+});
+
+// -------------------------------------------------------------------- panel
+
+const PANEL = ['channel', 'title', 'text'];
+const panelNow = () => JSON.stringify(PANEL.map((id) => $(id).value));
+const panelDirty = () => savedPanel !== '' && panelNow() !== savedPanel;
+
+async function loadPanel() {
+  savedPanel = '';
+  await loadOverview();
+  const { panel, channels, limits } = data;
+  const options = channels.map((channel) => el('option', {
+    value: channel.id, disabled: channel.missing.length > 0,
+    text: `#${channel.name}${channel.category ? ` (${channel.category})` : ''}${channel.missing.length ? ` – the bot needs ${channel.missing.join(', ')}` : ''}`,
+  }));
+  if (panel.channel_id && !channels.some((channel) => channel.id === panel.channel_id)) {
+    options.unshift(el('option', { value: panel.channel_id, text: 'A deleted or hidden channel' }));
+  }
+  $('channel').replaceChildren(el('option', { value: '', text: channels.length ? 'Choose a channel' : 'No text channels available' }), ...options);
+  $('channel').value = panel.channel_id;
+  $('title').value = panel.title;
+  $('text').value = panel.text;
+  $('title').maxLength = limits.panel_title;
+  $('text').maxLength = limits.panel_text;
+  $('panel-state').textContent = panel.posted ? 'Posted' : 'Not posted';
+  $('panel-state').className = `badge ${panel.posted ? 'good' : ''}`;
+  $('panel-save').textContent = panel.posted ? 'Post again' : 'Post panel';
+  $('panel-delete').hidden = !panel.posted;
+  savedPanel = panelNow();
+  drawPanel();
+}
+function drawPanel() {
+  const title = $('title').value.trim();
+  const text = $('text').value.trim();
+  const opened = data.positions.filter((position) => position.open);
+  const name = (position) => `${position.emoji} ${position.name}`.trim();
+  $('panel-preview').replaceChildren(...(title ? [el('strong', { text: title })] : []), text,
+    ...opened.filter((position) => position.description).map((position) => el('div', { className: 'field-name' }, el('b', { text: name(position) }), el('div', { text: position.description }))));
+  $('panel-buttons').replaceChildren(...(opened.length ? opened.map((position) => el('span', { className: 'blue', text: name(position) }))
+    : [el('span', { text: 'Applications are closed', style: 'opacity: .6' })]));
+  $('panel-delete').dataset.off = data.connected ? '' : '1';
+  setOff($('panel-save'), !data.connected || !$('channel').value || !(title || text));
+}
+for (const id of PANEL) $(id).addEventListener('input', drawPanel);
+$('panel-save').addEventListener('click', () => run(async () => {
+  const { channel } = await doppler.call('POST', '/panel', { channel_id: $('channel').value, title: $('title').value, text: $('text').value });
+  await loadPanel();
+  say(`The panel is in #${channel}.`);
+}));
+$('panel-delete').addEventListener('click', () => {
+  if (!confirm('Remove the panel from Discord? Its text is kept.')) return;
+  run(async () => {
+    await doppler.call('POST', '/panel/delete', {});
+    await loadPanel();
+    say('Removed.');
+  });
+});
+
+// ----------------------------------------------------------------- settings
+
+function settingValue(field) {
+  const control = $(`setting-${field.key}`);
+  if (field.type === 'bool') return control.checked;
+  if (field.type === 'int') return control.value === '' ? null : Number(control.value);
+  return control.value;
+}
+
+// Only what was changed is sent, so a deleted channel does not get in the way of the rest.
+function changedSettings() {
+  return Object.fromEntries(settings.map((field) => [field.key, settingValue(field)])
+    .filter(([key, value]) => value !== savedSettings[key]));
+}
+
+const settingsDirty = () => Object.keys(changedSettings()).length > 0;
+
+function settingChoices(field) {
+  const options = field.choices.map((choice) => [choice.group || '', el('option', { value: choice.value, text: choice.label })]);
+  const nodes = [];
+  for (const [group, option] of options) {
+    const last = nodes.at(-1);
+    if (!group) nodes.push(option);
+    else if (last?.label === group && last.tagName === 'OPTGROUP') last.append(option);
+    else nodes.push(el('optgroup', { label: group }, option));
+  }
+  return nodes;
+}
+
+function drawSetting(field, connected) {
+  const id = `setting-${field.key}`;
+  const hint = el('p', { className: 'hint', id: `${id}-hint`, text: field.description });
+  const options = { id, 'aria-describedby': hint.id };
+  if (field.type === 'bool') {
+    const box = el('input', { ...options, type: 'checkbox', checked: field.value });
+    return el('div', { className: 'setting' }, el('label', { className: 'check' }, box, field.label), hint);
+  }
+  let control;
+  if (field.choices) {
+    control = el('select', options, ...settingChoices(field));
+    control.dataset.off = !connected && field.type !== 'select' ? '1' : '';
+  } else if (field.type === 'text') {
+    control = el('textarea', options);
+  } else {
+    control = el('input', { ...options, autocomplete: 'off', type: field.type === 'int' ? 'number' : 'text' });
+    if (field.type === 'int') for (const limit of ['min', 'max']) if (field[limit] !== null) control[limit] = field[limit];
+  }
+  control.value = field.value;
+  return el('div', { className: 'setting' }, el('label', { htmlFor: id, text: field.label }), control, hint);
+}
+
+function drawSettingsStatus() {
+  const dirty = settingsDirty();
+  $('settings-status').textContent = dirty ? 'Unsaved changes' : '';
+  setOff($('settings-save'), !dirty);
+}
+
+function useSettings(data) {
+  settings = data.fields;
+  $('settings-fields').replaceChildren(...settings.map((field) => drawSetting(field, data.connected)));
+  savedSettings = Object.fromEntries(settings.map((field) => [field.key, settingValue(field)]));
+  $('settings-offline').hidden = data.connected;
+  drawSettingsStatus();
+}
+
+async function loadSettings() {
+  let data;
+  try {
+    data = await doppler.call('GET', '/settings');
+  } catch (error) {
+    settings = [];
+    $('settings-form').hidden = true;
+    $('settings-state').hidden = false;
+    $('settings-state').textContent = 'The settings could not be loaded. Use Refresh to try again.';
+    throw error;
+  }
+  $('settings-state').hidden = true;
+  $('settings-form').hidden = false;
+  useSettings(data);
+}
+
+function saveSettings() {
+  const values = changedSettings();
+  if (busy || !Object.keys(values).length) return;
+  run(async () => {
+    const data = await doppler.call('PUT', '/settings', { values });
+    useSettings(data);
+    say('Settings saved.');
+  });
+}
+
+$('settings-fields').addEventListener('input', drawSettingsStatus);
+$('settings-fields').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing && event.target.tagName === 'INPUT') saveSettings();
+});
+$('settings-save').addEventListener('click', saveSettings);
+
+// --------------------------------------------------------------------- page
+
+const LOADERS = { applications: loadApplications, positions: loadPositions, panel: loadPanel, settings: loadSettings };
+const DIRTY = { applications: notesTyped, positions: positionDirty, panel: panelDirty, settings: settingsDirty };
+
+const load = (name) => run(LOADERS[name]);
+
+function show(name) {
+  if (busy) return undefined;
+  view = name;
+  for (const other of Object.keys(LOADERS)) {
+    const selected = other === name;
+    $(`view-${other}`).hidden = !selected || (!data && name !== 'settings');
+    $(`tab-${other}`).setAttribute('aria-selected', String(selected));
+    $(`tab-${other}`).tabIndex = selected ? 0 : -1;
+  }
+  $('state').hidden = name === 'settings' || data !== null;
+  say('');
+  // Unsaved edits must stay.
+  return DIRTY[name]() ? undefined : load(name);
+}
+
+for (const name of Object.keys(LOADERS)) $(`tab-${name}`).addEventListener('click', () => show(name));
+document.querySelector('.tabs').addEventListener('keydown', (event) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!step || busy) return;
+  const names = Object.keys(LOADERS);
+  const name = names[(names.indexOf(view) + step + names.length) % names.length];
+  $(`tab-${name}`).focus();
+  show(name);
+});
+$('refresh').addEventListener('click', () => {
+  if (DIRTY[view]() && !confirm('Discard your unsaved changes?')) return;
+  if (view === 'positions' && !draft?.id) draft = null;
+  say('');
+  load(view);
+});
+// New applications appear by themselves, unless somebody is in the middle of something.
+setInterval(() => {
+  if (!document.hidden && !busy && data && view === 'applications' && listed.length <= 20 && !notesTyped()
+      && !$('applications').contains(document.activeElement)) {
+    loadApplications().catch(() => {});
+  }
+}, 30000);
+load('applications');
+</script>
+</body>
+</html>
