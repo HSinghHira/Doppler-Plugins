@@ -1,0 +1,1076 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "notices": [
+        "The bot needs Create Public Threads in #ideas to open threads."
+      ],
+      "counts": {
+        "waiting": 1,
+        "open": 1,
+        "approved": 2,
+        "declined": 1,
+        "done": 1
+      },
+      "github": {
+        "ready": true,
+        "repository": "octocat/hello-world",
+        "auto": false
+      },
+      "panel": {
+        "channel_id": "1234567890123456701",
+        "title": "Do you have an idea?",
+        "text": "Press the button and tell us about it. Everybody can vote on it afterwards.",
+        "button": "Suggest something",
+        "posted": true
+      },
+      "channels": [
+        {
+          "id": "1234567890123456701",
+          "name": "ideas",
+          "category": "Community",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456702",
+          "name": "general",
+          "category": "Community",
+          "missing": []
+        },
+        {
+          "id": "1234567890123456703",
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "category": "Staff",
+          "missing": [
+            "View Channel",
+            "Send Messages"
+          ]
+        }
+      ],
+      "limits": {
+        "answer": 1000,
+        "panel_title": 200,
+        "panel_text": 2000,
+        "button": 60,
+        "search": 100
+      }
+    },
+    "GET /ideas": {
+      "ideas": [
+        {
+          "id": "14",
+          "title": "Movie night every Friday",
+          "body": "We could watch a film together in the voice channel.\n\nEverybody suggests one, and the most popular wins.",
+          "category": "Events",
+          "from": "Robin",
+          "named": true,
+          "status": "open",
+          "state": "Open for votes",
+          "answer": "",
+          "decided_by": "",
+          "created_at": 1798405000,
+          "up": 42,
+          "down": 3,
+          "url": "https://discord.com/channels/1234567890123456700/1234567890123456701/1234567890123456814",
+          "lost": false,
+          "issue": {
+            "wanted": false,
+            "sent": false,
+            "number": 0,
+            "url": "",
+            "problem": ""
+          }
+        },
+        {
+          "id": "13",
+          "title": "Free nitro at my server <img src=x onerror=alert(1)>",
+          "body": "Come and join, it is really good.",
+          "category": "Server",
+          "from": "AVeryLongMemberNameWithoutAnySpaces",
+          "named": false,
+          "status": "waiting",
+          "state": "Waiting for staff",
+          "answer": "",
+          "decided_by": "",
+          "created_at": 1798365000,
+          "up": 0,
+          "down": 0,
+          "url": "",
+          "lost": false,
+          "issue": {
+            "wanted": false,
+            "sent": false,
+            "number": 0,
+            "url": "",
+            "problem": ""
+          }
+        },
+        {
+          "id": "12",
+          "title": "Dark mode for the website",
+          "body": "The white background is too bright in the evening. A switch at the top would be enough.",
+          "category": "Website",
+          "from": "Kim",
+          "named": true,
+          "status": "approved",
+          "state": "Approved",
+          "answer": "We like it. It comes with the next version.",
+          "decided_by": "Alex",
+          "created_at": 1798325000,
+          "up": 67,
+          "down": 1,
+          "url": "https://discord.com/channels/1234567890123456700/1234567890123456701/1234567890123456812",
+          "lost": false,
+          "issue": {
+            "wanted": false,
+            "sent": true,
+            "number": 31,
+            "url": "https://github.com/octocat/hello-world/issues/31",
+            "problem": ""
+          }
+        },
+        {
+          "id": "11",
+          "title": "A channel for photos",
+          "body": "So that they do not get lost in the general chat.",
+          "category": "Server",
+          "from": "Charlie",
+          "named": true,
+          "status": "done",
+          "state": "Done",
+          "answer": "Have a look at #photos.",
+          "decided_by": "Alex",
+          "created_at": 1798285000,
+          "up": 28,
+          "down": 2,
+          "url": "https://discord.com/channels/1234567890123456700/1234567890123456701/1234567890123456811",
+          "lost": false,
+          "issue": {
+            "wanted": false,
+            "sent": false,
+            "number": 0,
+            "url": "",
+            "problem": ""
+          }
+        },
+        {
+          "id": "10",
+          "title": "Export recipes as a PDF",
+          "body": "I would like to print them.",
+          "category": "Website",
+          "from": "Kim",
+          "named": true,
+          "status": "approved",
+          "state": "Approved",
+          "answer": "",
+          "decided_by": "Dashboard",
+          "created_at": 1798245000,
+          "up": 19,
+          "down": 4,
+          "url": "https://discord.com/channels/1234567890123456700/1234567890123456701/1234567890123456810",
+          "lost": false,
+          "issue": {
+            "wanted": false,
+            "sent": true,
+            "number": 0,
+            "url": "",
+            "problem": "GitHub has a problem of its own (error 503)."
+          }
+        },
+        {
+          "id": "9",
+          "title": "Delete all channels",
+          "body": "Start again from zero.",
+          "category": "",
+          "from": null,
+          "named": true,
+          "status": "declined",
+          "state": "Declined",
+          "answer": "No.",
+          "decided_by": "Sam",
+          "created_at": 1798205000,
+          "up": 1,
+          "down": 35,
+          "url": "",
+          "lost": true,
+          "issue": {
+            "wanted": false,
+            "sent": false,
+            "number": 0,
+            "url": "",
+            "problem": ""
+          }
+        }
+      ],
+      "more": true
+    },
+    "GET /ideas?filter=waiting&order=new&search=&skip=0": {
+      "ideas": [
+        {
+          "id": "13",
+          "title": "Free nitro at my server <img src=x onerror=alert(1)>",
+          "body": "Come and join, it is really good.",
+          "category": "Server",
+          "from": "AVeryLongMemberNameWithoutAnySpaces",
+          "named": false,
+          "status": "waiting",
+          "state": "Waiting for staff",
+          "answer": "",
+          "decided_by": "",
+          "created_at": 1798365000,
+          "up": 0,
+          "down": 0,
+          "url": "",
+          "lost": false,
+          "issue": {
+            "wanted": false,
+            "sent": false,
+            "number": 0,
+            "url": "",
+            "problem": ""
+          }
+        }
+      ],
+      "more": false
+    },
+    "GET /ideas?filter=open&order=new&search=&skip=0": {
+      "ideas": [
+        {
+          "id": "14",
+          "title": "Movie night every Friday",
+          "body": "We could watch a film together in the voice channel.\n\nEverybody suggests one, and the most popular wins.",
+          "category": "Events",
+          "from": "Robin",
+          "named": true,
+          "status": "open",
+          "state": "Open for votes",
+          "answer": "",
+          "decided_by": "",
+          "created_at": 1798405000,
+          "up": 42,
+          "down": 3,
+          "url": "https://discord.com/channels/1234567890123456700/1234567890123456701/1234567890123456814",
+          "lost": false,
+          "issue": {
+            "wanted": false,
+            "sent": false,
+            "number": 0,
+            "url": "",
+            "problem": ""
+          }
+        }
+      ],
+      "more": false
+    },
+    "GET /ideas?filter=approved&order=new&search=&skip=0": {
+      "ideas": [
+        {
+          "id": "12",
+          "title": "Dark mode for the website",
+          "body": "The white background is too bright in the evening. A switch at the top would be enough.",
+          "category": "Website",
+          "from": "Kim",
+          "named": true,
+          "status": "approved",
+          "state": "Approved",
+          "answer": "We like it. It comes with the next version.",
+          "decided_by": "Alex",
+          "created_at": 1798325000,
+          "up": 67,
+          "down": 1,
+          "url": "https://discord.com/channels/1234567890123456700/1234567890123456701/1234567890123456812",
+          "lost": false,
+          "issue": {
+            "wanted": false,
+            "sent": true,
+            "number": 31,
+            "url": "https://github.com/octocat/hello-world/issues/31",
+            "problem": ""
+          }
+        },
+        {
+          "id": "10",
+          "title": "Export recipes as a PDF",
+          "body": "I would like to print them.",
+          "category": "Website",
+          "from": "Kim",
+          "named": true,
+          "status": "approved",
+          "state": "Approved",
+          "answer": "",
+          "decided_by": "Dashboard",
+          "created_at": 1798245000,
+          "up": 19,
+          "down": 4,
+          "url": "https://discord.com/channels/1234567890123456700/1234567890123456701/1234567890123456810",
+          "lost": false,
+          "issue": {
+            "wanted": false,
+            "sent": true,
+            "number": 0,
+            "url": "",
+            "problem": "GitHub has a problem of its own (error 503)."
+          }
+        }
+      ],
+      "more": false
+    },
+    "GET /ideas?filter=declined&order=new&search=&skip=0": {
+      "ideas": [
+        {
+          "id": "9",
+          "title": "Delete all channels",
+          "body": "Start again from zero.",
+          "category": "",
+          "from": null,
+          "named": true,
+          "status": "declined",
+          "state": "Declined",
+          "answer": "No.",
+          "decided_by": "Sam",
+          "created_at": 1798205000,
+          "up": 1,
+          "down": 35,
+          "url": "",
+          "lost": true,
+          "issue": {
+            "wanted": false,
+            "sent": false,
+            "number": 0,
+            "url": "",
+            "problem": ""
+          }
+        }
+      ],
+      "more": false
+    },
+    "GET /ideas?filter=done&order=new&search=&skip=0": {
+      "ideas": [
+        {
+          "id": "11",
+          "title": "A channel for photos",
+          "body": "So that they do not get lost in the general chat.",
+          "category": "Server",
+          "from": "Charlie",
+          "named": true,
+          "status": "done",
+          "state": "Done",
+          "answer": "Have a look at #photos.",
+          "decided_by": "Alex",
+          "created_at": 1798285000,
+          "up": 28,
+          "down": 2,
+          "url": "https://discord.com/channels/1234567890123456700/1234567890123456701/1234567890123456811",
+          "lost": false,
+          "issue": {
+            "wanted": false,
+            "sent": false,
+            "number": 0,
+            "url": "",
+            "problem": ""
+          }
+        }
+      ],
+      "more": false
+    },
+    "GET /ideas?filter=all&order=votes&search=&skip=0": {
+      "ideas": [
+        {
+          "id": "12",
+          "title": "Dark mode for the website",
+          "body": "The white background is too bright in the evening. A switch at the top would be enough.",
+          "category": "Website",
+          "from": "Kim",
+          "named": true,
+          "status": "approved",
+          "state": "Approved",
+          "answer": "We like it. It comes with the next version.",
+          "decided_by": "Alex",
+          "created_at": 1798325000,
+          "up": 67,
+          "down": 1,
+          "url": "https://discord.com/channels/1234567890123456700/1234567890123456701/1234567890123456812",
+          "lost": false,
+          "issue": {
+            "wanted": false,
+            "sent": true,
+            "number": 31,
+            "url": "https://github.com/octocat/hello-world/issues/31",
+            "problem": ""
+          }
+        },
+        {
+          "id": "14",
+          "title": "Movie night every Friday",
+          "body": "We could watch a film together in the voice channel.\n\nEverybody suggests one, and the most popular wins.",
+          "category": "Events",
+          "from": "Robin",
+          "named": true,
+          "status": "open",
+          "state": "Open for votes",
+          "answer": "",
+          "decided_by": "",
+          "created_at": 1798405000,
+          "up": 42,
+          "down": 3,
+          "url": "https://discord.com/channels/1234567890123456700/1234567890123456701/1234567890123456814",
+          "lost": false,
+          "issue": {
+            "wanted": false,
+            "sent": false,
+            "number": 0,
+            "url": "",
+            "problem": ""
+          }
+        },
+        {
+          "id": "11",
+          "title": "A channel for photos",
+          "body": "So that they do not get lost in the general chat.",
+          "category": "Server",
+          "from": "Charlie",
+          "named": true,
+          "status": "done",
+          "state": "Done",
+          "answer": "Have a look at #photos.",
+          "decided_by": "Alex",
+          "created_at": 1798285000,
+          "up": 28,
+          "down": 2,
+          "url": "https://discord.com/channels/1234567890123456700/1234567890123456701/1234567890123456811",
+          "lost": false,
+          "issue": {
+            "wanted": false,
+            "sent": false,
+            "number": 0,
+            "url": "",
+            "problem": ""
+          }
+        },
+        {
+          "id": "10",
+          "title": "Export recipes as a PDF",
+          "body": "I would like to print them.",
+          "category": "Website",
+          "from": "Kim",
+          "named": true,
+          "status": "approved",
+          "state": "Approved",
+          "answer": "",
+          "decided_by": "Dashboard",
+          "created_at": 1798245000,
+          "up": 19,
+          "down": 4,
+          "url": "https://discord.com/channels/1234567890123456700/1234567890123456701/1234567890123456810",
+          "lost": false,
+          "issue": {
+            "wanted": false,
+            "sent": true,
+            "number": 0,
+            "url": "",
+            "problem": "GitHub has a problem of its own (error 503)."
+          }
+        },
+        {
+          "id": "13",
+          "title": "Free nitro at my server <img src=x onerror=alert(1)>",
+          "body": "Come and join, it is really good.",
+          "category": "Server",
+          "from": "AVeryLongMemberNameWithoutAnySpaces",
+          "named": false,
+          "status": "waiting",
+          "state": "Waiting for staff",
+          "answer": "",
+          "decided_by": "",
+          "created_at": 1798365000,
+          "up": 0,
+          "down": 0,
+          "url": "",
+          "lost": false,
+          "issue": {
+            "wanted": false,
+            "sent": false,
+            "number": 0,
+            "url": "",
+            "problem": ""
+          }
+        },
+        {
+          "id": "9",
+          "title": "Delete all channels",
+          "body": "Start again from zero.",
+          "category": "",
+          "from": null,
+          "named": true,
+          "status": "declined",
+          "state": "Declined",
+          "answer": "No.",
+          "decided_by": "Sam",
+          "created_at": 1798205000,
+          "up": 1,
+          "down": 35,
+          "url": "",
+          "lost": true,
+          "issue": {
+            "wanted": false,
+            "sent": false,
+            "number": 0,
+            "url": "",
+            "problem": ""
+          }
+        }
+      ],
+      "more": false
+    },
+    "POST /ideas/decide": {
+      "id": "14",
+      "title": "Movie night every Friday",
+      "body": "We could watch a film together in the voice channel.\n\nEverybody suggests one, and the most popular wins.",
+      "category": "Events",
+      "from": "Robin",
+      "named": true,
+      "status": "approved",
+      "state": "Approved",
+      "answer": "",
+      "decided_by": "",
+      "created_at": 1798405000,
+      "up": 42,
+      "down": 3,
+      "url": "https://discord.com/channels/1234567890123456700/1234567890123456701/1234567890123456814",
+      "lost": false,
+      "issue": {
+        "wanted": false,
+        "sent": true,
+        "number": 32,
+        "url": "https://github.com/octocat/hello-world/issues/32",
+        "problem": ""
+      }
+    },
+    "POST /ideas/issue": {
+      "id": "10",
+      "title": "Export recipes as a PDF",
+      "body": "I would like to print them.",
+      "category": "Website",
+      "from": "Kim",
+      "named": true,
+      "status": "approved",
+      "state": "Approved",
+      "answer": "",
+      "decided_by": "Dashboard",
+      "created_at": 1798245000,
+      "up": 19,
+      "down": 4,
+      "url": "https://discord.com/channels/1234567890123456700/1234567890123456701/1234567890123456810",
+      "lost": false,
+      "issue": {
+        "wanted": false,
+        "sent": true,
+        "number": 0,
+        "url": "",
+        "problem": "GitHub has a problem of its own (error 503)."
+      }
+    },
+    "POST /ideas/post": {},
+    "POST /ideas/delete": {},
+    "POST /panel": {
+      "channel": "ideas"
+    },
+    "POST /panel/delete": {},
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "channel_id",
+          "type": "channel",
+          "label": "Channel for ideas",
+          "description": "Each idea is posted here, with buttons to vote. Only members who can see the channel can send ideas.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#ideas",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            }
+          ],
+          "value": "1234567890123456701"
+        },
+        {
+          "key": "threads",
+          "type": "bool",
+          "label": "Open a thread for each idea",
+          "description": "So that members can talk about it. The bot needs Create Public Threads.",
+          "value": true
+        },
+        {
+          "key": "show_author",
+          "type": "bool",
+          "label": "Show who had the idea",
+          "description": "Otherwise only staff can see it. Ideas that were already sent stay as they are.",
+          "value": true
+        },
+        {
+          "key": "categories",
+          "type": "string",
+          "label": "Categories",
+          "description": "Separated by commas, for example: Server, Events, Bot. Members choose one in the form. Leave empty for none.",
+          "value": "Server, Events, Website"
+        },
+        {
+          "key": "staff_role_id",
+          "type": "role",
+          "label": "Staff role",
+          "description": "May decide about ideas. People with Manage Server always may.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "@Regulars",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456801"
+        },
+        {
+          "key": "author_role_id",
+          "type": "role",
+          "label": "Who can send ideas",
+          "description": "Only members with this role. Without one, everybody can.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "@Regulars",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "voter_role_id",
+          "type": "role",
+          "label": "Who can vote",
+          "description": "Only members with this role. Without one, everybody can.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "@Regulars",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "daily_limit",
+          "type": "int",
+          "label": "Ideas per member in 24 hours",
+          "description": "Does not apply to staff.",
+          "min": 1,
+          "max": 50,
+          "value": 3
+        },
+        {
+          "key": "check_first",
+          "type": "bool",
+          "label": "Staff check ideas before others see them",
+          "description": "Ideas by staff are posted right away.",
+          "value": false
+        },
+        {
+          "key": "review_channel_id",
+          "type": "channel",
+          "label": "Channel for ideas to check",
+          "description": "A private channel where staff let ideas through or decline them. They can always do so on this page, too.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#ideas",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            }
+          ],
+          "value": "1234567890123456702"
+        },
+        {
+          "key": "decision_channel_id",
+          "type": "channel",
+          "label": "Channel for decisions",
+          "description": "Each decision is also announced here.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#ideas",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "tell_author",
+          "type": "bool",
+          "label": "Keep authors up to date",
+          "description": "Sends them a direct message when staff decide about their idea and when it is done.",
+          "value": true
+        },
+        {
+          "key": "github_auto",
+          "type": "bool",
+          "label": "Send every approved idea to GitHub",
+          "description": "Needs the GitHub Issues Writer plugin. Without this, staff choose for each idea.",
+          "value": false
+        },
+        {
+          "key": "github_form",
+          "type": "select",
+          "label": "Form in GitHub Issues Writer",
+          "description": "Issues get the labels and the repository of this form.",
+          "choices": [
+            {
+              "value": "Bug report",
+              "label": "Bug report"
+            },
+            {
+              "value": "Feature request",
+              "label": "Feature request"
+            }
+          ],
+          "value": "Feature request"
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "channel_id",
+          "type": "channel",
+          "label": "Channel for ideas",
+          "description": "Each idea is posted here, with buttons to vote. Only members who can see the channel can send ideas.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#ideas",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            }
+          ],
+          "value": "1234567890123456701"
+        },
+        {
+          "key": "threads",
+          "type": "bool",
+          "label": "Open a thread for each idea",
+          "description": "So that members can talk about it. The bot needs Create Public Threads.",
+          "value": true
+        },
+        {
+          "key": "show_author",
+          "type": "bool",
+          "label": "Show who had the idea",
+          "description": "Otherwise only staff can see it. Ideas that were already sent stay as they are.",
+          "value": true
+        },
+        {
+          "key": "categories",
+          "type": "string",
+          "label": "Categories",
+          "description": "Separated by commas, for example: Server, Events, Bot. Members choose one in the form. Leave empty for none.",
+          "value": "Server, Events, Website"
+        },
+        {
+          "key": "staff_role_id",
+          "type": "role",
+          "label": "Staff role",
+          "description": "May decide about ideas. People with Manage Server always may.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "@Regulars",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456801"
+        },
+        {
+          "key": "author_role_id",
+          "type": "role",
+          "label": "Who can send ideas",
+          "description": "Only members with this role. Without one, everybody can.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "@Regulars",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "voter_role_id",
+          "type": "role",
+          "label": "Who can vote",
+          "description": "Only members with this role. Without one, everybody can.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "@Regulars",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "daily_limit",
+          "type": "int",
+          "label": "Ideas per member in 24 hours",
+          "description": "Does not apply to staff.",
+          "min": 1,
+          "max": 50,
+          "value": 3
+        },
+        {
+          "key": "check_first",
+          "type": "bool",
+          "label": "Staff check ideas before others see them",
+          "description": "Ideas by staff are posted right away.",
+          "value": false
+        },
+        {
+          "key": "review_channel_id",
+          "type": "channel",
+          "label": "Channel for ideas to check",
+          "description": "A private channel where staff let ideas through or decline them. They can always do so on this page, too.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#ideas",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            }
+          ],
+          "value": "1234567890123456702"
+        },
+        {
+          "key": "decision_channel_id",
+          "type": "channel",
+          "label": "Channel for decisions",
+          "description": "Each decision is also announced here.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#ideas",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "tell_author",
+          "type": "bool",
+          "label": "Keep authors up to date",
+          "description": "Sends them a direct message when staff decide about their idea and when it is done.",
+          "value": true
+        },
+        {
+          "key": "github_auto",
+          "type": "bool",
+          "label": "Send every approved idea to GitHub",
+          "description": "Needs the GitHub Issues Writer plugin. Without this, staff choose for each idea.",
+          "value": false
+        },
+        {
+          "key": "github_form",
+          "type": "select",
+          "label": "Form in GitHub Issues Writer",
+          "description": "Issues get the labels and the repository of this form.",
+          "choices": [
+            {
+              "value": "Bug report",
+              "label": "Bug report"
+            },
+            {
+              "value": "Feature request",
+              "label": "Feature request"
+            }
+          ],
+          "value": "Feature request"
+        }
+      ]
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "notices": [
+        "Choose a channel for ideas under Settings. Until then, nobody can send any."
+      ],
+      "counts": {
+        "waiting": 0,
+        "open": 0,
+        "approved": 0,
+        "declined": 0,
+        "done": 0
+      },
+      "github": {
+        "ready": false,
+        "repository": "",
+        "auto": false
+      },
+      "panel": {
+        "channel_id": "",
+        "title": "Do you have an idea?",
+        "text": "Press the button and tell us about it. Everybody can vote on it afterwards.",
+        "button": "Suggest something",
+        "posted": false
+      },
+      "channels": [],
+      "limits": {
+        "answer": 1000,
+        "panel_title": 200,
+        "panel_text": 2000,
+        "button": 60,
+        "search": 100
+      }
+    },
+    "GET /ideas": {
+      "ideas": [],
+      "more": false
+    }
+  }
+}

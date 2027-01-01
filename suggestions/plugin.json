@@ -1,0 +1,18 @@
+{
+  "id": "suggestions",
+  "name": "Suggestions",
+  "version": "1.0.0",
+  "api_version": "2.1",
+  "description": "Members post ideas with a form, others vote on them, and staff approve or decline them. Approved ideas can become GitHub issues.",
+  "author": "Hira",
+  "icon": "💡",
+  "entrypoint": "plugin.py",
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "Suggestions",
+    "entry": "page.html",
+    "icon": "💡"
+  }
+}

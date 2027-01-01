@@ -27,6 +27,7 @@ RESERVED = frozenset("""
     give-xp remove-xp level-reward fancy-channel server-stats free-games free-games-post rules rule counting
     counting-admin invites invite-leaderboard invite-admin invite-reward voice voice-admin birthday birthday-admin
     schedule starboard starboard-admin custom-command sticky sticky-message giveaway issue issue-panel
+    suggest suggestion suggestion-panel
 """.split())
 
 

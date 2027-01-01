@@ -44,6 +44,7 @@ PAGES = {
     "starboard": (),
     "sticky": ("text=#introductions",),
     "githubissues": (),
+    "suggestions": (),
     "customcommands": ("b:has-text('/hug')",),
     "giveaways": ("text=Discord Nitro for a year",),
 }
