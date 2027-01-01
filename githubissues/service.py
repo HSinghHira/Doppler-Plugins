@@ -229,6 +229,44 @@ class IssueService:
         await self._ask_staff(report_id)
         return await self.store.get(report_id)
 
+    # ------------------------------------------------------ for other plugins
+
+    async def offer(self) -> dict:
+        """Whether another plugin can hand something over, and which forms there are."""
+        repository = await self.main_repository()
+        return {"ready": bool(await self.token() and repository), "repository": repository,
+                "forms": [kind["name"] for kind in self.kinds.values()]}
+
+    async def hand_over(self, origin: str, form: str, title: str, content: str, *, user_id: int, name: str = "",
+                        source: str = "", who: str = "") -> dict:
+        """Make an issue from something that staff have already approved in another plugin.
+
+        `origin` is that plugin's name for it. Handing the same one over again does
+        not make a second issue. `name` is only shown if the settings here allow it.
+        That plugin also keeps the member up to date, so nothing is sent to them here.
+        """
+        kind = next((kind for kind in self.kinds.values() if kind["name"].lower() == form.strip().lower()), None)
+        async with self._deciding:
+            report = await self.store.by_origin(origin)
+            if report is None:
+                if not (await self.offer())["ready"]:
+                    raise IssueError("GitHub Issues Writer is not connected to a repository yet.")
+                if kind is None:
+                    raise IssueError(f"GitHub Issues Writer has no form called {text.excerpt(form, 50) or '(none)'}.")
+                report_id = await self.store.add(
+                    token=secrets.token_hex(12), kind=kind["name"], repository=kind["repository"],
+                    labels=kind["labels"], title=text.excerpt(text.one_line(title), spec.MAX_TITLE),
+                    body=text.body([("", content)]), user_id=user_id, source=source, status="queued", decided_by=who,
+                    credit=name if await self.settings.get("show_name") else "", origin=origin,
+                )
+            else:
+                report_id = report["id"]
+        return await self.send(report_id)
+
+    async def handed_over(self, origin: str) -> dict | None:
+        """What became of it. None if it was deleted here."""
+        return await self.store.by_origin(origin)
+
     # ---------------------------------------------------------------- sending
 
     async def send(self, report_id: int) -> dict:
@@ -472,9 +510,9 @@ class IssueService:
             await self.store.change(report["id"], log_channel=posted.channel.id, log_message=posted.id)
 
     async def tell(self, report: dict, content: str):
-        """Write to the member, who may have left or not accept messages."""
+        """Write to the member, who may have left or not accept messages. Other plugins do this for what is theirs."""
         member = self.guild.get_member(report["user_id"]) if self.guild else None
-        if member is None or not await self.settings.get("tell_reporter"):
+        if member is None or report["origin"] or not await self.settings.get("tell_reporter"):
             return
         with contextlib.suppress(discord.HTTPException, OSError, TimeoutError):
             await member.send(text.excerpt(content, 2000), allowed_mentions=messages.NO_MENTIONS)

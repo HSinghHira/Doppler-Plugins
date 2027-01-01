@@ -696,3 +696,39 @@ async def test_reload_while_github_does_not_answer(issues):
     await issues.prepare()
     await issues.service.retry()
     assert (await issues.newest())["status"] == "open" and len(issues.github.issues) == 1
+
+
+# ------------------------------------------------------------- other plugins
+
+async def test_other_plugins_hand_over_what_they_approved(issues):
+    assert await issues.service.offer() == {
+        "ready": True, "repository": REPO, "forms": ["Bug report", "Feature request"]}
+    idea = {"user_id": issues.robin.id, "name": "Robin", "source": "https://discord.com/channels/1/2/3", "who": "Alex"}
+    reports = await asyncio.gather(*(
+        issues.service.hand_over("other:1", "feature REQUEST", "Dark mode", "Please, @torvalds", **idea)
+        for _ in range(3)))
+    (issue,) = issues.github.issues
+    assert {report["number"] for report in reports} == {1} and issue["labels"] == [{"name": "enhancement"}]
+    assert idea["source"] in issue["body"] and "@torvalds" not in issue["body"] and "Robin" not in issue["body"]
+    issues.github.change(1, state="closed", state_reason="completed")
+    await issues.service.sync()
+    assert (await issues.service.handed_over("other:1"))["outcome"] == "completed"
+    assert issues.robin.inbox == [] and await issues.service.handed_over("other:2") is None
+
+
+async def test_handing_over_needs_a_form_and_a_repository(issues):
+    with pytest.raises(Exception, match="no form called Nope"):
+        await issues.service.hand_over("other:1", "Nope", "A", "B", user_id=1)
+    await issues.set(github_token="")
+    with pytest.raises(Exception, match="not connected"):
+        await issues.service.hand_over("other:1", "Bug report", "A", "B", user_id=1)
+    assert await issues.service.handed_over("other:1") is None
+
+
+async def test_upgrades_a_database_from_before_other_plugins(issues):
+    await issues.report()
+    db = issues.store.db
+    await db.executescript("DROP INDEX reports_by_origin; ALTER TABLE reports DROP COLUMN origin; "
+                           "PRAGMA user_version = 1;")
+    assert await issues.registry.reload("githubissues"), issues.registry.errors
+    assert (await issues.newest())["origin"] == "" and (await issues.newest())["title"] == "It crashes"

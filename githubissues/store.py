@@ -12,7 +12,7 @@ import time
 COLUMNS = (
     "id", "token", "kind", "repository", "labels", "title", "body", "user_id", "credit", "source", "status", "problem",
     "tried", "number", "url", "outcome", "decided_by", "created_at", "review_channel", "review_message", "log_channel",
-    "log_message",
+    "log_message", "origin",
 )
 SELECT = f"SELECT {', '.join(COLUMNS)} FROM reports"  # noqa: S608
 
@@ -47,6 +47,11 @@ MIGRATIONS = (
     );
     CREATE INDEX reports_by_user ON reports (user_id, created_at);
     CREATE INDEX reports_by_number ON reports (repository, number);
+    """,
+    # What another plugin calls a report that it handed over, such as "suggestions:12".
+    """
+    ALTER TABLE reports ADD COLUMN origin TEXT NOT NULL DEFAULT '';
+    CREATE UNIQUE INDEX reports_by_origin ON reports (origin) WHERE origin != '';
     """,
 )
 
@@ -114,6 +119,9 @@ class Store:
 
     async def by_number(self, repository: str, number: int) -> dict | None:
         return _report(await self.db.fetchone(f"{SELECT} WHERE repository = ? AND number = ?", (repository, number)))
+
+    async def by_origin(self, origin: str) -> dict | None:
+        return _report(await self.db.fetchone(f"{SELECT} WHERE origin = ? AND origin != ''", (origin,)))
 
     async def change(self, report_id: int, **values):
         names = ", ".join(f"{name} = ?" for name in values)
