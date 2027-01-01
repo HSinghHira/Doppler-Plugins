@@ -1,0 +1,18 @@
+{
+  "id": "games",
+  "name": "Games",
+  "version": "1.0.0",
+  "api_version": "2.2",
+  "description": "Ten games with their own pictures and animations: Blackjack, Slots, Roulette, Crash, Mines, Plinko, Higher or Lower, Rock Paper Scissors, Connect 4 and Trivia. Turn on the ones you want, with bets in your server's coins and limits for losses.",
+  "author": "Hira",
+  "icon": "🎮",
+  "entrypoint": "plugin.py",
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "Games",
+    "entry": "page.html",
+    "icon": "🎮"
+  }
+}

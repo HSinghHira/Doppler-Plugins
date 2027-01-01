@@ -1,0 +1,2152 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "currency": {
+        "name": "coins",
+        "symbol": ""
+      },
+      "problems": [
+        "Members need coins to bet, and nothing gives them any yet. Install the Economy plugin, where they earn coins by chatting, talking and with a daily reward."
+      ],
+      "games": [
+        {
+          "id": "blackjack",
+          "name": "Blackjack",
+          "kind": "casino",
+          "about": "Get closer to 21 than the dealer, without going over.",
+          "on": true,
+          "most": 0,
+          "returns": "Up to 99.5%",
+          "played": 412,
+          "staked": 61800,
+          "returned": 60940,
+          "players": 23
+        },
+        {
+          "id": "slots",
+          "name": "Slots",
+          "kind": "casino",
+          "about": "Three reels, five lines, and a star that stands for anything.",
+          "on": true,
+          "most": 0,
+          "returns": "96.4%",
+          "played": 903,
+          "staked": 96310,
+          "returned": 91200,
+          "players": 31
+        },
+        {
+          "id": "roulette",
+          "name": "Roulette",
+          "kind": "casino",
+          "about": "Place chips on numbers and colours, then spin the wheel.",
+          "on": true,
+          "most": 500,
+          "returns": "97.3%",
+          "played": 236,
+          "staked": 48200,
+          "returned": 46310,
+          "players": 18
+        },
+        {
+          "id": "crash",
+          "name": "Crash",
+          "kind": "casino",
+          "about": "The multiplier grows until the rocket explodes. Get out in time.",
+          "on": false,
+          "most": 0,
+          "returns": "97%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "mines",
+          "name": "Mines",
+          "kind": "casino",
+          "about": "Open tiles with gems, and stop before you hit a bomb.",
+          "on": true,
+          "most": 0,
+          "returns": "97%",
+          "played": 318,
+          "staked": 39700,
+          "returned": 38450,
+          "players": 20
+        },
+        {
+          "id": "plinko",
+          "name": "Plinko",
+          "kind": "casino",
+          "about": "Drop a ball through the pegs. The edges pay the most.",
+          "on": false,
+          "most": 0,
+          "returns": "97.1 to 97.9%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "higherlower",
+          "name": "Higher or Lower",
+          "kind": "casino",
+          "about": "Is the next card higher or lower?",
+          "on": true,
+          "most": 0,
+          "returns": "97%",
+          "played": 147,
+          "staked": 15300,
+          "returned": 15120,
+          "players": 11
+        },
+        {
+          "id": "rps",
+          "name": "Rock Paper Scissors",
+          "kind": "friends",
+          "about": "Against a friend or the bot.",
+          "on": true,
+          "most": 0,
+          "returns": "",
+          "played": 96,
+          "staked": 0,
+          "returned": 0,
+          "players": 14
+        },
+        {
+          "id": "connect4",
+          "name": "Connect 4",
+          "kind": "friends",
+          "about": "Four in a row wins, against a friend or the bot.",
+          "on": true,
+          "most": 0,
+          "returns": "",
+          "played": 61,
+          "staked": 0,
+          "returned": 0,
+          "players": 12
+        },
+        {
+          "id": "trivia",
+          "name": "Trivia",
+          "kind": "quiz",
+          "about": "A quiz for everybody in the channel.",
+          "on": true,
+          "most": 0,
+          "returns": "",
+          "played": 540,
+          "staked": 0,
+          "returned": 5400,
+          "players": 27
+        }
+      ],
+      "bet_max": 1000,
+      "days": [
+        {
+          "day": 1796256000,
+          "rounds": 55,
+          "staked": 6050,
+          "returned": 5720,
+          "players": 9
+        },
+        {
+          "day": 1796342400,
+          "rounds": 38,
+          "staked": 4180,
+          "returned": 3952,
+          "players": 16
+        },
+        {
+          "day": 1796428800,
+          "rounds": 75,
+          "staked": 8250,
+          "returned": 7800,
+          "players": 12
+        },
+        {
+          "day": 1796515200,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1796601600,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1796688000,
+          "rounds": 33,
+          "staked": 3630,
+          "returned": 3432,
+          "players": 5
+        },
+        {
+          "day": 1796774400,
+          "rounds": 76,
+          "staked": 8360,
+          "returned": 7904,
+          "players": 13
+        },
+        {
+          "day": 1796860800,
+          "rounds": 62,
+          "staked": 6820,
+          "returned": 6448,
+          "players": 17
+        },
+        {
+          "day": 1796947200,
+          "rounds": 32,
+          "staked": 3520,
+          "returned": 3328,
+          "players": 8
+        },
+        {
+          "day": 1797033600,
+          "rounds": 91,
+          "staked": 10010,
+          "returned": 9464,
+          "players": 13
+        },
+        {
+          "day": 1797120000,
+          "rounds": 71,
+          "staked": 7810,
+          "returned": 7384,
+          "players": 9
+        },
+        {
+          "day": 1797206400,
+          "rounds": 47,
+          "staked": 5170,
+          "returned": 4888,
+          "players": 18
+        },
+        {
+          "day": 1797292800,
+          "rounds": 38,
+          "staked": 4180,
+          "returned": 3952,
+          "players": 9
+        },
+        {
+          "day": 1797379200,
+          "rounds": 52,
+          "staked": 5720,
+          "returned": 5408,
+          "players": 19
+        },
+        {
+          "day": 1797465600,
+          "rounds": 28,
+          "staked": 3080,
+          "returned": 2912,
+          "players": 18
+        },
+        {
+          "day": 1797552000,
+          "rounds": 107,
+          "staked": 11770,
+          "returned": 11128,
+          "players": 17
+        },
+        {
+          "day": 1797638400,
+          "rounds": 58,
+          "staked": 6380,
+          "returned": 6032,
+          "players": 17
+        },
+        {
+          "day": 1797724800,
+          "rounds": 59,
+          "staked": 6490,
+          "returned": 6136,
+          "players": 8
+        },
+        {
+          "day": 1797811200,
+          "rounds": 46,
+          "staked": 5060,
+          "returned": 4784,
+          "players": 9
+        },
+        {
+          "day": 1797897600,
+          "rounds": 62,
+          "staked": 6820,
+          "returned": 6448,
+          "players": 15
+        },
+        {
+          "day": 1797984000,
+          "rounds": 72,
+          "staked": 7920,
+          "returned": 7488,
+          "players": 6
+        },
+        {
+          "day": 1798070400,
+          "rounds": 102,
+          "staked": 11220,
+          "returned": 10608,
+          "players": 10
+        },
+        {
+          "day": 1798156800,
+          "rounds": 110,
+          "staked": 12100,
+          "returned": 11440,
+          "players": 11
+        },
+        {
+          "day": 1798243200,
+          "rounds": 89,
+          "staked": 9790,
+          "returned": 9256,
+          "players": 8
+        },
+        {
+          "day": 1798329600,
+          "rounds": 47,
+          "staked": 5170,
+          "returned": 4888,
+          "players": 8
+        },
+        {
+          "day": 1798416000,
+          "rounds": 85,
+          "staked": 9350,
+          "returned": 8840,
+          "players": 9
+        },
+        {
+          "day": 1798502400,
+          "rounds": 36,
+          "staked": 3960,
+          "returned": 3744,
+          "players": 19
+        },
+        {
+          "day": 1798588800,
+          "rounds": 95,
+          "staked": 10450,
+          "returned": 9880,
+          "players": 18
+        },
+        {
+          "day": 1798675200,
+          "rounds": 63,
+          "staked": 6930,
+          "returned": 6552,
+          "players": 5
+        },
+        {
+          "day": 1798761600,
+          "rounds": 62,
+          "staked": 6820,
+          "returned": 6448,
+          "players": 14
+        }
+      ],
+      "playing": 2,
+      "lobby": {
+        "posted": true,
+        "channel_id": "1234567890123457287",
+        "channel": "games"
+      }
+    },
+    "POST /game": {
+      "connected": true,
+      "currency": {
+        "name": "coins",
+        "symbol": ""
+      },
+      "problems": [
+        "Members need coins to bet, and nothing gives them any yet. Install the Economy plugin, where they earn coins by chatting, talking and with a daily reward."
+      ],
+      "games": [
+        {
+          "id": "blackjack",
+          "name": "Blackjack",
+          "kind": "casino",
+          "about": "Get closer to 21 than the dealer, without going over.",
+          "on": true,
+          "most": 0,
+          "returns": "Up to 99.5%",
+          "played": 412,
+          "staked": 61800,
+          "returned": 60940,
+          "players": 23
+        },
+        {
+          "id": "slots",
+          "name": "Slots",
+          "kind": "casino",
+          "about": "Three reels, five lines, and a star that stands for anything.",
+          "on": true,
+          "most": 0,
+          "returns": "96.4%",
+          "played": 903,
+          "staked": 96310,
+          "returned": 91200,
+          "players": 31
+        },
+        {
+          "id": "roulette",
+          "name": "Roulette",
+          "kind": "casino",
+          "about": "Place chips on numbers and colours, then spin the wheel.",
+          "on": true,
+          "most": 500,
+          "returns": "97.3%",
+          "played": 236,
+          "staked": 48200,
+          "returned": 46310,
+          "players": 18
+        },
+        {
+          "id": "crash",
+          "name": "Crash",
+          "kind": "casino",
+          "about": "The multiplier grows until the rocket explodes. Get out in time.",
+          "on": false,
+          "most": 0,
+          "returns": "97%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "mines",
+          "name": "Mines",
+          "kind": "casino",
+          "about": "Open tiles with gems, and stop before you hit a bomb.",
+          "on": true,
+          "most": 0,
+          "returns": "97%",
+          "played": 318,
+          "staked": 39700,
+          "returned": 38450,
+          "players": 20
+        },
+        {
+          "id": "plinko",
+          "name": "Plinko",
+          "kind": "casino",
+          "about": "Drop a ball through the pegs. The edges pay the most.",
+          "on": false,
+          "most": 0,
+          "returns": "97.1 to 97.9%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "higherlower",
+          "name": "Higher or Lower",
+          "kind": "casino",
+          "about": "Is the next card higher or lower?",
+          "on": true,
+          "most": 0,
+          "returns": "97%",
+          "played": 147,
+          "staked": 15300,
+          "returned": 15120,
+          "players": 11
+        },
+        {
+          "id": "rps",
+          "name": "Rock Paper Scissors",
+          "kind": "friends",
+          "about": "Against a friend or the bot.",
+          "on": true,
+          "most": 0,
+          "returns": "",
+          "played": 96,
+          "staked": 0,
+          "returned": 0,
+          "players": 14
+        },
+        {
+          "id": "connect4",
+          "name": "Connect 4",
+          "kind": "friends",
+          "about": "Four in a row wins, against a friend or the bot.",
+          "on": true,
+          "most": 0,
+          "returns": "",
+          "played": 61,
+          "staked": 0,
+          "returned": 0,
+          "players": 12
+        },
+        {
+          "id": "trivia",
+          "name": "Trivia",
+          "kind": "quiz",
+          "about": "A quiz for everybody in the channel.",
+          "on": true,
+          "most": 0,
+          "returns": "",
+          "played": 540,
+          "staked": 0,
+          "returned": 5400,
+          "players": 27
+        }
+      ],
+      "bet_max": 1000,
+      "days": [
+        {
+          "day": 1796256000,
+          "rounds": 55,
+          "staked": 6050,
+          "returned": 5720,
+          "players": 9
+        },
+        {
+          "day": 1796342400,
+          "rounds": 38,
+          "staked": 4180,
+          "returned": 3952,
+          "players": 16
+        },
+        {
+          "day": 1796428800,
+          "rounds": 75,
+          "staked": 8250,
+          "returned": 7800,
+          "players": 12
+        },
+        {
+          "day": 1796515200,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1796601600,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1796688000,
+          "rounds": 33,
+          "staked": 3630,
+          "returned": 3432,
+          "players": 5
+        },
+        {
+          "day": 1796774400,
+          "rounds": 76,
+          "staked": 8360,
+          "returned": 7904,
+          "players": 13
+        },
+        {
+          "day": 1796860800,
+          "rounds": 62,
+          "staked": 6820,
+          "returned": 6448,
+          "players": 17
+        },
+        {
+          "day": 1796947200,
+          "rounds": 32,
+          "staked": 3520,
+          "returned": 3328,
+          "players": 8
+        },
+        {
+          "day": 1797033600,
+          "rounds": 91,
+          "staked": 10010,
+          "returned": 9464,
+          "players": 13
+        },
+        {
+          "day": 1797120000,
+          "rounds": 71,
+          "staked": 7810,
+          "returned": 7384,
+          "players": 9
+        },
+        {
+          "day": 1797206400,
+          "rounds": 47,
+          "staked": 5170,
+          "returned": 4888,
+          "players": 18
+        },
+        {
+          "day": 1797292800,
+          "rounds": 38,
+          "staked": 4180,
+          "returned": 3952,
+          "players": 9
+        },
+        {
+          "day": 1797379200,
+          "rounds": 52,
+          "staked": 5720,
+          "returned": 5408,
+          "players": 19
+        },
+        {
+          "day": 1797465600,
+          "rounds": 28,
+          "staked": 3080,
+          "returned": 2912,
+          "players": 18
+        },
+        {
+          "day": 1797552000,
+          "rounds": 107,
+          "staked": 11770,
+          "returned": 11128,
+          "players": 17
+        },
+        {
+          "day": 1797638400,
+          "rounds": 58,
+          "staked": 6380,
+          "returned": 6032,
+          "players": 17
+        },
+        {
+          "day": 1797724800,
+          "rounds": 59,
+          "staked": 6490,
+          "returned": 6136,
+          "players": 8
+        },
+        {
+          "day": 1797811200,
+          "rounds": 46,
+          "staked": 5060,
+          "returned": 4784,
+          "players": 9
+        },
+        {
+          "day": 1797897600,
+          "rounds": 62,
+          "staked": 6820,
+          "returned": 6448,
+          "players": 15
+        },
+        {
+          "day": 1797984000,
+          "rounds": 72,
+          "staked": 7920,
+          "returned": 7488,
+          "players": 6
+        },
+        {
+          "day": 1798070400,
+          "rounds": 102,
+          "staked": 11220,
+          "returned": 10608,
+          "players": 10
+        },
+        {
+          "day": 1798156800,
+          "rounds": 110,
+          "staked": 12100,
+          "returned": 11440,
+          "players": 11
+        },
+        {
+          "day": 1798243200,
+          "rounds": 89,
+          "staked": 9790,
+          "returned": 9256,
+          "players": 8
+        },
+        {
+          "day": 1798329600,
+          "rounds": 47,
+          "staked": 5170,
+          "returned": 4888,
+          "players": 8
+        },
+        {
+          "day": 1798416000,
+          "rounds": 85,
+          "staked": 9350,
+          "returned": 8840,
+          "players": 9
+        },
+        {
+          "day": 1798502400,
+          "rounds": 36,
+          "staked": 3960,
+          "returned": 3744,
+          "players": 19
+        },
+        {
+          "day": 1798588800,
+          "rounds": 95,
+          "staked": 10450,
+          "returned": 9880,
+          "players": 18
+        },
+        {
+          "day": 1798675200,
+          "rounds": 63,
+          "staked": 6930,
+          "returned": 6552,
+          "players": 5
+        },
+        {
+          "day": 1798761600,
+          "rounds": 62,
+          "staked": 6820,
+          "returned": 6448,
+          "players": 14
+        }
+      ],
+      "playing": 2,
+      "lobby": {
+        "posted": true,
+        "channel_id": "1234567890123457287",
+        "channel": "games"
+      }
+    },
+    "GET /standings": {
+      "total": 31,
+      "per_page": 25,
+      "members": [
+        {
+          "rank": 1,
+          "played": 203,
+          "won": 96,
+          "lost": 90,
+          "staked": 24100,
+          "returned": 32350,
+          "best": 4900,
+          "points": 1840,
+          "value": 8250,
+          "id": "1234567890123456701",
+          "present": true,
+          "name": "Robin"
+        },
+        {
+          "rank": 2,
+          "played": 177,
+          "won": 81,
+          "lost": 83,
+          "staked": 21800,
+          "returned": 24920,
+          "best": 2450,
+          "points": 920,
+          "value": 3120,
+          "id": "1234567890123456702",
+          "present": true,
+          "name": "Kim"
+        },
+        {
+          "rank": 3,
+          "played": 151,
+          "won": 70,
+          "lost": 66,
+          "staked": 17900,
+          "returned": 18310,
+          "best": 1000,
+          "points": 2210,
+          "value": 410,
+          "id": "1234567890123456703",
+          "present": true,
+          "name": "Alex"
+        },
+        {
+          "rank": 4,
+          "played": 98,
+          "won": 41,
+          "lost": 50,
+          "staked": 9900,
+          "returned": 8640,
+          "best": 600,
+          "points": 0,
+          "value": -1260,
+          "id": "1234567890123456704",
+          "present": true,
+          "name": "<img src=x onerror=alert(1)>_AVeryLongMemberNameWithoutAnySpaces"
+        },
+        {
+          "rank": 5,
+          "played": 40,
+          "won": 12,
+          "lost": 25,
+          "staked": 4200,
+          "returned": 1300,
+          "best": 300,
+          "points": 100,
+          "value": -2900,
+          "id": "1234567890123456705",
+          "present": false,
+          "name": "Member 1234567890123456705"
+        }
+      ]
+    },
+    "GET /standings?sort=profit&game=&search=nobody&page=1": {
+      "total": 0,
+      "per_page": 25,
+      "members": []
+    },
+    "POST /forget": {},
+    "GET /history": {
+      "total": 61,
+      "per_page": 25,
+      "days": 90,
+      "rounds": [
+        {
+          "id": "90",
+          "member": {
+            "id": "1234567890123456701",
+            "present": true,
+            "name": "Robin"
+          },
+          "game": "crash",
+          "stake": 400,
+          "payout": 0,
+          "result": "",
+          "detail": "",
+          "at": 1798800000,
+          "unsure": true,
+          "moving": -900
+        },
+        {
+          "id": "81",
+          "member": {
+            "id": "1234567890123456703",
+            "present": true,
+            "name": "Alex"
+          },
+          "game": "mines",
+          "stake": 500,
+          "payout": 0,
+          "result": "",
+          "detail": "",
+          "at": 1798778400,
+          "unsure": true,
+          "moving": 0
+        },
+        {
+          "id": "89",
+          "member": {
+            "id": "1234567890123456702",
+            "present": true,
+            "name": "Kim"
+          },
+          "game": "slots",
+          "stake": 100,
+          "payout": 24000,
+          "result": "won",
+          "detail": "Lines: Seven",
+          "at": 1798797600,
+          "unsure": false,
+          "moving": 0
+        },
+        {
+          "id": "88",
+          "member": {
+            "id": "1234567890123456703",
+            "present": true,
+            "name": "Alex"
+          },
+          "game": "blackjack",
+          "stake": 250,
+          "payout": 0,
+          "result": "lost",
+          "detail": "19 against 20",
+          "at": 1798795200,
+          "unsure": false,
+          "moving": 0
+        },
+        {
+          "id": "87",
+          "member": {
+            "id": "1234567890123456704",
+            "present": true,
+            "name": "<img src=x onerror=alert(1)>_AVeryLongMemberNameWithoutAnySpaces"
+          },
+          "game": "mines",
+          "stake": 100,
+          "payout": 166,
+          "result": "won",
+          "detail": "1.66× after 3 gems, with 4 bombs",
+          "at": 1798792800,
+          "unsure": false,
+          "moving": 0
+        },
+        {
+          "id": "86",
+          "member": {
+            "id": "1234567890123456701",
+            "present": true,
+            "name": "Robin"
+          },
+          "game": "roulette",
+          "stake": 300,
+          "payout": 360,
+          "result": "won",
+          "detail": "7 red",
+          "at": 1798790400,
+          "unsure": false,
+          "moving": 0
+        },
+        {
+          "id": "85",
+          "member": {
+            "id": "1234567890123456702",
+            "present": true,
+            "name": "Kim"
+          },
+          "game": "higherlower",
+          "stake": 50,
+          "payout": 50,
+          "result": "refund",
+          "detail": "Nobody played on",
+          "at": 1798788000,
+          "unsure": false,
+          "moving": 0
+        },
+        {
+          "id": "84",
+          "member": {
+            "id": "1234567890123456703",
+            "present": true,
+            "name": "Alex"
+          },
+          "game": "rps",
+          "stake": 0,
+          "payout": 0,
+          "result": "lost",
+          "detail": "1 to 2 against Kim",
+          "at": 1798785600,
+          "unsure": false,
+          "moving": 0
+        },
+        {
+          "id": "83",
+          "member": {
+            "id": "1234567890123456701",
+            "present": true,
+            "name": "Robin"
+          },
+          "game": "trivia",
+          "stake": 0,
+          "payout": 30,
+          "result": "won",
+          "detail": "Right answers",
+          "at": 1798783200,
+          "unsure": false,
+          "moving": 0
+        },
+        {
+          "id": "82",
+          "member": {
+            "id": "1234567890123456702",
+            "present": true,
+            "name": "Kim"
+          },
+          "game": "connect4",
+          "stake": 0,
+          "payout": 0,
+          "result": "push",
+          "detail": "Full board",
+          "at": 1798780800,
+          "unsure": false,
+          "moving": 0
+        }
+      ]
+    },
+    "POST /decide": {
+      "paid": 900
+    },
+    "GET /questions": {
+      "total": 2,
+      "per_page": 25,
+      "own": 2,
+      "most": 1000,
+      "questions": [
+        {
+          "id": "2",
+          "question": "Is <b>this</b> question bold?",
+          "answer": "No",
+          "wrong1": "Yes",
+          "wrong2": "",
+          "wrong3": ""
+        },
+        {
+          "id": "1",
+          "question": "What is the name of our mascot?",
+          "answer": "Dot",
+          "wrong1": "Dash",
+          "wrong2": "Bit",
+          "wrong3": "Pixel"
+        }
+      ],
+      "categories": [
+        {
+          "id": "general",
+          "name": "General knowledge",
+          "questions": 30,
+          "on": true
+        },
+        {
+          "id": "science",
+          "name": "Science",
+          "questions": 30,
+          "on": true
+        },
+        {
+          "id": "nature",
+          "name": "Animals and nature",
+          "questions": 30,
+          "on": true
+        },
+        {
+          "id": "geography",
+          "name": "Geography",
+          "questions": 30,
+          "on": false
+        },
+        {
+          "id": "history",
+          "name": "History",
+          "questions": 30,
+          "on": true
+        },
+        {
+          "id": "screen",
+          "name": "Films and music",
+          "questions": 30,
+          "on": true
+        },
+        {
+          "id": "games",
+          "name": "Games",
+          "questions": 30,
+          "on": true
+        },
+        {
+          "id": "sports",
+          "name": "Sports",
+          "questions": 30,
+          "on": true
+        },
+        {
+          "id": "food",
+          "name": "Food and drink",
+          "questions": 30,
+          "on": true
+        }
+      ]
+    },
+    "POST /questions": {},
+    "POST /questions/import": {
+      "added": 2
+    },
+    "POST /questions/delete": {},
+    "POST /categories": {},
+    "GET /places": {
+      "connected": true,
+      "choices": [
+        {
+          "id": "1234567890123457286",
+          "name": "announcements",
+          "group": "Information"
+        },
+        {
+          "id": "1234567890123457287",
+          "name": "games",
+          "group": "Community"
+        },
+        {
+          "id": "1234567890123457288",
+          "name": "a-very-long-channel-name-that-somebody-really-made",
+          "group": "Community"
+        },
+        {
+          "id": "1234567890123457289",
+          "name": "team",
+          "group": "Staff"
+        }
+      ],
+      "channels": [
+        {
+          "id": "1234567890123457288",
+          "name": "a-very-long-channel-name-that-somebody-really-made"
+        },
+        {
+          "id": "1234567890123457999",
+          "name": ""
+        }
+      ],
+      "lobby": {
+        "channel_id": "1234567890123457287",
+        "posted": true,
+        "channel": "games"
+      }
+    },
+    "POST /places": {
+      "connected": true,
+      "choices": [
+        {
+          "id": "1234567890123457286",
+          "name": "announcements",
+          "group": "Information"
+        },
+        {
+          "id": "1234567890123457287",
+          "name": "games",
+          "group": "Community"
+        },
+        {
+          "id": "1234567890123457288",
+          "name": "a-very-long-channel-name-that-somebody-really-made",
+          "group": "Community"
+        },
+        {
+          "id": "1234567890123457289",
+          "name": "team",
+          "group": "Staff"
+        }
+      ],
+      "channels": [
+        {
+          "id": "1234567890123457288",
+          "name": "a-very-long-channel-name-that-somebody-really-made"
+        },
+        {
+          "id": "1234567890123457999",
+          "name": ""
+        }
+      ],
+      "lobby": {
+        "channel_id": "1234567890123457287",
+        "posted": true,
+        "channel": "games"
+      }
+    },
+    "POST /lobby": {
+      "connected": true,
+      "choices": [
+        {
+          "id": "1234567890123457286",
+          "name": "announcements",
+          "group": "Information"
+        },
+        {
+          "id": "1234567890123457287",
+          "name": "games",
+          "group": "Community"
+        },
+        {
+          "id": "1234567890123457288",
+          "name": "a-very-long-channel-name-that-somebody-really-made",
+          "group": "Community"
+        },
+        {
+          "id": "1234567890123457289",
+          "name": "team",
+          "group": "Staff"
+        }
+      ],
+      "channels": [
+        {
+          "id": "1234567890123457288",
+          "name": "a-very-long-channel-name-that-somebody-really-made"
+        },
+        {
+          "id": "1234567890123457999",
+          "name": ""
+        }
+      ],
+      "lobby": {
+        "channel_id": "1234567890123457287",
+        "posted": true,
+        "channel": "games"
+      }
+    },
+    "POST /lobby/delete": {
+      "connected": true,
+      "choices": [
+        {
+          "id": "1234567890123457286",
+          "name": "announcements",
+          "group": "Information"
+        },
+        {
+          "id": "1234567890123457287",
+          "name": "games",
+          "group": "Community"
+        },
+        {
+          "id": "1234567890123457288",
+          "name": "a-very-long-channel-name-that-somebody-really-made",
+          "group": "Community"
+        },
+        {
+          "id": "1234567890123457289",
+          "name": "team",
+          "group": "Staff"
+        }
+      ],
+      "channels": [
+        {
+          "id": "1234567890123457288",
+          "name": "a-very-long-channel-name-that-somebody-really-made"
+        },
+        {
+          "id": "1234567890123457999",
+          "name": ""
+        }
+      ],
+      "lobby": {
+        "channel_id": "0",
+        "posted": false,
+        "channel": ""
+      }
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "bet_min",
+          "type": "int",
+          "label": "Lowest bet",
+          "description": "In all games with coins.",
+          "min": 1,
+          "max": 1000000,
+          "value": 10
+        },
+        {
+          "key": "bet_max",
+          "type": "int",
+          "label": "Highest bet",
+          "description": "For games that have no highest bet of their own.",
+          "min": 1,
+          "max": 100000000,
+          "value": 1000
+        },
+        {
+          "key": "bet_first",
+          "type": "int",
+          "label": "Suggested bet",
+          "description": "What a game starts with when a member did not type a bet.",
+          "min": 1,
+          "max": 1000000,
+          "value": 100
+        },
+        {
+          "key": "loss_day",
+          "type": "int",
+          "label": "Most a member can lose in 24 hours",
+          "description": "What they win counts against it. Then they cannot bet until enough time has passed. 0 means no limit.",
+          "min": 0,
+          "max": 1000000000,
+          "value": 5000
+        },
+        {
+          "key": "win_max",
+          "type": "int",
+          "label": "Most a round can pay",
+          "description": "Protects your server's coins from a single lucky round. 0 means no limit.",
+          "min": 0,
+          "max": 1000000000,
+          "value": 100000
+        },
+        {
+          "key": "edge",
+          "type": "int",
+          "label": "Share the house keeps, in percent",
+          "description": "In Crash, Mines and Higher or Lower. With 3, 97% of all bets go back to members in the long run. The other games have fixed odds, which the Games tab shows.",
+          "min": 0,
+          "max": 20,
+          "value": 3
+        },
+        {
+          "key": "wait",
+          "type": "int",
+          "label": "Seconds between two rounds",
+          "description": "For games with coins.",
+          "min": 0,
+          "max": 300,
+          "value": 2
+        },
+        {
+          "key": "bet_role_id",
+          "type": "role",
+          "label": "Role needed to bet",
+          "description": "Everybody can bet without one. Games without bets are open to all.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456811",
+              "label": "@Members"
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "stakes",
+          "type": "bool",
+          "label": "Members can play each other for coins",
+          "description": "In Rock Paper Scissors and Connect 4. Both put in the same, and the winner takes it all.",
+          "value": false
+        },
+        {
+          "key": "private",
+          "type": "bool",
+          "label": "Only the player sees games with coins",
+          "description": "Otherwise everybody can watch. Games started in the lobby are always private.",
+          "value": false
+        },
+        {
+          "key": "movies",
+          "type": "bool",
+          "label": "Animations",
+          "description": "Spinning reels, the rolling ball and the falling ball. Without them, results come right away.",
+          "value": true
+        },
+        {
+          "key": "trivia_seconds",
+          "type": "int",
+          "label": "Seconds to answer a Trivia question",
+          "description": "Shorter once everybody has answered.",
+          "min": 10,
+          "max": 60,
+          "value": 20
+        },
+        {
+          "key": "trivia_coins",
+          "type": "int",
+          "label": "Coins for a right Trivia answer",
+          "description": "0 gives none.",
+          "min": 0,
+          "max": 10000,
+          "value": 10
+        },
+        {
+          "key": "trivia_day",
+          "type": "int",
+          "label": "Most coins from Trivia in 24 hours",
+          "description": "For each member. 0 means no limit.",
+          "min": 0,
+          "max": 1000000,
+          "value": 200
+        },
+        {
+          "key": "wins_channel_id",
+          "type": "channel",
+          "label": "Channel for large wins",
+          "description": "Tells everybody when a member wins a lot.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457286",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457287",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457288",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457289",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "wins_from",
+          "type": "int",
+          "label": "A win is large from",
+          "description": "Coins on top of the bet.",
+          "min": 1,
+          "max": 1000000000,
+          "value": 5000
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "bet_min",
+          "type": "int",
+          "label": "Lowest bet",
+          "description": "In all games with coins.",
+          "min": 1,
+          "max": 1000000,
+          "value": 10
+        },
+        {
+          "key": "bet_max",
+          "type": "int",
+          "label": "Highest bet",
+          "description": "For games that have no highest bet of their own.",
+          "min": 1,
+          "max": 100000000,
+          "value": 1000
+        },
+        {
+          "key": "bet_first",
+          "type": "int",
+          "label": "Suggested bet",
+          "description": "What a game starts with when a member did not type a bet.",
+          "min": 1,
+          "max": 1000000,
+          "value": 100
+        },
+        {
+          "key": "loss_day",
+          "type": "int",
+          "label": "Most a member can lose in 24 hours",
+          "description": "What they win counts against it. Then they cannot bet until enough time has passed. 0 means no limit.",
+          "min": 0,
+          "max": 1000000000,
+          "value": 5000
+        },
+        {
+          "key": "win_max",
+          "type": "int",
+          "label": "Most a round can pay",
+          "description": "Protects your server's coins from a single lucky round. 0 means no limit.",
+          "min": 0,
+          "max": 1000000000,
+          "value": 100000
+        },
+        {
+          "key": "edge",
+          "type": "int",
+          "label": "Share the house keeps, in percent",
+          "description": "In Crash, Mines and Higher or Lower. With 3, 97% of all bets go back to members in the long run. The other games have fixed odds, which the Games tab shows.",
+          "min": 0,
+          "max": 20,
+          "value": 3
+        },
+        {
+          "key": "wait",
+          "type": "int",
+          "label": "Seconds between two rounds",
+          "description": "For games with coins.",
+          "min": 0,
+          "max": 300,
+          "value": 2
+        },
+        {
+          "key": "bet_role_id",
+          "type": "role",
+          "label": "Role needed to bet",
+          "description": "Everybody can bet without one. Games without bets are open to all.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456811",
+              "label": "@Members"
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "stakes",
+          "type": "bool",
+          "label": "Members can play each other for coins",
+          "description": "In Rock Paper Scissors and Connect 4. Both put in the same, and the winner takes it all.",
+          "value": false
+        },
+        {
+          "key": "private",
+          "type": "bool",
+          "label": "Only the player sees games with coins",
+          "description": "Otherwise everybody can watch. Games started in the lobby are always private.",
+          "value": false
+        },
+        {
+          "key": "movies",
+          "type": "bool",
+          "label": "Animations",
+          "description": "Spinning reels, the rolling ball and the falling ball. Without them, results come right away.",
+          "value": true
+        },
+        {
+          "key": "trivia_seconds",
+          "type": "int",
+          "label": "Seconds to answer a Trivia question",
+          "description": "Shorter once everybody has answered.",
+          "min": 10,
+          "max": 60,
+          "value": 20
+        },
+        {
+          "key": "trivia_coins",
+          "type": "int",
+          "label": "Coins for a right Trivia answer",
+          "description": "0 gives none.",
+          "min": 0,
+          "max": 10000,
+          "value": 10
+        },
+        {
+          "key": "trivia_day",
+          "type": "int",
+          "label": "Most coins from Trivia in 24 hours",
+          "description": "For each member. 0 means no limit.",
+          "min": 0,
+          "max": 1000000,
+          "value": 200
+        },
+        {
+          "key": "wins_channel_id",
+          "type": "channel",
+          "label": "Channel for large wins",
+          "description": "Tells everybody when a member wins a lot.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123457286",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457287",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457288",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457289",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "wins_from",
+          "type": "int",
+          "label": "A win is large from",
+          "description": "Coins on top of the bet.",
+          "min": 1,
+          "max": 1000000000,
+          "value": 5000
+        }
+      ]
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "#games"
+        ],
+        "settings": []
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "channel",
+          "label": "Channel for games",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #games"
+            },
+            {
+              "value": "1234567890123457286",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457287",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457288",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457289",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ]
+        },
+        {
+          "key": "place",
+          "label": "Put new channels in",
+          "options": [
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457283",
+              "label": "Information"
+            },
+            {
+              "value": "1234567890123457284",
+              "label": "Community"
+            },
+            {
+              "value": "1234567890123457285",
+              "label": "Staff"
+            }
+          ],
+          "value": "none"
+        }
+      ],
+      "steps": [
+        "Create #games. Members can read it and write there.",
+        "Post the lobby, where members pick a game, in #games."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "plan": "b93184619252850c270696227cf6eb2d6256ca00fa69743591871d1212ace59d"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #games."
+        },
+        {
+          "level": "good",
+          "text": "#games is set up properly."
+        }
+      ]
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "currency": {
+        "name": "coins",
+        "symbol": ""
+      },
+      "problems": [],
+      "games": [
+        {
+          "id": "blackjack",
+          "name": "Blackjack",
+          "kind": "casino",
+          "about": "Get closer to 21 than the dealer, without going over.",
+          "on": false,
+          "most": 0,
+          "returns": "Up to 99.5%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "slots",
+          "name": "Slots",
+          "kind": "casino",
+          "about": "Three reels, five lines, and a star that stands for anything.",
+          "on": false,
+          "most": 0,
+          "returns": "96.4%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "roulette",
+          "name": "Roulette",
+          "kind": "casino",
+          "about": "Place chips on numbers and colours, then spin the wheel.",
+          "on": false,
+          "most": 0,
+          "returns": "97.3%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "crash",
+          "name": "Crash",
+          "kind": "casino",
+          "about": "The multiplier grows until the rocket explodes. Get out in time.",
+          "on": false,
+          "most": 0,
+          "returns": "97%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "mines",
+          "name": "Mines",
+          "kind": "casino",
+          "about": "Open tiles with gems, and stop before you hit a bomb.",
+          "on": false,
+          "most": 0,
+          "returns": "97%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "plinko",
+          "name": "Plinko",
+          "kind": "casino",
+          "about": "Drop a ball through the pegs. The edges pay the most.",
+          "on": false,
+          "most": 0,
+          "returns": "97.1 to 97.9%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "higherlower",
+          "name": "Higher or Lower",
+          "kind": "casino",
+          "about": "Is the next card higher or lower?",
+          "on": false,
+          "most": 0,
+          "returns": "97%",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "rps",
+          "name": "Rock Paper Scissors",
+          "kind": "friends",
+          "about": "Against a friend or the bot.",
+          "on": true,
+          "most": 0,
+          "returns": "",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "connect4",
+          "name": "Connect 4",
+          "kind": "friends",
+          "about": "Four in a row wins, against a friend or the bot.",
+          "on": true,
+          "most": 0,
+          "returns": "",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "id": "trivia",
+          "name": "Trivia",
+          "kind": "quiz",
+          "about": "A quiz for everybody in the channel.",
+          "on": true,
+          "most": 0,
+          "returns": "",
+          "played": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        }
+      ],
+      "bet_max": 1000,
+      "days": [
+        {
+          "day": 1796256000,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1796342400,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1796428800,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1796515200,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1796601600,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1796688000,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1796774400,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1796860800,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1796947200,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1797033600,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1797120000,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1797206400,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1797292800,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1797379200,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1797465600,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1797552000,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1797638400,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1797724800,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1797811200,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1797897600,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1797984000,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1798070400,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1798156800,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1798243200,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1798329600,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1798416000,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1798502400,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1798588800,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1798675200,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        },
+        {
+          "day": 1798761600,
+          "rounds": 0,
+          "staked": 0,
+          "returned": 0,
+          "players": 0
+        }
+      ],
+      "playing": 0,
+      "lobby": {
+        "posted": false,
+        "channel_id": "0",
+        "channel": ""
+      }
+    },
+    "GET /standings": {
+      "total": 0,
+      "per_page": 25,
+      "members": []
+    },
+    "GET /history": {
+      "total": 0,
+      "per_page": 25,
+      "days": 90,
+      "rounds": []
+    },
+    "GET /questions": {
+      "total": 0,
+      "per_page": 25,
+      "own": 0,
+      "most": 1000,
+      "questions": [],
+      "categories": [
+        {
+          "id": "general",
+          "name": "General knowledge",
+          "questions": 30,
+          "on": true
+        },
+        {
+          "id": "science",
+          "name": "Science",
+          "questions": 30,
+          "on": true
+        },
+        {
+          "id": "nature",
+          "name": "Animals and nature",
+          "questions": 30,
+          "on": true
+        },
+        {
+          "id": "geography",
+          "name": "Geography",
+          "questions": 30,
+          "on": true
+        },
+        {
+          "id": "history",
+          "name": "History",
+          "questions": 30,
+          "on": true
+        },
+        {
+          "id": "screen",
+          "name": "Films and music",
+          "questions": 30,
+          "on": true
+        },
+        {
+          "id": "games",
+          "name": "Games",
+          "questions": 30,
+          "on": true
+        },
+        {
+          "id": "sports",
+          "name": "Sports",
+          "questions": 30,
+          "on": true
+        },
+        {
+          "id": "food",
+          "name": "Food and drink",
+          "questions": 30,
+          "on": true
+        }
+      ]
+    },
+    "GET /places": {
+      "connected": true,
+      "choices": [
+        {
+          "id": "1234567890123457286",
+          "name": "announcements",
+          "group": "Information"
+        },
+        {
+          "id": "1234567890123457287",
+          "name": "games",
+          "group": "Community"
+        },
+        {
+          "id": "1234567890123457288",
+          "name": "a-very-long-channel-name-that-somebody-really-made",
+          "group": "Community"
+        },
+        {
+          "id": "1234567890123457289",
+          "name": "team",
+          "group": "Staff"
+        }
+      ],
+      "channels": [],
+      "lobby": {
+        "channel_id": "0",
+        "posted": false,
+        "channel": ""
+      }
+    }
+  }
+}

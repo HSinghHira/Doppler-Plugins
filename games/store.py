@@ -1,0 +1,253 @@
+"""Rounds, totals, limits members gave themselves, and the server's own questions.
+
+Coins are in Doppler's database and rounds in this one, so nothing can change both at once. `moving` says which
+coins are on their way between the two: above zero when they are being taken, below when they are being paid. If the
+bot stops in that moment, nobody can tell whether they arrived, and staff can decide.
+"""
+
+import time
+
+DAY = 86_400
+KEEP_DAYS = 90
+# One script per schema version. Add to the end; never change a released one.
+MIGRATIONS = (
+    """
+    CREATE TABLE rounds (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        game TEXT NOT NULL,
+        stake INTEGER NOT NULL DEFAULT 0,
+        payout INTEGER NOT NULL DEFAULT 0,
+        moving INTEGER NOT NULL DEFAULT 0,
+        state TEXT NOT NULL,
+        result TEXT NOT NULL DEFAULT '',
+        detail TEXT NOT NULL DEFAULT '',
+        at INTEGER NOT NULL
+    );
+    CREATE INDEX rounds_by_user ON rounds (user_id, at);
+    CREATE INDEX rounds_by_state ON rounds (state, at);
+    CREATE TABLE totals (
+        user_id INTEGER NOT NULL,
+        game TEXT NOT NULL,
+        played INTEGER NOT NULL DEFAULT 0,
+        won INTEGER NOT NULL DEFAULT 0,
+        lost INTEGER NOT NULL DEFAULT 0,
+        staked INTEGER NOT NULL DEFAULT 0,
+        returned INTEGER NOT NULL DEFAULT 0,
+        best INTEGER NOT NULL DEFAULT 0,
+        points INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (user_id, game)
+    );
+    CREATE TABLE own_limits (
+        user_id INTEGER PRIMARY KEY,
+        daily INTEGER NOT NULL DEFAULT 0,
+        next_daily INTEGER NOT NULL DEFAULT 0,
+        next_at INTEGER NOT NULL DEFAULT 0,
+        break_until INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE TABLE questions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        question TEXT NOT NULL,
+        answer TEXT NOT NULL,
+        wrong1 TEXT NOT NULL,
+        wrong2 TEXT NOT NULL DEFAULT '',
+        wrong3 TEXT NOT NULL DEFAULT ''
+    );
+    """,
+)
+ROUND = ("id", "user_id", "game", "stake", "payout", "moving", "state", "result", "detail", "at")
+TOTAL = ("user_id", "game", "played", "won", "lost", "staked", "returned", "best", "points")
+QUESTION = ("id", "question", "answer", "wrong1", "wrong2", "wrong3")
+# What the leaderboard can be sorted by.
+SORTS = {
+    "profit": "SUM(returned) - SUM(staked)", "won": "SUM(won)", "best": "MAX(best)", "played": "SUM(played)",
+    "points": "SUM(points)",
+}
+
+
+def _rows(names: tuple, rows) -> list[dict]:
+    return [dict(zip(names, row, strict=True)) for row in rows]
+
+
+class Store:
+    def __init__(self, db):
+        self.db = db
+
+    async def migrate(self):
+        (version,) = await self.db.fetchone("PRAGMA user_version")
+        if version > len(MIGRATIONS):
+            raise RuntimeError("The database was written by a newer version of this plugin.")
+        for number, script in enumerate(MIGRATIONS[version:], start=version + 1):
+            try:
+                await self.db.executescript(f"BEGIN;\n{script}\nPRAGMA user_version = {number};\nCOMMIT;")
+            except Exception:
+                # Not executescript(), which would commit the half-finished upgrade first.
+                await self.db.execute("ROLLBACK")
+                raise
+
+    # ----------------------------------------------------------------- rounds
+
+    async def begin(self, user_id: int, game: str, stake: int) -> int:
+        return await self.db.execute(
+            "INSERT INTO rounds (user_id, game, moving, state, at) VALUES (?, ?, ?, 'open', ?)",
+            (user_id, game, stake, int(time.time())),
+        )
+
+    async def move(self, round_id: int, amount: int):
+        """Coins are about to be taken, or with a number below zero, to be paid."""
+        await self.db.execute("UPDATE rounds SET moving = ? WHERE id = ?", (amount, round_id))
+
+    async def staked(self, round_id: int):
+        """They were taken."""
+        await self.db.execute("UPDATE rounds SET stake = stake + moving, moving = 0 WHERE id = ?", (round_id,))
+
+    async def drop(self, round_id: int):
+        await self.db.execute("DELETE FROM rounds WHERE id = ?", (round_id,))
+
+    async def finish(self, round_id: int, payout: int, result: str, detail: str):
+        await self.db.execute(
+            "UPDATE rounds SET payout = ?, moving = 0, state = 'done', result = ?, detail = ?, at = ? WHERE id = ?",
+            (payout, result, detail, int(time.time()), round_id),
+        )
+
+    async def add(self, user_id: int, game: str, result: str, detail: str = ""):
+        """A round without coins."""
+        await self.db.execute(
+            "INSERT INTO rounds (user_id, game, state, result, detail, at) VALUES (?, ?, 'done', ?, ?, ?)",
+            (user_id, game, result, detail, int(time.time())),
+        )
+
+    async def unsure(self, round_id: int, detail: str):
+        await self.db.execute("UPDATE rounds SET state = 'unsure', detail = ? WHERE id = ?", (detail, round_id))
+
+    async def open_rounds(self) -> list[dict]:
+        return _rows(ROUND, await self.db.fetchall(
+            f"SELECT {', '.join(ROUND)} FROM rounds WHERE state = 'open' ORDER BY id"))  # noqa: S608
+
+    async def round(self, round_id: int) -> dict | None:
+        rows = await self.db.fetchall(f"SELECT {', '.join(ROUND)} FROM rounds WHERE id = ?", (round_id,))  # noqa: S608
+        return _rows(ROUND, rows)[0] if rows else None
+
+    async def lost_today(self, user_id: int) -> int:
+        """What a member lost in the last 24 hours, less what they won. Running bets count as lost."""
+        (lost,) = await self.db.fetchone(
+            "SELECT COALESCE(SUM(CASE WHEN state = 'open' THEN stake + MAX(moving, 0) ELSE stake - payout END), 0) "
+            "FROM rounds WHERE user_id = ? AND at > ? AND state != 'unsure' AND result != 'refund' AND "
+            "(stake > 0 OR moving > 0)",
+            (user_id, int(time.time()) - DAY),
+        )
+        return lost
+
+    async def rewards_today(self, user_id: int, game: str) -> int:
+        (sum_,) = await self.db.fetchone(
+            "SELECT COALESCE(SUM(payout), 0) FROM rounds WHERE user_id = ? AND game = ? AND at > ? AND stake = 0",
+            (user_id, game, int(time.time()) - DAY),
+        )
+        return sum_
+
+    async def rounds(self, game: str, user_ids: list[int] | None, offset: int, limit: int) -> tuple[int, list[dict]]:
+        """The newest first. Those that need a decision come before all others."""
+        where, values = ["state != 'open'"], []
+        if game:
+            where.append("game = ?")
+            values.append(game)
+        if user_ids is not None:
+            where.append(f"user_id IN ({', '.join('?' * len(user_ids)) or 'NULL'})")
+            values += user_ids
+        rule = " AND ".join(where)
+        (total,) = await self.db.fetchone(f"SELECT COUNT(*) FROM rounds WHERE {rule}", tuple(values))  # noqa: S608
+        rows = await self.db.fetchall(
+            f"SELECT {', '.join(ROUND)} FROM rounds WHERE {rule} "  # noqa: S608
+            "ORDER BY state = 'unsure' DESC, at DESC, id DESC LIMIT ? OFFSET ?", (*values, limit, offset))
+        return total, _rows(ROUND, rows)
+
+    async def days(self, days: int) -> list[dict]:
+        """Rounds and coins for each day, in UTC."""
+        today = int(time.time()) // DAY
+        rows = await self.db.fetchall(
+            "SELECT at / 86400, COUNT(*), SUM(stake), SUM(payout), COUNT(DISTINCT user_id) FROM rounds "
+            "WHERE state = 'done' AND result != 'refund' AND at >= ? GROUP BY at / 86400", ((today - days + 1) * DAY,))
+        found = {day: values for day, *values in rows}
+        names = ("rounds", "staked", "returned", "players")
+        return [{"day": day * DAY, **dict(zip(names, found.get(day, (0, 0, 0, 0)), strict=True))}
+                for day in range(today - days + 1, today + 1)]
+
+    async def prune(self):
+        await self.db.execute("DELETE FROM rounds WHERE state != 'open' AND at < ?",
+                              (int(time.time()) - KEEP_DAYS * DAY,))
+
+    # ----------------------------------------------------------------- totals
+
+    async def count(self, user_id: int, game: str, *, won: bool = False, lost: bool = False, staked: int = 0,
+                    returned: int = 0, points: int = 0):
+        await self.db.execute(
+            "INSERT INTO totals (user_id, game, played, won, lost, staked, returned, best, points) "
+            "VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?) ON CONFLICT (user_id, game) DO UPDATE SET played = played + 1, "
+            "won = won + excluded.won, lost = lost + excluded.lost, staked = staked + excluded.staked, "
+            "returned = returned + excluded.returned, best = MAX(best, excluded.best), points = points + "
+            "excluded.points",
+            (user_id, game, int(won), int(lost), staked, returned, max(0, returned - staked), points),
+        )
+
+    async def totals(self, user_id: int) -> list[dict]:
+        return _rows(TOTAL, await self.db.fetchall(
+            f"SELECT {', '.join(TOTAL)} FROM totals WHERE user_id = ? ORDER BY played DESC", (user_id,)))  # noqa: S608
+
+    async def standings(self, sort: str, game: str = "") -> list[dict]:
+        """Everybody who has something to show, the best first."""
+        names = ("user_id", "played", "won", "lost", "staked", "returned", "best", "points", "value")
+        rows = await self.db.fetchall(
+            "SELECT user_id, SUM(played), SUM(won), SUM(lost), SUM(staked), SUM(returned), "  # noqa: S608
+            "MAX(best), SUM(points), "
+            f"{SORTS[sort]} AS value FROM totals {'WHERE game = ?' if game else ''} GROUP BY user_id "
+            "ORDER BY value DESC, SUM(played) DESC, user_id", (game,) if game else ())
+        return _rows(names, rows)
+
+    async def by_game(self) -> dict[str, dict]:
+        rows = await self.db.fetchall(
+            "SELECT game, SUM(played), SUM(staked), SUM(returned), COUNT(*) FROM totals GROUP BY game")
+        names = ("played", "staked", "returned", "players")
+        return {game: dict(zip(names, values, strict=True)) for game, *values in rows}
+
+    async def forget(self, user_id: int | None):
+        """A member's statistics, or everybody's. Limits that members gave themselves stay."""
+        for table in ("totals", "rounds"):
+            rule = "state = 'done'" if table == "rounds" else "1"
+            if user_id is not None:
+                rule += " AND user_id = ?"
+            await self.db.execute(f"DELETE FROM {table} WHERE {rule}",  # noqa: S608
+                                  () if user_id is None else (user_id,))
+
+    # ------------------------------------------------------------- own limits
+
+    async def own(self, user_id: int) -> dict:
+        row = await self.db.fetchone(
+            "SELECT daily, next_daily, next_at, break_until FROM own_limits WHERE user_id = ?", (user_id,))
+        found = dict(zip(("daily", "next_daily", "next_at", "break_until"), row or (0, 0, 0, 0), strict=True))
+        if found["next_at"] and found["next_at"] <= time.time():
+            found |= {"daily": found["next_daily"], "next_daily": 0, "next_at": 0}
+        return found
+
+    async def set_own(self, user_id: int, own: dict):
+        await self.db.execute(
+            "INSERT OR REPLACE INTO own_limits (user_id, daily, next_daily, next_at, break_until) VALUES "
+            "(?, ?, ?, ?, ?)",
+            (user_id, own["daily"], own["next_daily"], own["next_at"], own["break_until"]))
+
+    # -------------------------------------------------------------- questions
+
+    async def questions(self) -> list[dict]:
+        return _rows(QUESTION, await self.db.fetchall(
+            f"SELECT {', '.join(QUESTION)} FROM questions ORDER BY id DESC"))  # noqa: S608
+
+    async def save_question(self, question: dict) -> int:
+        values = tuple(question[key] for key in QUESTION[1:])
+        if question.get("id"):
+            await self.db.execute("UPDATE questions SET question = ?, answer = ?, wrong1 = ?, wrong2 = ?, wrong3 = ? "
+                                  "WHERE id = ?", (*values, question["id"]))
+            return question["id"]
+        return await self.db.execute(
+            "INSERT INTO questions (question, answer, wrong1, wrong2, wrong3) VALUES (?, ?, ?, ?, ?)", values)
+
+    async def delete_questions(self, ids: list[int]):
+        await self.db.executemany("DELETE FROM questions WHERE id = ?", [(number,) for number in ids])
