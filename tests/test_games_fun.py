@@ -341,7 +341,7 @@ async def test_servers_from_before_the_switch(fun, bets, rewards):
         for column in ("streak", "longest", "times"):
             db.execute(f"ALTER TABLE totals DROP COLUMN {column}")
         db.execute("ALTER TABLE draws DROP COLUMN free")
-        for table in ("words", "word_tries", "word_players"):
+        for table in ("words", "word_tries", "word_players", "rooms"):
             db.execute(f"DROP TABLE {table}")
         db.execute("PRAGMA user_version = 3")
     db.close()

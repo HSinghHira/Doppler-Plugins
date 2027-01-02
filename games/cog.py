@@ -66,6 +66,7 @@ class GameRoomCog(commands.Cog):
     async def on_message(self, message: discord.Message):
         if message.guild is not None and not message.author.bot and not message.webhook_id \
                 and hasattr(message.author, "guild_permissions"):
+            self.service.rooms.touch(message.channel.id)
             await self._count(self.service.counting.wrote(message))
 
     @commands.Cog.listener()
@@ -85,6 +86,11 @@ class GameRoomCog(commands.Cog):
     @commands.Cog.listener()
     async def on_disconnect(self):
         self.service.counting.interrupted()
+        self.service.rooms.interrupted()
+
+    @commands.Cog.listener()
+    async def on_guild_channel_delete(self, channel: discord.abc.GuildChannel):
+        await self.service.rooms.gone(channel.id)
 
     @commands.Cog.listener()
     async def on_ready(self):

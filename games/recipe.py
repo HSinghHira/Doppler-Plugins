@@ -1,13 +1,15 @@
 """What Auto Setup makes for Games."""
 
-from .auto_setup import POSTING, TEXT, WRITE, Piece, Recipe, is_posted
+from .auto_setup import CATEGORY, POSTING, TEXT, WRITE, Piece, Recipe, is_posted
 
 
 class GamesSetup(Recipe):
     pieces = (
-        Piece("lobby", TEXT, "Channel for games", "games", "lobby_channel_id", WRITE, topic="Pick a game and have fun.",
-              uses=("commands",),
+        Piece("lobby", TEXT, "Channel for games", "games", "lobby_channel_id", topic="Pick a game and have fun.",
+              uses=("commands",), locked=True,
               needs=(*POSTING, "attach_files")),
+        Piece("rooms", CATEGORY, "Category for game rooms", "Game rooms", "room_category_id", optional=True,
+              needs=("view_channel", "manage_channels")),
         Piece("wins", TEXT, "Channel for large wins", "big-wins", "wins_channel_id", optional=True, wanted=False,
               topic="The largest wins on this server."),
         Piece("lottery", TEXT, "Channel for lottery results", "lottery", "lottery_channel_id", optional=True,
@@ -19,8 +21,9 @@ class GamesSetup(Recipe):
 
     async def wanted(self):
         """Without bets, nobody wins coins, so there would be nothing to tell."""
-        gambling = (await self.service.config()).gambling
-        return tuple(piece for piece in self.pieces if gambling or piece.key != "wins")
+        config = await self.service.config()
+        left_out = {key for key, needed in (("wins", config.gambling), ("rooms", config.rooms)) if not needed}
+        return tuple(piece for piece in self.pieces if piece.key not in left_out)
 
     async def message(self):
         config = await self.service.config()

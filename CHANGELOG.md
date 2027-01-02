@@ -4,6 +4,14 @@ Versions belong to each plugin, not to the repository.
 
 ## Games
 
+### 1.6.0
+
+- **Game rooms:** a game started in the lobby opens in a temporary channel that belongs to the member, like in Temp Voice Channels. The lobby's channel stays free for the buttons. In their room, members play as many games as they like, invite others, make it private or close it.
+- A room closes by itself when nobody has played or written in it for a day. Choose the time in hours or days, the name, the category and how many rooms there can be under **Lobby**, where you also see and close those that are open. The owner is reminded 15 minutes before and can keep the room open. A running game is never interrupted.
+- The bot needs Manage Channels and Manage Roles for this. Without them, games open in the lobby as before, and the page says what is missing.
+- The lobby lists the open rooms, and no longer has a button for Counting, which has a channel of its own. The lobby names that channel instead.
+- **Auto Setup** makes a lobby in which members only press buttons, and a category for game rooms.
+
 ### 1.5.0
 
 - **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.

@@ -1,5 +1,6 @@
 """What the dashboard page may call, at /api/plugin/games/..."""
 
+import dataclasses
 import functools
 import json
 
@@ -76,6 +77,8 @@ class Endpoints:
             ("POST", "/places", self.save_places),
             ("POST", "/lobby", self.post_lobby),
             ("POST", "/lobby/delete", self.delete_lobby),
+            ("POST", "/rooms", self.save_rooms),
+            ("POST", "/rooms/close", self.close_room),
             ("GET", "/counting", self.counting),
             ("POST", "/counting/next", self.count_from),
             ("POST", "/counting/rules", self.counting_rules),
@@ -192,6 +195,7 @@ class Endpoints:
             "channels": [{"id": str(place), "name": names.get(place, "")} for place in config.channels],
             "lobby": {"channel_id": str(config.lobby_channel_id), "posted": bool(config.lobby_message_id),
                       "channel": names.get(config.lobby_channel_id, "")},
+            "rooms": await self.service.rooms.describe(config),
         }
 
     async def save_places(self, request) -> dict:
@@ -213,6 +217,31 @@ class Endpoints:
 
     async def delete_lobby(self, request) -> dict:
         await self.service.lobby.remove()
+        return await self.places(request)
+
+    async def save_rooms(self, request) -> dict:
+        body, config = await _read(request), await self.service.config()
+        on, category, name = body.get("on"), body.get("category_id"), body.get("name")
+        if not isinstance(on, bool):
+            raise GameError("Game rooms can only be on or off.")
+        for key, what in (("hours", "The time until a room closes"), ("most", "The number of rooms")):
+            low, high = LIMITS[f"room_{key}"]
+            if type(body.get(key)) is not int or not low <= body[key] <= high:
+                raise GameError(f"{what} must be a whole number from {low} to {high}{' hours' * (key == 'hours')}.")
+        if not isinstance(name, str) or "{name}" not in name or len(name) > 50 or not name.isprintable():
+            raise GameError("The name needs {name} in it, which stands for the member, and at most 50 characters.")
+        chosen = 0 if category == "0" else _id(category)
+        # One that was deleted may stay until somebody chooses another.
+        if chosen and chosen != config.room_category_id and not isinstance(
+                self.service.require_guild().get_channel(chosen), discord.CategoryChannel):
+            raise GameError("That category does not exist.", 404)
+        for key, value in (("rooms", on), ("room_category_id", chosen), ("room_hours", body["hours"]),
+                           ("room_most", body["most"]), ("room_name", name.strip())):
+            await self.service.settings.set(key, value)
+        return await self.places(request)
+
+    async def close_room(self, request) -> dict:
+        await self.service.rooms.close(_id((await _read(request)).get("id")))
         return await self.places(request)
 
     # --------------------------------------------------------------- counting
@@ -273,4 +302,9 @@ def register(plugin, service: GamesService) -> bool:
     form.hide_generated_form()
     for key in [key for key in form.fields if key.startswith(("on_", "most_")) or key in ("gambling", "prizes")]:
         del form.fields[key]    # The Games tab changes them.
+    # These are in the Lobby tab. The form does not know categories, so it did not hide that one.
+    for key in [key for key in form.fields if key.startswith("room")]:
+        del form.fields[key]
+    schema = plugin.settings._schema
+    schema["room_category_id"] = dataclasses.replace(schema["room_category_id"], hidden=True)
     return True

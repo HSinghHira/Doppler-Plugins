@@ -191,7 +191,7 @@ Auto Role and Server Log have no page. Run `/autorole setup` or `/serverlog setu
 | Rules Writer | #rules | Your rules, or nine ready-made ones to change |
 | Levels | #level-ups | An introduction |
 | Economy | #economy | What the commands do |
-| Games | #games. Channels for large wins, lottery results and Counting if you want them. | The lobby, where members pick a game |
+| Games | #games, where members only press buttons, and a category for game rooms. Channels for large wins, lottery results and Counting if you want them. | The lobby, where members pick a game |
 | Starboard | #starboard | An introduction |
 | Invite Tracker | #invite-rewards, #invite-log and a Staff role | An introduction in each |
 | Birthdays | #birthdays and a Birthday role | How to enter a birthday |
@@ -518,7 +518,8 @@ Economy stores the shop, each member's bank account and items, when they last di
 
 1. All games are on from the start, except Counting. On the **Games** page, turn off those you do not want. They are played just for fun, so you need no other plugin.
 2. Open **Lobby**, choose a channel and press **Post the lobby**. The bot needs View Channel, Send Messages, Embed Links and Attach Files there. Under **Where members can play** you can allow only some channels.
-3. For Counting, choose a **counting channel** under **Settings** and turn it on. For the lottery, you can choose a **channel for lottery results** there.
+3. For [game rooms](#game-rooms), also give the bot Manage Channels and Manage Roles. Take away Send Messages for @everyone in the lobby's channel, so that it is only for the buttons.
+4. For Counting, choose a **counting channel** under **Settings** and turn it on. For the lottery, you can choose a **channel for lottery results** there.
 
 ![Eight of the games in Discord](docs/screenshots/games-discord.png)
 
@@ -561,6 +562,22 @@ For Crash, Mines, Tower, Higher or Lower and Horse Race, you choose the advantag
 | `/games` | Everyone. Shows the lobby with all games that are on, your results, the leaderboard and your limits. |
 | `/game` | Everyone. Starts a game. You can add an **opponent** for games with two players, and where gambling is on, a **bet** such as 250, 2.5k, half or all. |
 
+### Game rooms
+
+The lobby's channel is only for its buttons. A game that somebody starts there opens in a temporary channel of their own, and the lobby answers with a link to it. `/game` in the lobby's channel does the same. In all other channels where members can play, a game stays where it was started.
+
+![The lobby, a game room with its menu, and the reminder before it closes](docs/screenshots/games-rooms.png)
+
+- Each member can have one room. More games from the lobby open in the same one. In the room, everybody can start games with the menu or `/game`.
+- Who sees the lobby sees the room, can write there and join, and the lobby lists up to 10 open rooms. With **Make it private**, only the owner, those who were invited and staff see it. Staff are roles with Manage Messages, Manage Channels or Timeout Members. Whoever is challenged from the lobby is let in, too.
+- A room closes when nobody has played or written in it for 24 hours. Under **Lobby** on the page, choose from 1 hour to 30 days. The owner is mentioned 15 minutes before and can press **Keep it open**. It also closes when its owner leaves the server. A running game is never interrupted.
+- The owner and members with Manage Channels can close a room at any time, unless a game is running. Closing deletes the channel with everything in it.
+- There can be up to 25 rooms at the same time, or up to 50 if you change it. They are made in the lobby's category, or in one that you choose.
+- If **Only the player sees games with coins** is on, games under Cards and luck are still shown in private in the lobby. So is the lottery.
+- Without Manage Channels and Manage Roles, or with game rooms turned off, games open in the lobby itself.
+
+### Coins, and how the games work
+
 **Gambling:** a switch at the top of the page lets members bet the coins of your server, which come from [Economy](#set-up-economy). It is off at first, and turning it on asks you to confirm the age of your members.
 
 > [!WARNING]
@@ -602,13 +619,13 @@ For Crash, Mines, Tower, Higher or Lower and Horse Race, you choose the advantag
 **Your own questions:** open **Questions**, and add them one by one or many at once. They form a category of their own.
 
 - With **Coins as prizes**, each right answer in Trivia and Guess the Flag gives 10 coins, and each word in Hangman and Word Guess gives 20 to everybody who helped to find it. Members get up to 200 a day from each of these games, and from Counting. Set them to 0 to give none.
-- Games under Cards and luck that are started in the lobby are private, except Horse Race. Those started with `/game` can be seen by all.
-- After three minutes without a press, a game ends. Blackjack stands, Mines, Tower and Higher or Lower stop with what was won so far, Video Poker keeps the best cards, and whoever does not move in a game for two loses. If nothing has happened yet, the round does not count, and a bet goes back.
+- Games in a game room can be seen by all who see the room. Without game rooms, games under Cards and luck that are started in the lobby are private, except Horse Race.
+- After three minutes without a press, or ten in a game room, a game ends. Blackjack stands, Mines, Tower and Higher or Lower stop with what was won so far, Video Poker keeps the best cards, and whoever does not move in a game for two loses. If nothing has happened yet, the round does not count, and a bet goes back.
 - If the bot stops during a round, bets go back when it starts again. In Poker, everybody gets what they had before the hand. In the rare case that it stops in the moment in which coins are on their way, the round is listed first under **History** as undecided, and you choose whether to give them.
 - The logos appear as emojis that belong to your bot. The plugin adds them when it starts.
 - The flags come from [flag-icons](https://github.com/lipis/flag-icons), and the list of words that Word Guess accepts from [an-array-of-english-words](https://github.com/words/an-array-of-english-words). Both have the MIT licence, which is next to them in `games/assets`.
 
-Games stores each member's results, the rounds of the last 90 days, lottery tickets, the last lottery winners, streaks and today's tries in Word Guess, and the limits that members give themselves. **Forget** under **Members** deletes the results and rounds of a member. For Counting, it stores how many numbers each member had right and wrong, the last podium and the last 50 mistakes. **Forget** and **Reset Counting** delete that. It stores no messages.
+Games stores each member's results, the rounds of the last 90 days, lottery tickets, the last lottery winners, streaks and today's tries in Word Guess, and the limits that members give themselves. **Forget** under **Members** deletes the results and rounds of a member. For Counting, it stores how many numbers each member had right and wrong, the last podium and the last 50 mistakes. **Forget** and **Reset Counting** delete that. For each game room, it stores the owner, who was invited and when somebody last played or wrote, until the room closes. It stores no messages.
 
 ## Set up Starboard
 

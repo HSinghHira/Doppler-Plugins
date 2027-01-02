@@ -145,6 +145,18 @@ MIGRATIONS = (
         last_day INTEGER NOT NULL
     );
     """,
+    # Game rooms. The guests are IDs with commas in between.
+    """
+    CREATE TABLE rooms (
+        channel_id INTEGER PRIMARY KEY,
+        owner_id INTEGER NOT NULL,
+        active_at INTEGER NOT NULL,
+        private INTEGER NOT NULL,
+        panel_id INTEGER NOT NULL,
+        notice_id INTEGER NOT NULL,
+        guests TEXT NOT NULL
+    );
+    """,
 )
 WITHOUT_SWITCH = 3      # Up to this version, games with coins had no switch of their own.
 ROUND = ("id", "user_id", "game", "stake", "payout", "moving", "state", "result", "detail", "at",
@@ -377,6 +389,24 @@ class Store:
             "INSERT OR REPLACE INTO word_players (user_id, played, solved, streak, longest, last_day) VALUES "
             "(?, ?, ?, ?, ?, ?)", (user_id, *row.values()))
         return row
+
+    # ------------------------------------------------------------------ rooms
+
+    async def rooms(self, kind) -> list:
+        return [kind(channel_id, owner_id, active_at, bool(private), panel_id, notice_id,
+                     tuple(int(guest) for guest in guests.split(",") if guest))
+                for channel_id, owner_id, active_at, private, panel_id, notice_id, guests in await self.db.fetchall(
+                    "SELECT channel_id, owner_id, active_at, private, panel_id, notice_id, guests FROM rooms")]
+
+    async def save_room(self, room):
+        await self.db.execute(
+            "INSERT OR REPLACE INTO rooms (channel_id, owner_id, active_at, private, panel_id, notice_id, guests) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (room.channel_id, room.owner_id, room.active_at, room.private, room.panel_id, room.notice_id,
+             ",".join(map(str, room.guests))))
+
+    async def delete_room(self, channel_id: int):
+        await self.db.execute("DELETE FROM rooms WHERE channel_id = ?", (channel_id,))
 
     # --------------------------------------------------------------- counting
 

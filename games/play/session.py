@@ -9,6 +9,17 @@ from ..errors import GameError
 from ..screen import NOBODY, Form, Screen
 
 IDLE = 180      # Seconds without a press. Discord lets the bot change a message for 15 minutes after the last one.
+IN_ROOM = 600   # In a game room, there is more time.
+
+
+class Posted:
+    """Stands in for an interaction when the bot posted the message by itself."""
+
+    def __init__(self, message):
+        self._message = message
+
+    async def edit_original_response(self, **changes):
+        await self._message.edit(**changes)
 
 
 class Session:
@@ -23,6 +34,8 @@ class Session:
         self.touched = time.monotonic()
         self.origin: discord.Interaction | None = None    # Its token is what changes the message.
         self.private = False
+        self.room: discord.TextChannel | None = None    # Where to post it, when that is not where it was asked for.
+        self.channel_id, self.idle = 0, IDLE
         self.closed = False
         self.task: asyncio.Task | None = None
 
@@ -63,9 +76,17 @@ class Session:
         view, file = await self._render(screen)
         options = {"file": file} if file else {}
         mentions = discord.AllowedMentions(users=self.invited())
-        await interaction.response.send_message(
-            view=view, ephemeral=self.private, allowed_mentions=mentions, **options)
-        self.origin, self.touched = interaction, time.monotonic()
+        if self.room is None:
+            await interaction.response.send_message(
+                view=view, ephemeral=self.private, allowed_mentions=mentions, **options)
+            self.origin = interaction
+        else:
+            try:
+                self.origin = Posted(await self.room.send(view=view, allowed_mentions=mentions, **options))
+            except (discord.HTTPException, OSError) as error:
+                raise GameError(f"The game could not be posted in {self.room.mention} ({type(error).__name__}).",
+                                502) from error
+        self.touched = time.monotonic()
 
     def invited(self) -> list:
         """Whom the first message notifies."""

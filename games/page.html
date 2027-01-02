@@ -334,6 +334,41 @@ dl { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
         <button type="button" id="lobby-post" class="primary">Post the lobby</button>
         <button type="button" id="lobby-remove">Remove it</button>
       </div>
+      <p id="lobby-writing" class="notice warning">Members can write in this channel. To keep it for the buttons only, take away Send Messages for @everyone there, or choose the channel in Auto Setup and let it set the permissions.</p>
+    </div>
+    <div class="card">
+      <div class="head"><h2>Game rooms</h2><span id="rooms-count" class="hint"></span></div>
+      <div class="switch">
+        <div>
+          <b id="rooms-label">Open games in temporary channels</b>
+          <p class="hint">A game started in the lobby opens in a channel of the member’s own. They can invite others, make it private and play more games there. It is deleted when nobody has played or written in it for a while.</p>
+        </div>
+        <input type="checkbox" role="switch" id="rooms-on" aria-labelledby="rooms-label">
+      </div>
+      <div id="rooms-more" class="columns spaced">
+        <div>
+          <label for="rooms-hours">Close after no activity for</label>
+          <div class="actions">
+            <input type="number" id="rooms-hours" class="grow" min="1" max="720" step="1">
+            <select id="rooms-unit" class="grow" aria-label="Hours or days"><option value="1">hours</option><option value="24">days</option></select>
+          </div>
+        </div>
+        <div>
+          <label for="rooms-most">Most rooms at the same time</label>
+          <input type="number" id="rooms-most" min="1" max="50" step="1">
+        </div>
+        <div>
+          <label for="rooms-category">Category for rooms</label>
+          <select id="rooms-category"></select>
+        </div>
+        <div>
+          <label for="rooms-name">Name of a room</label>
+          <input type="text" id="rooms-name" maxlength="50">
+          <p class="hint">{name} stands for the member.</p>
+        </div>
+      </div>
+      <div class="actions spaced"><button type="button" id="rooms-save" class="primary">Save game rooms</button></div>
+      <div id="rooms-open" class="spaced"></div>
     </div>
     <div class="card">
       <div class="head"><h2>Where members can play</h2></div>
@@ -1118,8 +1153,10 @@ function channelOptions(none, without = []) {
     ...settingChoices({ choices: choices.map((channel) => ({ value: channel.id, label: `#${channel.name}`, group: channel.group })) })];
 }
 
-function useLobby(data) {
+function useLobby(data, keep = false) {
   places = data;
+  drawRooms(data.rooms, keep);
+  $('lobby-writing').hidden = !data.rooms.written_in;
   const { lobby } = data;
   $('lobby-now').hidden = !lobby.posted;
   $('lobby-now').textContent = lobby.channel ? `The lobby is in #${lobby.channel}. It changes by itself when you turn a game on or off.` : 'The lobby was posted in a channel that is not available any more.';
@@ -1127,7 +1164,7 @@ function useLobby(data) {
   if (data.choices.some((channel) => channel.id === lobby.channel_id)) $('lobby-channel').value = lobby.channel_id;
   $('lobby-remove').hidden = !lobby.posted;
   drawLobby();
-  $('places-hint').textContent = data.channels.length ? 'Only in these channels, in their threads and in the lobby’s channel.' : 'In every channel. Add one to allow only some.';
+  $('places-hint').textContent = data.channels.length ? 'Only in these channels, in their threads, in the lobby’s channel and in game rooms.' : 'In every channel. Add one to allow only some.';
   $('places').replaceChildren(...data.channels.map((channel) => {
     const name = channel.name ? `#${channel.name}` : `Deleted channel ${channel.id}`;
     const remove = button('Remove', () => savePlaces(data.channels.filter((one) => one !== channel), `Removed ${name}.`));
@@ -1144,9 +1181,59 @@ function drawLobby() {
   setOff($('lobby-post'), !$('lobby-channel').value);
 }
 
+/** `keep` leaves what somebody typed but did not save. */
+function drawRooms(rooms, keep) {
+  if (!keep) {
+    const unit = rooms.hours % 24 ? 1 : 24;
+    $('rooms-on').checked = rooms.on;
+    $('rooms-hours').value = rooms.hours / unit;
+    $('rooms-unit').value = unit;
+    $('rooms-most').value = rooms.most;
+    $('rooms-name').value = rooms.name;
+    const gone = rooms.category_id !== '0' && !rooms.categories.some((one) => one.id === rooms.category_id);
+    $('rooms-category').replaceChildren(el('option', { value: '0', text: 'Same as the lobby' }),
+      ...rooms.categories.map((one) => el('option', { value: one.id, text: one.name })),
+      ...(gone ? [el('option', { value: rooms.category_id, text: 'Deleted or not available' })] : []));
+    $('rooms-category').value = rooms.category_id;
+    unitChanged();
+  }
+  $('rooms-more').hidden = !$('rooms-on').checked;
+  $('rooms-count').textContent = rooms.open.length ? `${number(rooms.open.length)} open` : 'None open';
+  $('rooms-open').replaceChildren(...rooms.open.map((room) => {
+    const close = button('Close', () => {
+      if (!confirm(`Close #${room.name}? The channel and everything in it are deleted.`)) return;
+      run(async () => {
+        useLobby(await doppler.call('POST', '/rooms/close', { id: room.id }), true);
+        say(`#${room.name} is closed.`);
+      });
+    }, 'danger');
+    close.setAttribute('aria-label', `Close #${room.name}`);
+    setOff(close, room.playing);
+    const state = room.playing ? 'A game is running' : `Closes ${when(room.closes_at)}`;
+    return el('div', { className: 'row' }, el('div', { className: 'who' }, el('b', { text: `#${room.name}` }),
+      el('small', { text: `${room.owner} · ${room.private ? 'Private' : 'Open to everybody'} · ${state}` })), el('div', { className: 'actions' }, close));
+  }));
+}
+
+function unitChanged() {
+  $('rooms-hours').max = 720 / Number($('rooms-unit').value);
+}
+
+$('rooms-on').addEventListener('change', () => { $('rooms-more').hidden = !$('rooms-on').checked; });
+$('rooms-unit').addEventListener('change', unitChanged);
+$('rooms-save').addEventListener('click', () => run(async () => {
+  const hours = whole($('rooms-hours'), 'time until a room closes') * Number($('rooms-unit').value);
+  useLobby(await doppler.call('POST', '/rooms', {
+    on: $('rooms-on').checked, hours, most: whole($('rooms-most'), 'number of rooms'),
+    category_id: $('rooms-category').value, name: $('rooms-name').value,
+  }));
+  await loadOverview();
+  say('Game rooms are saved.');
+}));
+
 function savePlaces(channels, answer) {
   run(async () => {
-    useLobby(await doppler.call('POST', '/places', { channels: channels.map((channel) => channel.id) }));
+    useLobby(await doppler.call('POST', '/places', { channels: channels.map((channel) => channel.id) }), true);
     await loadOverview();
     say(answer);
   });
@@ -1154,14 +1241,14 @@ function savePlaces(channels, answer) {
 
 $('lobby-channel').addEventListener('change', drawLobby);
 $('lobby-post').addEventListener('click', () => run(async () => {
-  useLobby(await doppler.call('POST', '/lobby', { channel: $('lobby-channel').value }));
+  useLobby(await doppler.call('POST', '/lobby', { channel: $('lobby-channel').value }), true);
   await loadOverview();
   say(`The lobby is in #${places.lobby.channel}.`);
 }));
 $('lobby-remove').addEventListener('click', () => {
   if (!confirm('Remove the lobby? Members can still use /games and /game.')) return;
   run(async () => {
-    useLobby(await doppler.call('POST', '/lobby/delete', {}));
+    useLobby(await doppler.call('POST', '/lobby/delete', {}), true);
     await loadOverview();
     say('The lobby is removed.');
   });

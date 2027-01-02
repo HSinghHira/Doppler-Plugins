@@ -44,6 +44,14 @@ class Menu:
     off: bool = False
 
 
+@dataclass(frozen=True)
+class People:
+    """A menu with the members of the server."""
+
+    action: str
+    hint: str
+
+
 @dataclass
 class Screen:
     game: str
@@ -89,6 +97,9 @@ def _row(row, prefix: str) -> ui.ActionRow:
             options=[discord.SelectOption(value=value, label=label[:100], description=about[:100] or None,
                                           default=value == row.chosen) for value, label, about in row.options[:25]],
         ))
+        return line
+    if isinstance(row, People):
+        line.add_item(ui.UserSelect(custom_id=prefix + row.action, placeholder=row.hint))
         return line
     for button in row:
         line.add_item(ui.Button(custom_id=prefix + button.action, label=button.label and button.label[:80],

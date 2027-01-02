@@ -669,6 +669,17 @@ async def test_games_can_make_the_counting_channel(server):
     assert "counting" in (await service.config()).off
 
 
+async def test_games_get_a_lobby_for_buttons_and_a_category_for_rooms(server):
+    await server.load("games")
+    assert (await server.run({"lobby": "new", "rooms": "new"}))["error"] is None
+    lobby, config = server.named("games"), await server.plugin.service.config()
+    category = server.guild.get_channel(config.room_category_id)
+    assert isinstance(category, discord.CategoryChannel) and config.lobby_channel_id == lobby.id
+    assert lobby.permissions[server.guild.default_role].send_messages is False
+    await server.plugin.settings.set("rooms", False)
+    assert not any(row["key"] == "rooms" for row in (await server.setup.plan())["rows"])
+
+
 async def test_games_offers_a_channel_for_wins_only_with_bets(server):
     await server.load("games")
     for gambling in (False, True):

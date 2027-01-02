@@ -683,6 +683,7 @@ async def test_lobby_and_private_answers(games):
     assert "before you hit a bomb" in text((await games.command(robin, "games")).shown)
     await games.set(**{f"on_{game}": True for game in CASINO})
     assert lobby.private and len([key for key in buttons(lobby.shown) if key.startswith("go-")]) == 24
+    assert "go-counting" not in buttons(lobby.shown)
     casino, quiz_ = await games.raw(robin, "games:lobby:go-slots"), await games.raw(robin, "games:lobby:go-trivia")
     assert casino.private and not quiz_.private
     await games.command(robin, play="slots", bet="100")

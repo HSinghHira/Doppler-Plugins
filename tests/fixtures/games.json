@@ -1592,6 +1592,42 @@
         "channel_id": "1234567890123457287",
         "posted": true,
         "channel": "games"
+      },
+      "rooms": {
+        "on": true,
+        "written_in": true,
+        "hours": 48,
+        "most": 25,
+        "name": "🎮-{name}",
+        "category_id": "1234567890123457281",
+        "open": [
+          {
+            "id": "1234567890123458001",
+            "name": "🎮-robin",
+            "owner": "Robin",
+            "private": false,
+            "playing": true,
+            "closes_at": 1798965000
+          },
+          {
+            "id": "1234567890123458002",
+            "name": "🎮-a-member-with-a-very-long-name-that-goes-on",
+            "owner": "A member with a very long name that goes on",
+            "private": true,
+            "playing": false,
+            "closes_at": 1798931400
+          }
+        ],
+        "categories": [
+          {
+            "id": "1234567890123457280",
+            "name": "Community"
+          },
+          {
+            "id": "1234567890123457281",
+            "name": "Game rooms"
+          }
+        ]
       }
     },
     "POST /places": {
@@ -1632,6 +1668,42 @@
         "channel_id": "1234567890123457287",
         "posted": true,
         "channel": "games"
+      },
+      "rooms": {
+        "on": true,
+        "written_in": true,
+        "hours": 48,
+        "most": 25,
+        "name": "🎮-{name}",
+        "category_id": "1234567890123457281",
+        "open": [
+          {
+            "id": "1234567890123458001",
+            "name": "🎮-robin",
+            "owner": "Robin",
+            "private": false,
+            "playing": true,
+            "closes_at": 1798965000
+          },
+          {
+            "id": "1234567890123458002",
+            "name": "🎮-a-member-with-a-very-long-name-that-goes-on",
+            "owner": "A member with a very long name that goes on",
+            "private": true,
+            "playing": false,
+            "closes_at": 1798931400
+          }
+        ],
+        "categories": [
+          {
+            "id": "1234567890123457280",
+            "name": "Community"
+          },
+          {
+            "id": "1234567890123457281",
+            "name": "Game rooms"
+          }
+        ]
       }
     },
     "POST /lobby": {
@@ -1672,6 +1744,42 @@
         "channel_id": "1234567890123457287",
         "posted": true,
         "channel": "games"
+      },
+      "rooms": {
+        "on": true,
+        "written_in": true,
+        "hours": 48,
+        "most": 25,
+        "name": "🎮-{name}",
+        "category_id": "1234567890123457281",
+        "open": [
+          {
+            "id": "1234567890123458001",
+            "name": "🎮-robin",
+            "owner": "Robin",
+            "private": false,
+            "playing": true,
+            "closes_at": 1798965000
+          },
+          {
+            "id": "1234567890123458002",
+            "name": "🎮-a-member-with-a-very-long-name-that-goes-on",
+            "owner": "A member with a very long name that goes on",
+            "private": true,
+            "playing": false,
+            "closes_at": 1798931400
+          }
+        ],
+        "categories": [
+          {
+            "id": "1234567890123457280",
+            "name": "Community"
+          },
+          {
+            "id": "1234567890123457281",
+            "name": "Game rooms"
+          }
+        ]
       }
     },
     "POST /lobby/delete": {
@@ -1712,6 +1820,42 @@
         "channel_id": "0",
         "posted": false,
         "channel": ""
+      },
+      "rooms": {
+        "on": true,
+        "written_in": false,
+        "hours": 48,
+        "most": 25,
+        "name": "🎮-{name}",
+        "category_id": "1234567890123457281",
+        "open": [
+          {
+            "id": "1234567890123458001",
+            "name": "🎮-robin",
+            "owner": "Robin",
+            "private": false,
+            "playing": true,
+            "closes_at": 1798965000
+          },
+          {
+            "id": "1234567890123458002",
+            "name": "🎮-a-member-with-a-very-long-name-that-goes-on",
+            "owner": "A member with a very long name that goes on",
+            "private": true,
+            "playing": false,
+            "closes_at": 1798931400
+          }
+        ],
+        "categories": [
+          {
+            "id": "1234567890123457280",
+            "name": "Community"
+          },
+          {
+            "id": "1234567890123457281",
+            "name": "Game rooms"
+          }
+        ]
       }
     },
     "GET /settings": {
@@ -3744,6 +3888,150 @@
       "total": 0,
       "per_page": 25,
       "members": []
+    },
+    "POST /rooms": {
+      "connected": true,
+      "choices": [
+        {
+          "id": "1234567890123457286",
+          "name": "announcements",
+          "group": "Information"
+        },
+        {
+          "id": "1234567890123457287",
+          "name": "games",
+          "group": "Community"
+        },
+        {
+          "id": "1234567890123457288",
+          "name": "a-very-long-channel-name-that-somebody-really-made",
+          "group": "Community"
+        },
+        {
+          "id": "1234567890123457289",
+          "name": "team",
+          "group": "Staff"
+        }
+      ],
+      "channels": [
+        {
+          "id": "1234567890123457288",
+          "name": "a-very-long-channel-name-that-somebody-really-made"
+        },
+        {
+          "id": "1234567890123457999",
+          "name": ""
+        }
+      ],
+      "lobby": {
+        "channel_id": "1234567890123457287",
+        "posted": true,
+        "channel": "games"
+      },
+      "rooms": {
+        "on": true,
+        "written_in": false,
+        "hours": 48,
+        "most": 25,
+        "name": "🎮-{name}",
+        "category_id": "1234567890123457281",
+        "open": [
+          {
+            "id": "1234567890123458001",
+            "name": "🎮-robin",
+            "owner": "Robin",
+            "private": false,
+            "playing": true,
+            "closes_at": 1798965000
+          },
+          {
+            "id": "1234567890123458002",
+            "name": "🎮-a-member-with-a-very-long-name-that-goes-on",
+            "owner": "A member with a very long name that goes on",
+            "private": true,
+            "playing": false,
+            "closes_at": 1798931400
+          }
+        ],
+        "categories": [
+          {
+            "id": "1234567890123457280",
+            "name": "Community"
+          },
+          {
+            "id": "1234567890123457281",
+            "name": "Game rooms"
+          }
+        ]
+      }
+    },
+    "POST /rooms/close": {
+      "connected": true,
+      "choices": [
+        {
+          "id": "1234567890123457286",
+          "name": "announcements",
+          "group": "Information"
+        },
+        {
+          "id": "1234567890123457287",
+          "name": "games",
+          "group": "Community"
+        },
+        {
+          "id": "1234567890123457288",
+          "name": "a-very-long-channel-name-that-somebody-really-made",
+          "group": "Community"
+        },
+        {
+          "id": "1234567890123457289",
+          "name": "team",
+          "group": "Staff"
+        }
+      ],
+      "channels": [
+        {
+          "id": "1234567890123457288",
+          "name": "a-very-long-channel-name-that-somebody-really-made"
+        },
+        {
+          "id": "1234567890123457999",
+          "name": ""
+        }
+      ],
+      "lobby": {
+        "channel_id": "1234567890123457287",
+        "posted": true,
+        "channel": "games"
+      },
+      "rooms": {
+        "on": true,
+        "written_in": true,
+        "hours": 48,
+        "most": 25,
+        "name": "🎮-{name}",
+        "category_id": "1234567890123457281",
+        "open": [
+          {
+            "id": "1234567890123458001",
+            "name": "🎮-robin",
+            "owner": "Robin",
+            "private": false,
+            "playing": true,
+            "closes_at": 1798965000
+          }
+        ],
+        "categories": [
+          {
+            "id": "1234567890123457280",
+            "name": "Community"
+          },
+          {
+            "id": "1234567890123457281",
+            "name": "Game rooms"
+          }
+        ]
+      }
     }
   },
   "empty": {
@@ -4440,6 +4728,25 @@
         "channel_id": "0",
         "posted": false,
         "channel": ""
+      },
+      "rooms": {
+        "on": true,
+        "written_in": false,
+        "hours": 24,
+        "most": 25,
+        "name": "🎮-{name}",
+        "category_id": "0",
+        "open": [],
+        "categories": [
+          {
+            "id": "1234567890123457280",
+            "name": "Community"
+          },
+          {
+            "id": "1234567890123457281",
+            "name": "Game rooms"
+          }
+        ]
       }
     },
     "GET /counting": {

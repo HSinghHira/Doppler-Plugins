@@ -8,6 +8,7 @@ from .catalog import BETTING, GAMES
 from .cog import GameRoomCog
 from .endpoints import register
 from .recipe import GamesSetup
+from .rooms import NAME
 from .service import GamesService
 
 
@@ -130,6 +131,23 @@ class GamesPlugin(Plugin):
             description="Tells everybody when a member wins a lot.",
         ),
         _number("wins_from", 5000, "A win is large from", "Coins on top of the bet."),
+        # On the page, these are in the Lobby tab.
+        PluginSetting(
+            "rooms", SettingType.BOOL, default=True, label="Game rooms",
+            description="Games from the lobby open in a temporary channel that belongs to the member, so the lobby "
+                        "stays free. The bot needs Manage Channels and Manage Roles.",
+        ),
+        PluginSetting(
+            "room_category_id", SettingType.CATEGORY, default=0, label="Category for game rooms",
+            description="Without one, rooms are made in the lobby's category.",
+        ),
+        _number("room_hours", 24, "Hours until an empty game room closes",
+                "Counted from the last game or message. 168 hours are a week."),
+        _number("room_most", 25, "Most game rooms at the same time", "Each member can have one."),
+        PluginSetting(
+            "room_name", SettingType.STRING, default=NAME, label="Name of a game room",
+            description="{name} stands for the member.",
+        ),
         # What the page looks after by itself.
         PluginSetting("lobby_channel_id", SettingType.CHANNEL, default=0, label="Lobby channel", hidden=True),
         PluginSetting("lobby_message_id", SettingType.INT, default=0, label="Lobby message", hidden=True),

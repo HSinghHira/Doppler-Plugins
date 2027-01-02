@@ -118,8 +118,8 @@ class Message:
     def clean_content(self):
         return self.content or ""
 
-    async def edit(self, *, embed):
-        self.embed = embed
+    async def edit(self, *, embed=None, view=None, attachments=(), allowed_mentions=None):
+        self.embed, self.view = embed or self.embed, view or self.view
 
     async def pin(self):
         self.pinned = True
@@ -163,8 +163,10 @@ class _Sends:
 
 class CategoryChannel(discord.CategoryChannel):
     channels = property(lambda self: [c for c in self.guild.channels if getattr(c, "category", None) is self])
+    overwrites = property(lambda self: dict(self.permissions))
 
     def __init__(self, guild, name):
+        self.permissions = {}
         self.guild = guild
         self.id = next_id()
         self.name = name
@@ -200,7 +202,7 @@ class TextChannel(_Sends, discord.TextChannel):
         self.category_id = None
         self.last_message_id = None
 
-    async def edit(self, *, name=None, category=None, overwrites=None):
+    async def edit(self, *, name=None, category=None, overwrites=None, reason=None):
         await asyncio.sleep(0)
         self.name = name or self.name
         if category:
@@ -245,8 +247,9 @@ class TextChannel(_Sends, discord.TextChannel):
                         return message
                 raise not_found()
 
-            async def edit(self, *, view, embed=None, attachments=()):
+            async def edit(self, *, view, embed=None, attachments=(), allowed_mentions=None):
                 message = self._find()
+                message.view = view or message.view
                 if view and not view.is_finished():
                     channel.guild.bot._connection.store_view(view, message.id)
                 message.embed = embed or message.embed
@@ -313,6 +316,13 @@ class Guild:
     def channel(self, name):
         self.channels.append(TextChannel(self, name))
         return self.channels[-1]
+
+    async def create_text_channel(self, name, *, category=None, overwrites, reason):
+        await asyncio.sleep(0)
+        channel = self.channel(name)
+        channel.category, channel.category_id = category, category and category.id
+        channel.permissions = dict(overwrites)
+        return channel
 
     def category(self, name):
         self.channels.append(CategoryChannel(self, name))

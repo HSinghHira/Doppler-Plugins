@@ -23,8 +23,9 @@ from .logos import Logos
 from .lottery import Lottery
 from .money import Currency, amount, plain
 from .play import TABLES
-from .play.session import IDLE
+from .play.session import IN_ROOM
 from .play.wordguess import DailyWord
+from .rooms import Rooms
 from .rules import baccarat, flags, hangman, keno, lottery, plinko, scratch, slots, videopoker, wordguess
 from .screen import NOBODY, reply
 from .store import KEEP_DAYS, SORTS, Store
@@ -43,7 +44,7 @@ class GamesService:
         self.store = Store(plugin.ctx.db)
         self.bank, self.logos, self.lobby = Bank(self), Logos(plugin.bot, plugin.log), Lobby(self)
         self.fun = Fun(self)
-        self.lottery, self.counting = Lottery(self), Counting(self)
+        self.lottery, self.counting, self.rooms = Lottery(self), Counting(self), Rooms(self)
         self.stopping = False
         self.running, self.idle = 0, asyncio.Event()    # For guard.py.
         self.idle.set()
@@ -73,6 +74,7 @@ class GamesService:
         await self.bank.start()
         self.own_questions = await self.store.questions()
         await self.counting.start()
+        await self.rooms.start()
         await self.config()
 
     def begin(self):
@@ -132,7 +134,7 @@ class GamesService:
     async def tick(self):
         now = time.monotonic()
         for session in list(self.sessions.values()):
-            if now - session.touched > IDLE and not session.lock.locked():
+            if now - session.touched > session.idle and not session.lock.locked():
                 try:
                     await session.expire()
                 except Exception:
@@ -143,6 +145,7 @@ class GamesService:
         if self.guild is not None:
             await self.lottery.tick()
             await self.counting.look()
+            await self.rooms.tick()
         if now - self._pruned > 3600 or not self._pruned:
             self._pruned = now
             await self.store.prune()
@@ -207,7 +210,7 @@ class GamesService:
     @operation
     async def launch(self, interaction: discord.Interaction, game: str, *, bet: str | None = None, opponent=None,
                      private: bool | None = None):
-        """Answer a command or the lobby with a new game."""
+        """Answer a command or the lobby with a new game, which may open in a room of its own."""
         config, member, kind = await self.config(), interaction.user, GAMES[game].kind
         if game in config.off:
             raise GameError(f"{GAMES[game].name} is turned off on this server.")
@@ -215,7 +218,11 @@ class GamesService:
             if opponent is not None or bet and bet.strip():
                 raise GameError("Counting is played in its channel, without a bet or an opponent.")
             return await self.counting.show(interaction)
-        self._place(interaction, config)
+        here, apart = interaction.channel_id, self.rooms.wants(game, interaction.channel_id, config)
+        if here in self.rooms.rooms:
+            private = None
+        elif not apart:
+            self._place(interaction, config)
         if len(self.sessions) >= MAX_SESSIONS:
             raise GameError("Too many games are running right now. Try again in a few minutes.")
         key, stake = secrets.token_hex(5), None
@@ -235,6 +242,12 @@ class GamesService:
                 raise GameError("Members cannot play each other for coins on this server. Leave the bet out.")
             stake = amount(bet, await self.economy.balance(member), config.highest(game))
             await self.bank.check(member, game, stake, config)
+        room = None
+        if apart:
+            private = None
+            # Making a channel can take longer than Discord waits for an answer.
+            await interaction.response.defer(ephemeral=True, thinking=True)
+            room = await self.rooms.enter(member, config, opponent)
         if kind == CASINO:
             session = TABLES[game](self, key, member)
             session.private = config.private if private is None else private
@@ -243,6 +256,9 @@ class GamesService:
             session = TABLES[game](self, key, member, stake or 0, opponent)
         else:
             session = TABLES[game](self, key, member)
+        session.room, session.channel_id = room, room.id if room else here
+        if session.channel_id in self.rooms.rooms:
+            session.idle = IN_ROOM
         # Nobody needs two tables of the same game. The older one loses its buttons.
         for other in list(self.sessions.values()):
             if other.owner.id == member.id and other.game == game and not other.busy and not other.lock.locked():
@@ -258,6 +274,10 @@ class GamesService:
         except BaseException:
             self.forget(session)
             raise
+        self.rooms.played(session.channel_id)
+        if room:
+            logo = self.logos.ready.get(game) or GAMES[game].emoji
+            await reply(interaction, f"{logo} **{GAMES[game].name}** is ready in {room.mention}.")
 
     def forget(self, session):
         self.sessions.pop(session.key, None)
@@ -270,6 +290,8 @@ class GamesService:
             raise GameError("Games are played on the server.")
         if key == "lobby":
             return await self.lobby.press(interaction, action, value)
+        if key == "room":
+            return await self.rooms.press(interaction, action, value)
         if key == "counting":
             return await self.counting.press(interaction, action)
         session = self.sessions.get(key)
@@ -277,6 +299,7 @@ class GamesService:
             raise GameError("This game is over. Start a new one with `/game`. If the bot restarted in "
                             "between, your bet "
                             "went back to you.")
+        self.rooms.played(interaction.channel_id)
         return await session.press(interaction, action, value)
 
     async def answer(self, interaction: discord.Interaction, work):
@@ -434,7 +457,7 @@ class GamesService:
                 found.append(f"The channel for {what} no longer exists or is not a text channel.")
             elif problem := self.lobby.channel_problem(channel, what):
                 found.append(problem)
-        found += await self.counting.problems(config)
+        found += [*self.rooms.problems(config), *await self.counting.problems(config)]
         found += filter(None, (self.failure, self.lottery.failure))
         return found
 

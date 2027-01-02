@@ -13,7 +13,7 @@ LIMITS = {
     "counting_every": (0, 1_000_000), "counting_coins": (0, 1_000_000), "counting_chances": (0, 10),
     "counting_pause": (0, 10_080),
     "ticket_price": (1, 1_000_000), "ticket_most": (1, 10_000), "draw_hours": (1, 720), "pot_extra": (0, MAX_COINS),
-    "wins_from": (1, MAX_COINS),
+    "wins_from": (1, MAX_COINS), "room_hours": (1, 720), "room_most": (1, 50),
     **{f"most_{game}": (0, 100_000_000) for game in BETTING},
 }
 # Settings with choices. The first one is the default.
@@ -73,6 +73,11 @@ class Config:
     lottery_channel_id: int
     lobby_channel_id: int
     lobby_message_id: int
+    rooms: bool
+    room_category_id: int
+    room_hours: int
+    room_most: int
+    room_name: str
     channels: tuple[int, ...]
     off: frozenset              # Games that are turned off.
     most: dict                  # The highest bet of each game that has its own.

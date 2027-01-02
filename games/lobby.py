@@ -15,6 +15,7 @@ MISSING = (("view_channel", "View Channel"), ("send_messages", "Send Messages"),
            ("attach_files", "Attach Files"))
 HEADINGS = {CASINO: "Cards and luck", FRIENDS: "With a friend or the bot", QUIZ: "For everybody"}
 EXPLAINED = 10      # With more games than this, the lobby only shows their names.
+SHOWN = 10          # Open rooms that the lobby lists.
 BOARDS = {"profit": "Most coins won", "best": "Largest wins", "won": "Most games won", "played": "Most games played",
           "points": "Most quiz points", "streak": "Most wins in a row", "times": "Best multipliers"}
 FOR_COINS = ("profit", "best")       # Boards that only make sense with bets.
@@ -31,6 +32,8 @@ class Lobby:
     async def welcome(self, config) -> Screen:
         """All games that are on, with a button for each."""
         on, logos = [game for game in GAMES.values() if game.id not in config.off], self.service.logos.ready
+        # Counting has a channel of its own, so it needs no button.
+        counting, on = GAMES["counting"] in on, [game for game in on if game.id != "counting"]
         parts = []
         for kind, heading in HEADINGS.items():
             heading = "For coins, 18+ only" if kind == CASINO and config.gambling else heading
@@ -42,6 +45,13 @@ class Lobby:
                     )])] if games else []
             elif games:
                 parts.append(f"**{heading}**\n" + " · ".join(names))
+        if counting and (channel := self.channel(config.counting_channel_id)):
+            logo = logos.get("counting") or GAMES["counting"].emoji
+            parts.append(f"{logo} **Counting** goes on in {channel.mention}")
+        if rooms := self.service.rooms.visible():
+            shown = " · ".join(f"<#{room.channel_id}>" for room in rooms[:SHOWN])
+            more = f" and {len(rooms) - SHOWN:,} more" if len(rooms) > SHOWN else ""
+            parts.append(f"**Open game rooms**\n{shown}{more}")
         buttons = [Button(f"go-{game.id}", game.name, GREY, logos.get(game.id) or game.emoji) for game in on]
         rows = [buttons[at:at + 5] for at in range(0, len(buttons), 5)]
         rows.append([Button("mine", "My results", BLUE, "📊"), Button("top", "Leaderboard", BLUE, "🏆"),
