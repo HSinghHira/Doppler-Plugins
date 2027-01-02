@@ -34,6 +34,7 @@ RESERVED = frozenset("""
     remind reminders
     poll polls
     qotd qotd-admin
+    quests
     tag tags faq autoresponder
     guard
     backup

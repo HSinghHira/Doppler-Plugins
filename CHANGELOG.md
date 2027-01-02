@@ -406,6 +406,10 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 
 ## Custom Commands
 
+### 1.2.3
+
+- `/quests` is kept free for Quests.
+
 ### 1.2.2
 
 - `/tag`, `/tags`, `/faq` and `/autoresponder` are kept free for Auto Responder.
