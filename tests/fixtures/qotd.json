@@ -1,0 +1,2940 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "notices": [],
+      "when": {
+        "next_at": 1798909200,
+        "summary": "Every day at 18:00",
+        "zone": "Europe/Berlin",
+        "paused": false,
+        "until": null
+      },
+      "channel": true,
+      "counts": {
+        "all": 142,
+        "upcoming": 134,
+        "asked": 6,
+        "waiting": 2
+      },
+      "categories": [
+        {
+          "name": "Classic",
+          "count": 39
+        },
+        {
+          "name": "Food",
+          "count": 28
+        },
+        {
+          "name": "From members",
+          "count": 2
+        },
+        {
+          "name": "Fun",
+          "count": 38
+        },
+        {
+          "name": "Would you rather",
+          "count": 35
+        }
+      ],
+      "posts": [
+        {
+          "number": 6,
+          "text": "What is something you do differently from everybody you know?",
+          "asked_at": 1798875008,
+          "answers": 4,
+          "url": "https://discord.com/channels/1234567890123456701/1234567890123456703/1234567890123456740"
+        },
+        {
+          "number": 5,
+          "text": "What is a skill you picked up without really trying?",
+          "asked_at": 1798875008,
+          "answers": 4,
+          "url": "https://discord.com/channels/1234567890123456701/1234567890123456703/1234567890123456733"
+        },
+        {
+          "number": 4,
+          "text": "Which superpower would be fun for a day and awful for a year?",
+          "asked_at": 1798875008,
+          "answers": 2,
+          "url": "https://discord.com/channels/1234567890123456701/1234567890123456703/1234567890123456729"
+        },
+        {
+          "number": 3,
+          "text": "Would you rather camp for a week or stay in a city for a week?",
+          "asked_at": 1798875008,
+          "answers": 2,
+          "url": "https://discord.com/channels/1234567890123456701/1234567890123456703/1234567890123456724"
+        },
+        {
+          "number": 2,
+          "text": "Would you rather be invisible or very strong?",
+          "asked_at": 1798875008,
+          "answers": 1,
+          "url": "https://discord.com/channels/1234567890123456701/1234567890123456703/1234567890123456719"
+        },
+        {
+          "number": 1,
+          "text": "Would you rather have free flights or free food for life?",
+          "asked_at": 1798875008,
+          "answers": 1,
+          "url": "https://discord.com/channels/1234567890123456701/1234567890123456703/1234567890123456715"
+        }
+      ],
+      "library": [
+        {
+          "name": "Classic",
+          "count": 39,
+          "new": 0
+        },
+        {
+          "name": "Fun",
+          "count": 38,
+          "new": 0
+        },
+        {
+          "name": "Deep",
+          "count": 35,
+          "new": 35
+        },
+        {
+          "name": "Would you rather",
+          "count": 35,
+          "new": 0
+        },
+        {
+          "name": "This or that",
+          "count": 35,
+          "new": 35
+        },
+        {
+          "name": "Food",
+          "count": 28,
+          "new": 0
+        },
+        {
+          "name": "Games",
+          "count": 26,
+          "new": 26
+        },
+        {
+          "name": "Films and music",
+          "count": 28,
+          "new": 28
+        },
+        {
+          "name": "What if",
+          "count": 30,
+          "new": 30
+        },
+        {
+          "name": "Community",
+          "count": 24,
+          "new": 24
+        }
+      ],
+      "limits": {
+        "text": 300,
+        "category": 40,
+        "answer": 55,
+        "answers": 10,
+        "reason": 500,
+        "search": 100,
+        "questions": 3000,
+        "pause": 365
+      }
+    },
+    "GET /questions?filter=upcoming": {
+      "questions": [
+        {
+          "id": "258",
+          "text": "Would you rather explore space or the deep sea?",
+          "category": "Would you rather",
+          "answers": [
+            "Space",
+            "The deep sea"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": true,
+          "from": null
+        },
+        {
+          "id": "204",
+          "text": "Is a hot dog a sandwich?",
+          "category": "Fun",
+          "answers": [
+            "Yes",
+            "No",
+            "It is its own thing"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "211",
+          "text": "What would aliens find weirdest about us?",
+          "category": "Fun",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "187",
+          "text": "What is your most useless talent?",
+          "category": "Fun",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "200",
+          "text": "What is the worst joke you know by heart?",
+          "category": "Fun",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "152",
+          "text": "What is something you are proud of this month?",
+          "category": "Classic",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "145",
+          "text": "What made you smile today?",
+          "category": "Classic",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "222",
+          "text": "What is your ultimate comfort food?",
+          "category": "Food",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "174",
+          "text": "What is a habit you would like to build?",
+          "category": "Classic",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "259",
+          "text": "Would you rather speak every language or play every instrument?",
+          "category": "Would you rather",
+          "answers": [
+            "Every language",
+            "Every instrument"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "153",
+          "text": "Are you an early bird or a night owl?",
+          "category": "Classic",
+          "answers": [
+            "Early bird",
+            "Night owl",
+            "Permanently tired"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "183",
+          "text": "What was the best part of your week?",
+          "category": "Classic",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "191",
+          "text": "What would you call your own planet?",
+          "category": "Fun",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "260",
+          "text": "Would you rather have summer all year or winter all year?",
+          "category": "Would you rather",
+          "answers": [
+            "Summer",
+            "Winter"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "235",
+          "text": "What is the strangest combination of foods that you enjoy?",
+          "category": "Food",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "181",
+          "text": "What do you collect, or what did you collect as a child?",
+          "category": "Classic",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "164",
+          "text": "What is the nicest thing a stranger has done for you?",
+          "category": "Classic",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "226",
+          "text": "What is the best snack for a long evening?",
+          "category": "Food",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "261",
+          "text": "Would you rather be very famous or very rich and unknown?",
+          "category": "Would you rather",
+          "answers": [
+            "Famous",
+            "Rich and unknown"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "263",
+          "text": "Would you rather live without music or without games?",
+          "category": "Would you rather",
+          "answers": [
+            "Without music",
+            "Without games"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "199",
+          "text": "How many hoodies are too many?",
+          "category": "Fun",
+          "answers": [
+            "Three",
+            "Ten",
+            "There is no such number"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "148",
+          "text": "What did you want to be when you were ten?",
+          "category": "Classic",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "190",
+          "text": "What is the worst haircut you have ever had?",
+          "category": "Fun",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "184",
+          "text": "What is the silliest thing you have ever laughed about?",
+          "category": "Fun",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "179",
+          "text": "Which holiday do you look forward to most?",
+          "category": "Classic",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        }
+      ],
+      "more": true
+    },
+    "GET /questions?filter=waiting": {
+      "questions": [
+        {
+          "id": "286",
+          "text": "Who wants free nitro? <img src=x onerror=alert(1)>",
+          "category": "From members",
+          "answers": [],
+          "origin": "member",
+          "status": "waiting",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": "AVeryLongMemberNameWithoutAnySpaces"
+        },
+        {
+          "id": "285",
+          "text": "Which board game should we play together?",
+          "category": "From members",
+          "answers": [
+            "Chess",
+            "Catan",
+            "Codenames"
+          ],
+          "origin": "member",
+          "status": "waiting",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": "Robin"
+        }
+      ],
+      "more": false
+    },
+    "GET /questions?filter=asked": {
+      "questions": [
+        {
+          "id": "281",
+          "text": "Would you rather camp for a week or stay in a city for a week?",
+          "category": "Would you rather",
+          "answers": [
+            "Camp",
+            "City"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": true,
+          "times": 1,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "278",
+          "text": "Would you rather be invisible or very strong?",
+          "category": "Would you rather",
+          "answers": [
+            "Invisible",
+            "Very strong"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": true,
+          "times": 1,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "272",
+          "text": "Would you rather have free flights or free food for life?",
+          "category": "Would you rather",
+          "answers": [
+            "Flights",
+            "Food"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": true,
+          "times": 1,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "210",
+          "text": "Which superpower would be fun for a day and awful for a year?",
+          "category": "Fun",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": true,
+          "times": 1,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "169",
+          "text": "What is something you do differently from everybody you know?",
+          "category": "Classic",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": true,
+          "times": 1,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "157",
+          "text": "What is a skill you picked up without really trying?",
+          "category": "Classic",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": true,
+          "times": 1,
+          "first": false,
+          "from": null
+        }
+      ],
+      "more": false
+    },
+    "GET /questions?filter=all": {
+      "questions": [
+        {
+          "id": "286",
+          "text": "Who wants free nitro? <img src=x onerror=alert(1)>",
+          "category": "From members",
+          "answers": [],
+          "origin": "member",
+          "status": "waiting",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": "AVeryLongMemberNameWithoutAnySpaces"
+        },
+        {
+          "id": "285",
+          "text": "Which board game should we play together?",
+          "category": "From members",
+          "answers": [
+            "Chess",
+            "Catan",
+            "Codenames"
+          ],
+          "origin": "member",
+          "status": "waiting",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": "Robin"
+        },
+        {
+          "id": "284",
+          "text": "Would you rather always have wet socks or a slightly cold neck?",
+          "category": "Would you rather",
+          "answers": [
+            "Wet socks",
+            "Cold neck"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "283",
+          "text": "Would you rather lose all your photos or all your messages?",
+          "category": "Would you rather",
+          "answers": [
+            "Photos",
+            "Messages"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "282",
+          "text": "Would you rather win a big prize now or a small one every month?",
+          "category": "Would you rather",
+          "answers": [
+            "A big one now",
+            "A small one every month"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "281",
+          "text": "Would you rather camp for a week or stay in a city for a week?",
+          "category": "Would you rather",
+          "answers": [
+            "Camp",
+            "City"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": true,
+          "times": 1,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "280",
+          "text": "Would you rather eat breakfast for dinner or dinner for breakfast?",
+          "category": "Would you rather",
+          "answers": [
+            "Breakfast for dinner",
+            "Dinner for breakfast"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "279",
+          "text": "Would you rather have perfect memory or perfect focus?",
+          "category": "Would you rather",
+          "answers": [
+            "Memory",
+            "Focus"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "278",
+          "text": "Would you rather be invisible or very strong?",
+          "category": "Would you rather",
+          "answers": [
+            "Invisible",
+            "Very strong"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": true,
+          "times": 1,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "277",
+          "text": "Would you rather sing everything you say or dance everywhere you go?",
+          "category": "Would you rather",
+          "answers": [
+            "Sing",
+            "Dance"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "276",
+          "text": "Would you rather have a dragon the size of a cat or a cat the size of a dragon?",
+          "category": "Would you rather",
+          "answers": [
+            "Tiny dragon",
+            "Giant cat"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "275",
+          "text": "Would you rather never be tired or never be hungry?",
+          "category": "Would you rather",
+          "answers": [
+            "Never tired",
+            "Never hungry"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "274",
+          "text": "Would you rather visit the past or the future for a day?",
+          "category": "Would you rather",
+          "answers": [
+            "The past",
+            "The future"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "273",
+          "text": "Would you rather work four long days or five short ones?",
+          "category": "Would you rather",
+          "answers": [
+            "Four long days",
+            "Five short days"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "272",
+          "text": "Would you rather have free flights or free food for life?",
+          "category": "Would you rather",
+          "answers": [
+            "Flights",
+            "Food"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": true,
+          "times": 1,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "271",
+          "text": "Would you rather only whisper or only shout?",
+          "category": "Would you rather",
+          "answers": [
+            "Whisper",
+            "Shout"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "270",
+          "text": "Would you rather live in a treehouse or on a houseboat?",
+          "category": "Would you rather",
+          "answers": [
+            "Treehouse",
+            "Houseboat"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "269",
+          "text": "Would you rather be the funniest or the smartest in the room?",
+          "category": "Would you rather",
+          "answers": [
+            "The funniest",
+            "The smartest"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "268",
+          "text": "Would you rather lose your keys or your headphones?",
+          "category": "Would you rather",
+          "answers": [
+            "Keys",
+            "Headphones"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "267",
+          "text": "Would you rather have no traffic or no queues ever again?",
+          "category": "Would you rather",
+          "answers": [
+            "No traffic",
+            "No queues"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "266",
+          "text": "Would you rather talk to animals or to machines?",
+          "category": "Would you rather",
+          "answers": [
+            "Animals",
+            "Machines"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "265",
+          "text": "Would you rather have a personal chef or a personal driver?",
+          "category": "Would you rather",
+          "answers": [
+            "A chef",
+            "A driver"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "264",
+          "text": "Would you rather know how you will be remembered or choose it?",
+          "category": "Would you rather",
+          "answers": [
+            "Know it",
+            "Choose it"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "263",
+          "text": "Would you rather live without music or without games?",
+          "category": "Would you rather",
+          "answers": [
+            "Without music",
+            "Without games"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "262",
+          "text": "Would you rather fight one giant duck or ten tiny horses?",
+          "category": "Would you rather",
+          "answers": [
+            "One giant duck",
+            "Ten tiny horses"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        }
+      ],
+      "more": true
+    },
+    "GET /questions/export": {
+      "text": "# Classic\n- What made you smile today?\n- What is a small thing that always improves your day?\n- Which season suits you best, and why?\n- What did you want to be when you were ten?\n- What is the best advice somebody has ever given you?\n- Which place would you like to visit next?\n- What is a hobby you would like to start?\n- What is something you are proud of this month?\n- Are you an early bird or a night owl? | Early bird | Night owl | Permanently tired\n- What is the best present you have ever received?\n- Which book would you recommend to everybody here?\n- What does your perfect Sunday look like?\n- What is a skill you picked up without really trying?\n- Which everyday object could you not live without?\n- What is your favourite word, in any language?\n- What was the last thing you learned?\n- Which family tradition do you like most?\n- What is the oldest thing you own?\n- How do you take your mind off a bad day?\n- What is the nicest thing a stranger has done for you?\n- Which animal would you like to see in the wild?\n- What is your favourite smell?\n- What was your first job, or what would you like it to be?\n- Which sport do you like to watch or play?\n- What is something you do differently from everybody you know?\n- What is the furthest you have ever been from home?\n- Which school subject did you like more than you expected?\n- What is on your desk right now?\n- Which weather do you secretly enjoy?\n- What is a habit you would like to build?\n- Who taught you something you still use every day?\n- What is the best thing about where you live?\n- What is your favourite way to travel? | Train | Car | Plane | Bike | On foot\n- What would you do with one extra hour every day?\n- Which holiday do you look forward to most?\n- What is the last photo you took?\n- What do you collect, or what did you collect as a child?\n- What is a smell, song or taste that takes you back to childhood?\n- What was the best part of your week?\n\n# Food\n- What is your ultimate comfort food?\n- Pineapple on pizza? | Yes | No | I do not care\n- What could you eat every day for a month?\n- Which dish from your country should everybody try?\n- What is the best snack for a long evening?\n- Which food did you hate as a child and love now?\n- How spicy do you like your food? | Not at all | A little | Hot | It has to hurt\n- What is the best thing you can cook?\n- Which food is overrated?\n- What is your favourite breakfast?\n- What goes on your perfect burger?\n- Which ice cream flavour deserves more attention?\n- What do you always order at your favourite restaurant?\n- What is the strangest combination of foods that you enjoy?\n- Which drink gets you through the day?\n- What would your last meal be?\n- Which smell from a kitchen makes you hungry at once?\n- What is always in your fridge?\n- Which fruit is the best of all?\n- What would you put on the menu of your own café?\n- Which food is not worth the effort of eating it?\n- How do you like your potatoes? | Fries | Mashed | Baked | Roasted | Crisps\n- What is the worst thing you have ever cooked?\n- Which sweet from your childhood would you bring back?\n- Soup: a meal or a starter? | A meal | A starter | A drink\n- Which cuisine could you not live without?\n- What belongs on toast?\n- Which dessert do you always have room for?\n\n# Fun\n- What is the silliest thing you have ever laughed about?\n- Which animal would be the rudest if it could talk?\n- What would your warning label say?\n- What is your most useless talent?\n- If your pet had a job, what would it be?\n- Which cartoon character would be a terrible flatmate?\n- What is the worst haircut you have ever had?\n- What would you call your own planet?\n- Which emoji do you use far too often?\n- What is the strangest thing you have ever eaten?\n- If you were a ghost, whom would you haunt, and how?\n- What is a word you always misspell?\n- What would the title of your autobiography be?\n- Which fictional world would be the worst to live in?\n- What is the funniest name you have ever given something?\n- How many hoodies are too many? | Three | Ten | There is no such number\n- What is the worst joke you know by heart?\n- What would be your entrance music?\n- Which household chore should be an Olympic sport?\n- What is the oddest dream you can remember?\n- Is a hot dog a sandwich? | Yes | No | It is its own thing\n- What would you sell in a shop that only sells one thing?\n- Which object at home would win a beauty contest?\n- What did you believe as a child that turned out to be nonsense?\n- If you had a catchphrase, what would it be?\n- What is the most embarrassing thing in your search history that you can admit to?\n- Which superpower would be fun for a day and awful for a year?\n- What would aliens find weirdest about us?\n- What is the worst thing to hear from a pilot?\n- Which animal do you resemble before your first coffee?\n- What is the most creative excuse you have ever used?\n- If you could rename a month, which one and what would it be?\n- What would you put in a museum about yourself?\n- Which two animals should team up?\n- What is the longest you have ever put something off?\n- If sleep were a competition, what would your title be?\n- What is a completely harmless hill you would die on?\n- Which invention do we urgently need and nobody is working on?\n\n# Would you rather\n- Would you rather read minds or see the future? | Read minds | See the future\n- Would you rather always be ten minutes late or an hour early? | Ten minutes late | An hour early\n- Would you rather live by the sea or in the mountains? | By the sea | In the mountains\n- Would you rather never use a phone again or never watch a film again? | No phone | No films\n- Would you rather be able to fly or to breathe under water? | Fly | Breathe under water\n- Would you rather meet your ancestors or your descendants? | Ancestors | Descendants\n- Would you rather have a pause button or a rewind button for your life? | Pause | Rewind\n- Would you rather give up cheese or chocolate? | Cheese | Chocolate\n- Would you rather explore space or the deep sea? | Space | The deep sea\n- Would you rather speak every language or play every instrument? | Every language | Every instrument\n- Would you rather have summer all year or winter all year? | Summer | Winter\n- Would you rather be very famous or very rich and unknown? | Famous | Rich and unknown\n- Would you rather fight one giant duck or ten tiny horses? | One giant duck | Ten tiny horses\n- Would you rather live without music or without games? | Without music | Without games\n- Would you rather know how you will be remembered or choose it? | Know it | Choose it\n- Would you rather have a personal chef or a personal driver? | A chef | A driver\n- Would you rather talk to animals or to machines? | Animals | Machines\n- Would you rather have no traffic or no queues ever again? | No traffic | No queues\n- Would you rather lose your keys or your headphones? | Keys | Headphones\n- Would you rather be the funniest or the smartest in the room? | The funniest | The smartest\n- Would you rather live in a treehouse or on a houseboat? | Treehouse | Houseboat\n- Would you rather only whisper or only shout? | Whisper | Shout\n- Would you rather have free flights or free food for life? | Flights | Food\n- Would you rather work four long days or five short ones? | Four long days | Five short days\n- Would you rather visit the past or the future for a day? | The past | The future\n- Would you rather never be tired or never be hungry? | Never tired | Never hungry\n- Would you rather have a dragon the size of a cat or a cat the size of a dragon? | Tiny dragon | Giant cat\n- Would you rather sing everything you say or dance everywhere you go? | Sing | Dance\n- Would you rather be invisible or very strong? | Invisible | Very strong\n- Would you rather have perfect memory or perfect focus? | Memory | Focus\n- Would you rather eat breakfast for dinner or dinner for breakfast? | Breakfast for dinner | Dinner for breakfast\n- Would you rather camp for a week or stay in a city for a week? | Camp | City\n- Would you rather win a big prize now or a small one every month? | A big one now | A small one every month\n- Would you rather lose all your photos or all your messages? | Photos | Messages\n- Would you rather always have wet socks or a slightly cold neck? | Wet socks | Cold neck"
+    },
+    "GET /members": {
+      "members": [
+        {
+          "name": "Robin",
+          "streak": 6,
+          "best": 6,
+          "answers": 6
+        },
+        {
+          "name": "Charlie",
+          "streak": 3,
+          "best": 3,
+          "answers": 3
+        },
+        {
+          "name": "Kim",
+          "streak": 2,
+          "best": 2,
+          "answers": 3
+        },
+        {
+          "name": "AVeryLongMemberNameWithoutAnySpaces",
+          "streak": 2,
+          "best": 2,
+          "answers": 2
+        }
+      ],
+      "counting": true
+    },
+    "GET /members?by=answers": {
+      "members": [
+        {
+          "name": "Robin",
+          "streak": 6,
+          "best": 6,
+          "answers": 6
+        },
+        {
+          "name": "Charlie",
+          "streak": 3,
+          "best": 3,
+          "answers": 3
+        },
+        {
+          "name": "Kim",
+          "streak": 2,
+          "best": 2,
+          "answers": 3
+        },
+        {
+          "name": "AVeryLongMemberNameWithoutAnySpaces",
+          "streak": 2,
+          "best": 2,
+          "answers": 2
+        }
+      ],
+      "counting": true
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "channel_id",
+          "type": "channel",
+          "label": "Channel for questions",
+          "description": "A text channel, or a forum, in which every question becomes a post. Nothing is asked until you choose one.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#question-of-the-day",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456704",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456703"
+        },
+        {
+          "key": "answers_in",
+          "type": "select",
+          "label": "Where members answer",
+          "description": "In a forum, members always answer in the post.",
+          "choices": [
+            {
+              "value": "thread",
+              "label": "In a thread below each question"
+            },
+            {
+              "value": "channel",
+              "label": "In the channel itself"
+            }
+          ],
+          "value": "thread"
+        },
+        {
+          "key": "times",
+          "type": "string",
+          "label": "Times",
+          "description": "Up to three a day, such as 9:00, 18:30.",
+          "value": "18:00"
+        },
+        {
+          "key": "timezone",
+          "type": "string",
+          "label": "Time zone",
+          "description": "Such as Europe/Berlin or America/New_York.",
+          "value": "Europe/Berlin"
+        },
+        {
+          "key": "repeat",
+          "type": "select",
+          "label": "Days",
+          "description": "",
+          "choices": [
+            {
+              "value": "weeks",
+              "label": "On the days of the week below"
+            },
+            {
+              "value": "days",
+              "label": "Every so many days"
+            }
+          ],
+          "value": "weeks"
+        },
+        {
+          "key": "weekdays",
+          "type": "string",
+          "label": "Days of the week",
+          "description": "Such as Mon, Wed, Fri. Only used with the first choice above.",
+          "value": "Mon, Tue, Wed, Thu, Fri, Sat, Sun"
+        },
+        {
+          "key": "every",
+          "type": "int",
+          "label": "Every how many weeks or days",
+          "description": "1 is every week, or every day. Counted from the next question after you change the schedule.",
+          "min": 1,
+          "max": 30,
+          "value": 1
+        },
+        {
+          "key": "ping_role_id",
+          "type": "role",
+          "label": "Role to notify",
+          "description": "Optional. Is mentioned with every question.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456710",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456705",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "@Curious",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456712",
+              "label": "@Regular",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456711"
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "label": "Title above each question",
+          "description": "",
+          "value": "Question of the Day"
+        },
+        {
+          "key": "thread_name",
+          "type": "string",
+          "label": "Name of the thread or post",
+          "description": "You can use {number} and {question}.",
+          "value": "#{number}: {question}"
+        },
+        {
+          "key": "slowmode",
+          "type": "select",
+          "label": "Slow mode in threads",
+          "description": "",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Off"
+            },
+            {
+              "value": "10",
+              "label": "10 seconds"
+            },
+            {
+              "value": "30",
+              "label": "30 seconds"
+            },
+            {
+              "value": "60",
+              "label": "1 minute"
+            },
+            {
+              "value": "300",
+              "label": "5 minutes"
+            },
+            {
+              "value": "3600",
+              "label": "1 hour"
+            },
+            {
+              "value": "21600",
+              "label": "6 hours"
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "pin",
+          "type": "bool",
+          "label": "Pin the newest question",
+          "description": "And take the pin off the one before. The bot needs Pin Messages.",
+          "value": false
+        },
+        {
+          "key": "lock_old",
+          "type": "bool",
+          "label": "Close the thread of the question before",
+          "description": "When a new question is asked. The bot needs Manage Threads.",
+          "value": false
+        },
+        {
+          "key": "polls",
+          "type": "bool",
+          "label": "Add a poll to questions with answers to choose from",
+          "description": "Discord's own poll, which runs until the next question. A vote counts as an answer.",
+          "value": true
+        },
+        {
+          "key": "order",
+          "type": "select",
+          "label": "Order of the questions",
+          "description": "",
+          "choices": [
+            {
+              "value": "shuffle",
+              "label": "Shuffled, each one once"
+            },
+            {
+              "value": "order",
+              "label": "In the order they were added"
+            }
+          ],
+          "value": "shuffle"
+        },
+        {
+          "key": "at_end",
+          "type": "select",
+          "label": "When all questions were asked",
+          "description": "",
+          "choices": [
+            {
+              "value": "again",
+              "label": "Start again"
+            },
+            {
+              "value": "stop",
+              "label": "Stop until there are new ones"
+            }
+          ],
+          "value": "again"
+        },
+        {
+          "key": "low",
+          "type": "int",
+          "label": "Tell staff when so many questions are left",
+          "description": "In the channel for staff. 0 turns it off.",
+          "min": 0,
+          "max": 100,
+          "value": 0
+        },
+        {
+          "key": "suggestions",
+          "type": "select",
+          "label": "Questions by members",
+          "description": "",
+          "choices": [
+            {
+              "value": "check",
+              "label": "Staff check them first"
+            },
+            {
+              "value": "direct",
+              "label": "Are added right away"
+            },
+            {
+              "value": "off",
+              "label": "Members cannot suggest any"
+            }
+          ],
+          "value": "check"
+        },
+        {
+          "key": "suggest_role_id",
+          "type": "role",
+          "label": "Who can suggest questions",
+          "description": "Only members with this role. Without one, everybody who sees the channel for questions can.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456710",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456705",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "@Curious",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456712",
+              "label": "@Regular",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "pending",
+          "type": "int",
+          "label": "Waiting questions per member",
+          "description": "How many of their questions can wait for staff at the same time.",
+          "min": 1,
+          "max": 20,
+          "value": 3
+        },
+        {
+          "key": "cooldown",
+          "type": "int",
+          "label": "Minutes between two suggestions",
+          "description": "",
+          "min": 0,
+          "max": 10080,
+          "value": 0
+        },
+        {
+          "key": "credit",
+          "type": "bool",
+          "label": "Show who suggested a question",
+          "description": "",
+          "value": true
+        },
+        {
+          "key": "tell",
+          "type": "bool",
+          "label": "Tell members what became of their question",
+          "description": "With a direct message when staff approve or deny it.",
+          "value": true
+        },
+        {
+          "key": "staff_role_id",
+          "type": "role",
+          "label": "Staff role",
+          "description": "May approve, edit and deny questions by members. People with Manage Server always may.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456710",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456705",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "@Curious",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456712",
+              "label": "@Regular",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456705"
+        },
+        {
+          "key": "staff_channel_id",
+          "type": "channel",
+          "label": "Channel for staff",
+          "description": "A private channel for questions to check, and for warnings such as when a question could not be posted.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#question-of-the-day",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456704",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456704"
+        },
+        {
+          "key": "streaks",
+          "type": "bool",
+          "label": "Count who answers",
+          "description": "The first message to a question counts, until the next one is asked. Whoever answers every question has a streak.",
+          "value": true
+        },
+        {
+          "key": "milestones",
+          "type": "string",
+          "label": "Milestones",
+          "description": "Up to three. Whoever answers so many questions in a row is congratulated. Leave empty for none.",
+          "value": "2, 30"
+        },
+        {
+          "key": "role_1_id",
+          "type": "role",
+          "label": "Role for the first milestone",
+          "description": "",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456710",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456705",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "@Curious",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456712",
+              "label": "@Regular",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456712"
+        },
+        {
+          "key": "role_2_id",
+          "type": "role",
+          "label": "Role for the second milestone",
+          "description": "",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456710",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456705",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "@Curious",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456712",
+              "label": "@Regular",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "role_3_id",
+          "type": "role",
+          "label": "Role for the third milestone",
+          "description": "",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456710",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456705",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "@Curious",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456712",
+              "label": "@Regular",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "take_roles",
+          "type": "bool",
+          "label": "Take these roles away when a streak ends",
+          "description": "",
+          "value": false
+        }
+      ]
+    },
+    "GET /questions": {
+      "questions": [
+        {
+          "id": "258",
+          "text": "Would you rather explore space or the deep sea?",
+          "category": "Would you rather",
+          "answers": [
+            "Space",
+            "The deep sea"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": true,
+          "from": null
+        },
+        {
+          "id": "204",
+          "text": "Is a hot dog a sandwich?",
+          "category": "Fun",
+          "answers": [
+            "Yes",
+            "No",
+            "It is its own thing"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "211",
+          "text": "What would aliens find weirdest about us?",
+          "category": "Fun",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "187",
+          "text": "What is your most useless talent?",
+          "category": "Fun",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "200",
+          "text": "What is the worst joke you know by heart?",
+          "category": "Fun",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "152",
+          "text": "What is something you are proud of this month?",
+          "category": "Classic",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "145",
+          "text": "What made you smile today?",
+          "category": "Classic",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "222",
+          "text": "What is your ultimate comfort food?",
+          "category": "Food",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "174",
+          "text": "What is a habit you would like to build?",
+          "category": "Classic",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "259",
+          "text": "Would you rather speak every language or play every instrument?",
+          "category": "Would you rather",
+          "answers": [
+            "Every language",
+            "Every instrument"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "153",
+          "text": "Are you an early bird or a night owl?",
+          "category": "Classic",
+          "answers": [
+            "Early bird",
+            "Night owl",
+            "Permanently tired"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "183",
+          "text": "What was the best part of your week?",
+          "category": "Classic",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "191",
+          "text": "What would you call your own planet?",
+          "category": "Fun",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "260",
+          "text": "Would you rather have summer all year or winter all year?",
+          "category": "Would you rather",
+          "answers": [
+            "Summer",
+            "Winter"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "235",
+          "text": "What is the strangest combination of foods that you enjoy?",
+          "category": "Food",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "181",
+          "text": "What do you collect, or what did you collect as a child?",
+          "category": "Classic",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "164",
+          "text": "What is the nicest thing a stranger has done for you?",
+          "category": "Classic",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "226",
+          "text": "What is the best snack for a long evening?",
+          "category": "Food",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "261",
+          "text": "Would you rather be very famous or very rich and unknown?",
+          "category": "Would you rather",
+          "answers": [
+            "Famous",
+            "Rich and unknown"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "263",
+          "text": "Would you rather live without music or without games?",
+          "category": "Would you rather",
+          "answers": [
+            "Without music",
+            "Without games"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "199",
+          "text": "How many hoodies are too many?",
+          "category": "Fun",
+          "answers": [
+            "Three",
+            "Ten",
+            "There is no such number"
+          ],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "148",
+          "text": "What did you want to be when you were ten?",
+          "category": "Classic",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "190",
+          "text": "What is the worst haircut you have ever had?",
+          "category": "Fun",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "184",
+          "text": "What is the silliest thing you have ever laughed about?",
+          "category": "Fun",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        },
+        {
+          "id": "179",
+          "text": "Which holiday do you look forward to most?",
+          "category": "Classic",
+          "answers": [],
+          "origin": "library",
+          "status": "ready",
+          "asked": false,
+          "times": 0,
+          "first": false,
+          "from": null
+        }
+      ],
+      "more": true
+    },
+    "POST /questions": {
+      "id": "258",
+      "text": "Would you rather explore space or the deep sea?",
+      "category": "Would you rather",
+      "answers": [
+        "Space",
+        "The deep sea"
+      ],
+      "origin": "library",
+      "status": "ready",
+      "asked": false,
+      "times": 0,
+      "first": true,
+      "from": null
+    },
+    "POST /questions/change": {
+      "id": "258",
+      "text": "Would you rather explore space or the deep sea?",
+      "category": "Would you rather",
+      "answers": [
+        "Space",
+        "The deep sea"
+      ],
+      "origin": "library",
+      "status": "ready",
+      "asked": false,
+      "times": 0,
+      "first": true,
+      "from": null
+    },
+    "POST /questions/next": {},
+    "POST /questions/delete": {},
+    "POST /questions/decide": {},
+    "POST /questions/clear": {},
+    "POST /library": {
+      "added": 26
+    },
+    "POST /skip": {
+      "text": "x"
+    },
+    "POST /again": {},
+    "POST /pause": {},
+    "POST /resume": {
+      "next_at": 1798884008
+    },
+    "POST /members/reset": {},
+    "POST /questions/import": {
+      "added": 12,
+      "known": 2,
+      "bad": [
+        "Line 4: The question needs at least 5 characters."
+      ],
+      "more_bad": 0
+    },
+    "POST /post": {
+      "number": 7,
+      "text": "x",
+      "channel": "question-of-the-day",
+      "url": "https://discord.com",
+      "problem": ""
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "channel_id",
+          "type": "channel",
+          "label": "Channel for questions",
+          "description": "A text channel, or a forum, in which every question becomes a post. Nothing is asked until you choose one.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#question-of-the-day",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456704",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456703"
+        },
+        {
+          "key": "answers_in",
+          "type": "select",
+          "label": "Where members answer",
+          "description": "In a forum, members always answer in the post.",
+          "choices": [
+            {
+              "value": "thread",
+              "label": "In a thread below each question"
+            },
+            {
+              "value": "channel",
+              "label": "In the channel itself"
+            }
+          ],
+          "value": "thread"
+        },
+        {
+          "key": "times",
+          "type": "string",
+          "label": "Times",
+          "description": "Up to three a day, such as 9:00, 18:30.",
+          "value": "18:00"
+        },
+        {
+          "key": "timezone",
+          "type": "string",
+          "label": "Time zone",
+          "description": "Such as Europe/Berlin or America/New_York.",
+          "value": "Europe/Berlin"
+        },
+        {
+          "key": "repeat",
+          "type": "select",
+          "label": "Days",
+          "description": "",
+          "choices": [
+            {
+              "value": "weeks",
+              "label": "On the days of the week below"
+            },
+            {
+              "value": "days",
+              "label": "Every so many days"
+            }
+          ],
+          "value": "weeks"
+        },
+        {
+          "key": "weekdays",
+          "type": "string",
+          "label": "Days of the week",
+          "description": "Such as Mon, Wed, Fri. Only used with the first choice above.",
+          "value": "Mon, Tue, Wed, Thu, Fri, Sat, Sun"
+        },
+        {
+          "key": "every",
+          "type": "int",
+          "label": "Every how many weeks or days",
+          "description": "1 is every week, or every day. Counted from the next question after you change the schedule.",
+          "min": 1,
+          "max": 30,
+          "value": 1
+        },
+        {
+          "key": "ping_role_id",
+          "type": "role",
+          "label": "Role to notify",
+          "description": "Optional. Is mentioned with every question.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456710",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456705",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "@Curious",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456712",
+              "label": "@Regular",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456711"
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "label": "Title above each question",
+          "description": "",
+          "value": "Question of the Day"
+        },
+        {
+          "key": "thread_name",
+          "type": "string",
+          "label": "Name of the thread or post",
+          "description": "You can use {number} and {question}.",
+          "value": "#{number}: {question}"
+        },
+        {
+          "key": "slowmode",
+          "type": "select",
+          "label": "Slow mode in threads",
+          "description": "",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Off"
+            },
+            {
+              "value": "10",
+              "label": "10 seconds"
+            },
+            {
+              "value": "30",
+              "label": "30 seconds"
+            },
+            {
+              "value": "60",
+              "label": "1 minute"
+            },
+            {
+              "value": "300",
+              "label": "5 minutes"
+            },
+            {
+              "value": "3600",
+              "label": "1 hour"
+            },
+            {
+              "value": "21600",
+              "label": "6 hours"
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "pin",
+          "type": "bool",
+          "label": "Pin the newest question",
+          "description": "And take the pin off the one before. The bot needs Pin Messages.",
+          "value": false
+        },
+        {
+          "key": "lock_old",
+          "type": "bool",
+          "label": "Close the thread of the question before",
+          "description": "When a new question is asked. The bot needs Manage Threads.",
+          "value": false
+        },
+        {
+          "key": "polls",
+          "type": "bool",
+          "label": "Add a poll to questions with answers to choose from",
+          "description": "Discord's own poll, which runs until the next question. A vote counts as an answer.",
+          "value": true
+        },
+        {
+          "key": "order",
+          "type": "select",
+          "label": "Order of the questions",
+          "description": "",
+          "choices": [
+            {
+              "value": "shuffle",
+              "label": "Shuffled, each one once"
+            },
+            {
+              "value": "order",
+              "label": "In the order they were added"
+            }
+          ],
+          "value": "shuffle"
+        },
+        {
+          "key": "at_end",
+          "type": "select",
+          "label": "When all questions were asked",
+          "description": "",
+          "choices": [
+            {
+              "value": "again",
+              "label": "Start again"
+            },
+            {
+              "value": "stop",
+              "label": "Stop until there are new ones"
+            }
+          ],
+          "value": "again"
+        },
+        {
+          "key": "low",
+          "type": "int",
+          "label": "Tell staff when so many questions are left",
+          "description": "In the channel for staff. 0 turns it off.",
+          "min": 0,
+          "max": 100,
+          "value": 0
+        },
+        {
+          "key": "suggestions",
+          "type": "select",
+          "label": "Questions by members",
+          "description": "",
+          "choices": [
+            {
+              "value": "check",
+              "label": "Staff check them first"
+            },
+            {
+              "value": "direct",
+              "label": "Are added right away"
+            },
+            {
+              "value": "off",
+              "label": "Members cannot suggest any"
+            }
+          ],
+          "value": "check"
+        },
+        {
+          "key": "suggest_role_id",
+          "type": "role",
+          "label": "Who can suggest questions",
+          "description": "Only members with this role. Without one, everybody who sees the channel for questions can.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456710",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456705",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "@Curious",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456712",
+              "label": "@Regular",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "pending",
+          "type": "int",
+          "label": "Waiting questions per member",
+          "description": "How many of their questions can wait for staff at the same time.",
+          "min": 1,
+          "max": 20,
+          "value": 3
+        },
+        {
+          "key": "cooldown",
+          "type": "int",
+          "label": "Minutes between two suggestions",
+          "description": "",
+          "min": 0,
+          "max": 10080,
+          "value": 0
+        },
+        {
+          "key": "credit",
+          "type": "bool",
+          "label": "Show who suggested a question",
+          "description": "",
+          "value": true
+        },
+        {
+          "key": "tell",
+          "type": "bool",
+          "label": "Tell members what became of their question",
+          "description": "With a direct message when staff approve or deny it.",
+          "value": true
+        },
+        {
+          "key": "staff_role_id",
+          "type": "role",
+          "label": "Staff role",
+          "description": "May approve, edit and deny questions by members. People with Manage Server always may.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456710",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456705",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "@Curious",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456712",
+              "label": "@Regular",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456705"
+        },
+        {
+          "key": "staff_channel_id",
+          "type": "channel",
+          "label": "Channel for staff",
+          "description": "A private channel for questions to check, and for warnings such as when a question could not be posted.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#question-of-the-day",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456704",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456704"
+        },
+        {
+          "key": "streaks",
+          "type": "bool",
+          "label": "Count who answers",
+          "description": "The first message to a question counts, until the next one is asked. Whoever answers every question has a streak.",
+          "value": true
+        },
+        {
+          "key": "milestones",
+          "type": "string",
+          "label": "Milestones",
+          "description": "Up to three. Whoever answers so many questions in a row is congratulated. Leave empty for none.",
+          "value": "2, 30"
+        },
+        {
+          "key": "role_1_id",
+          "type": "role",
+          "label": "Role for the first milestone",
+          "description": "",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456710",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456705",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "@Curious",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456712",
+              "label": "@Regular",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456712"
+        },
+        {
+          "key": "role_2_id",
+          "type": "role",
+          "label": "Role for the second milestone",
+          "description": "",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456710",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456705",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "@Curious",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456712",
+              "label": "@Regular",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "role_3_id",
+          "type": "role",
+          "label": "Role for the third milestone",
+          "description": "",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456710",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456705",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "@Curious",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456712",
+              "label": "@Regular",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        },
+        {
+          "key": "take_roles",
+          "type": "bool",
+          "label": "Take these roles away when a streak ends",
+          "description": "",
+          "value": false
+        }
+      ]
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "@Staff",
+          "#question-of-the-day",
+          "#question-review"
+        ],
+        "settings": [
+          "Channel for questions",
+          "Staff role",
+          "Channel for staff"
+        ],
+        "permissions": []
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "channel",
+          "kind": "text",
+          "label": "Channel for questions",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #question-of-the-day"
+            },
+            {
+              "value": "1234567890123456755",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123456756",
+              "label": "#general",
+              "group": "Community"
+            }
+          ],
+          "details": {
+            "name": "question-of-the-day",
+            "topic": "A new question for everybody.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "send": -1,
+                "start": -1
+              },
+              "staff": {}
+            }
+          }
+        },
+        {
+          "key": "staff",
+          "kind": "role",
+          "label": "Staff role",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Staff"
+            },
+            {
+              "value": "1234567890123456752",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456757",
+              "label": "@Member",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456758",
+              "label": "@Curious",
+              "group": ""
+            }
+          ],
+          "details": {
+            "name": "Staff",
+            "colour": "",
+            "hoist": false,
+            "mentionable": false
+          }
+        },
+        {
+          "key": "staff_channel",
+          "kind": "text",
+          "label": "Channel for staff",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #question-review"
+            },
+            {
+              "value": "1234567890123456755",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123456756",
+              "label": "#general",
+              "group": "Community"
+            }
+          ],
+          "details": {
+            "name": "question-review",
+            "topic": "Questions by members, for staff only.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "view": -1
+              },
+              "staff": {
+                "view": 1,
+                "history": 1,
+                "send": 1
+              }
+            }
+          }
+        },
+        {
+          "key": "ping",
+          "kind": "role",
+          "label": "Role to notify",
+          "value": "none",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Question of the Day"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123456752",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456757",
+              "label": "@Member",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456758",
+              "label": "@Curious",
+              "group": ""
+            }
+          ],
+          "details": {}
+        },
+        {
+          "key": "reward",
+          "kind": "role",
+          "label": "Role for the first milestone",
+          "value": "none",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Regular"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123456757",
+              "label": "@Member",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456758",
+              "label": "@Curious",
+              "group": ""
+            }
+          ],
+          "details": {}
+        },
+        {
+          "key": "place",
+          "kind": "category",
+          "label": "Put new channels in",
+          "value": "none",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create Question of the Day"
+            },
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123456753",
+              "label": "Information",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456754",
+              "label": "Community",
+              "group": ""
+            }
+          ],
+          "details": {}
+        }
+      ],
+      "steps": [
+        "Create #question-of-the-day. Members can read it, but not write there.",
+        "Create the role @Staff, without any permissions.",
+        "Create #question-review. Only @Staff and administrators can see it.",
+        "Fill in these settings: Channel for questions, Staff role, Channel for staff.",
+        "Post a short explanation in each new channel for members.",
+        "Add the 318 ready-made questions, which you can change or delete."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "needs": [
+        "manage_channels",
+        "manage_roles"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123456752",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123456757",
+          "label": "Member"
+        },
+        {
+          "value": "1234567890123456758",
+          "label": "Curious"
+        }
+      ],
+      "plan": "92d4d5c61ea29aa0a0de855ac4b17f31dba93e1ec62c06b07c5e0b45c39e0940"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "warning",
+          "text": "The bot needs Create Polls in #question-of-the-day."
+        },
+        {
+          "level": "good",
+          "text": "#question-of-the-day is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "@Staff is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "#question-review is set up properly."
+        }
+      ],
+      "choices": {},
+      "fixes": {}
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "notices": [
+        "Choose a channel for questions under Settings, or press Auto Setup. Until then, nothing is asked.",
+        "There are no questions yet. Add your own or ready-made ones under Add."
+      ],
+      "when": {
+        "next_at": null,
+        "summary": "Every day at 18:00",
+        "zone": "Europe/Berlin",
+        "paused": false,
+        "until": null
+      },
+      "channel": false,
+      "counts": {
+        "all": 0,
+        "upcoming": 0,
+        "asked": 0,
+        "waiting": 0
+      },
+      "categories": [],
+      "posts": [],
+      "library": [
+        {
+          "name": "Classic",
+          "count": 39,
+          "new": 39
+        },
+        {
+          "name": "Fun",
+          "count": 38,
+          "new": 38
+        },
+        {
+          "name": "Deep",
+          "count": 35,
+          "new": 35
+        },
+        {
+          "name": "Would you rather",
+          "count": 35,
+          "new": 35
+        },
+        {
+          "name": "This or that",
+          "count": 35,
+          "new": 35
+        },
+        {
+          "name": "Food",
+          "count": 28,
+          "new": 28
+        },
+        {
+          "name": "Games",
+          "count": 26,
+          "new": 26
+        },
+        {
+          "name": "Films and music",
+          "count": 28,
+          "new": 28
+        },
+        {
+          "name": "What if",
+          "count": 30,
+          "new": 30
+        },
+        {
+          "name": "Community",
+          "count": 24,
+          "new": 24
+        }
+      ],
+      "limits": {
+        "text": 300,
+        "category": 40,
+        "answer": 55,
+        "answers": 10,
+        "reason": 500,
+        "search": 100,
+        "questions": 3000,
+        "pause": 365
+      }
+    },
+    "GET /members": {
+      "members": [],
+      "counting": true
+    },
+    "GET /questions": {
+      "questions": [],
+      "more": false
+    },
+    "GET /questions?filter=upcoming": {
+      "questions": [],
+      "more": false
+    },
+    "GET /questions?filter=waiting": {
+      "questions": [],
+      "more": false
+    },
+    "GET /questions?filter=asked": {
+      "questions": [],
+      "more": false
+    },
+    "GET /questions?filter=all": {
+      "questions": [],
+      "more": false
+    },
+    "GET /questions/export": {
+      "text": ""
+    }
+  }
+}

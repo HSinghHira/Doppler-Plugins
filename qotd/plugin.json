@@ -1,0 +1,18 @@
+{
+  "id": "qotd",
+  "name": "Question of the Day",
+  "version": "1.0.0",
+  "api_version": "2.1",
+  "description": "Asks a question on the days and times you choose, opens a thread for the answers, and counts who answers every time. With 318 ready-made questions, your own, and those of members.",
+  "author": "Hira",
+  "icon": "❓",
+  "entrypoint": "plugin.py",
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "Question of the Day",
+    "entry": "page.html",
+    "icon": "❓"
+  }
+}

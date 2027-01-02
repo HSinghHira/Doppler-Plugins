@@ -2,6 +2,16 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Question of the Day
+
+### 1.0.0
+
+- First version. Asks a question up to three times a day, on days of the week, every few weeks or every few days, in your time zone.
+- Members answer in a thread, in the channel or in a forum. Questions with answers to choose from get a poll.
+- 318 ready-made questions in ten categories, your own one by one or as a list, and those of members, which staff approve, change or deny.
+- Streaks, a leaderboard, milestones and roles for them.
+- Dashboard page with the next question, all questions, who answers, and **Auto Setup**.
+
 ## Games
 
 ### 1.6.1
@@ -395,6 +405,10 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 - Dashboard page with the reports, forms, panel, connection and settings.
 
 ## Custom Commands
+
+### 1.2.1
+
+- `/qotd` and `/qotd-admin` are kept free for Question of the Day.
 
 ### 1.2.0
 

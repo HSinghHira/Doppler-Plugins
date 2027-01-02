@@ -97,6 +97,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/events.png"><img src="docs/screenshots/events.png" width="440" alt="Events preview"></a></td>
 </tr>
 <tr>
+<td><h3>❓ Question of the Day</h3><hr>Asks a question on the days and times you choose, with a thread for the answers and a poll where it fits. Comes with 318 ready-made questions. Members suggest their own, and build streaks by answering.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-question-of-the-day"><b>Set up Question of the Day →</b></a></td>
+<td><a href="docs/screenshots/qotd.png"><img src="docs/screenshots/qotd.png" width="440" alt="Question of the Day preview"></a></td>
+</tr>
+<tr>
 <td><h3>🗳️ Polls</h3><hr>Ask members to choose, put answers in order or give a rating. Anonymous if you like, with an end, the result announced, and polls that are planned ahead or repeat.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-polls"><b>Set up Polls →</b></a></td>
 <td><a href="docs/screenshots/polls.png"><img src="docs/screenshots/polls.png" width="440" alt="Polls preview"></a></td>
 </tr>
@@ -207,6 +211,7 @@ Auto Role and Server Log have no page. Run `/autorole setup` or `/serverlog setu
 | Events | #events and a role to notify | An introduction |
 | Reminders | #reminders, for members who do not accept direct messages | An introduction |
 | Polls | #polls and a role to notify | An introduction |
+| Question of the Day | #question-of-the-day, #question-review and a Staff role. A role to notify and a role for streaks if you want them. Adds the ready-made questions. | An introduction in each |
 | Suggestions | #suggestions and a Staff role | The button to send ideas |
 | GitHub Issues Writer | #report-a-bug, #report-review and a Staff role | The button to report. You then connect GitHub. |
 | Free Games Alert | #free-games and a role to notify | Today's free games |
@@ -1287,6 +1292,44 @@ Members can change their vote until the poll ends. **My vote** shows it and take
 - For a message where members pick roles with a vote, use [Reaction Roles](#set-up-reaction-roles). For ideas by members, use [Suggestions](#set-up-suggestions).
 
 Polls stores your polls, and the IDs of who voted and for what. For anonymous polls, the IDs are deleted when the poll is over. Everything else is deleted 90 days after the end, which you can change.
+
+## Set up Question of the Day
+
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). It also adds the 318 ready-made questions. By hand:
+
+1. On the **Question of the Day** page, open **Add** and choose categories of ready-made questions, or write your own. You can paste a whole list, with one question per line.
+2. Open **Settings** and choose a **channel for questions**. The bot needs View Channel, Send Messages, Embed Links, Create Public Threads, Send Messages in Threads, Read Message History and Create Polls there. Members need Send Messages in Threads.
+3. Enter the **times** and your **time zone**, and choose the days: days of the week, every week or every few weeks, or every so many days.
+4. Choose a private **channel for staff** and a **staff role**, so that staff can check questions by members.
+5. Press **Ask it now** under **Questions** to see how it looks.
+
+| Command | Who can use it |
+|---|---|
+| `/qotd suggest` | Everyone who can see the channel for questions, or the role you choose. Opens a form. |
+| `/qotd streak` | Everyone. Shows your streak, or that of somebody else. Only you can see the answer. |
+| `/qotd top` | Everyone. Shows the ten members with the longest streaks or the most answers. |
+| `/qotd-admin post` | Manage Server. Asks the next question now. The schedule goes on as planned. |
+| `/qotd-admin skip` | Manage Server. Leaves the next question out until the next round. |
+| `/qotd-admin add` | Manage Server. Adds a question, such as `question: Tea or coffee?` and `answers: Tea \| Coffee`. |
+| `/qotd-admin queue` | Manage Server. Shows the next five questions. |
+| `/qotd-admin pause`, `/qotd-admin resume` | Manage Server. Asks nothing for some days, or until you resume. |
+
+**Where members answer:** in a thread below each question, in the channel itself, or in a forum, where each question becomes a post. In a forum, a tag with the same name as the category is added. Auto Setup cannot create a forum, but works with one that you choose in the settings.
+
+**Polls:** a question with answers to choose from also gets a poll of Discord, which runs until the next question, for 32 days at most. In a list, write the answers after the question: `Tea or coffee? | Tea | Coffee`. There can be 2 to 10.
+
+**Order:** questions are shuffled and each is asked once before they start again. **Ask next** puts one before all others. Staff are told when only five are left.
+
+**Questions by members:** staff approve, change or deny them in the channel for staff or on the page, and the member gets a direct message. The filters of the [Moderation](#set-up-moderation) plugin also apply. Members wait an hour between two suggestions, and can have three waiting. You can change that, let questions in without a check, or turn suggestions off.
+
+**Streaks:** the first message to a question counts as an answer, and so does a vote in its poll, until the next question is asked. Whoever answers every question builds a streak. Up to three milestones, 7, 30 and 100 at first, are congratulated and can each give a role. Roles stay when a streak ends, unless you choose otherwise. The bot needs Manage Roles, and its own role must be above them. Pausing ends no streak.
+
+- If a question cannot be posted, the bot tries again every 5 minutes for an hour. After that, it is left out, and the question comes next time. Staff are told.
+- Answers written while the bot was restarting are counted afterwards, if they are in a thread or channel the bot can read.
+- There can be 3,000 questions with up to 300 characters each.
+- For messages that are always the same, use [Scheduled Messages](#set-up-scheduled-messages). For a single vote, use [Polls](#set-up-polls).
+
+Question of the Day stores your questions with the IDs of members who suggested them, and who answered which question. It does not store what they wrote. **Start everybody from zero** under **Members** deletes the answers and streaks.
 
 ## Set up Suggestions
 
