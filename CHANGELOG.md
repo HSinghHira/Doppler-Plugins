@@ -406,6 +406,10 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 
 ## Custom Commands
 
+### 1.2.4
+
+- `/weather` is kept free for Weather.
+
 ### 1.2.3
 
 - `/quests` is kept free for Quests.

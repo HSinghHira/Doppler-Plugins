@@ -35,6 +35,7 @@ RESERVED = frozenset("""
     poll polls
     qotd qotd-admin
     quests
+    weather
     tag tags faq autoresponder
     guard
     backup
