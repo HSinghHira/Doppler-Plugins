@@ -1,7 +1,7 @@
 {
   "id": "customcommands",
   "name": "Custom Commands",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "api_version": "2.1",
   "description": "Make slash commands of your own, and use ready-made ones such as /clear, which empties a channel.",
   "author": "Hira",

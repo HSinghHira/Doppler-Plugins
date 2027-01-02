@@ -33,6 +33,7 @@ RESERVED = frozenset("""
     event events
     remind reminders
     poll polls
+    qotd qotd-admin
     guard
     backup
     embed-builder
