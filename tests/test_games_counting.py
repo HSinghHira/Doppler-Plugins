@@ -420,7 +420,6 @@ async def test_commands_and_buttons(count):
     lobby = await g.command(count.ann, name="games")
     # It has a channel of its own, so there is no button. One in an old lobby still works.
     assert "go-counting" not in buttons(lobby.shown)
-    assert f"**Counting** goes on in {count.channel.mention}" in text(lobby.shown)
     assert "The next number" in text((await g.raw(count.ann, "games:lobby:go-counting")).shown)
     await g.set(on_counting=False)
     assert (await g.command(count.ann, play="counting")).shown is None

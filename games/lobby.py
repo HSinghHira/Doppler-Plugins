@@ -6,15 +6,13 @@ import time
 import discord
 
 from . import canvas, money
-from .catalog import CASINO, FRIENDS, GAMES, QUIZ
+from .catalog import CASINO, GAMES
 from .errors import GameError
 from .pictures import times
 from .screen import BLUE, GREY, Button, Form, Menu, Screen, reply
 
 MISSING = (("view_channel", "View Channel"), ("send_messages", "Send Messages"), ("embed_links", "Embed Links"),
            ("attach_files", "Attach Files"))
-HEADINGS = {CASINO: "Cards and luck", FRIENDS: "With a friend or the bot", QUIZ: "For everybody"}
-EXPLAINED = 10      # With more games than this, the lobby only shows their names.
 SHOWN = 10          # Open rooms that the lobby lists.
 BOARDS = {"profit": "Most coins won", "best": "Largest wins", "won": "Most games won", "played": "Most games played",
           "points": "Most quiz points", "streak": "Most wins in a row", "times": "Best multipliers"}
@@ -30,35 +28,20 @@ class Lobby:
     # ------------------------------------------------------------- the messages
 
     async def welcome(self, config) -> Screen:
-        """All games that are on, with a button for each."""
-        on, logos = [game for game in GAMES.values() if game.id not in config.off], self.service.logos.ready
-        # Counting has a channel of its own, so it needs no button.
-        counting, on = GAMES["counting"] in on, [game for game in on if game.id != "counting"]
-        parts = []
-        for kind, heading in HEADINGS.items():
-            heading = "For coins, 18+ only" if kind == CASINO and config.gambling else heading
-            games = [game for game in on if game.kind == kind]
-            names = [f"{logos.get(game.id) or game.emoji} **{game.name}**" for game in games]
-            if len(on) <= EXPLAINED:
-                parts += ["\n".join([f"**{heading}**", *(
-                    f"{name} · {game.describe(config.gambling)}" for name, game in zip(names, games, strict=True)
-                    )])] if games else []
-            elif games:
-                parts.append(f"**{heading}**\n" + " · ".join(names))
-        if counting and (channel := self.channel(config.counting_channel_id)):
-            logo = logos.get("counting") or GAMES["counting"].emoji
-            parts.append(f"{logo} **Counting** goes on in {channel.mention}")
+        """The banner, the open rooms and a button for each game. Counting has a channel of its own, so it has none."""
+        on = [game for game in GAMES.values() if game.id not in config.off and game.id != "counting"]
+        logos, text = self.service.logos.ready, "" if on else "No game is turned on right now."
         if rooms := self.service.rooms.visible():
             shown = " · ".join(f"<#{room.channel_id}>" for room in rooms[:SHOWN])
             more = f" and {len(rooms) - SHOWN:,} more" if len(rooms) > SHOWN else ""
-            parts.append(f"**Open game rooms**\n{shown}{more}")
+            text = f"{text}\n\n**Open game rooms**\n{shown}{more}".strip()
         buttons = [Button(f"go-{game.id}", game.name, GREY, logos.get(game.id) or game.emoji) for game in on]
         rows = [buttons[at:at + 5] for at in range(0, len(buttons), 5)]
         rows.append([Button("mine", "My results", BLUE, "📊"), Button("top", "Leaderboard", BLUE, "🏆"),
                      *([Button("limits", "My limits", BLUE, "🛟")] if config.gambling else [])])
-        return Screen("lobby", "\n\n".join(parts) or "No game is turned on right now.",
-                      await asyncio.to_thread(canvas.file, "covers/lobby"), rows,
-                      "Or type /game and its name", alt="Games: pick a game and have fun")
+        return Screen("lobby", text, await asyncio.to_thread(canvas.file, "covers/lobby"), rows,
+                      "Bets are only for members who are 18 or older" if config.gambling else "",
+                      alt="Games: pick a game and have fun", titled=False)
 
     async def results(self, member) -> Screen:
         currency, rows = await self.service.currency(), await self.store.totals(member.id)

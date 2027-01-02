@@ -94,7 +94,7 @@ async def test_lobby_without_coins(fun):
         assert "just for fun" in (await fun.raw(robin, f"games:lobby:{action}", ("7",))).last
     await fun.set(gambling=True)
     lobby = await fun.command(robin, name="games")
-    assert "18+ only" in text(lobby.shown) and "limits" in buttons(lobby.shown)
+    assert "18 or older" in text(lobby.shown) and "limits" in buttons(lobby.shown)
     assert "🔞 For adults only" in text((await fun.command(robin, play="mines")).shown)
 
 

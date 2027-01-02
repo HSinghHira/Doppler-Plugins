@@ -4,6 +4,10 @@ Versions belong to each plugin, not to the repository.
 
 ## Games
 
+### 1.6.1
+
+- The lobby is shorter: only the banner, the open game rooms and the buttons.
+
 ### 1.6.0
 
 - **Game rooms:** a game started in the lobby opens in a temporary channel that belongs to the member, like in Temp Voice Channels. The lobby's channel stays free for the buttons. In their room, members play as many games as they like, invite others, make it private or close it.

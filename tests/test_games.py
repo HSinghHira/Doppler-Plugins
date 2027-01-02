@@ -678,10 +678,10 @@ async def test_a_failing_message_never_keeps_a_bet(games):
 async def test_lobby_and_private_answers(games):
     robin = await games.member()
     lobby = await games.command(robin, "games")
-    assert "before you hit a bomb" not in text(lobby.shown)     # All 25 games are on, so it is kept short.
-    await games.set(**{f"on_{game}": False for game in (*CASINO, "flags", "wordguess") if game != "mines"})
-    assert "before you hit a bomb" in text((await games.command(robin, "games")).shown)
-    await games.set(**{f"on_{game}": True for game in CASINO})
+    assert text(lobby.shown) == "-# Bets are only for members who are 18 or older"     # The buttons say the rest.
+    await games.set(gambling=False)
+    assert text((await games.command(robin, "games")).shown) == ""
+    await games.set(gambling=True)
     assert lobby.private and len([key for key in buttons(lobby.shown) if key.startswith("go-")]) == 24
     assert "go-counting" not in buttons(lobby.shown)
     casino, quiz_ = await games.raw(robin, "games:lobby:go-slots"), await games.raw(robin, "games:lobby:go-trivia")
@@ -760,7 +760,7 @@ async def test_logos_become_emojis(games):
             await asyncio.sleep(0.01)
     robin = await games.member()
     shown = (await games.command(robin, "games")).shown
-    assert "games_v1_slots" in text(shown) and buttons(shown)["go-slots"].emoji.id
+    assert buttons(shown)["go-slots"].emoji.name == "games_v1_slots" and buttons(shown)["go-slots"].emoji.id
     await games.service.logos.prepare()
     assert len(games.emojis) == 26
 

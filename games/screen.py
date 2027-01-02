@@ -60,6 +60,7 @@ class Screen:
     rows: list = field(default_factory=list)    # Lists of buttons, or a menu.
     below: str = ""                             # Small text at the end.
     alt: str = ""                               # What the picture shows, for members who cannot see it.
+    titled: bool = True                         # Whether the name of the game is above the text.
 
     def file(self) -> discord.File | None:
         if self.picture is None:
@@ -73,7 +74,9 @@ class Screen:
         if file:
             box.add_item(ui.MediaGallery(discord.MediaGalleryItem(file, description=self.alt[:1000] or None)))
         name = GAMES[self.game].name if self.game in GAMES else "Games"
-        box.add_item(ui.TextDisplay(f"### {logo(self.game, logos)} {name}\n{self.text}"[:3500]))
+        title = f"### {logo(self.game, logos)} {name}\n" if self.titled else ""
+        if words := title + self.text:
+            box.add_item(ui.TextDisplay(words[:3500]))
         for row in self.rows:
             if row:
                 box.add_item(_row(row, f"{PREFIX}{key}:"))
