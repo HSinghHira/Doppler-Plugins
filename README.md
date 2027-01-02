@@ -168,20 +168,24 @@ Without trust, the plugins still work in Discord, but have no dashboard pages. T
 Most plugins can set themselves up. Press **🪄 Auto Setup** at the top of a plugin's page. It shows which channels and roles it would create and what else it would do. Nothing changes until you press **Set up now**.
 
 - **Before you start:** the bot needs Manage Channels and Manage Roles, and the permissions listed for the plugin below.
-- **Use what you have:** choose an existing channel or role in the list, or leave out what you do not need. Existing channels keep their permissions, and **Check permissions** tells you if one is missing. A role with the same name is used instead of making a second one.
-- **Permissions:** members can read channels for announcements and panels, but not write there. Channels for staff are only visible to administrators and the staff role. New roles have no permissions of their own. Nobody gets the staff role by itself, so give it to your team.
+- **Use what you have:** choose an existing channel or role in the list, or leave out what you do not need. A role with the same name is used instead of making a second one.
+- **Customise:** the button next to a new channel opens its name, topic, slow mode and permissions. For a new role, it opens the name, colour and how it is shown. New channels can go in a category you have or in a new one.
+- **Permissions:** members can read channels for announcements and panels, but not write there. In Tickets, for example, they press the button and write in their ticket, not in the channel. Channels for staff are only visible to administrators and the staff role. Under **Customise** you can choose something else for members, staff and up to 10 other roles, such as who sees the channel, writes, reacts, starts threads or uses slash commands. The setup remembers your choice, and the check goes by it.
+- **Channels you already have:** if members should only press buttons there, or only staff should see it, the setup also changes the permissions of a channel you choose. The plan names every change. In other channels it leaves them alone. Turn **Change the permissions of this channel** on or off under **Customise**. Staff roles and bots that could write in a channel for members still can.
+- **Roles:** new roles have no permissions of their own. Nobody gets the staff role by itself, so give it to your team.
 - **With Verifier:** its verified role is filled in where a plugin waits for that choice.
 - **If something fails**, it says what, keeps what is done, and continues from there when you press the button again.
-- **Undo setup** puts the settings back and removes what it posted. It only deletes the new channels and roles if you tick that.
+- **Undo setup** puts the settings and permissions back and removes what it posted. Permissions that somebody changed since stay as they are. It only deletes the new channels and roles if you tick that.
 
-**Check permissions**, next to it, goes through the plugin's channels, roles, settings and message, and says what to fix. It changes nothing, and also works if you set the plugin up by hand.
+**Check permissions**, next to it, goes through the plugin's channels, roles, settings and message, and says what to fix. It changes nothing, and also works if you set the plugin up by hand. Where wrong permissions are the cause, **Fix permissions** shows a plan that puts them right.
 
-Auto Role and Server Log have no page. Run `/autorole setup` or `/serverlog setup` instead, which show the plan with the same buttons. There, undoing always deletes the new channels and roles too, and the message names them first.
+Auto Role and Server Log have no page. Run `/autorole setup` or `/serverlog setup` instead, which show the plan with the same buttons. You can name channels and roles you have, or choose what new ones are called. There, undoing always deletes the new channels and roles too, and the message names them first.
 
 | Plugin | Creates | Posts |
 |---|---|---|
 | Tickets | #support, a Support role and #ticket-log | The panel with the button to open a ticket |
 | Staff Applications | #apply, #staff-applications, a Staff role and a Trial Moderator role. Opens the first position. | The panel with the buttons to apply |
+| Verifier | #verify, #verification for staff, a Verified role and a Staff role. It does not hide your other channels. | The panel with the button to verify |
 | Auto Role | A Member role and a Bots role, without any permissions |  |
 | Welcome | #welcome | An introduction |
 | Rules Writer | #rules | Your rules, or nine ready-made ones to change |
@@ -198,6 +202,7 @@ Auto Role and Server Log have no page. Run `/autorole setup` or `/serverlog setu
 | StatsBot | #server-activity. Turns on the weekly report. | An introduction |
 | Server Log | #server-log, which only administrators and the staff role you name can see | An introduction |
 | Custom Commands | #command-log and a Staff role | An introduction |
+| Scheduled Messages | #announcements and a role to notify | An introduction. You then write the first message. |
 | Giveaways | #giveaways and a role to notify | An introduction |
 | Events | #events and a role to notify | An introduction |
 | Reminders | #reminders, for members who do not accept direct messages | An introduction |
@@ -207,7 +212,7 @@ Auto Role and Server Log have no page. Run `/autorole setup` or `/serverlog setu
 | Free Games Alert | #free-games and a role to notify | Today's free games |
 | Temp Voice Channels | A category, the voice channel to join and #voice-controls | A message with the control buttons |
 
-Verifier and Server Stats have a one-click setup of their own, described below. Fancy Channels creates channels anyway. Scheduled Messages, Sticky Message and Advanced Embed Builder need your own text first. Server Backup needs no channels or roles.
+Server Stats has a one-click setup of its own, described below. Verifier also has one, which gives existing members the role and hides the other channels. Fancy Channels creates channels anyway. Sticky Message and Advanced Embed Builder need your own text first. Server Backup needs no channels or roles.
 
 ## Set up Tickets
 
@@ -283,6 +288,8 @@ Staff Applications stores who applied, their name and answers, and who decided w
 
 To use a role or a panel you already have, choose the role in **Settings** or publish the panel before step 2. Setup then keeps them.
 
+**Auto Setup** creates the same role and panel, and also the review channel and staff role of step 4. You can use it instead of step 4, or first if you want other names. Steps 2 and 3 then only give existing members the role and hide the channels.
+
 **How it hides channels:** if @everyone has View Channel in the role settings, setup moves that permission to the verified role, so channels made later are hidden too. Otherwise it changes only the channels that are open to @everyone. Private channels stay private. Bots that join later do not get the role by themselves; Auto Role can give new bots one.
 
 **Undo setup** puts every View Channel permission back. It leaves alone what somebody changed since the setup and tells you where. Channels made after the setup become visible to everyone, and are listed first. The role and channel are only deleted if you tick that.
@@ -325,7 +332,7 @@ Verifier stores each new member's ID, name, status, warnings and join time, and 
 
 | Command | Who can use it |
 |---|---|
-| `/autorole setup` | Manage Server, with Manage Roles and Manage Channels. Creates the roles, checks the permissions, or undoes the last setup. |
+| `/autorole setup` | Manage Server, with Manage Roles and Manage Channels. Creates the roles, checks the permissions, or undoes the last setup. `member_role` and `bot_role` use roles you have, `member_name` and `bot_name` name new ones. |
 | `/autorole status` | Manage Server. Shows the setup, problems and progress. |
 | `/autorole give-all` | Manage Server. Gives the roles to members who are already here. It first says how many; run it again with `confirm` to go ahead. |
 
@@ -933,7 +940,7 @@ Server Guard stores up to 500 entries with the account's ID and name, what it di
 
 | Command | Who can use it |
 |---|---|
-| `/serverlog setup` | Manage Server, with Manage Roles and Manage Channels. Creates the log channel, checks the permissions, or undoes the last setup. Add `staff_role` to let a role see the log. |
+| `/serverlog setup` | Manage Server, with Manage Roles and Manage Channels. Creates the log channel, checks the permissions, or undoes the last setup. Add `staff_role` to let a role see the log, `channel` to use one you have, or `name` and `category` for a new one. |
 | `/serverlog status` | Manage Server. Shows what is logged and any problems. |
 | `/serverlog test` | Manage Server. Sends a test entry to the log channel. |
 
@@ -947,6 +954,8 @@ Server Guard stores up to 500 entries with the account's ID and name, what it di
 Server Log stores nothing itself. Everything it notes is in the log channel, where you can delete it.
 
 ## Set up Scheduled Messages
+
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). By hand:
 
 1. On the **Scheduled** page, set your time zone. While it is still UTC, the page offers the one of your browser. Otherwise it is in **Settings**.
 2. Press **+ New message**, and choose when it is posted. The page lists the next five times.
@@ -976,6 +985,8 @@ All commands need Manage Server.
 - Options for each message: delete the previous post, skip it while nobody has written since the last one, post without a sound, and publish it in announcement channels.
 - If the bot was offline or could not post, it tries again every 5 minutes for up to 6 hours, which you can change in **Settings**, and then skips that post. Several missed posts of one message become a single one.
 - There can be 100 messages.
+
+The **usual channel** and **usual role to notify** in **Settings** are chosen for you in a new message on the page.
 
 Scheduled Messages stores the messages you plan and where it posted each of them last. It stores nothing about members.
 

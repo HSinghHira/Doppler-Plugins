@@ -39,7 +39,8 @@ These rules come from Doppler's source at the commit in `.doppler-commit` (plugi
 - `auto_setup.py`, `auto_setup_command.py` (plugins without a page) and the "Auto Setup" block in `page.html` are copies. Change them in `template/shared/`, then run `python scripts/sync_shared.py`; a test compares them.
 - Wire it up in `setup()` as `tickets/plugin.py` does: the hidden `MEMORY` setting, `add_endpoints()`, and `stop()` in `teardown()`.
 - `steps()` must name everything `finish()` does, and leave out what is done already. `finish()` notes in `done` what it did as soon as it has done it, so that undo also works after a failure.
-- Never change the permissions of a channel the operator chose; report them in the check instead.
+- Set `locked=True` on a channel where members only press buttons, and name other rights they need there in `uses`, such as `("threads",)` or `("commands",)`. Permissions come from `PRESETS` for the piece's `access`, plus its own `rights`, and the operator can change them.
+- In a channel that the operator chose, permissions only change when the piece is `locked` or for staff, or when they ask for it. The plan names each change, and undo puts it back unless somebody changed it since.
 - `tests/test_auto_setup.py` runs plan, setup, check and undo for every plugin with a recipe. Sample answers for the preview go in the plugin's fixture.
 
 ## Settings and data
