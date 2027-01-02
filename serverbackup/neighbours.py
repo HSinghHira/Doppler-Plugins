@@ -55,7 +55,8 @@ class Neighbours:
     async def passing(self) -> set[int]:
         """Channels that come and go by themselves, or that their own plugin makes again."""
         found = set()
-        for plugin_id, ask in (("tempvoice", self._rooms), ("tickets", self._tickets), ("serverstats", self._counters)):
+        for plugin_id, ask in (("tempvoice", self._rooms), ("games", self._game_rooms),
+                               ("tickets", self._tickets), ("serverstats", self._counters)):
             if (service := self._service(plugin_id)) is None:
                 continue
             try:
@@ -68,6 +69,11 @@ class Neighbours:
     @staticmethod
     async def _rooms(service) -> set[int]:
         return set(service.rooms)
+
+    @staticmethod
+    async def _game_rooms(service) -> set[int]:
+        # Versions before 1.6.0 have none.
+        return set(getattr(getattr(service, "rooms", None), "rooms", ()))
 
     @staticmethod
     async def _tickets(service) -> set[int]:

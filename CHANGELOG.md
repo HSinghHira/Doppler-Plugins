@@ -142,6 +142,10 @@ Versions belong to each plugin, not to the repository.
 
 ## Server Backup
 
+### 1.0.4
+
+- Leaves out the temporary game rooms of Games, as it does with those of Temp Voice Channels.
+
 ### 1.0.3
 
 - Names Games among the plugins to check after a restore.

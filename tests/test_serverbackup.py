@@ -717,7 +717,7 @@ async def test_requests_as_discord_py_sends_them(monkeypatch):
 
 async def test_the_real_plugins_name_their_channels(server):
     """What neighbours.py asks for is not made up."""
-    for plugin_id in ("tempvoice", "tickets", "serverstats"):
+    for plugin_id in ("tempvoice", "games", "tickets", "serverstats"):
         server.doppler.install(ROOT / plugin_id)
         assert await server.doppler.registry.load(plugin_id), server.doppler.registry.errors
     service = server.doppler.registry.loaded["tickets"].instance.service
@@ -727,5 +727,8 @@ async def test_the_real_plugins_name_their_channels(server):
     await server.doppler.registry.loaded["serverstats"].instance.service.store.db.execute(
         "INSERT INTO counters (channel_id, kind, role_id, template, name) VALUES (4343, 'bots', 0, '{count}', '1')")
     server.doppler.registry.loaded["tempvoice"].instance.service.rooms[4444] = None
-    assert await server.service.neighbours.passing() == {4242, 4343, 4444}
+    games = server.doppler.registry.loaded["games"].instance.service
+    games.rooms.rooms[4545] = None
+    assert await server.service.neighbours.passing() == {4242, 4343, 4444, 4545}
+    del games.rooms.rooms[4545]
     del server.doppler.registry.loaded["tempvoice"].instance.service.rooms[4444]
