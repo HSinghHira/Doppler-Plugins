@@ -40,6 +40,7 @@ RESERVED = frozenset("""
     guard
     backup
     embed-builder
+    auto-react
     stats stats-admin
     game games
 """.split())

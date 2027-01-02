@@ -1,0 +1,18 @@
+{
+  "id": "autoreact",
+  "name": "Auto React",
+  "version": "1.0.0",
+  "api_version": "2.1",
+  "description": "Reacts to new messages by itself: to everything in a channel, to pictures, links or files, or to words you choose.",
+  "author": "Hira",
+  "icon": "💞",
+  "entrypoint": "plugin.py",
+  "homepage": "https://github.com/HSinghHira/Doppler-Plugins",
+  "requirements": [],
+  "default_enabled": true,
+  "page": {
+    "title": "Auto React",
+    "entry": "page.html",
+    "icon": "💞"
+  }
+}

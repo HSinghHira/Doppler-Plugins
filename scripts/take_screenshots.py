@@ -45,6 +45,7 @@ PAGES = {
     "starboard": (),
     "embedbuilder": (".row:has-text('Server guide')",),
     "sticky": ("text=#introductions",),
+    "autoreact": (),
     "githubissues": (),
     "suggestions": (),
     "customcommands": ("b:has-text('/hug')",),

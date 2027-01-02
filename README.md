@@ -85,6 +85,10 @@ A plugin source for [Doppler](https://github.com/omka-1337/doppler), a self-host
 <td><a href="docs/screenshots/sticky.png"><img src="docs/screenshots/sticky.png" width="440" alt="Sticky Message preview"></a></td>
 </tr>
 <tr>
+<td><h3>💞 Auto React</h3><hr>Reacts to new messages by itself: hearts for every picture, 👍 and 👎 to vote, or 🎉 when somebody writes "congrats". By channel, words, roles and kind of message.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-auto-react"><b>Set up Auto React →</b></a></td>
+<td><a href="docs/screenshots/autoreact.png"><img src="docs/screenshots/autoreact.png" width="440" alt="Auto React preview"></a></td>
+</tr>
+<tr>
 <td><h3>🧰 Custom Commands</h3><hr>Make slash commands of your own, such as /server-ip or /hug, with your text or card as the answer. Comes with ready-made ones: /clear empties a channel, /lock closes it, and more.<br><br><sub>🖥️ Dashboard page</sub><br><br><a href="#set-up-custom-commands"><b>Set up Custom Commands →</b></a></td>
 <td><a href="docs/screenshots/customcommands.png"><img src="docs/screenshots/customcommands.png" width="440" alt="Custom Commands preview"></a></td>
 </tr>
@@ -205,6 +209,7 @@ Auto Role and Server Log have no page. Run `/autorole setup` or `/serverlog setu
 | Server Guard | #guard-alerts, #do-not-write-here and a Staff role | An introduction, and the warning in the trap channel |
 | StatsBot | #server-activity. Turns on the weekly report. | An introduction |
 | Server Log | #server-log, which only administrators and the staff role you name can see | An introduction |
+| Auto React | #showcase and #votes. #announcements and a role that never gets reactions if you want them. | An introduction in each, and the rules for the reactions |
 | Custom Commands | #command-log and a Staff role | An introduction |
 | Scheduled Messages | #announcements and a role to notify | An introduction. You then write the first message. |
 | Giveaways | #giveaways and a role to notify | An introduction |
@@ -1119,6 +1124,45 @@ All commands need Manage Server, and work in the current channel unless you choo
 - In a channel with a sticky message, Scheduled Messages cannot tell whether somebody has written since its last post, so its option to skip quiet times has no effect there.
 
 Sticky Message stores the messages you write and where each was posted last. It stores nothing about members.
+
+## Set up Auto React
+
+**Quick way:** press **🪄 Auto Setup** on its page. See [Auto Setup](#auto-setup). It makes a channel for pictures and one to vote on ideas, each with its rule. By hand:
+
+1. Give the bot View Channel, Read Message History and Add Reactions in the channels.
+2. On the **Auto React** page, pick an example under **Add a rule**, such as Pictures, Votes or Congratulations.
+3. Choose the emojis and the channels, and press **Save**. New messages that fit get the reactions.
+
+**Each rule** decides:
+
+- **Reactions:** up to 20 emojis, also those of your server. All of them in your order, or some at random.
+- **Where:** channels, whole categories or the whole server, and channels to leave out. In a forum, the first message of each post gets reactions. You can include threads and answers in forum posts.
+- **Which messages:** all of them, or only those with pictures, GIFs and videos, links, other files, polls, stickers or only text. And only with one of up to 100 words or phrases, if you enter some. Capitals make no difference.
+- **Whose:** members, other bots and webhooks, or both. Only with certain roles, or not with them. With or without replies.
+- **How often:** a chance, such as 10 % of the messages, and a limit for busy channels, such as one message every 30 seconds. Messages left out get no reactions later.
+- **Take the reactions away:** after a minute, a day or up to 90 days, for example to mark what is new. Only the bot's own reactions go away.
+
+If several rules fit, the reactions of all are added. In **Settings**, you can choose that only the first one in the list counts, turn everything off, and choose a role whose members never get reactions.
+
+**Try it** on the page shows what the rules would do with a message, without posting it.
+
+| Command | What it does |
+|---|---|
+| `/auto-react add` | Adds a rule, such as `emojis: 🎉 🥳` and `words: congrats, well done`. For this channel, unless you choose another one. |
+| `/auto-react list` | Shows the rules, paused channels and any problems |
+| `/auto-react turn`, `delete` | Turns a rule on or off, or deletes it |
+| `/auto-react pause`, `resume` | Stops reactions in a channel or category for some hours, or until you resume |
+| `/auto-react why` | Says for each rule why a message fits it or not. Give it the message's link. |
+
+- All commands need Manage Server.
+- The bot never reacts to its own messages, because the reactions and buttons on them have a meaning, such as in [Reaction Roles](#set-up-reaction-roles). That also leaves out what other plugins here post. It does not react in private threads, such as tickets, either.
+- With ⭐ as the emoji, members can star a message for [Starboard](#set-up-starboard) with one click. The bot's own star does not count.
+- Messages that are there already, or are written while the bot is off, get no reactions. Editing a message changes nothing.
+- When more than 15 messages in one channel wait for their reactions, further ones are left out. Discord allows only a few reactions a second.
+- There can be 50 rules. Members who have blocked the bot get no reactions.
+- For ideas with a review by staff, use [Suggestions](#set-up-suggestions). For roles by reaction, use Reaction Roles.
+
+Auto React stores your rules, how many messages each has reacted to, and the IDs of messages whose reactions are still to go away. It stores no text and nothing about members.
 
 ## Set up Custom Commands
 

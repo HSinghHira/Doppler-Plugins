@@ -2,6 +2,16 @@
 
 Versions belong to each plugin, not to the repository.
 
+## Auto React
+
+### 1.0.0
+
+- First version. Adds reactions to new messages by itself: everywhere or in some channels, categories, threads and forums.
+- Choose by what a message holds (pictures, links, files, polls, stickers), by words, and by who writes it.
+- Up to 20 emojis for each rule, also those of the server: all of them, or some at random. With a chance, a limit for busy channels, and reactions that go away again.
+- Pause channels, try out a message on the page, and find out with `/auto-react why` why a message got its reactions.
+- Dashboard page with the rules, a preview and **Auto Setup**.
+
 ## Question of the Day
 
 ### 1.0.0
@@ -405,6 +415,10 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 - Dashboard page with the reports, forms, panel, connection and settings.
 
 ## Custom Commands
+
+### 1.2.5
+
+- `/auto-react` is kept free for Auto React.
 
 ### 1.2.4
 

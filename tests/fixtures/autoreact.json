@@ -1,0 +1,1096 @@
+{
+  "bot": {
+    "username": "doppler",
+    "global_name": "Doppler",
+    "avatar_url": null
+  },
+  "endpoints": {
+    "GET /overview": {
+      "connected": true,
+      "active": true,
+      "several": "all",
+      "rules": [
+        {
+          "id": "8940da90",
+          "name": "Pictures",
+          "enabled": true,
+          "everywhere": false,
+          "channels": [
+            "1234567890123456717"
+          ],
+          "except": [],
+          "threads": false,
+          "what": [
+            "pictures"
+          ],
+          "words": [],
+          "whole": true,
+          "who": "members",
+          "roles": [],
+          "without": [],
+          "replies": true,
+          "emojis": [
+            "❤️",
+            "🔥",
+            "👏"
+          ],
+          "pick": 0,
+          "chance": 100,
+          "every": 0,
+          "remove": 0,
+          "origin": "pictures",
+          "title": "Pictures",
+          "problems": [],
+          "messages": 1284,
+          "last": 1798870000.0
+        },
+        {
+          "id": "e96f4c4d",
+          "name": "Votes",
+          "enabled": true,
+          "everywhere": false,
+          "channels": [
+            "1234567890123456718"
+          ],
+          "except": [],
+          "threads": false,
+          "what": [],
+          "words": [],
+          "whole": true,
+          "who": "members",
+          "roles": [],
+          "without": [],
+          "replies": false,
+          "emojis": [
+            "👍",
+            "👎"
+          ],
+          "pick": 0,
+          "chance": 100,
+          "every": 0,
+          "remove": 0,
+          "origin": "votes",
+          "title": "Votes",
+          "problems": [],
+          "messages": 311,
+          "last": 1798870900.0
+        },
+        {
+          "id": "ae28e218",
+          "name": "Good game",
+          "enabled": true,
+          "everywhere": true,
+          "channels": [],
+          "except": [
+            "1234567890123456713"
+          ],
+          "threads": false,
+          "what": [],
+          "words": [
+            "gg",
+            "ggwp",
+            "good game"
+          ],
+          "whole": true,
+          "who": "members",
+          "roles": [],
+          "without": [],
+          "replies": true,
+          "emojis": [
+            "🎮",
+            "<:party:1234567890123456715>"
+          ],
+          "pick": 0,
+          "chance": 100,
+          "every": 30,
+          "remove": 0,
+          "origin": "",
+          "title": "Good game",
+          "problems": [
+            "The bot needs Add Reactions in #memes."
+          ],
+          "messages": 96,
+          "last": 1798871800.0
+        },
+        {
+          "id": "f65f1aff",
+          "name": "Event posts",
+          "enabled": true,
+          "everywhere": false,
+          "channels": [
+            "1234567890123456709"
+          ],
+          "except": [],
+          "threads": true,
+          "what": [],
+          "words": [],
+          "whole": true,
+          "who": "members",
+          "roles": [
+            "1234567890123456704"
+          ],
+          "without": [],
+          "replies": true,
+          "emojis": [
+            "🎉",
+            "✅",
+            "❌"
+          ],
+          "pick": 0,
+          "chance": 100,
+          "every": 0,
+          "remove": 0,
+          "origin": "",
+          "title": "Event posts",
+          "problems": [],
+          "messages": 12,
+          "last": 1798872700.0
+        },
+        {
+          "id": "f5e86109",
+          "name": "Surprise <img src=x onerror=alert(1)>",
+          "enabled": true,
+          "everywhere": false,
+          "channels": [
+            "1234567890123456710",
+            "1234567890123456709",
+            "1234567890123456713"
+          ],
+          "except": [],
+          "threads": false,
+          "what": [],
+          "words": [],
+          "whole": true,
+          "who": "members",
+          "roles": [],
+          "without": [],
+          "replies": true,
+          "emojis": [
+            "😂",
+            "💯",
+            "🤯",
+            "🐸",
+            "🍕"
+          ],
+          "pick": 1,
+          "chance": 10,
+          "every": 0,
+          "remove": 0,
+          "origin": "",
+          "title": "Surprise <img src=x onerror=alert(1)>",
+          "problems": [
+            "The bot needs Add Reactions in #memes."
+          ],
+          "messages": 402,
+          "last": 1798873600.0
+        },
+        {
+          "id": "2a09404d",
+          "name": "",
+          "enabled": false,
+          "everywhere": false,
+          "channels": [
+            "1234567890123456711"
+          ],
+          "except": [],
+          "threads": false,
+          "what": [],
+          "words": [],
+          "whole": true,
+          "who": "all",
+          "roles": [],
+          "without": [],
+          "replies": true,
+          "emojis": [
+            "🆕"
+          ],
+          "pick": 0,
+          "chance": 100,
+          "every": 0,
+          "remove": 1440,
+          "origin": "",
+          "title": "🆕",
+          "problems": [],
+          "messages": 0,
+          "last": 0
+        }
+      ],
+      "paused": [
+        {
+          "id": "1234567890123456712",
+          "until": 1798963436.6906328
+        }
+      ],
+      "kinds": {
+        "pictures": "a picture, GIF or video",
+        "links": "a link",
+        "files": "another file",
+        "polls": "a poll",
+        "stickers": "a sticker",
+        "text": "only text"
+      },
+      "who": {
+        "members": "Members",
+        "bots": "Other bots and webhooks",
+        "all": "Members, other bots and webhooks"
+      },
+      "limits": {
+        "rules": 50,
+        "emojis": 20,
+        "words": 100,
+        "word": 60,
+        "name": 60,
+        "places": 50,
+        "roles": 25,
+        "every": 86400,
+        "remove": 129600,
+        "pause": 720
+      },
+      "channels": [
+        {
+          "id": "1234567890123456717",
+          "name": "showcase",
+          "group": "",
+          "kind": "text"
+        },
+        {
+          "id": "1234567890123456718",
+          "name": "votes",
+          "group": "",
+          "kind": "text"
+        },
+        {
+          "id": "1234567890123456707",
+          "name": "Community",
+          "kind": "category",
+          "group": ""
+        },
+        {
+          "id": "1234567890123456709",
+          "name": "general",
+          "group": "Community",
+          "kind": "text"
+        },
+        {
+          "id": "1234567890123456710",
+          "name": "memes",
+          "group": "Community",
+          "kind": "text"
+        },
+        {
+          "id": "1234567890123456711",
+          "name": "looking-for-group",
+          "group": "Community",
+          "kind": "text"
+        },
+        {
+          "id": "1234567890123456712",
+          "name": "ideas",
+          "group": "Community",
+          "kind": "text"
+        },
+        {
+          "id": "1234567890123456714",
+          "name": "Lounge",
+          "group": "Community",
+          "kind": "voice"
+        },
+        {
+          "id": "1234567890123456708",
+          "name": "Staff",
+          "kind": "category",
+          "group": ""
+        },
+        {
+          "id": "1234567890123456713",
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "group": "Staff",
+          "kind": "text"
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456703",
+          "name": "Doppler"
+        },
+        {
+          "id": "1234567890123456704",
+          "name": "Event Team"
+        },
+        {
+          "id": "1234567890123456705",
+          "name": "VIP"
+        },
+        {
+          "id": "1234567890123456706",
+          "name": "Member"
+        }
+      ],
+      "emojis": [
+        {
+          "text": "<:party:1234567890123456715>",
+          "name": "party",
+          "url": "data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%2716%27%20fill%3D%27%23f59e0b%27/%3E%3Ctext%20x%3D%2716%27%20y%3D%2723%27%20font-size%3D%2718%27%20text-anchor%3D%27middle%27%3E%F0%9F%A5%B3%3C/text%3E%3C/svg%3E"
+        },
+        {
+          "text": "<:catjam:1234567890123456716>",
+          "name": "catjam",
+          "url": "data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%2716%27%20fill%3D%27%2322c55e%27/%3E%3Ctext%20x%3D%2716%27%20y%3D%2723%27%20font-size%3D%2718%27%20text-anchor%3D%27middle%27%3E%F0%9F%98%BA%3C/text%3E%3C/svg%3E"
+        }
+      ]
+    },
+    "GET /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "active",
+          "type": "bool",
+          "label": "React to new messages",
+          "description": "Turn this off to stop all rules at once. Reactions that are to go away still do.",
+          "value": true
+        },
+        {
+          "key": "several",
+          "type": "select",
+          "label": "When several rules fit a message",
+          "description": "Discord allows 20 different reactions on one message.",
+          "choices": [
+            {
+              "value": "all",
+              "label": "Add the reactions of all of them"
+            },
+            {
+              "value": "first",
+              "label": "Only follow the first one in the list"
+            }
+          ],
+          "value": "all"
+        },
+        {
+          "key": "ignored_role_id",
+          "type": "role",
+          "label": "Role that never gets reactions",
+          "description": "For members who do not want them.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456704",
+              "label": "@Event Team",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456705",
+              "label": "@VIP",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456706",
+              "label": "@Member",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        }
+      ]
+    },
+    "POST /try": {
+      "general": null,
+      "rules": [
+        {
+          "id": "8940da90",
+          "title": "Pictures",
+          "reason": "It is for other channels.",
+          "emojis": [
+            "❤️",
+            "🔥",
+            "👏"
+          ],
+          "notes": []
+        },
+        {
+          "id": "e96f4c4d",
+          "title": "Votes",
+          "reason": "It is for other channels.",
+          "emojis": [
+            "👍",
+            "👎"
+          ],
+          "notes": []
+        },
+        {
+          "id": "ae28e218",
+          "title": "Good game",
+          "reason": null,
+          "emojis": [
+            "🎮",
+            "<:party:1234567890123456715>"
+          ],
+          "notes": [
+            "at most one message every 30 seconds in each channel"
+          ]
+        },
+        {
+          "id": "f65f1aff",
+          "title": "Event posts",
+          "reason": "The author has none of the roles it asks for.",
+          "emojis": [
+            "🎉",
+            "✅",
+            "❌"
+          ],
+          "notes": []
+        },
+        {
+          "id": "f5e86109",
+          "title": "Surprise <img src=x onerror=alert(1)>",
+          "reason": null,
+          "emojis": [
+            "😂",
+            "💯",
+            "🤯",
+            "🐸",
+            "🍕"
+          ],
+          "notes": [
+            "1 of them at random",
+            "with a chance of 10 %"
+          ]
+        },
+        {
+          "id": "2a09404d",
+          "title": "🆕",
+          "reason": "The rule is turned off.",
+          "emojis": [
+            "🆕"
+          ],
+          "notes": []
+        }
+      ]
+    },
+    "PUT /settings": {
+      "connected": true,
+      "fields": [
+        {
+          "key": "active",
+          "type": "bool",
+          "label": "React to new messages",
+          "description": "Turn this off to stop all rules at once. Reactions that are to go away still do.",
+          "value": true
+        },
+        {
+          "key": "several",
+          "type": "select",
+          "label": "When several rules fit a message",
+          "description": "Discord allows 20 different reactions on one message.",
+          "choices": [
+            {
+              "value": "all",
+              "label": "Add the reactions of all of them"
+            },
+            {
+              "value": "first",
+              "label": "Only follow the first one in the list"
+            }
+          ],
+          "value": "all"
+        },
+        {
+          "key": "ignored_role_id",
+          "type": "role",
+          "label": "Role that never gets reactions",
+          "description": "For members who do not want them.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456704",
+              "label": "@Event Team",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456705",
+              "label": "@VIP",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456706",
+              "label": "@Member",
+              "group": ""
+            }
+          ],
+          "value": "0"
+        }
+      ]
+    },
+    "POST /save": {
+      "id": "8940da90"
+    },
+    "POST /turn": {},
+    "POST /move": {},
+    "POST /delete": {},
+    "POST /resume": {},
+    "POST /pause": {
+      "until": 0
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": "setup",
+        "running": false,
+        "text": "Posting the messages",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "#showcase",
+          "#votes"
+        ],
+        "settings": [],
+        "permissions": []
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "pictures",
+          "kind": "text",
+          "label": "Channel for pictures",
+          "value": "1234567890123456717",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #showcase"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123456717",
+              "label": "#showcase",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456718",
+              "label": "#votes",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456709",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456710",
+              "label": "#memes",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "#looking-for-group",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456712",
+              "label": "#ideas",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456713",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            }
+          ],
+          "details": {
+            "asked": false,
+            "set": true,
+            "possible": true,
+            "rights": {
+              "members": {},
+              "staff": {}
+            }
+          }
+        },
+        {
+          "key": "votes",
+          "kind": "text",
+          "label": "Channel to vote on ideas",
+          "value": "1234567890123456718",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #votes"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123456717",
+              "label": "#showcase",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456718",
+              "label": "#votes",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456709",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456710",
+              "label": "#memes",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "#looking-for-group",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456712",
+              "label": "#ideas",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456713",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            }
+          ],
+          "details": {
+            "asked": false,
+            "set": true,
+            "possible": true,
+            "rights": {
+              "members": {},
+              "staff": {}
+            }
+          }
+        },
+        {
+          "key": "news",
+          "kind": "text",
+          "label": "Channel for announcements",
+          "value": "none",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #announcements"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123456717",
+              "label": "#showcase",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456718",
+              "label": "#votes",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456709",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456710",
+              "label": "#memes",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456711",
+              "label": "#looking-for-group",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456712",
+              "label": "#ideas",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123456713",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            }
+          ],
+          "details": {}
+        },
+        {
+          "key": "quiet",
+          "kind": "role",
+          "label": "Role that never gets reactions",
+          "value": "none",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @No Auto Reactions"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456704",
+              "label": "@Event Team",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456705",
+              "label": "@VIP",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456706",
+              "label": "@Member",
+              "group": ""
+            }
+          ],
+          "details": {}
+        },
+        {
+          "key": "place",
+          "kind": "category",
+          "label": "Put new channels in",
+          "value": "none",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create Auto React"
+            },
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123456707",
+              "label": "Community",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456708",
+              "label": "Staff",
+              "group": ""
+            }
+          ],
+          "details": {}
+        }
+      ],
+      "steps": [],
+      "blockers": [],
+      "warnings": [],
+      "needs": [],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123456703",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123456704",
+          "label": "Event Team"
+        },
+        {
+          "value": "1234567890123456705",
+          "label": "VIP"
+        },
+        {
+          "value": "1234567890123456706",
+          "label": "Member"
+        }
+      ],
+      "plan": "a1a9f08160bfd72fb4f93256298fb639190f014c2193cf3647b14829ab11bac9"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "warning",
+          "text": "Good game: The bot needs Add Reactions in #memes."
+        },
+        {
+          "level": "warning",
+          "text": "Surprise <img src=x onerror=alert(1)>: The bot needs Add Reactions in #memes."
+        },
+        {
+          "level": "good",
+          "text": "#showcase is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "#votes is set up properly."
+        }
+      ],
+      "choices": {},
+      "fixes": {}
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    }
+  },
+  "empty": {
+    "GET /overview": {
+      "connected": true,
+      "active": true,
+      "several": "all",
+      "rules": [],
+      "paused": [],
+      "kinds": {
+        "pictures": "a picture, GIF or video",
+        "links": "a link",
+        "files": "another file",
+        "polls": "a poll",
+        "stickers": "a sticker",
+        "text": "only text"
+      },
+      "who": {
+        "members": "Members",
+        "bots": "Other bots and webhooks",
+        "all": "Members, other bots and webhooks"
+      },
+      "limits": {
+        "rules": 50,
+        "emojis": 20,
+        "words": 100,
+        "word": 60,
+        "name": 60,
+        "places": 50,
+        "roles": 25,
+        "every": 86400,
+        "remove": 129600,
+        "pause": 720
+      },
+      "channels": [
+        {
+          "id": "1234567890123456717",
+          "name": "showcase",
+          "group": "",
+          "kind": "text"
+        },
+        {
+          "id": "1234567890123456718",
+          "name": "votes",
+          "group": "",
+          "kind": "text"
+        },
+        {
+          "id": "1234567890123456707",
+          "name": "Community",
+          "kind": "category",
+          "group": ""
+        },
+        {
+          "id": "1234567890123456709",
+          "name": "general",
+          "group": "Community",
+          "kind": "text"
+        },
+        {
+          "id": "1234567890123456710",
+          "name": "memes",
+          "group": "Community",
+          "kind": "text"
+        },
+        {
+          "id": "1234567890123456711",
+          "name": "looking-for-group",
+          "group": "Community",
+          "kind": "text"
+        },
+        {
+          "id": "1234567890123456712",
+          "name": "ideas",
+          "group": "Community",
+          "kind": "text"
+        },
+        {
+          "id": "1234567890123456714",
+          "name": "Lounge",
+          "group": "Community",
+          "kind": "voice"
+        },
+        {
+          "id": "1234567890123456708",
+          "name": "Staff",
+          "kind": "category",
+          "group": ""
+        },
+        {
+          "id": "1234567890123456713",
+          "name": "staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+          "group": "Staff",
+          "kind": "text"
+        }
+      ],
+      "roles": [
+        {
+          "id": "1234567890123456703",
+          "name": "Doppler"
+        },
+        {
+          "id": "1234567890123456704",
+          "name": "Event Team"
+        },
+        {
+          "id": "1234567890123456705",
+          "name": "VIP"
+        },
+        {
+          "id": "1234567890123456706",
+          "name": "Member"
+        }
+      ],
+      "emojis": [
+        {
+          "text": "<:party:1234567890123456715>",
+          "name": "party",
+          "url": "data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%2716%27%20fill%3D%27%23f59e0b%27/%3E%3Ctext%20x%3D%2716%27%20y%3D%2723%27%20font-size%3D%2718%27%20text-anchor%3D%27middle%27%3E%F0%9F%A5%B3%3C/text%3E%3C/svg%3E"
+        },
+        {
+          "text": "<:catjam:1234567890123456716>",
+          "name": "catjam",
+          "url": "data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2716%27%20r%3D%2716%27%20fill%3D%27%2322c55e%27/%3E%3Ctext%20x%3D%2716%27%20y%3D%2723%27%20font-size%3D%2718%27%20text-anchor%3D%27middle%27%3E%F0%9F%98%BA%3C/text%3E%3C/svg%3E"
+        }
+      ]
+    }
+  }
+}

@@ -27,6 +27,18 @@
       "services": []
     },
     {
+      "id": "autoreact",
+      "name": "Auto React",
+      "version": "1.0.0",
+      "api_version": "2.1",
+      "description": "Reacts to new messages by itself: to everything in a channel, to pictures, links or files, or to words you choose.",
+      "author": "Hira",
+      "icon": "💞",
+      "requirements": [],
+      "path": "autoreact",
+      "services": []
+    },
+    {
       "id": "autorole",
       "name": "Auto Role",
       "version": "1.2.0",
@@ -53,7 +65,7 @@
     {
       "id": "customcommands",
       "name": "Custom Commands",
-      "version": "1.2.4",
+      "version": "1.2.5",
       "api_version": "2.1",
       "description": "Make slash commands of your own, and use ready-made ones such as /clear, which empties a channel.",
       "author": "Hira",
