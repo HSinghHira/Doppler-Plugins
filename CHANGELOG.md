@@ -4,6 +4,13 @@ Versions belong to each plugin, not to the repository.
 
 ## Games
 
+### 1.5.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
+
 ### 1.4.2
 
 - Games can be installed together with Free Games. Until now, whichever came second failed to load.
@@ -82,6 +89,13 @@ Versions belong to each plugin, not to the repository.
 
 ## StatsBot
 
+### 1.1.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
+
 ### 1.0.0
 
 - Counts messages and voice time for each day, channel and member, joins and leaves, and the number of members.
@@ -94,6 +108,13 @@ Versions belong to each plugin, not to the repository.
 - **Auto Setup** and **Check permissions** buttons.
 
 ## Server Guard
+
+### 1.2.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
 
 ### 1.1.0
 
@@ -137,6 +158,13 @@ Versions belong to each plugin, not to the repository.
 
 ## Reminders
 
+### 1.1.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
+
 ### 1.0.0
 
 - `/remind` reminds members of something at a time they write in their own words, such as `20m`, `tomorrow 9:00` or `24 dec 6pm`. Discord shows how the bot understands it while they type.
@@ -149,6 +177,13 @@ Versions belong to each plugin, not to the repository.
 - Dashboard page with everything that is waiting, the settings, **Auto Setup** and a permission check. Private reminders are shown without their text.
 
 ## Polls
+
+### 1.1.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
 
 ### 1.0.0
 
@@ -164,6 +199,13 @@ Versions belong to each plugin, not to the repository.
 - `/polls` for everybody, and `/poll create`, `end` and `cancel` for staff.
 
 ## Events
+
+### 1.2.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
 
 ### 1.1.0
 
@@ -183,6 +225,13 @@ Versions belong to each plugin, not to the repository.
 - `/events` for everybody, and `/event create`, `cancel` and `remove` for staff.
 
 ## Economy
+
+### 2.2.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
 
 ### 2.1.0
 
@@ -220,6 +269,14 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 
 ## Suggestions
 
+### 1.2.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
+- In a channel that you already had, Auto Setup now keeps members from writing where they only need to read and press buttons.
+
 ### 1.1.0
 
 - **Auto Setup** button: creates #suggestions and a Staff role, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
@@ -235,6 +292,14 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 - `/suggestion top`, `mine` and `delete`.
 
 ## Staff Applications
+
+### 1.2.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
+- In a channel that you already had, Auto Setup now keeps members from writing where they only need to read and press buttons.
 
 ### 1.1.0
 
@@ -254,6 +319,13 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 
 ## Giveaways
 
+### 1.2.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
+
 ### 1.1.0
 
 - **Auto Setup** button: creates #giveaways and a role to notify, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
@@ -272,6 +344,14 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 - `/giveaway start`, `list`, `end`, `reroll` and `cancel`.
 
 ## GitHub Issues Writer
+
+### 1.4.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
+- In a channel that you already had, Auto Setup now keeps members from writing where they only need to read and press buttons.
 
 ### 1.3.0
 
@@ -299,6 +379,13 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 - Dashboard page with the reports, forms, panel, connection and settings.
 
 ## Custom Commands
+
+### 1.2.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
 
 ### 1.1.6
 
@@ -373,6 +460,13 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 
 ## Starboard
 
+### 1.2.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
+
 ### 1.1.0
 
 - **Auto Setup** button: creates #starboard, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
@@ -391,6 +485,12 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 
 ## Scheduled Messages
 
+### 1.1.0
+
+- **Auto Setup** button: creates #announcements and a role to notify. It shows a plan first, and names, permissions and existing channels can be chosen.
+- **Check permissions** button, with **Fix permissions** for what is wrong.
+- Settings for a usual channel and a usual role to notify, which new messages start with.
+
 ### 1.0.0
 
 - Posts messages once, every few minutes or hours, daily, weekly, monthly or yearly, in your own time zone and with an optional last day.
@@ -402,6 +502,13 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 - `/schedule add`, `list`, `post`, `skip`, `pause`, `resume` and `delete`.
 
 ## Birthdays
+
+### 1.2.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
 
 ### 1.1.0
 
@@ -419,6 +526,13 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 - `/birthday set`, `remove`, `show` and `next`, and `/birthday-admin set`, `remove`, `test` and `status`.
 
 ## Temp Voice Channels
+
+### 1.2.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
 
 ### 1.1.0
 
@@ -439,6 +553,13 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 - `/voice-admin setup`, `add`, `remove` and `list`.
 
 ## Invite Tracker
+
+### 1.2.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
 
 ### 1.1.0
 
@@ -478,6 +599,14 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 
 ## Rules Writer
 
+### 1.2.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
+- In a channel that you already had, Auto Setup now keeps members from writing where they only need to read and press buttons.
+
 ### 1.1.0
 
 - **Auto Setup** button: creates #rules, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
@@ -492,6 +621,13 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 - `/rules create`, `add`, `edit`, `remove`, `design`, `post`, `list` and `delete`, which also work without the page.
 
 ## Free Games Alert
+
+### 1.3.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
 
 ### 1.2.0
 
@@ -534,6 +670,13 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 
 ## Levels
 
+### 1.3.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
+
 ### 1.2.0
 
 - **Auto Setup** button: creates #level-ups, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
@@ -555,6 +698,13 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 
 ## Social Alerts
 
+### 1.2.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
+
 ### 1.1.0
 
 - **Auto Setup** button: creates #social-alerts and a role to notify, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
@@ -570,6 +720,14 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 - `/alerts list`, `add`, `remove` and `test`.
 
 ## Reaction Roles
+
+### 1.4.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
+- In a channel that you already had, Auto Setup now keeps members from writing where they only need to read and press buttons.
 
 ### 1.3.0
 
@@ -599,6 +757,13 @@ Your shop, purchases, coins and settings stay as they are. `/work` is on after t
 - Never gives roles with staff permissions, and lets nobody choose before verification unless told to.
 
 ## Moderation
+
+### 2.2.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
 
 ### 2.1.1
 
@@ -630,6 +795,13 @@ Called AutoMod before 2.0.0. The ID is still `automod`, so settings are kept.
 
 ## Welcome
 
+### 1.3.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
+
 ### 1.2.0
 
 - **Auto Setup** button: creates #welcome, sets the permissions and posts the message. It shows a plan first, can use channels and roles you have, and can be undone.
@@ -651,6 +823,11 @@ Called AutoMod before 2.0.0. The ID is still `automod`, so settings are kept.
 
 ## Server Log
 
+### 1.3.0
+
+- `/serverlog setup` can use a channel you have, or give a new one another name and a category.
+- It also sets the permissions of a channel you have, so that only staff see it. The plan names each change, and undo puts them back.
+
 ### 1.2.0
 
 - `/serverlog setup`: creates a private #server-log for administrators and, if you name one, a staff role. It shows a plan first and can be undone.
@@ -670,6 +847,10 @@ Called AutoMod before 2.0.0. The ID is still `automod`, so settings are kept.
 
 ## Auto Role
 
+### 1.2.0
+
+- `/autorole setup` can use roles you have, with `member_role` and `bot_role`, or give new ones another name.
+
 ### 1.1.0
 
 - `/autorole setup`: creates a Member role and a Bots role without any permissions, and chooses them in the settings. It shows a plan first and can be undone.
@@ -683,6 +864,11 @@ Called AutoMod before 2.0.0. The ID is still `automod`, so settings are kept.
 - `/autorole status` shows the setup and problems, and `/autorole give-all` covers members who are already here.
 
 ## Verifier
+
+### 1.3.0
+
+- **Auto Setup** button: creates #verify with the panel, the Verified role, a private review channel and a staff role. It shows a plan first, and names, permissions and existing channels can be chosen. Hiding the other channels still has its own button.
+- **Check permissions** button, with **Fix permissions** for what is wrong.
 
 ### 1.2.0
 
@@ -703,6 +889,14 @@ Called AutoMod before 2.0.0. The ID is still `automod`, so settings are kept.
 - Dashboard page with setup checks, a searchable member list with history, and a panel editor with a live preview.
 
 ## Tickets
+
+### 1.4.0
+
+- **Auto Setup** can be customised: names, topics, slow mode and categories of new channels, and names and colours of new roles.
+- Choose for each channel what members, staff and up to 10 other roles can do there. The check goes by your choice.
+- Auto Setup can also set the permissions of a channel you already have. The plan names each change, and undo puts them back.
+- **Fix permissions** in the check puts right what is wrong.
+- In a ticket channel that you already had, Auto Setup now keeps members from writing in the channel itself. They can still press the button and write in their ticket.
 
 ### 1.3.0
 

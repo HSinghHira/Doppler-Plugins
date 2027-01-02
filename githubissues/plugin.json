@@ -1,7 +1,7 @@
 {
   "id": "githubissues",
   "name": "GitHub Issues Writer",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "api_version": "2.1",
   "description": "Members report bugs and ideas with a form in Discord, staff approve them, and the bot writes them as issues into your GitHub repository.",
   "author": "Hira",

@@ -1,7 +1,7 @@
 {
   "id": "polls",
   "name": "Polls",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "api_version": "2.1",
   "description": "Polls with one answer, several, a ranking or a rating. Anonymous if you like, planned ahead or repeating, and with the result announced at the end.",
   "author": "Hira",

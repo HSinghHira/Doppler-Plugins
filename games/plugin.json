@@ -1,7 +1,7 @@
 {
   "id": "games",
   "name": "Games",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "api_version": "2.1",
   "description": "25 games with their own pictures and animations: Poker, Blackjack, Slots, Roulette, Crash, Mines, Plinko, Tower, Keno, Baccarat, Video Poker, Scratch Cards, Lottery, Higher or Lower, Rock Paper Scissors, Connect 4, Tic-Tac-Toe, Battleship, Colour Clash, Horse Race, Hangman, Word Guess, Guess the Flag, Counting and Trivia. Turn on the ones you want, played just for fun. Bets with your server's coins are off at first and only for servers where everybody is 18 or older.",
   "author": "Hira",
