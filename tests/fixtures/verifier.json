@@ -629,6 +629,377 @@
       "total": 0,
       "error": null,
       "notes": []
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "@Verified",
+          "#verify",
+          "#verification"
+        ],
+        "settings": [
+          "Verified role",
+          "Review staff role",
+          "Review channel"
+        ],
+        "permissions": []
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "role",
+          "kind": "role",
+          "label": "Verified role",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Verified"
+            },
+            {
+              "value": "1234567890123457811",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457812",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457813",
+              "label": "@Member",
+              "group": ""
+            }
+          ],
+          "details": {
+            "name": "Verified",
+            "colour": "",
+            "hoist": false,
+            "mentionable": false
+          }
+        },
+        {
+          "key": "channel",
+          "kind": "text",
+          "label": "Channel to verify in",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #verify"
+            },
+            {
+              "value": "1234567890123457807",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457808",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457809",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457810",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ],
+          "details": {
+            "name": "verify",
+            "topic": "Press the button to see the rest of the server.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "send": -1,
+                "start": -1,
+                "view": 1,
+                "history": 1,
+                "react": -1
+              },
+              "staff": {}
+            }
+          }
+        },
+        {
+          "key": "staff",
+          "kind": "role",
+          "label": "Staff role that decides",
+          "value": "1234567890123457812",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Staff"
+            },
+            {
+              "value": "1234567890123457803",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457811",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457812",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457813",
+              "label": "@Member",
+              "group": ""
+            }
+          ],
+          "details": {}
+        },
+        {
+          "key": "review",
+          "kind": "text",
+          "label": "Channel for members to check",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #verification"
+            },
+            {
+              "value": "1234567890123457807",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457808",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457809",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457810",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ],
+          "details": {
+            "name": "verification",
+            "topic": "Members who were held, for staff only.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "view": -1
+              },
+              "staff": {
+                "view": 1,
+                "history": 1,
+                "send": 1
+              }
+            }
+          }
+        }
+      ],
+      "steps": [
+        "Create the role @Verified, without any permissions.",
+        "Create #verify. Members can read it, but not write there.",
+        "Use @Staff as it is.",
+        "Create #verification. Only @Staff and administrators can see it.",
+        "Fill in these settings: Verified role, Review staff role, Review channel.",
+        "Post a short explanation in each new channel for members.",
+        "Post the panel with the button to verify in #verify."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "needs": [
+        "manage_channels",
+        "manage_roles"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457803",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457811",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457812",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457813",
+          "label": "Member"
+        }
+      ],
+      "plan": "6b0463744d4c0e339d6db144b3eb3d51590bce275b75003ae6cac1847b47d690"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #verify."
+        },
+        {
+          "level": "warning",
+          "text": "Unverified members can see #announcements, #general, #a-very-long-channel-name-that-somebody-really-made, #team. Hide them with the server setup below, or deny View Channel to @everyone and allow it for @Verified yourself."
+        },
+        {
+          "level": "good",
+          "text": "@Verified is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "#verify is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "@Staff is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "#verification is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "The message is posted in #verify."
+        }
+      ],
+      "choices": {},
+      "fixes": {}
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

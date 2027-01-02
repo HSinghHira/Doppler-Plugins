@@ -40,11 +40,17 @@ class ServerLogCog(commands.Cog):
             await reply(interaction, "❌ Something went wrong. The details are in the bot's log.")
 
     @serverlog.command(name="setup", description="Create a private log channel and check its permissions, with buttons")
-    @app_commands.describe(staff_role="Who can see the log, besides administrators")
+    @app_commands.describe(
+        staff_role="Who can see the log, besides administrators", channel="Use this channel instead of a new one",
+        name="What the new channel is called", category="Where the new channel goes")
     @app_commands.checks.has_permissions(manage_guild=True)
-    async def set_up(self, interaction: discord.Interaction, staff_role: discord.Role | None = None):
+    async def set_up(
+            self, interaction: discord.Interaction, staff_role: discord.Role | None = None,
+            channel: discord.TextChannel | None = None, name: app_commands.Range[str, 1, 100] | None = None,
+            category: discord.CategoryChannel | None = None):
         await interaction.response.defer(ephemeral=True, thinking=True)
-        await show(self.setup, interaction, staff=staff_role)
+        used = {"log": channel} if channel else {"place": category} if category else {}
+        await show(self.setup, interaction, {"log": name}, staff=staff_role, **used)
 
     @serverlog.command(name="status", description="Show what is logged, and anything that is in the way")
     @app_commands.checks.has_permissions(manage_guild=True)

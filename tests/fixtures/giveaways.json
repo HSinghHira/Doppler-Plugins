@@ -609,13 +609,15 @@
         "settings": [
           "Usual channel",
           "Usual role to notify"
-        ]
+        ],
+        "permissions": []
       }
     },
     "POST /auto-setup/plan": {
       "rows": [
         {
           "key": "channel",
+          "kind": "text",
           "label": "Channel",
           "value": "new",
           "options": [
@@ -624,29 +626,42 @@
               "label": "Create #giveaways"
             },
             {
-              "value": "1234567890123457349",
+              "value": "1234567890123457565",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457350",
+              "value": "1234567890123457566",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457351",
+              "value": "1234567890123457567",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457352",
+              "value": "1234567890123457568",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "giveaways",
+            "topic": "New giveaways are posted here.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "send": -1,
+                "start": -1
+              },
+              "staff": {}
+            }
+          }
         },
         {
           "key": "role",
+          "kind": "role",
           "label": "Role to notify",
           "value": "new",
           "options": [
@@ -659,60 +674,199 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457345",
+              "value": "1234567890123457561",
               "label": "@Doppler",
               "group": ""
             },
             {
-              "value": "1234567890123457353",
+              "value": "1234567890123457569",
               "label": "@Admins",
               "group": ""
             },
             {
-              "value": "1234567890123457354",
+              "value": "1234567890123457570",
               "label": "@Staff",
               "group": ""
             },
             {
-              "value": "1234567890123457355",
+              "value": "1234567890123457571",
               "label": "@Member",
               "group": ""
             }
-          ]
+          ],
+          "details": {
+            "name": "Giveaways",
+            "colour": "",
+            "hoist": false,
+            "mentionable": true
+          }
         },
         {
           "key": "place",
+          "kind": "category",
           "label": "Put new channels in",
+          "value": "none",
           "options": [
+            {
+              "value": "new",
+              "label": "Create Giveaways"
+            },
             {
               "value": "none",
               "label": "No category"
             },
             {
-              "value": "1234567890123457346",
-              "label": "Information"
+              "value": "1234567890123457562",
+              "label": "Information",
+              "group": ""
             },
             {
-              "value": "1234567890123457347",
-              "label": "Community"
+              "value": "1234567890123457563",
+              "label": "Community",
+              "group": ""
             },
             {
-              "value": "1234567890123457348",
-              "label": "Staff"
+              "value": "1234567890123457564",
+              "label": "Staff",
+              "group": ""
             }
           ],
-          "value": "none"
+          "details": {}
         }
       ],
       "steps": [
         "Create #giveaways. Members can read it, but not write there.",
-        "Create the role @Giveaways, without any permissions.",
+        "Create the role @Giveaways, without any permissions, everybody can mention it.",
         "Fill in these settings: Usual channel, Usual role to notify.",
         "Post a short explanation in each new channel for members."
       ],
       "blockers": [],
       "warnings": [],
-      "plan": "6cfc252c360906666ef4730eeb2cd92dd5c8190936c16304a0691caf393d351d"
+      "needs": [
+        "manage_channels",
+        "manage_roles"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457561",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457569",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457570",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457571",
+          "label": "Member"
+        }
+      ],
+      "plan": "59c8c812c7b2a1048ead690ac693db89c8e84641f81476260241310628cd9135"
     },
     "GET /auto-setup/check": {
       "items": [
@@ -728,7 +882,9 @@
           "level": "good",
           "text": "@Giveaways is set up properly."
         }
-      ]
+      ],
+      "choices": {},
+      "fixes": {}
     },
     "POST /auto-setup": {
       "kind": "setup",

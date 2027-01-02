@@ -5,7 +5,8 @@ from .auto_setup import ROLE, STAFF, TEXT, WAIT, Piece, Recipe, is_posted
 
 class Applications(Recipe):
     pieces = (
-        Piece("panel", TEXT, "Channel to apply in", "apply", topic="Apply for the team with the buttons below."),
+        Piece("panel", TEXT, "Channel to apply in", "apply", topic="Apply for the team with the buttons below.",
+              locked=True),
         Piece("review", TEXT, "Channel for new applications", "staff-applications", "review_channel_id", STAFF,
               topic="New applications, for staff only."),
         Piece("staff", ROLE, "Role that decides", "Staff", "staff_role_id", notified=True),

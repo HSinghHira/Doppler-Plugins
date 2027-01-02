@@ -1145,13 +1145,15 @@
         "settings": [
           "Channel for new applications",
           "Role that decides"
-        ]
+        ],
+        "permissions": []
       }
     },
     "POST /auto-setup/plan": {
       "rows": [
         {
           "key": "panel",
+          "kind": "text",
           "label": "Channel to apply in",
           "value": "new",
           "options": [
@@ -1160,29 +1162,42 @@
               "label": "Create #apply"
             },
             {
-              "value": "1234567890123457208",
+              "value": "1234567890123457424",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457209",
+              "value": "1234567890123457425",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457210",
+              "value": "1234567890123457426",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457211",
+              "value": "1234567890123457427",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "apply",
+            "topic": "Apply for the team with the buttons below.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "send": -1,
+                "start": -1
+              },
+              "staff": {}
+            }
+          }
         },
         {
           "key": "review",
+          "kind": "text",
           "label": "Channel for new applications",
           "value": "new",
           "options": [
@@ -1191,60 +1206,78 @@
               "label": "Create #staff-applications"
             },
             {
-              "value": "1234567890123457208",
+              "value": "1234567890123457424",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457209",
+              "value": "1234567890123457425",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457210",
+              "value": "1234567890123457426",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457211",
+              "value": "1234567890123457427",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "staff-applications",
+            "topic": "New applications, for staff only.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "view": -1
+              },
+              "staff": {
+                "view": 1,
+                "history": 1,
+                "send": 1
+              }
+            }
+          }
         },
         {
           "key": "staff",
+          "kind": "role",
           "label": "Role that decides",
-          "value": "1234567890123457213",
+          "value": "1234567890123457429",
           "options": [
             {
               "value": "new",
               "label": "Create @Staff"
             },
             {
-              "value": "1234567890123457204",
+              "value": "1234567890123457420",
               "label": "@Doppler",
               "group": ""
             },
             {
-              "value": "1234567890123457212",
+              "value": "1234567890123457428",
               "label": "@Admins",
               "group": ""
             },
             {
-              "value": "1234567890123457213",
+              "value": "1234567890123457429",
               "label": "@Staff",
               "group": ""
             },
             {
-              "value": "1234567890123457214",
+              "value": "1234567890123457430",
               "label": "@Member",
               "group": ""
             }
-          ]
+          ],
+          "details": {}
         },
         {
           "key": "team",
+          "kind": "role",
           "label": "Role for accepted members",
           "value": "new",
           "options": [
@@ -1257,44 +1290,59 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457212",
+              "value": "1234567890123457428",
               "label": "@Admins",
               "group": ""
             },
             {
-              "value": "1234567890123457213",
+              "value": "1234567890123457429",
               "label": "@Staff",
               "group": ""
             },
             {
-              "value": "1234567890123457214",
+              "value": "1234567890123457430",
               "label": "@Member",
               "group": ""
             }
-          ]
+          ],
+          "details": {
+            "name": "Trial Moderator",
+            "colour": "",
+            "hoist": false,
+            "mentionable": false
+          }
         },
         {
           "key": "place",
+          "kind": "category",
           "label": "Put new channels in",
+          "value": "none",
           "options": [
+            {
+              "value": "new",
+              "label": "Create Staff Applications"
+            },
             {
               "value": "none",
               "label": "No category"
             },
             {
-              "value": "1234567890123457205",
-              "label": "Information"
+              "value": "1234567890123457421",
+              "label": "Information",
+              "group": ""
             },
             {
-              "value": "1234567890123457206",
-              "label": "Community"
+              "value": "1234567890123457422",
+              "label": "Community",
+              "group": ""
             },
             {
-              "value": "1234567890123457207",
-              "label": "Staff"
+              "value": "1234567890123457423",
+              "label": "Staff",
+              "group": ""
             }
           ],
-          "value": "none"
+          "details": {}
         }
       ],
       "steps": [
@@ -1308,7 +1356,131 @@
       ],
       "blockers": [],
       "warnings": [],
-      "plan": "3875205315459a9d9cf6d247939e0aad5e5bd0cdc992d9b08adc9c3705ed269a"
+      "needs": [
+        "manage_channels",
+        "manage_roles"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457420",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457428",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457429",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457430",
+          "label": "Member"
+        }
+      ],
+      "plan": "2a15f9c431dbf4bb3e3aa17ca1a7ed5706564d21ffe7621bfb1af93cd15d3fcc"
     },
     "GET /auto-setup/check": {
       "items": [
@@ -1332,7 +1504,9 @@
           "level": "good",
           "text": "The message is posted in #apply."
         }
-      ]
+      ],
+      "choices": {},
+      "fixes": {}
     },
     "POST /auto-setup": {
       "kind": "setup",

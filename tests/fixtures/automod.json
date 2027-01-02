@@ -1140,15 +1140,17 @@
         ],
         "settings": [
           "Log channel"
-        ]
+        ],
+        "permissions": []
       }
     },
     "POST /auto-setup/plan": {
       "rows": [
         {
           "key": "staff",
+          "kind": "role",
           "label": "Staff role that sees the logs",
-          "value": "1234567890123457230",
+          "value": "1234567890123457446",
           "options": [
             {
               "value": "new",
@@ -1159,29 +1161,31 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457221",
+              "value": "1234567890123457437",
               "label": "@Doppler",
               "group": ""
             },
             {
-              "value": "1234567890123457229",
+              "value": "1234567890123457445",
               "label": "@Admins",
               "group": ""
             },
             {
-              "value": "1234567890123457230",
+              "value": "1234567890123457446",
               "label": "@Staff",
               "group": ""
             },
             {
-              "value": "1234567890123457231",
+              "value": "1234567890123457447",
               "label": "@Member",
               "group": ""
             }
-          ]
+          ],
+          "details": {}
         },
         {
           "key": "log",
+          "kind": "text",
           "label": "Log channel",
           "value": "new",
           "options": [
@@ -1190,29 +1194,45 @@
               "label": "Create #mod-log"
             },
             {
-              "value": "1234567890123457225",
+              "value": "1234567890123457441",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457226",
+              "value": "1234567890123457442",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457227",
+              "value": "1234567890123457443",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457228",
+              "value": "1234567890123457444",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "mod-log",
+            "topic": "What moderators and filters did.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "view": -1
+              },
+              "staff": {
+                "view": 1,
+                "history": 1,
+                "send": 1
+              }
+            }
+          }
         },
         {
           "key": "messages",
+          "kind": "text",
           "label": "Log of edited and deleted messages",
           "value": "none",
           "options": [
@@ -1225,49 +1245,59 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457225",
+              "value": "1234567890123457441",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457226",
+              "value": "1234567890123457442",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457227",
+              "value": "1234567890123457443",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457228",
+              "value": "1234567890123457444",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {}
         },
         {
           "key": "place",
+          "kind": "category",
           "label": "Put new channels in",
+          "value": "none",
           "options": [
+            {
+              "value": "new",
+              "label": "Create Moderation"
+            },
             {
               "value": "none",
               "label": "No category"
             },
             {
-              "value": "1234567890123457222",
-              "label": "Information"
+              "value": "1234567890123457438",
+              "label": "Information",
+              "group": ""
             },
             {
-              "value": "1234567890123457223",
-              "label": "Community"
+              "value": "1234567890123457439",
+              "label": "Community",
+              "group": ""
             },
             {
-              "value": "1234567890123457224",
-              "label": "Staff"
+              "value": "1234567890123457440",
+              "label": "Staff",
+              "group": ""
             }
           ],
-          "value": "none"
+          "details": {}
         }
       ],
       "steps": [
@@ -1278,7 +1308,130 @@
       ],
       "blockers": [],
       "warnings": [],
-      "plan": "742df186baf319a2138471f1ad88d66e3cca6ee288fe2dd3e043b5c2366aa0f0"
+      "needs": [
+        "manage_channels"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457437",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457445",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457446",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457447",
+          "label": "Member"
+        }
+      ],
+      "plan": "e322062d6e0d0c1ad2c988daf6f059d8dc9f5aff517a0b5147e6bd8334021066"
     },
     "GET /auto-setup/check": {
       "items": [
@@ -1290,7 +1443,9 @@
           "level": "good",
           "text": "#mod-log is set up properly."
         }
-      ]
+      ],
+      "choices": {},
+      "fixes": {}
     },
     "POST /auto-setup": {
       "kind": "setup",

@@ -6,6 +6,7 @@ from .auto_setup import POSTING, TEXT, WRITE, Piece, Recipe, is_posted
 class GamesSetup(Recipe):
     pieces = (
         Piece("lobby", TEXT, "Channel for games", "games", "lobby_channel_id", WRITE, topic="Pick a game and have fun.",
+              uses=("commands",),
               needs=(*POSTING, "attach_files")),
         Piece("wins", TEXT, "Channel for large wins", "big-wins", "wins_channel_id", optional=True, wanted=False,
               topic="The largest wins on this server."),

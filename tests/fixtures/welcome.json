@@ -729,13 +729,15 @@
         ],
         "settings": [
           "Welcome channel"
-        ]
+        ],
+        "permissions": []
       }
     },
     "POST /auto-setup/plan": {
       "rows": [
         {
           "key": "welcome",
+          "kind": "text",
           "label": "Welcome channel",
           "value": "new",
           "options": [
@@ -744,29 +746,42 @@
               "label": "Create #welcome"
             },
             {
-              "value": "1234567890123457512",
+              "value": "1234567890123457825",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457513",
+              "value": "1234567890123457826",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457514",
+              "value": "1234567890123457827",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457515",
+              "value": "1234567890123457828",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "welcome",
+            "topic": "Say hello to new members.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "send": -1,
+                "start": -1
+              },
+              "staff": {}
+            }
+          }
         },
         {
           "key": "goodbye",
+          "kind": "text",
           "label": "Goodbye channel",
           "value": "none",
           "options": [
@@ -779,49 +794,59 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457512",
+              "value": "1234567890123457825",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457513",
+              "value": "1234567890123457826",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457514",
+              "value": "1234567890123457827",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457515",
+              "value": "1234567890123457828",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {}
         },
         {
           "key": "place",
+          "kind": "category",
           "label": "Put new channels in",
+          "value": "none",
           "options": [
+            {
+              "value": "new",
+              "label": "Create Welcome"
+            },
             {
               "value": "none",
               "label": "No category"
             },
             {
-              "value": "1234567890123457509",
-              "label": "Information"
+              "value": "1234567890123457822",
+              "label": "Information",
+              "group": ""
             },
             {
-              "value": "1234567890123457510",
-              "label": "Community"
+              "value": "1234567890123457823",
+              "label": "Community",
+              "group": ""
             },
             {
-              "value": "1234567890123457511",
-              "label": "Staff"
+              "value": "1234567890123457824",
+              "label": "Staff",
+              "group": ""
             }
           ],
-          "value": "none"
+          "details": {}
         }
       ],
       "steps": [
@@ -831,7 +856,130 @@
       ],
       "blockers": [],
       "warnings": [],
-      "plan": "94763c269dfee71e22e8815406029a46dc7c7c8175d297f0b066edfc82d42201"
+      "needs": [
+        "manage_channels"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457821",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457829",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457830",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457831",
+          "label": "Member"
+        }
+      ],
+      "plan": "58840e876337c9da532d3641de04e02eefc6030082ba1b7864c92f09dd929088"
     },
     "GET /auto-setup/check": {
       "items": [
@@ -843,7 +991,9 @@
           "level": "good",
           "text": "#welcome is set up properly."
         }
-      ]
+      ],
+      "choices": {},
+      "fixes": {}
     },
     "POST /auto-setup": {
       "kind": "setup",

@@ -828,13 +828,15 @@
         "settings": [
           "Channel",
           "Role for the day"
-        ]
+        ],
+        "permissions": []
       }
     },
     "POST /auto-setup/plan": {
       "rows": [
         {
           "key": "channel",
+          "kind": "text",
           "label": "Channel",
           "value": "new",
           "options": [
@@ -843,29 +845,39 @@
               "label": "Create #birthdays"
             },
             {
-              "value": "1234567890123457240",
+              "value": "1234567890123457456",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457241",
+              "value": "1234567890123457457",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457242",
+              "value": "1234567890123457458",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457243",
+              "value": "1234567890123457459",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "birthdays",
+            "topic": "Happy birthday!",
+            "slow": 0,
+            "rights": {
+              "members": {},
+              "staff": {}
+            }
+          }
         },
         {
           "key": "role",
+          "kind": "role",
           "label": "Role for the day",
           "value": "new",
           "options": [
@@ -878,44 +890,59 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457244",
+              "value": "1234567890123457460",
               "label": "@Admins",
               "group": ""
             },
             {
-              "value": "1234567890123457245",
+              "value": "1234567890123457461",
               "label": "@Staff",
               "group": ""
             },
             {
-              "value": "1234567890123457246",
+              "value": "1234567890123457462",
               "label": "@Member",
               "group": ""
             }
-          ]
+          ],
+          "details": {
+            "name": "Birthday",
+            "colour": "",
+            "hoist": false,
+            "mentionable": false
+          }
         },
         {
           "key": "place",
+          "kind": "category",
           "label": "Put new channels in",
+          "value": "none",
           "options": [
+            {
+              "value": "new",
+              "label": "Create Birthdays"
+            },
             {
               "value": "none",
               "label": "No category"
             },
             {
-              "value": "1234567890123457237",
-              "label": "Information"
+              "value": "1234567890123457453",
+              "label": "Information",
+              "group": ""
             },
             {
-              "value": "1234567890123457238",
-              "label": "Community"
+              "value": "1234567890123457454",
+              "label": "Community",
+              "group": ""
             },
             {
-              "value": "1234567890123457239",
-              "label": "Staff"
+              "value": "1234567890123457455",
+              "label": "Staff",
+              "group": ""
             }
           ],
-          "value": "none"
+          "details": {}
         }
       ],
       "steps": [
@@ -926,7 +953,131 @@
       ],
       "blockers": [],
       "warnings": [],
-      "plan": "3ed9e8161735757ecc13eced849fb7d657cffed13bb8e2f0f4f2da15cfb35833"
+      "needs": [
+        "manage_channels",
+        "manage_roles"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457452",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457460",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457461",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457462",
+          "label": "Member"
+        }
+      ],
+      "plan": "345d959e371d2f8439db0fec8591641b3b318c798da32f971ed18ba9708b4e67"
     },
     "GET /auto-setup/check": {
       "items": [
@@ -942,7 +1093,9 @@
           "level": "good",
           "text": "@Birthday is set up properly."
         }
-      ]
+      ],
+      "choices": {},
+      "fixes": {}
     },
     "POST /auto-setup": {
       "kind": "setup",

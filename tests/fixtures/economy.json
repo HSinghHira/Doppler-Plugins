@@ -2821,13 +2821,15 @@
         "created": [
           "#economy"
         ],
-        "settings": []
+        "settings": [],
+        "permissions": []
       }
     },
     "POST /auto-setup/plan": {
       "rows": [
         {
           "key": "channel",
+          "kind": "text",
           "label": "Channel for coins and the shop",
           "value": "new",
           "options": [
@@ -2836,49 +2838,141 @@
               "label": "Create #economy"
             },
             {
-              "value": "1234567890123457286",
+              "value": "1234567890123457487",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457287",
+              "value": "1234567890123457488",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457288",
+              "value": "1234567890123457489",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457289",
+              "value": "1234567890123457490",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "economy",
+            "topic": "Coins and the shop.",
+            "slow": 0,
+            "rights": {
+              "members": {},
+              "staff": {}
+            }
+          }
+        },
+        {
+          "key": "requests",
+          "kind": "text",
+          "label": "Channel for requests to staff",
+          "value": "none",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #economy-requests"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457487",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457488",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457489",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457490",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ],
+          "details": {}
+        },
+        {
+          "key": "log",
+          "kind": "text",
+          "label": "Channel for the history",
+          "value": "none",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #economy-log"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457487",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457488",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457489",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457490",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ],
+          "details": {}
         },
         {
           "key": "place",
+          "kind": "category",
           "label": "Put new channels in",
+          "value": "none",
           "options": [
+            {
+              "value": "new",
+              "label": "Create Economy"
+            },
             {
               "value": "none",
               "label": "No category"
             },
             {
-              "value": "1234567890123457283",
-              "label": "Information"
+              "value": "1234567890123457484",
+              "label": "Information",
+              "group": ""
             },
             {
-              "value": "1234567890123457284",
-              "label": "Community"
+              "value": "1234567890123457485",
+              "label": "Community",
+              "group": ""
             },
             {
-              "value": "1234567890123457285",
-              "label": "Staff"
+              "value": "1234567890123457486",
+              "label": "Staff",
+              "group": ""
             }
           ],
-          "value": "none"
+          "details": {}
         }
       ],
       "steps": [
@@ -2887,7 +2981,130 @@
       ],
       "blockers": [],
       "warnings": [],
-      "plan": "b93184619252850c270696227cf6eb2d6256ca00fa69743591871d1212ace59d"
+      "needs": [
+        "manage_channels"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457483",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457491",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457492",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457493",
+          "label": "Member"
+        }
+      ],
+      "plan": "5d19dae043ea78c99bef55ba4f755df4f34c7bf250b2074aae3b8e16c7d9cbf8"
     },
     "GET /auto-setup/check": {
       "items": [
@@ -2899,7 +3116,9 @@
           "level": "good",
           "text": "#economy is set up properly."
         }
-      ]
+      ],
+      "choices": {},
+      "fixes": {}
     },
     "POST /auto-setup": {
       "kind": "setup",

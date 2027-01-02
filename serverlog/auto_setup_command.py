@@ -6,7 +6,7 @@ template/shared/auto_setup_command.py.tmpl, then run scripts/sync_shared.py.
 
 import discord
 
-from .auto_setup import NONE, AutoSetup, AutoSetupError, explanation
+from .auto_setup import NEW, NONE, AutoSetup, AutoSetupError, explanation, nice
 
 COLOUR = 0x4F46E5
 
@@ -15,23 +15,19 @@ def _embed(title: str, text: str) -> discord.Embed:
     return discord.Embed(title=title, description=text[:4000], colour=COLOUR)
 
 
-def _check(setup: AutoSetup, member, plan: dict):
-    """The bot must not create for somebody what they could not create themselves."""
-    made = [option["label"] for row in plan["rows"] for option in row["options"]
-            if option["value"] == row["value"] == "new"]
-    own = member.guild_permissions
-    for sign, key, name in (("Create @", "manage_roles", "Manage Roles"),
-                            ("Create #", "manage_channels", "Manage Channels")):
-        if any(label.startswith(sign) for label in made) and not getattr(own, key):
-            raise AutoSetupError(f"You need the {name} permission for this.", 403)
+def _check(member, plan: dict):
+    """The bot must not do for somebody what they could not do themselves."""
+    for need in plan["needs"]:
+        if not getattr(member.guild_permissions, need):
+            raise AutoSetupError(f"You need the {nice(need)} permission for this.", 403)
 
 
 class SetupView(discord.ui.View):
     """Private, and only for whoever used the command."""
 
-    def __init__(self, setup: AutoSetup, choices: dict, plan: dict, undo: dict | None):
+    def __init__(self, setup: AutoSetup, choices: dict, details: dict, plan: dict, undo: dict | None):
         super().__init__(timeout=300)
-        self.setup, self.choices, self.plan = setup, choices, plan
+        self.setup, self.choices, self.details, self.plan = setup, choices, details, plan
         if plan["blockers"] or not plan["steps"]:
             self.remove_item(self.start)
         if undo is None:
@@ -63,9 +59,9 @@ class SetupView(discord.ui.View):
     @discord.ui.button(label="Set up now", emoji="🪄", style=discord.ButtonStyle.primary)
     async def start(self, interaction: discord.Interaction, button: discord.ui.Button):
         self.stop()
-        _check(self.setup, interaction.user, self.plan)
+        _check(interaction.user, self.plan)
         await interaction.response.edit_message(embed=_embed("Auto Setup", "Setting everything up…"), view=None)
-        await self.setup.start(self.choices, self.plan["plan"])
+        await self.setup.start(self.choices, self.plan["plan"], self.details)
         await self._finish(interaction, "Everything is set up.")
 
     @discord.ui.button(label="Check permissions", emoji="🩺", style=discord.ButtonStyle.secondary)
@@ -87,18 +83,27 @@ class SetupView(discord.ui.View):
         await self._finish(interaction, "The setup is undone.")
 
 
-async def show(setup: AutoSetup, interaction: discord.Interaction, **pieces) -> SetupView:
-    """Answer a command with the plan. `pieces` are roles that the person chose, or None."""
+async def show(setup: AutoSetup, interaction: discord.Interaction, names: dict, **pieces) -> SetupView:
+    """Answer a command with the plan. `pieces` are what the person chose, and `names` what new ones are called."""
     choices = {key: str(item.id) if item is not None else NONE for key, item in pieces.items()}
-    plan, undo = await setup.plan(choices), await setup.undoable()
+    details = {key: {"name": name} for key, name in names.items() if name and key not in choices}
+    # Who gives a name wants something new, also where something is in use already.
+    choices.update(dict.fromkeys(details, NEW))
+    plan, undo = await setup.plan(choices, details), await setup.undoable()
+    taken = {row["key"]: row["value"] for row in plan["rows"]}
+    for key, item in pieces.items():
+        if item is not None and taken.get(key) != str(item.id):
+            raise AutoSetupError(f"{item.name} cannot be used for this. The bot's role must be above a role it gives, "
+                                 "and that role must not have staff permissions.")
     lines = [f"{number}. {step}" for number, step in enumerate(plan["steps"], start=1)]
     lines = lines or ["Everything is set up already."]
     lines += [f"❌ {text}" for text in plan["blockers"]] + [f"⚠️ {text}" for text in plan["warnings"]]
     if undo is not None:
         what = ", ".join(undo["created"])
         lines.append("\nUndo puts the settings back"
+                     + (f", and the permissions of {', '.join(undo['permissions'])}" if undo["permissions"] else "")
                      + (f" and deletes {what}, with everything in them." if what else "."))
-    view = SetupView(setup, choices, plan, undo)
+    view = SetupView(setup, choices, details, plan, undo)
     await interaction.followup.send(embed=_embed("🪄 Auto Setup", "\n".join(lines)), view=view, ephemeral=True,
                                     allowed_mentions=discord.AllowedMentions.none())
     return view

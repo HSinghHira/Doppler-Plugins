@@ -694,13 +694,15 @@
         "settings": [
           "Channel for reports to check",
           "Staff role"
-        ]
+        ],
+        "permissions": []
       }
     },
     "POST /auto-setup/plan": {
       "rows": [
         {
           "key": "panel",
+          "kind": "text",
           "label": "Channel to report in",
           "value": "new",
           "options": [
@@ -709,29 +711,42 @@
               "label": "Create #report-a-bug"
             },
             {
-              "value": "1234567890123457332",
+              "value": "1234567890123457548",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457333",
+              "value": "1234567890123457549",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457334",
+              "value": "1234567890123457550",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457335",
+              "value": "1234567890123457551",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "report-a-bug",
+            "topic": "Report bugs and ideas with the button.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "send": -1,
+                "start": -1
+              },
+              "staff": {}
+            }
+          }
         },
         {
           "key": "review",
+          "kind": "text",
           "label": "Channel for reports to check",
           "value": "new",
           "options": [
@@ -740,60 +755,78 @@
               "label": "Create #report-review"
             },
             {
-              "value": "1234567890123457332",
+              "value": "1234567890123457548",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457333",
+              "value": "1234567890123457549",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457334",
+              "value": "1234567890123457550",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457335",
+              "value": "1234567890123457551",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "report-review",
+            "topic": "New reports, for staff only.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "view": -1
+              },
+              "staff": {
+                "view": 1,
+                "history": 1,
+                "send": 1
+              }
+            }
+          }
         },
         {
           "key": "staff",
+          "kind": "role",
           "label": "Staff role",
-          "value": "1234567890123457337",
+          "value": "1234567890123457553",
           "options": [
             {
               "value": "new",
               "label": "Create @Staff"
             },
             {
-              "value": "1234567890123457328",
+              "value": "1234567890123457544",
               "label": "@Doppler",
               "group": ""
             },
             {
-              "value": "1234567890123457336",
+              "value": "1234567890123457552",
               "label": "@Admins",
               "group": ""
             },
             {
-              "value": "1234567890123457337",
+              "value": "1234567890123457553",
               "label": "@Staff",
               "group": ""
             },
             {
-              "value": "1234567890123457338",
+              "value": "1234567890123457554",
               "label": "@Member",
               "group": ""
             }
-          ]
+          ],
+          "details": {}
         },
         {
           "key": "log",
+          "kind": "text",
           "label": "Channel that lists the issues",
           "value": "none",
           "options": [
@@ -806,49 +839,59 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457332",
+              "value": "1234567890123457548",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457333",
+              "value": "1234567890123457549",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457334",
+              "value": "1234567890123457550",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457335",
+              "value": "1234567890123457551",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {}
         },
         {
           "key": "place",
+          "kind": "category",
           "label": "Put new channels in",
+          "value": "none",
           "options": [
+            {
+              "value": "new",
+              "label": "Create GitHub Issues Writer"
+            },
             {
               "value": "none",
               "label": "No category"
             },
             {
-              "value": "1234567890123457329",
-              "label": "Information"
+              "value": "1234567890123457545",
+              "label": "Information",
+              "group": ""
             },
             {
-              "value": "1234567890123457330",
-              "label": "Community"
+              "value": "1234567890123457546",
+              "label": "Community",
+              "group": ""
             },
             {
-              "value": "1234567890123457331",
-              "label": "Staff"
+              "value": "1234567890123457547",
+              "label": "Staff",
+              "group": ""
             }
           ],
-          "value": "none"
+          "details": {}
         }
       ],
       "steps": [
@@ -861,7 +904,130 @@
       ],
       "blockers": [],
       "warnings": [],
-      "plan": "fd56f81e44bfd30b9884003e0c932f2cebf543463968c520e7d7882c7786821e"
+      "needs": [
+        "manage_channels"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457544",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457552",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457553",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457554",
+          "label": "Member"
+        }
+      ],
+      "plan": "ee441f348a6ee91223a987155c0d3f084b446bb28b8d01246d4f0b8d16560d2f"
     },
     "GET /auto-setup/check": {
       "items": [
@@ -889,7 +1055,9 @@
           "level": "good",
           "text": "The message is posted in #report-a-bug."
         }
-      ]
+      ],
+      "choices": {},
+      "fixes": {}
     },
     "POST /auto-setup": {
       "kind": "setup",

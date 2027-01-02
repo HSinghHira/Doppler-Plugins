@@ -4,8 +4,10 @@ import asyncio
 
 from dopplerbot.plugins.api import Plugin, PluginSetting, SettingType
 
+from .auto_setup import MEMORY, AutoSetup
 from .cog import VerifierCog
 from .endpoints import register_endpoints
+from .recipe import VerifierSetup
 from .service import VerifierService
 from .views import PanelView, ReviewView, stop_waiting
 
@@ -50,6 +52,7 @@ class VerifierPlugin(Plugin):
             description="0 turns this off. Members who joined before Verifier was installed and members held for "
                         "staff are never kicked. Anyone already over the limit is kicked after saving.",
         ),
+        MEMORY,
     )
 
     _housekeeping: asyncio.Task | None = None
@@ -65,6 +68,8 @@ class VerifierPlugin(Plugin):
             self.ctx.add_view(PanelView(self.service))
             self.ctx.add_view(ReviewView(self.service))
             register_endpoints(self, self.service)
+            self.auto_setup = AutoSetup(self, VerifierSetup(self))
+            self.auto_setup.add_endpoints()
             self._housekeeping = asyncio.create_task(self.service.run(), name="verifier-housekeeping")
         except Exception:
             # Doppler leaves registrations in place when setup() fails, which
@@ -75,6 +80,7 @@ class VerifierPlugin(Plugin):
     async def teardown(self):
         # Let running actions finish before the tasks are cancelled and
         # Doppler closes the database.
+        await self.auto_setup.stop()
         await self.service.stop()
         stop_waiting()
         if self._housekeeping is not None:

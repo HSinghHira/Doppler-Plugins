@@ -628,13 +628,15 @@
         "settings": [
           "Usual channel",
           "Usual role to notify"
-        ]
+        ],
+        "permissions": []
       }
     },
     "POST /auto-setup/plan": {
       "rows": [
         {
           "key": "channel",
+          "kind": "text",
           "label": "Channel",
           "value": "new",
           "options": [
@@ -643,29 +645,42 @@
               "label": "Create #social-alerts"
             },
             {
-              "value": "1234567890123457431",
+              "value": "1234567890123457711",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457432",
+              "value": "1234567890123457712",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457433",
+              "value": "1234567890123457713",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457434",
+              "value": "1234567890123457714",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "social-alerts",
+            "topic": "New videos, streams and posts.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "send": -1,
+                "start": -1
+              },
+              "staff": {}
+            }
+          }
         },
         {
           "key": "role",
+          "kind": "role",
           "label": "Role to notify",
           "value": "new",
           "options": [
@@ -678,60 +693,199 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457427",
+              "value": "1234567890123457707",
               "label": "@Doppler",
               "group": ""
             },
             {
-              "value": "1234567890123457435",
+              "value": "1234567890123457715",
               "label": "@Admins",
               "group": ""
             },
             {
-              "value": "1234567890123457436",
+              "value": "1234567890123457716",
               "label": "@Staff",
               "group": ""
             },
             {
-              "value": "1234567890123457437",
+              "value": "1234567890123457717",
               "label": "@Member",
               "group": ""
             }
-          ]
+          ],
+          "details": {
+            "name": "Social Alerts",
+            "colour": "",
+            "hoist": false,
+            "mentionable": true
+          }
         },
         {
           "key": "place",
+          "kind": "category",
           "label": "Put new channels in",
+          "value": "none",
           "options": [
+            {
+              "value": "new",
+              "label": "Create Social Alerts"
+            },
             {
               "value": "none",
               "label": "No category"
             },
             {
-              "value": "1234567890123457428",
-              "label": "Information"
+              "value": "1234567890123457708",
+              "label": "Information",
+              "group": ""
             },
             {
-              "value": "1234567890123457429",
-              "label": "Community"
+              "value": "1234567890123457709",
+              "label": "Community",
+              "group": ""
             },
             {
-              "value": "1234567890123457430",
-              "label": "Staff"
+              "value": "1234567890123457710",
+              "label": "Staff",
+              "group": ""
             }
           ],
-          "value": "none"
+          "details": {}
         }
       ],
       "steps": [
         "Create #social-alerts. Members can read it, but not write there.",
-        "Create the role @Social Alerts, without any permissions.",
+        "Create the role @Social Alerts, without any permissions, everybody can mention it.",
         "Fill in these settings: Usual channel, Usual role to notify.",
         "Post a short explanation in each new channel for members."
       ],
       "blockers": [],
       "warnings": [],
-      "plan": "48446c586e0950e17999e3f5ffd6d269ec1d2e949721e317e55664b853266622"
+      "needs": [
+        "manage_channels",
+        "manage_roles"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457707",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457715",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457716",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457717",
+          "label": "Member"
+        }
+      ],
+      "plan": "e12aec375b894621066c7852ac5522a77dd5568e65b07d292373e2604e94cc8c"
     },
     "GET /auto-setup/check": {
       "items": [
@@ -747,7 +901,9 @@
           "level": "good",
           "text": "@Social Alerts is set up properly."
         }
-      ]
+      ],
+      "choices": {},
+      "fixes": {}
     },
     "POST /auto-setup": {
       "kind": "setup",

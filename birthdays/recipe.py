@@ -6,6 +6,7 @@ from .auto_setup import ROLE, TEXT, WAIT, WRITE, Piece, Recipe
 class Birthdays(Recipe):
     pieces = (
         Piece("channel", TEXT, "Channel", "birthdays", "channel_id", WRITE, topic="Happy birthday!",
+              uses=("commands",),
               intro=("🎂 Birthdays", "Enter yours with `/birthday set`, and the server hears about it on the day. "
                      "`/birthday next` shows whose come next.")),
         Piece("role", ROLE, "Role for the day", "Birthday", "role_id", optional=True, given=True),

@@ -742,13 +742,15 @@
         "created": [
           "#rules"
         ],
-        "settings": []
+        "settings": [],
+        "permissions": []
       }
     },
     "POST /auto-setup/plan": {
       "rows": [
         {
           "key": "channel",
+          "kind": "text",
           "label": "Channel for the rules",
           "value": "new",
           "options": [
@@ -757,49 +759,70 @@
               "label": "Create #rules"
             },
             {
-              "value": "1234567890123457416",
+              "value": "1234567890123457663",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457417",
+              "value": "1234567890123457664",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457418",
+              "value": "1234567890123457665",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457419",
+              "value": "1234567890123457666",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "rules",
+            "topic": "Please read these first.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "send": -1,
+                "start": -1
+              },
+              "staff": {}
+            }
+          }
         },
         {
           "key": "place",
+          "kind": "category",
           "label": "Put new channels in",
+          "value": "none",
           "options": [
+            {
+              "value": "new",
+              "label": "Create Rules Writer"
+            },
             {
               "value": "none",
               "label": "No category"
             },
             {
-              "value": "1234567890123457413",
-              "label": "Information"
+              "value": "1234567890123457660",
+              "label": "Information",
+              "group": ""
             },
             {
-              "value": "1234567890123457414",
-              "label": "Community"
+              "value": "1234567890123457661",
+              "label": "Community",
+              "group": ""
             },
             {
-              "value": "1234567890123457415",
-              "label": "Staff"
+              "value": "1234567890123457662",
+              "label": "Staff",
+              "group": ""
             }
           ],
-          "value": "none"
+          "details": {}
         }
       ],
       "steps": [
@@ -808,7 +831,130 @@
       ],
       "blockers": [],
       "warnings": [],
-      "plan": "c5d35ede2c6f25fda0015bd6e3749470069373df3167035ada9399796c8381d7"
+      "needs": [
+        "manage_channels"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457659",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457667",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457668",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457669",
+          "label": "Member"
+        }
+      ],
+      "plan": "5f12b1c9c41f336908e39a3e8647368df2f414a03377f77c9c64db41c1d5b8a5"
     },
     "GET /auto-setup/check": {
       "items": [
@@ -824,7 +970,9 @@
           "level": "good",
           "text": "The message is posted in #rules."
         }
-      ]
+      ],
+      "choices": {},
+      "fixes": {}
     },
     "POST /auto-setup": {
       "kind": "setup",

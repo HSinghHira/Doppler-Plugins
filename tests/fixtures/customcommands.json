@@ -719,15 +719,17 @@
         ],
         "settings": [
           "Log channel"
-        ]
+        ],
+        "permissions": []
       }
     },
     "POST /auto-setup/plan": {
       "rows": [
         {
           "key": "staff",
+          "kind": "role",
           "label": "Staff role that sees the log",
-          "value": "1234567890123457276",
+          "value": "1234567890123457477",
           "options": [
             {
               "value": "new",
@@ -738,29 +740,31 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457267",
+              "value": "1234567890123457468",
               "label": "@Doppler",
               "group": ""
             },
             {
-              "value": "1234567890123457275",
+              "value": "1234567890123457476",
               "label": "@Admins",
               "group": ""
             },
             {
-              "value": "1234567890123457276",
+              "value": "1234567890123457477",
               "label": "@Staff",
               "group": ""
             },
             {
-              "value": "1234567890123457277",
+              "value": "1234567890123457478",
               "label": "@Member",
               "group": ""
             }
-          ]
+          ],
+          "details": {}
         },
         {
           "key": "log",
+          "kind": "text",
           "label": "Log channel",
           "value": "new",
           "options": [
@@ -769,49 +773,73 @@
               "label": "Create #command-log"
             },
             {
-              "value": "1234567890123457271",
+              "value": "1234567890123457472",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457272",
+              "value": "1234567890123457473",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457273",
+              "value": "1234567890123457474",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457274",
+              "value": "1234567890123457475",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "command-log",
+            "topic": "What staff did with commands.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "view": -1
+              },
+              "staff": {
+                "view": 1,
+                "history": 1,
+                "send": 1
+              }
+            }
+          }
         },
         {
           "key": "place",
+          "kind": "category",
           "label": "Put new channels in",
+          "value": "none",
           "options": [
+            {
+              "value": "new",
+              "label": "Create Custom Commands"
+            },
             {
               "value": "none",
               "label": "No category"
             },
             {
-              "value": "1234567890123457268",
-              "label": "Information"
+              "value": "1234567890123457469",
+              "label": "Information",
+              "group": ""
             },
             {
-              "value": "1234567890123457269",
-              "label": "Community"
+              "value": "1234567890123457470",
+              "label": "Community",
+              "group": ""
             },
             {
-              "value": "1234567890123457270",
-              "label": "Staff"
+              "value": "1234567890123457471",
+              "label": "Staff",
+              "group": ""
             }
           ],
-          "value": "none"
+          "details": {}
         }
       ],
       "steps": [
@@ -822,7 +850,130 @@
       ],
       "blockers": [],
       "warnings": [],
-      "plan": "1c72c4acf3f2754fd4a63745103d2f553d18b4ae55fc58f8f2a1b59e1d617326"
+      "needs": [
+        "manage_channels"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457468",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457476",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457477",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457478",
+          "label": "Member"
+        }
+      ],
+      "plan": "b1bb4c633c453365a19f4136dbffeb44539483dd2248a1e9166bb89444fe1b4d"
     },
     "GET /auto-setup/check": {
       "items": [
@@ -834,7 +985,9 @@
           "level": "good",
           "text": "#command-log is set up properly."
         }
-      ]
+      ],
+      "choices": {},
+      "fixes": {}
     },
     "POST /auto-setup": {
       "kind": "setup",

@@ -12,7 +12,7 @@ class VoiceSetup(Recipe):
         Piece("hub", VOICE, "Channel to join for a channel of your own", "➕ Create a channel", access=WRITE,
               inside="category"),
         Piece("controls", TEXT, "Channel with the control buttons", "voice-controls", inside="category", optional=True,
-              topic="Control your voice channel with the buttons below."),
+              topic="Control your voice channel with the buttons below.", locked=True),
     )
 
     async def wanted(self):

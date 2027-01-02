@@ -650,13 +650,15 @@
         "settings": [
           "Channel for rewards",
           "Log channel for staff"
-        ]
+        ],
+        "permissions": []
       }
     },
     "POST /auto-setup/plan": {
       "rows": [
         {
           "key": "rewards",
+          "kind": "text",
           "label": "Channel for rewards",
           "value": "new",
           "options": [
@@ -665,31 +667,44 @@
               "label": "Create #invite-rewards"
             },
             {
-              "value": "1234567890123457365",
+              "value": "1234567890123457581",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457366",
+              "value": "1234567890123457582",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457367",
+              "value": "1234567890123457583",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457368",
+              "value": "1234567890123457584",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "invite-rewards",
+            "topic": "Who got a role for inviting people.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "send": -1,
+                "start": -1
+              },
+              "staff": {}
+            }
+          }
         },
         {
           "key": "staff",
+          "kind": "role",
           "label": "Staff role that sees the log",
-          "value": "1234567890123457370",
+          "value": "1234567890123457586",
           "options": [
             {
               "value": "new",
@@ -700,29 +715,31 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457361",
+              "value": "1234567890123457577",
               "label": "@Doppler",
               "group": ""
             },
             {
-              "value": "1234567890123457369",
+              "value": "1234567890123457585",
               "label": "@Admins",
               "group": ""
             },
             {
-              "value": "1234567890123457370",
+              "value": "1234567890123457586",
               "label": "@Staff",
               "group": ""
             },
             {
-              "value": "1234567890123457371",
+              "value": "1234567890123457587",
               "label": "@Member",
               "group": ""
             }
-          ]
+          ],
+          "details": {}
         },
         {
           "key": "log",
+          "kind": "text",
           "label": "Log channel for staff",
           "value": "new",
           "options": [
@@ -735,49 +752,73 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457365",
+              "value": "1234567890123457581",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457366",
+              "value": "1234567890123457582",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457367",
+              "value": "1234567890123457583",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457368",
+              "value": "1234567890123457584",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "invite-log",
+            "topic": "Who invited whom.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "view": -1
+              },
+              "staff": {
+                "view": 1,
+                "history": 1,
+                "send": 1
+              }
+            }
+          }
         },
         {
           "key": "place",
+          "kind": "category",
           "label": "Put new channels in",
+          "value": "none",
           "options": [
+            {
+              "value": "new",
+              "label": "Create Invite Tracker"
+            },
             {
               "value": "none",
               "label": "No category"
             },
             {
-              "value": "1234567890123457362",
-              "label": "Information"
+              "value": "1234567890123457578",
+              "label": "Information",
+              "group": ""
             },
             {
-              "value": "1234567890123457363",
-              "label": "Community"
+              "value": "1234567890123457579",
+              "label": "Community",
+              "group": ""
             },
             {
-              "value": "1234567890123457364",
-              "label": "Staff"
+              "value": "1234567890123457580",
+              "label": "Staff",
+              "group": ""
             }
           ],
-          "value": "none"
+          "details": {}
         }
       ],
       "steps": [
@@ -789,7 +830,130 @@
       ],
       "blockers": [],
       "warnings": [],
-      "plan": "e5d0dcd6bb6704d130f75ebafa07724d4a9c6523a4525e63f3e0509312ea9b79"
+      "needs": [
+        "manage_channels"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457577",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457585",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457586",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457587",
+          "label": "Member"
+        }
+      ],
+      "plan": "9fcddd3f29b5c4c5c8b1d9138356c6bfadb394030fe373e596b019c13455449a"
     },
     "GET /auto-setup/check": {
       "items": [
@@ -805,7 +969,9 @@
           "level": "good",
           "text": "#invite-log is set up properly."
         }
-      ]
+      ],
+      "choices": {},
+      "fixes": {}
     },
     "POST /auto-setup": {
       "kind": "setup",

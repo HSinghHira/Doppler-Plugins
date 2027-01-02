@@ -594,13 +594,15 @@
         ],
         "settings": [
           "Highlights channel"
-        ]
+        ],
+        "permissions": []
       }
     },
     "POST /auto-setup/plan": {
       "rows": [
         {
           "key": "channel",
+          "kind": "text",
           "label": "Highlights channel",
           "value": "new",
           "options": [
@@ -609,49 +611,70 @@
               "label": "Create #starboard"
             },
             {
-              "value": "1234567890123457447",
+              "value": "1234567890123457727",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457448",
+              "value": "1234567890123457728",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457449",
+              "value": "1234567890123457729",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457450",
+              "value": "1234567890123457730",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "starboard",
+            "topic": "The best messages.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "send": -1,
+                "start": -1
+              },
+              "staff": {}
+            }
+          }
         },
         {
           "key": "place",
+          "kind": "category",
           "label": "Put new channels in",
+          "value": "none",
           "options": [
+            {
+              "value": "new",
+              "label": "Create Starboard"
+            },
             {
               "value": "none",
               "label": "No category"
             },
             {
-              "value": "1234567890123457444",
-              "label": "Information"
+              "value": "1234567890123457724",
+              "label": "Information",
+              "group": ""
             },
             {
-              "value": "1234567890123457445",
-              "label": "Community"
+              "value": "1234567890123457725",
+              "label": "Community",
+              "group": ""
             },
             {
-              "value": "1234567890123457446",
-              "label": "Staff"
+              "value": "1234567890123457726",
+              "label": "Staff",
+              "group": ""
             }
           ],
-          "value": "none"
+          "details": {}
         }
       ],
       "steps": [
@@ -661,7 +684,130 @@
       ],
       "blockers": [],
       "warnings": [],
-      "plan": "70612a3235c36a303c4f2c9a55fcc984fadcd33493be4261036b1beef9ccdd9a"
+      "needs": [
+        "manage_channels"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457723",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457731",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457732",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457733",
+          "label": "Member"
+        }
+      ],
+      "plan": "5879ab161d199f6ce048428aa7bcf62386a59d90c5400fcf04a5b318e7675276"
     },
     "GET /auto-setup/check": {
       "items": [
@@ -673,7 +819,9 @@
           "level": "good",
           "text": "#starboard is set up properly."
         }
-      ]
+      ],
+      "choices": {},
+      "fixes": {}
     },
     "POST /auto-setup": {
       "kind": "setup",

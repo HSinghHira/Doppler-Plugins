@@ -282,6 +282,10 @@
       }
     },
     "GET /options": {
+      "usual": {
+        "channel_id": "1234567890123456701",
+        "mention": "1234567890123456802"
+      },
       "channels": [
         {
           "id": "1234567890123456701",
@@ -375,6 +379,62 @@
           "min": 0,
           "max": 72,
           "value": 6
+        },
+        {
+          "key": "default_channel_id",
+          "type": "channel",
+          "label": "Usual channel",
+          "description": "Chosen for you when you add a message on the page.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456701",
+              "label": "#announcements",
+              "group": "Info"
+            },
+            {
+              "value": "1234567890123456702",
+              "label": "#events",
+              "group": "Info"
+            },
+            {
+              "value": "1234567890123456703",
+              "label": "#general",
+              "group": "Chat"
+            },
+            {
+              "value": "1234567890123456704",
+              "label": "#staff-a-very-long-channel-name-that-has-to-be-cut-off-<b>somewhere</b>",
+              "group": "Staff"
+            }
+          ],
+          "value": "1234567890123456701"
+        },
+        {
+          "key": "default_role_id",
+          "type": "role",
+          "label": "Usual role to notify",
+          "description": "Chosen for you when you add a message on the page.",
+          "choices": [
+            {
+              "value": "0",
+              "label": "Not set"
+            },
+            {
+              "value": "1234567890123456802",
+              "label": "@Events",
+              "group": ""
+            },
+            {
+              "value": "1234567890123456801",
+              "label": "@Gamers",
+              "group": ""
+            }
+          ],
+          "value": "1234567890123456802"
         }
       ]
     },
@@ -398,6 +458,314 @@
           "value": 6
         }
       ]
+    },
+    "GET /auto-setup": {
+      "connected": true,
+      "progress": {
+        "kind": null,
+        "running": false,
+        "text": "",
+        "error": null,
+        "notes": []
+      },
+      "undo": {
+        "created": [
+          "@Announcements",
+          "#announcements"
+        ],
+        "settings": [
+          "Usual channel",
+          "Usual role to notify"
+        ],
+        "permissions": []
+      }
+    },
+    "POST /auto-setup/plan": {
+      "rows": [
+        {
+          "key": "channel",
+          "kind": "text",
+          "label": "Channel",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create #announcements"
+            },
+            {
+              "value": "1234567890123457678",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457679",
+              "label": "#general",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457680",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457681",
+              "label": "#team",
+              "group": "Staff"
+            }
+          ],
+          "details": {
+            "name": "announcements",
+            "topic": "News about this server.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "send": -1,
+                "start": -1
+              },
+              "staff": {}
+            }
+          }
+        },
+        {
+          "key": "role",
+          "kind": "role",
+          "label": "Role to notify",
+          "value": "new",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create @Announcements"
+            },
+            {
+              "value": "none",
+              "label": "Leave out"
+            },
+            {
+              "value": "1234567890123457674",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457682",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457683",
+              "label": "@Staff",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457684",
+              "label": "@Member",
+              "group": ""
+            }
+          ],
+          "details": {
+            "name": "Announcements",
+            "colour": "",
+            "hoist": false,
+            "mentionable": true
+          }
+        },
+        {
+          "key": "place",
+          "kind": "category",
+          "label": "Put new channels in",
+          "value": "none",
+          "options": [
+            {
+              "value": "new",
+              "label": "Create Scheduled Messages"
+            },
+            {
+              "value": "none",
+              "label": "No category"
+            },
+            {
+              "value": "1234567890123457675",
+              "label": "Information",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457676",
+              "label": "Community",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457677",
+              "label": "Staff",
+              "group": ""
+            }
+          ],
+          "details": {}
+        }
+      ],
+      "steps": [
+        "Create #announcements. Members can read it, but not write there.",
+        "Create the role @Announcements, without any permissions, everybody can mention it.",
+        "Fill in these settings: Usual channel, Usual role to notify.",
+        "Post a short explanation in each new channel for members."
+      ],
+      "blockers": [],
+      "warnings": [],
+      "needs": [
+        "manage_channels",
+        "manage_roles"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457674",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457682",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457683",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457684",
+          "label": "Member"
+        }
+      ],
+      "plan": "46e38f9c26ecebbcb7ee1b15bc29863340fb51e2f59e61fb2b74eb19a2302beb"
+    },
+    "GET /auto-setup/check": {
+      "items": [
+        {
+          "level": "error",
+          "text": "The bot needs Embed Links in #announcements."
+        },
+        {
+          "level": "good",
+          "text": "#announcements is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "@Announcements is set up properly."
+        }
+      ],
+      "choices": {},
+      "fixes": {}
+    },
+    "POST /auto-setup": {
+      "kind": "setup",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
+    },
+    "POST /auto-setup/undo": {
+      "kind": "undo",
+      "running": true,
+      "text": "",
+      "error": null,
+      "notes": []
     }
   },
   "empty": {

@@ -40,10 +40,17 @@ class AutoRoleCog(commands.Cog):
             await reply(interaction, "❌ Something went wrong. The details are in the bot's log.")
 
     @autorole.command(name="setup", description="Create the roles and check that the bot can give them, with buttons")
+    @app_commands.describe(
+        member_role="Use this role for new members instead of a new one", bot_role="Use this role for new bots",
+        member_name="What the new role for members is called", bot_name="What the new role for bots is called")
     @app_commands.checks.has_permissions(manage_guild=True)
-    async def set_up(self, interaction: discord.Interaction):
+    async def set_up(
+            self, interaction: discord.Interaction, member_role: discord.Role | None = None,
+            bot_role: discord.Role | None = None, member_name: app_commands.Range[str, 1, 100] | None = None,
+            bot_name: app_commands.Range[str, 1, 100] | None = None):
         await interaction.response.defer(ephemeral=True, thinking=True)
-        await show(self.setup, interaction)
+        used = {key: role for key, role in (("member", member_role), ("bots", bot_role)) if role is not None}
+        await show(self.setup, interaction, {"member": member_name, "bots": bot_name}, **used)
 
     @autorole.command(name="status", description="Show which roles are given, and anything that is in the way")
     @app_commands.checks.has_permissions(manage_guild=True)

@@ -476,13 +476,15 @@
           "➕ Create a channel",
           "#voice-controls"
         ],
-        "settings": []
+        "settings": [],
+        "permissions": []
       }
     },
     "POST /auto-setup/plan": {
       "rows": [
         {
           "key": "category",
+          "kind": "category",
           "label": "Category",
           "value": "new",
           "options": [
@@ -495,24 +497,28 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457474",
+              "value": "1234567890123457769",
               "label": "Information",
               "group": ""
             },
             {
-              "value": "1234567890123457475",
+              "value": "1234567890123457770",
               "label": "Community",
               "group": ""
             },
             {
-              "value": "1234567890123457476",
+              "value": "1234567890123457771",
               "label": "Staff",
               "group": ""
             }
-          ]
+          ],
+          "details": {
+            "name": "Voice channels"
+          }
         },
         {
           "key": "hub",
+          "kind": "voice",
           "label": "Channel to join for a channel of your own",
           "value": "new",
           "options": [
@@ -520,10 +526,18 @@
               "value": "new",
               "label": "Create ➕ Create a channel"
             }
-          ]
+          ],
+          "details": {
+            "name": "➕ Create a channel",
+            "rights": {
+              "members": {},
+              "staff": {}
+            }
+          }
         },
         {
           "key": "controls",
+          "kind": "text",
           "label": "Channel with the control buttons",
           "value": "new",
           "options": [
@@ -536,26 +550,38 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457477",
+              "value": "1234567890123457772",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457478",
+              "value": "1234567890123457773",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457479",
+              "value": "1234567890123457774",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457480",
+              "value": "1234567890123457775",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "voice-controls",
+            "topic": "Control your voice channel with the buttons below.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "send": -1,
+                "start": -1
+              },
+              "staff": {}
+            }
+          }
         }
       ],
       "steps": [
@@ -567,7 +593,130 @@
       ],
       "blockers": [],
       "warnings": [],
-      "plan": "5cb178cabef446d807d26b721f363a3ca1beb1299b87fcf66e588417b5de59e5"
+      "needs": [
+        "manage_channels"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457768",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457776",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457777",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457778",
+          "label": "Member"
+        }
+      ],
+      "plan": "4c914ca591b74e9a4aa88f5df430e6256cc639cca738adb61548809ff7332b6e"
     },
     "GET /auto-setup/check": {
       "items": [
@@ -591,7 +740,9 @@
           "level": "good",
           "text": "The message is posted in #voice-controls."
         }
-      ]
+      ],
+      "choices": {},
+      "fixes": {}
     },
     "POST /auto-setup": {
       "kind": "setup",

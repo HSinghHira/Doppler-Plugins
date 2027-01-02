@@ -240,13 +240,15 @@
         ],
         "settings": [
           "Channel for members without direct messages"
-        ]
+        ],
+        "permissions": []
       }
     },
     "POST /auto-setup/plan": {
       "rows": [
         {
           "key": "channel",
+          "kind": "text",
           "label": "Channel for members without direct messages",
           "value": "new",
           "options": [
@@ -259,49 +261,67 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457240",
+              "value": "1234567890123457648",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457241",
+              "value": "1234567890123457649",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457242",
+              "value": "1234567890123457650",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457243",
+              "value": "1234567890123457651",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "reminders",
+            "topic": "Ask the bot to remind you of something with /remind",
+            "slow": 0,
+            "rights": {
+              "members": {},
+              "staff": {}
+            }
+          }
         },
         {
           "key": "place",
+          "kind": "category",
           "label": "Put new channels in",
+          "value": "none",
           "options": [
+            {
+              "value": "new",
+              "label": "Create Reminders"
+            },
             {
               "value": "none",
               "label": "No category"
             },
             {
-              "value": "1234567890123457237",
-              "label": "Information"
+              "value": "1234567890123457645",
+              "label": "Information",
+              "group": ""
             },
             {
-              "value": "1234567890123457238",
-              "label": "Community"
+              "value": "1234567890123457646",
+              "label": "Community",
+              "group": ""
             },
             {
-              "value": "1234567890123457239",
-              "label": "Staff"
+              "value": "1234567890123457647",
+              "label": "Staff",
+              "group": ""
             }
           ],
-          "value": "none"
+          "details": {}
         }
       ],
       "steps": [
@@ -311,7 +331,130 @@
       ],
       "blockers": [],
       "warnings": [],
-      "plan": "3ed9e8161735757ecc13eced849fb7d657cffed13bb8e2f0f4f2da15cfb35833"
+      "needs": [
+        "manage_channels"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457644",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457652",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457653",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457654",
+          "label": "Member"
+        }
+      ],
+      "plan": "ea465ed8790d42125bf9253f3526dd5b1974f5cdb3b1c999f5a352a7f44f4a1e"
     },
     "GET /auto-setup/check": {
       "items": [
@@ -323,7 +466,9 @@
           "level": "good",
           "text": "#reminders is set up properly."
         }
-      ]
+      ],
+      "choices": {},
+      "fixes": {}
     },
     "POST /auto-setup": {
       "kind": "setup",

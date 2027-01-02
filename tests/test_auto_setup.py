@@ -15,7 +15,7 @@ PAGES = [name for name in PLUGINS if (ROOT / name / "page.html").is_file()]
 MANY = ("manage_channels", "manage_roles", "view_channel", "send_messages", "embed_links", "attach_files",
         "read_message_history", "add_reactions", "manage_messages", "manage_threads", "create_public_threads",
         "create_private_threads", "send_messages_in_threads", "connect", "move_members", "moderate_members",
-        "view_audit_log", "manage_guild", "kick_members", "ban_members")
+        "view_audit_log", "manage_guild", "kick_members", "ban_members", "use_application_commands", "speak", "stream")
 
 
 def permissions_for(channel, who):
@@ -45,6 +45,7 @@ def permissions_for(channel, who):
 
 
 class Channel(fakes.TextChannel):
+    slow = 0
     permissions_for = permissions_for
     topic = None
 
@@ -65,6 +66,22 @@ class Category(fakes.CategoryChannel):
     delete = fakes.TextChannel.delete
 
 
+class Strict:
+    """Refuses what Discord refuses: changing permissions the bot does not have itself."""
+
+    async def set_permissions(self, who, *, overwrite, reason):
+        assert reason
+        me = self.guild.me
+        assert self.permissions_for(me).view_channel and self.permissions_for(me).manage_roles
+        old = self.permissions.pop(who, None)
+        pairs = [(o.pair() if o else (discord.Permissions.none(),) * 2) for o in (old, overwrite)]
+        changed = sum(a.value ^ b.value for a, b in zip(*pairs, strict=True)) and (
+            (pairs[0][0].value ^ pairs[1][0].value) | (pairs[0][1].value ^ pairs[1][1].value))
+        assert me.guild_permissions.administrator or not changed & ~me.guild_permissions.value
+        if overwrite is not None:
+            self.permissions[who] = overwrite
+
+
 class Voice(discord.VoiceChannel):
     category = None
     members = ()
@@ -78,6 +95,9 @@ class Voice(discord.VoiceChannel):
         self.permissions, self.category_id = {}, None
 
 
+Channel.set_permissions = Voice.set_permissions = Strict.set_permissions
+
+
 class Harness:
     def __init__(self, doppler, http):
         self.doppler, self.http, self.guild = doppler, http, doppler.guild
@@ -85,7 +105,8 @@ class Harness:
         guild.bitrate_limit, guild.premium_tier, guild.emojis, guild.rules_channel = 96000, 0, [], None
         guild.afk_channel = None
         guild.name = "Testing"
-        everyone = ("view_channel", "send_messages", "read_message_history", "connect", "send_messages_in_threads")
+        everyone = ("view_channel", "send_messages", "read_message_history", "connect", "send_messages_in_threads",
+                    "use_application_commands", "add_reactions")
         guild.default_role._permissions = discord.Permissions(**dict.fromkeys(everyone, True)).value
         self.top = guild.role("Doppler", position=50)
         guild.me.roles = [guild.default_role, self.top]
@@ -123,13 +144,16 @@ class Harness:
                 assert not (allow.value | deny.value) & ~own, "Discord refuses permissions the bot does not have"
             channel = self.add(name, kind, category)
             channel.permissions = dict(overwrites or {})
+            channel.topic, channel.slow = topic, options.get("slowmode_delay", 0)
             return channel
         return create
 
-    async def make_role(self, *, name, permissions=None, mentionable=False, reason):
+    async def make_role(self, *, name, permissions=None, mentionable=False, hoist=False, colour=None, reason):
         if name == self.refuse:
             raise fakes.forbidden()
-        return self.guild.role(name, mentionable=mentionable, permissions=permissions.value if permissions else 0)
+        role = self.guild.role(name, mentionable=mentionable, permissions=permissions.value if permissions else 0)
+        role.hoist, role._colour = hoist, colour.value if colour else 0
+        return role
 
     async def load(self, name):
         self.name = name
@@ -146,10 +170,10 @@ class Harness:
             self.plugin.service.post = post
         return self
 
-    async def run(self, choices=None):
-        plan = await self.setup.plan(choices or {})
+    async def run(self, choices=None, details=None):
+        plan = await self.setup.plan(choices or {}, details)
         assert not plan["blockers"], plan["blockers"]
-        await self.setup.start(choices or {}, plan["plan"])
+        await self.setup.start(choices or {}, plan["plan"], details)
         await self.setup.task
         return self.setup.progress
 
@@ -272,19 +296,162 @@ async def test_untrusted_source_still_loads(server):
     assert (await server.call("GET", "/auto-setup"))[0] == 404
 
 
-async def test_existing_channels_and_roles_are_used_as_they_are(server):
+async def test_existing_ticket_channel_gets_the_right_permissions_and_undo_puts_them_back(server):
+    """Members may read and press the button, but not write, also where a role of theirs could."""
+    everyone, me = server.guild.default_role, server.guild.me
     support, staff = server.add("help"), server.guild.role("Support")
+    member, mods = server.guild.role("Member"), server.guild.role(
+        "Mods", permissions=discord.Permissions(manage_messages=True).value)
+    write = discord.PermissionOverwrite(view_channel=True, send_messages=True)
+    support.permissions = before = {member: write, mods: write}
+    before = dict(before)
     await server.load("tickets")
     plan = await server.setup.plan({"channel": str(support.id)})
     assert server.value(plan, "staff") == str(staff.id), "a role with the same name is offered first"
-    assert "Use #help as it is." in plan["steps"]
+    step = next(step for step in plan["steps"] if "Change the permissions of #help" in step)
+    assert "@everyone: deny Send Messages" in step and "@Member: no longer decide about Send Messages" in step
+    assert "@Mods" not in step and support.permissions == before, "nothing changes yet"
     await server.run({"channel": str(support.id), "log": "none"})
-    assert support.permissions == {} and len(support.messages) == 1
-    assert [channel.name for channel in server.guild.channels] == ["help"]
+    for who in (everyone, member):
+        right = support.permissions_for(who)
+        assert right.view_channel and not right.send_messages and not right.create_public_threads
+        assert right.send_messages_in_threads, "members answer in their ticket"
+    assert support.permissions_for(mods).send_messages and support.permissions_for(me).send_messages
+    assert len(support.messages) == 1 and [channel.name for channel in server.guild.channels] == ["help"]
     assert await server.plugin.settings.get("ticket_channel_id") == support.id
-    await server.undo()
+    assert all(step.startswith("Use ") for step in (await server.setup.plan({"log": "none"}))["steps"])
+    assert (await server.setup.undoable())["permissions"] == ["#help"]
+    assert (await server.undo())["notes"] == []
     assert support in server.guild.channels and staff in server.guild.roles and support.messages == []
-    assert await server.plugin.settings.get("ticket_channel_id") == 0
+    assert support.permissions == before and await server.plugin.settings.get("ticket_channel_id") == 0
+
+
+async def test_existing_channel_can_keep_its_permissions(server):
+    support = server.add("help")
+    await server.load("tickets")
+    await server.run({"channel": str(support.id)}, {"channel": {"set": False}})
+    assert support.permissions == {}
+    plan = await server.setup.plan()
+    assert "Use #help as it is." in plan["steps"] or plan["steps"] == [], "and that is remembered"
+
+
+async def test_channels_for_news_keep_their_permissions_unless_asked(server):
+    general = server.add("general")
+    await server.load("levels")
+    plan = await server.setup.plan({"channel": str(general.id)})
+    assert "Use #general as it is." in plan["steps"]
+    await server.run({"channel": str(general.id)}, {"channel": {"set": True}})
+    assert not general.permissions_for(server.guild.default_role).send_messages
+
+
+async def test_everything_new_can_be_customised(server):
+    helper, guests = server.guild.role("Helper"), server.guild.role("Guests")
+    await server.load("tickets")
+    details = {
+        "staff": {"name": "Help Team", "colour": "#57F287", "hoist": True, "mentionable": True},
+        "channel": {"name": "#Get Help", "topic": "Ask us", "slow": 30, "rights": {
+            "members": {"react": -1}, str(helper.id): {"view": 1, "send": 1}, str(guests.id): {"view": -1}}},
+        "log": {"rights": {str(helper.id): {"view": 1}}},
+        "place": {"name": "Help desk"},
+    }
+    plan = await server.setup.plan({"place": "new"}, details)
+    text = " ".join(plan["steps"])
+    assert "#get-help" in text and "@Help Team" in text and "Create the category Help desk." in text
+    assert "@Helper: yes to see the channel, write messages." in text and "Slow mode of 30 seconds" in text
+    assert "Only @Help Team, @Helper and administrators can see it" in text
+    assert (await server.run({"place": "new"}, details))["error"] is None
+    role, channel, log = (server.named(name) for name in ("Help Team", "get-help", "ticket-log"))
+    assert role.hoist and role.mentionable and role._colour == 0x57F287 and role.permissions.value == 0
+    assert channel.category is log.category is server.named("Help desk")
+    assert channel.topic == "Ask us" and channel.slow == 30
+    everyone = channel.permissions_for(server.guild.default_role)
+    assert everyone.view_channel and not (everyone.send_messages or everyone.add_reactions)
+    assert channel.permissions_for(helper).send_messages and not channel.permissions_for(guests).view_channel
+    assert log.permissions_for(helper).view_channel and log.permissions_for(role).view_channel
+    assert not log.permissions_for(guests).view_channel
+    again = await server.setup.plan()
+    assert all(step.startswith("Use ") for step in again["steps"]), again["steps"]
+    row = next(row for row in again["rows"] if row["key"] == "channel")
+    assert row["details"]["rights"][str(helper.id)] == {"view": 1, "send": 1}, "the choice is remembered"
+    channel.permissions.pop(helper)
+    found = await server.setup.check()
+    assert any("@Helper cannot write messages in #get-help" in item["text"] for item in found["items"])
+    await server.run(found["choices"], found["fixes"])
+    assert channel.permissions_for(helper).send_messages
+    await server.undo()
+    assert server.guild.channels == []
+
+
+@pytest.mark.parametrize("details", [
+    {"channel": {"name": 5}}, {"channel": {"name": "x" * 101}}, {"channel": {"slow": 7}}, {"channel": {"slow": True}},
+    {"channel": {"rights": []}}, {"channel": {"rights": {"members": {"fly": 1}}}},
+    {"channel": {"rights": {"members": {"send": 2}}}}, {"channel": {"rights": {"members": {"send": True}}}},
+    {"channel": {"rights": {"12": {"send": 1}}}}, {"channel": {"rights": {"nobody": {"send": 1}}}},
+    {"staff": {"colour": "red"}}, {"staff": {"hoist": 1}}, {"staff": {"name": "@everyone"}}, {"channel": 5}, [],
+])
+async def test_nonsense_in_the_details_is_refused(server, details):
+    await server.load("tickets")
+    status, body = await server.call("POST", "/auto-setup/plan", {"details": details})
+    assert status in (400, 409) and body["message"]
+    assert server.guild.channels == []
+
+
+async def test_check_offers_to_fix_permissions(server):
+    everyone, me = server.guild.default_role, server.guild.me
+    await server.load("tickets")
+    await server.run()
+    support, log, staff = (server.named(name) for name in ("support", "ticket-log", "Support"))
+    log.permissions = {everyone: discord.PermissionOverwrite(view_channel=True), me: log.permissions[me]}
+    support.permissions = {}
+    found = (await server.call("GET", "/auto-setup/check"))[1]
+    assert set(found["fixes"]) == {"channel", "log"}
+    _, plan = await server.call("POST", "/auto-setup/plan", {"choices": found["choices"], "details": found["fixes"]})
+    assert sum("Change the permissions" in step for step in plan["steps"]) == 2
+    await server.run(found["choices"], found["fixes"])
+    assert not log.permissions_for(everyone).view_channel and log.permissions_for(staff).view_channel
+    assert not support.permissions_for(everyone).send_messages
+    found = await server.setup.check()
+    assert found["fixes"] == {} and not [item for item in found["items"] if item["level"] == "error"]
+
+
+async def test_undo_leaves_permissions_that_somebody_changed_since(server):
+    support, mine = server.add("help"), discord.PermissionOverwrite(send_messages=True)
+    await server.load("tickets")
+    await server.run({"channel": str(support.id)})
+    support.permissions[server.guild.default_role] = mine
+    assert any("#help stay as they are" in note for note in (await server.undo())["notes"])
+    assert support.permissions[server.guild.default_role] is mine
+
+
+async def test_channel_where_the_bot_may_not_manage_permissions(server):
+    support = server.add("help")
+    support.permissions = {server.guild.me: discord.PermissionOverwrite(manage_roles=False)}
+    await server.load("tickets")
+    plan = await server.setup.plan({"channel": str(support.id)})
+    assert not plan["blockers"] and any("Manage Permissions in #help" in text for text in plan["warnings"])
+    plan = await server.setup.plan({"channel": str(support.id)}, {"channel": {"set": True}})
+    assert any("Manage Permissions in #help" in text for text in plan["blockers"])
+
+
+async def test_warns_about_choices_that_lock_members_out(server):
+    await server.load("tickets")
+    plan = await server.setup.plan({}, {"channel": {"rights": {"members": {"threads": -1, "view": -1}}}})
+    assert any("write in threads" in text and "see the channel" in text for text in plan["warnings"])
+    role = server.guild.role("VIP")
+    rights = {"members": {"view": -1}, str(role.id): {"view": 1}}
+    assert not (await server.setup.plan({}, {"channel": {"rights": rights}}))["warnings"]
+
+
+async def test_verifier_posts_its_panel_where_everybody_sees_it(server):
+    server.guild.default_role._permissions = 0
+    await server.load("verifier")
+    progress = await server.run()
+    assert progress["error"] is None and "Show what would change" in progress["notes"][0]
+    verify, review = server.named("verify"), server.named("verification")
+    right = verify.permissions_for(server.guild.default_role)
+    assert right.view_channel and not right.send_messages and verify.messages
+    assert not review.permissions_for(server.guild.default_role).view_channel
+    assert review.permissions_for(server.named("Staff")).view_channel
 
 
 async def test_a_channel_is_never_taken_just_for_its_name(server):

@@ -312,13 +312,15 @@
           "@Free Games",
           "#roles"
         ],
-        "settings": []
+        "settings": [],
+        "permissions": []
       }
     },
     "POST /auto-setup/plan": {
       "rows": [
         {
           "key": "channel",
+          "kind": "text",
           "label": "Channel",
           "value": "new",
           "options": [
@@ -327,29 +329,42 @@
               "label": "Create #roles"
             },
             {
-              "value": "1234567890123457397",
+              "value": "1234567890123457629",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457398",
+              "value": "1234567890123457630",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457399",
+              "value": "1234567890123457631",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457400",
+              "value": "1234567890123457632",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "roles",
+            "topic": "Choose your roles here.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "send": -1,
+                "start": -1
+              },
+              "staff": {}
+            }
+          }
         },
         {
           "key": "news",
+          "kind": "role",
           "label": "📢 Role",
           "value": "new",
           "options": [
@@ -362,24 +377,31 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457401",
+              "value": "1234567890123457633",
               "label": "@Admins",
               "group": ""
             },
             {
-              "value": "1234567890123457402",
+              "value": "1234567890123457634",
               "label": "@Staff",
               "group": ""
             },
             {
-              "value": "1234567890123457403",
+              "value": "1234567890123457635",
               "label": "@Member",
               "group": ""
             }
-          ]
+          ],
+          "details": {
+            "name": "Announcements",
+            "colour": "",
+            "hoist": false,
+            "mentionable": false
+          }
         },
         {
           "key": "events",
+          "kind": "role",
           "label": "📅 Role",
           "value": "new",
           "options": [
@@ -392,24 +414,31 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457401",
+              "value": "1234567890123457633",
               "label": "@Admins",
               "group": ""
             },
             {
-              "value": "1234567890123457402",
+              "value": "1234567890123457634",
               "label": "@Staff",
               "group": ""
             },
             {
-              "value": "1234567890123457403",
+              "value": "1234567890123457635",
               "label": "@Member",
               "group": ""
             }
-          ]
+          ],
+          "details": {
+            "name": "Events",
+            "colour": "",
+            "hoist": false,
+            "mentionable": false
+          }
         },
         {
           "key": "giveaways",
+          "kind": "role",
           "label": "🎁 Role",
           "value": "new",
           "options": [
@@ -422,24 +451,31 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457401",
+              "value": "1234567890123457633",
               "label": "@Admins",
               "group": ""
             },
             {
-              "value": "1234567890123457402",
+              "value": "1234567890123457634",
               "label": "@Staff",
               "group": ""
             },
             {
-              "value": "1234567890123457403",
+              "value": "1234567890123457635",
               "label": "@Member",
               "group": ""
             }
-          ]
+          ],
+          "details": {
+            "name": "Giveaways",
+            "colour": "",
+            "hoist": false,
+            "mentionable": false
+          }
         },
         {
           "key": "games",
+          "kind": "role",
           "label": "🎮 Role",
           "value": "new",
           "options": [
@@ -452,44 +488,59 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457401",
+              "value": "1234567890123457633",
               "label": "@Admins",
               "group": ""
             },
             {
-              "value": "1234567890123457402",
+              "value": "1234567890123457634",
               "label": "@Staff",
               "group": ""
             },
             {
-              "value": "1234567890123457403",
+              "value": "1234567890123457635",
               "label": "@Member",
               "group": ""
             }
-          ]
+          ],
+          "details": {
+            "name": "Free Games",
+            "colour": "",
+            "hoist": false,
+            "mentionable": false
+          }
         },
         {
           "key": "place",
+          "kind": "category",
           "label": "Put new channels in",
+          "value": "none",
           "options": [
+            {
+              "value": "new",
+              "label": "Create Reaction Roles"
+            },
             {
               "value": "none",
               "label": "No category"
             },
             {
-              "value": "1234567890123457394",
-              "label": "Information"
+              "value": "1234567890123457626",
+              "label": "Information",
+              "group": ""
             },
             {
-              "value": "1234567890123457395",
-              "label": "Community"
+              "value": "1234567890123457627",
+              "label": "Community",
+              "group": ""
             },
             {
-              "value": "1234567890123457396",
-              "label": "Staff"
+              "value": "1234567890123457628",
+              "label": "Staff",
+              "group": ""
             }
           ],
-          "value": "none"
+          "details": {}
         }
       ],
       "steps": [
@@ -502,7 +553,131 @@
       ],
       "blockers": [],
       "warnings": [],
-      "plan": "5ea3d608cc639881c4263536b781f60dfbe5314a281529f505c20d70930a315a"
+      "needs": [
+        "manage_channels",
+        "manage_roles"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457625",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457633",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457634",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457635",
+          "label": "Member"
+        }
+      ],
+      "plan": "326778ab2df3c79a052f1c362f0f234934d5247bff880c97b073706da669186e"
     },
     "GET /auto-setup/check": {
       "items": [
@@ -534,7 +709,9 @@
           "level": "good",
           "text": "The message is posted in #roles."
         }
-      ]
+      ],
+      "choices": {},
+      "fixes": {}
     },
     "POST /auto-setup": {
       "kind": "setup",

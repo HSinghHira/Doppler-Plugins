@@ -1076,13 +1076,15 @@
           "Channel for alerts",
           "Role to notify",
           "Trap channel"
-        ]
+        ],
+        "permissions": []
       }
     },
     "POST /auto-setup/plan": {
       "rows": [
         {
           "key": "log",
+          "kind": "text",
           "label": "Channel for alerts",
           "value": "new",
           "options": [
@@ -1091,30 +1093,78 @@
               "label": "Create #guard-alerts"
             },
             {
-              "value": "7104",
+              "value": "1234567890123457694",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457695",
               "label": "#general",
               "group": "Community"
+            },
+            {
+              "value": "1234567890123457696",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457697",
+              "label": "#team",
+              "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "guard-alerts",
+            "topic": "Hacked accounts and unusual staff activity.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "view": -1
+              },
+              "staff": {
+                "view": 1,
+                "history": 1,
+                "send": 1
+              }
+            }
+          }
         },
         {
           "key": "staff",
+          "kind": "role",
           "label": "Role to notify",
-          "value": "7201",
+          "value": "1234567890123457699",
           "options": [
             {
               "value": "new",
               "label": "Create @Staff"
             },
             {
-              "value": "7201",
+              "value": "1234567890123457690",
+              "label": "@Doppler",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457698",
+              "label": "@Admins",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457699",
               "label": "@Staff",
               "group": ""
+            },
+            {
+              "value": "1234567890123457700",
+              "label": "@Member",
+              "group": ""
             }
-          ]
+          ],
+          "details": {}
         },
         {
           "key": "trap",
+          "kind": "text",
           "label": "Trap channel",
           "value": "new",
           "options": [
@@ -1127,26 +1177,67 @@
               "label": "Leave out"
             },
             {
-              "value": "7104",
+              "value": "1234567890123457694",
+              "label": "#announcements",
+              "group": "Information"
+            },
+            {
+              "value": "1234567890123457695",
               "label": "#general",
               "group": "Community"
+            },
+            {
+              "value": "1234567890123457696",
+              "label": "#a-very-long-channel-name-that-somebody-really-made",
+              "group": "Community"
+            },
+            {
+              "value": "1234567890123457697",
+              "label": "#team",
+              "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "do-not-write-here",
+            "topic": "A trap for hacked accounts. Do not write here.",
+            "slow": 0,
+            "rights": {
+              "members": {},
+              "staff": {}
+            }
+          }
         },
         {
           "key": "place",
+          "kind": "category",
           "label": "Put new channels in",
           "value": "none",
           "options": [
+            {
+              "value": "new",
+              "label": "Create Server Guard"
+            },
             {
               "value": "none",
               "label": "No category"
             },
             {
-              "value": "7001",
-              "label": "Community"
+              "value": "1234567890123457691",
+              "label": "Information",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457692",
+              "label": "Community",
+              "group": ""
+            },
+            {
+              "value": "1234567890123457693",
+              "label": "Staff",
+              "group": ""
             }
-          ]
+          ],
+          "details": {}
         }
       ],
       "steps": [
@@ -1159,13 +1250,136 @@
       ],
       "blockers": [],
       "warnings": [],
-      "plan": "0000000000000000000000000000000000000000000000000000000000000000"
+      "needs": [
+        "manage_channels"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457690",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457698",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457699",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457700",
+          "label": "Member"
+        }
+      ],
+      "plan": "3526348efd6838df7b9af1266a7272df69a7ba2630bd2ce471efa002e77e0b4f"
     },
     "GET /auto-setup/check": {
       "items": [
         {
-          "level": "warning",
-          "text": "1 account with staff permissions cannot be stopped. Accounts shows which ones and why."
+          "level": "error",
+          "text": "The bot needs Embed Links in #guard-alerts."
         },
         {
           "level": "good",
@@ -1173,9 +1387,19 @@
         },
         {
           "level": "good",
+          "text": "@Staff is set up properly."
+        },
+        {
+          "level": "good",
+          "text": "#do-not-write-here is set up properly."
+        },
+        {
+          "level": "good",
           "text": "The message is posted in #do-not-write-here."
         }
-      ]
+      ],
+      "choices": {},
+      "fixes": {}
     },
     "POST /auto-setup": {
       "kind": "setup",

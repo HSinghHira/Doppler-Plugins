@@ -6,6 +6,7 @@ from .auto_setup import STAFF, TEXT, WAIT, WRITE, Piece, Recipe
 class EconomySetup(Recipe):
     pieces = (
         Piece("channel", TEXT, "Channel for coins and the shop", "economy", access=WRITE, topic="Coins and the shop.",
+              uses=("commands",),
               intro=("🪙 Economy", "You earn by chatting and in voice channels.\n\n"
                      "`/daily` is your daily reward, and `/work` brings in more.\n"
                      "`/balance` shows how much you have.\n`/shop` is where you spend it.\n"

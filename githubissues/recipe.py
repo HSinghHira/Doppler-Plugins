@@ -5,7 +5,8 @@ from .auto_setup import ROLE, STAFF, TEXT, WAIT, Piece, Recipe, is_posted
 
 class IssuesSetup(Recipe):
     pieces = (
-        Piece("panel", TEXT, "Channel to report in", "report-a-bug", topic="Report bugs and ideas with the button."),
+        Piece("panel", TEXT, "Channel to report in", "report-a-bug", topic="Report bugs and ideas with the button.",
+              locked=True),
         Piece("review", TEXT, "Channel for reports to check", "report-review", "review_channel_id", STAFF,
               topic="New reports, for staff only.",
               intro=("🐙 Reports to check", "New reports appear here. Approve them to send them to GitHub.")),

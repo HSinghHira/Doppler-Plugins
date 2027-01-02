@@ -876,5 +876,416 @@ $('previous').addEventListener('click', () => { page -= 1; run(loadMembers); });
 $('next').addEventListener('click', () => { page += 1; run(loadMembers); });
 load('overview');
 </script>
+<!-- Auto Setup: the same in every page. Change template/shared/auto_setup.html.tmpl, then run scripts/sync_shared.py. -->
+<template id="auto-setup">
+  <style>
+    :host { all: initial; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    dialog { width: min(700px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 0; overflow: auto; background: #2b2d31; color: #dbdee1; border: 1px solid #3f4147; border-radius: 8px; font: 14px/1.5 system-ui, sans-serif; }
+    dialog::backdrop { background: rgb(0 0 0 / .65); }
+    .body { padding: 16px; display: grid; gap: 14px; }
+    h2 { margin: 0; color: #fff; font-size: 16px; }
+    h3, label { display: block; margin: 0 0 4px; color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+    p { margin: 0; overflow-wrap: anywhere; }
+    ol, ul { margin: 0; padding-left: 22px; overflow-wrap: anywhere; }
+    li + li { margin-top: 4px; }
+    .rows { display: grid; gap: 12px; }
+    .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: end; }
+    .row > .field { min-width: 0; }
+    .row > .field:only-child { grid-column: 1 / -1; }
+    .details { grid-column: 1 / -1; margin-top: 8px; padding: 12px; display: grid; gap: 12px; background: #232428; border: 1px solid #3f4147; border-radius: 6px; }
+    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .who { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid #3f4147; }
+    .who > div:first-child { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .who strong { color: #fff; overflow-wrap: anywhere; min-width: 0; }
+    .rights { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 4px 20px; }
+    .right { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .three { display: flex; flex: none; }
+    .three button { width: 32px; padding: 3px 0; border-radius: 0; font-size: 13px; color: #b5bac1; }
+    .three button:first-child { border-radius: 4px 0 0 4px; }
+    .three button:last-child { border-radius: 0 4px 4px 0; }
+    .three button + button { border-left: 0; }
+    .three button[aria-pressed="true"] { background: #4e5058; color: #fff; }
+    .three .yes[aria-pressed="true"] { background: #15803d; }
+    .three .no[aria-pressed="true"] { background: #b91c1c; }
+    button.small { padding: 3px 8px; font-size: 12px; }
+    .hint { color: #b5bac1; font-size: 13px; }
+    input[type="text"] { width: 100%; }
+    input[type="color"] { width: 42px; height: 36px; padding: 2px; }
+    .colour { display: flex; gap: 8px; align-items: center; }
+    select, input[type="text"], input[type="color"] { padding: 8px; background: #1e1f22; color: #fff; border: 1px solid #3f4147; border-radius: 4px; font: inherit; }
+    select { width: 100%; }
+    button { padding: 7px 12px; background: #1e1f22; color: #dbdee1; border: 1px solid #3f4147; border-radius: 4px; font: inherit; font-weight: 600; cursor: pointer; }
+    button:hover:not(:disabled) { background: #35373c; }
+    button.primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+    button.primary:hover:not(:disabled) { background: #4338ca; }
+    button.danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+    button:disabled, select:disabled, input:disabled { opacity: .5; cursor: default; }
+    :focus-visible { outline: 2px solid #a5b4fc; outline-offset: 2px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .notices { display: grid; gap: 8px; }
+    .notice { padding: 8px 12px; border-left: 3px solid #fbbf24; background: #1e1f22; border-radius: 4px; overflow-wrap: anywhere; }
+    .notice.error { border-color: #f87171; }
+    .notice.good { border-color: #4ade80; }
+    .undo { padding-top: 14px; border-top: 1px solid #3f4147; display: grid; gap: 10px; }
+    label.check { display: flex; gap: 8px; align-items: center; margin: 0; color: #dbdee1; font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; cursor: pointer; }
+    input[type="checkbox"] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #818cf8; }
+  </style>
+  <dialog aria-labelledby="title">
+    <div class="body">
+      <h2 id="title"></h2>
+      <p id="status" role="status" aria-live="polite"></p>
+      <div class="notices" id="notices" hidden></div>
+      <div id="plan" hidden>
+        <div class="rows" id="rows"></div>
+        <h3 style="margin-top: 14px">What happens</h3>
+        <ol id="steps"></ol>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="start" hidden>Set up now</button>
+        <button type="button" class="primary" id="fix" hidden>Fix permissions</button>
+        <button type="button" id="again" hidden>Check again</button>
+        <button type="button" id="close">Close</button>
+      </div>
+      <div class="undo" id="undo" hidden>
+        <h3 style="margin: 0">Undo the setup</h3>
+        <p id="undo-text"></p>
+        <label class="check" id="undo-delete-row"><input type="checkbox" id="undo-delete"><span id="undo-delete-text"></span></label>
+        <div class="actions"><button type="button" class="danger" id="undo-start">Undo setup</button></div>
+      </div>
+    </div>
+  </dialog>
+</template>
+<script>
+(() => {
+  // In a shadow root, so that the rest of the page and this cannot get in each other's way.
+  const host = document.createElement('div');
+  const root = host.attachShadow({ mode: 'open' });
+  root.append(document.getElementById('auto-setup').content.cloneNode(true));
+  document.body.append(host);
+  const $ = (id) => root.getElementById(id);
+  const dialog = root.querySelector('dialog');
+  let working = false;    // while a request runs
+  let choices = {};
+  let details = {};       // names, permissions and so on, only where they were changed
+  let shown = new Set();  // the rows whose details are open
+  let fixes = null;
+  let pending;            // a changed detail that the plan does not show yet
+  let plan = null;
+  let undo = null;
+  let changed = false;    // whether the page behind is out of date
+  let timer;
+
+  const make = (tag, values = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), values);
+    node.append(...children);
+    return node;
+  };
+  const notices = (list) => {
+    $('notices').replaceChildren(...list.map(([kind, text]) => make('div', { className: `notice ${kind}`, textContent: text })));
+    $('notices').hidden = !list.length;
+  };
+  const controls = (running = false) => {
+    root.querySelectorAll('button, select, input').forEach((control) => { control.disabled = working || running; });
+    $('close').disabled = false;
+    if (plan?.blockers.length) $('start').disabled = true;
+  };
+  const only = (...shown) => ['plan', 'start', 'fix', 'again', 'undo'].forEach((id) => { $(id).hidden = !shown.includes(id); });
+
+  async function request(task) {
+    if (working) return;
+    working = true;
+    const focused = root.activeElement;
+    const id = focused?.id;
+    controls();
+    try {
+      await task();
+    } catch (error) {
+      if (!plan) $('status').textContent = '';
+      notices([['error', error.message]]);
+    } finally {
+      working = false;
+      controls(timer !== undefined);
+      const back = id ? $(id) : focused;
+      if (back?.isConnected && !back.disabled && !back.hidden) back.focus();
+      else $('close').focus();
+    }
+  }
+
+  // One detail of a row has changed: ask for the plan again, which also checks it. Not at once, because
+  // leaving a text field by pressing a button would otherwise take the button away under the pointer.
+  function decide(row, change) {
+    choices = Object.fromEntries(plan.rows.map((other) => [other.key, other.value]));
+    details = { ...details, [row.key]: { ...details[row.key], ...change } };
+    clearTimeout(pending);
+    pending = setTimeout(() => request(loadPlan), 200);
+  }
+  const labelled = (text, control) => {
+    const label = make('label', { textContent: text });
+    label.htmlFor = control.id;
+    return make('div', { className: 'field' }, label, control);
+  };
+  const tick = (id, text, checked, change) => {
+    const box = make('input', { type: 'checkbox', id, checked });
+    box.addEventListener('change', () => change(box.checked));
+    return make('label', { className: 'check' }, box, make('span', { textContent: text }));
+  };
+  const textBox = (row, key, label, limit) => {
+    const box = make('input', { type: 'text', id: `row-${row.key}-${key}`, value: row.details[key], maxLength: limit });
+    box.addEventListener('change', () => decide(row, { [key]: box.value }));
+    return labelled(label, box);
+  };
+  const choice = (id, options, value, change) => {
+    const select = make('select', { id });
+    select.append(...options.map(([key, text]) => make('option', { value: key, textContent: text })));
+    select.value = value;
+    select.addEventListener('change', () => change(select.value));
+    return select;
+  };
+  const pause = (seconds) => (!seconds ? 'Off' : seconds < 60 ? `${seconds} seconds` : seconds < 3600 ? `${seconds / 60} minute${seconds === 60 ? '' : 's'}` : `${seconds / 3600} hour${seconds === 3600 ? '' : 's'}`);
+
+  function drawRights(row) {
+    const id = `row-${row.key}`;
+    const current = row.details.rights;
+    const rights = plan.rights[row.kind];
+    const people = ['members', ...(plan.rows.some((other) => other.key === 'staff' && other.value !== 'none') ? ['staff'] : []),
+      ...Object.keys(current).filter((target) => !['members', 'staff'].includes(target))];
+    const nameOf = (target) => (target === 'members' ? (plan.waiting ? `Members (@${plan.waiting})` : 'Members (@everyone)')
+      : target === 'staff' ? 'Staff role' : `@${plan.roles.find((role) => role.value === target)?.label ?? 'deleted role'}`);
+    // Two quick changes must not undo each other, so this builds on what was decided and not on what is shown.
+    const latest = () => details[row.key]?.rights ?? current;
+    const set = (target, values) => decide(row, { rights: { ...latest(), [target]: { ...latest()[target], ...values } } });
+    const value = (target, key) => current[target]?.[key] ?? 0;
+    const blocks = people.map((target) => {
+      const head = make('div', {}, make('strong', { textContent: nameOf(target) }));
+      if (!['members', 'staff'].includes(target)) {
+        const remove = make('button', { type: 'button', className: 'small', textContent: 'Remove', id: `${id}-${target}-remove` });
+        remove.setAttribute('aria-label', `Remove ${nameOf(target)}`);
+        remove.addEventListener('click', () => decide(row, { rights: Object.fromEntries(Object.entries(latest()).filter(([key]) => key !== target)) }));
+        head.append(remove);
+      }
+      return make('div', { className: 'who' }, head, make('div', { className: 'rights' }, ...rights.map(({ key, label }) => {
+        const buttons = [[-1, 'no', '✕', 'deny'], [0, 'same', '–', 'as on the server'], [1, 'yes', '✓', 'allow']].map(([number, kind, sign, meaning]) => {
+          const button = make('button', { type: 'button', className: kind, textContent: sign, id: `${id}-${target}-${key}-${kind}`, title: meaning });
+          button.setAttribute('aria-pressed', value(target, key) === number);
+          button.setAttribute('aria-label', `${nameOf(target)}, ${label}: ${meaning}`);
+          button.addEventListener('click', () => { if (value(target, key) !== number) set(target, { [key]: number }); });
+          return button;
+        });
+        return make('div', { className: 'right' }, make('span', { textContent: label }), make('div', { className: 'three', role: 'group' }, ...buttons));
+      })));
+    });
+    const all = Object.fromEntries(rights.map(({ key }) => [key, 0]));
+    const only = (values = {}) => ({ ...all, ...Object.fromEntries(Object.entries(values).filter(([key]) => key in all)) });
+    const same = (preset) => ['members', 'staff'].every((target) => Object.entries(only(preset[target])).every(([key, number]) => value(target, key) === number));
+    const kinds = row.kind === 'text' ? [['read', 'Members can only read'], ['write', 'Members can write'], ['staff', 'Only staff can see it']]
+      : [['write', 'Everybody'], ['staff', 'Only staff']];
+    const now = kinds.find(([key]) => same(plan.presets[key]))?.[0] ?? 'own';
+    const preset = choice(`${id}-preset`, [...kinds, ...(now === 'own' ? [['own', 'As chosen below']] : [])], now, (key) => {
+      decide(row, { rights: { ...latest(), members: only(plan.presets[key].members), staff: only(plan.presets[key].staff) } });
+    });
+    const left = plan.roles.filter((role) => !(role.value in current) && role.value !== plan.rows.find((other) => other.key === 'staff')?.value);
+    const add = choice(`${id}-add`, [['', 'Choose a role'], ...left.map((role) => [role.value, `@${role.label}`])], '', (target) => {
+      if (target) decide(row, { rights: { ...latest(), [target]: { view: 1 } } });
+    });
+    return [make('div', { className: 'fields' }, labelled('Who can use it', preset), labelled('Add another role', add)),
+      make('p', { className: 'hint', textContent: '✓ allows, ✕ denies, and – leaves it as it is on the server.' }), ...blocks];
+  }
+
+  function drawDetails(row) {
+    const { details: now, key } = row;
+    const parts = [];
+    if ('name' in now) {
+      const fields = [textBox(row, 'name', 'Name', 100)];
+      if ('topic' in now) {
+        fields.push(textBox(row, 'topic', 'Topic', 1024), labelled('Slow mode', choice(`row-${key}-slow`,
+          plan.slow.map((seconds) => [String(seconds), pause(seconds)]), String(now.slow), (value) => decide(row, { slow: Number(value) }))));
+      }
+      if ('colour' in now) {
+        const colour = make('input', { type: 'color', id: `row-${key}-colour`, value: now.colour || '#99aab5' });
+        colour.addEventListener('change', () => decide(row, { colour: colour.value }));
+        const field = labelled('Colour', colour);
+        const box = make('div', { className: 'colour' }, colour);
+        if (now.colour) {
+          const none = make('button', { type: 'button', textContent: 'No colour', id: `row-${key}-colourless` });
+          none.addEventListener('click', () => decide(row, { colour: '' }));
+          box.append(none);
+        } else {
+          box.append(make('span', { className: 'hint', textContent: 'No colour' }));
+        }
+        field.append(box);
+        fields.push(field);
+      }
+      parts.push(make('div', { className: 'fields' }, ...fields));
+    }
+    if ('hoist' in now) {
+      parts.push(tick(`row-${key}-hoist`, 'Show members with this role separately in the member list', now.hoist, (hoist) => decide(row, { hoist })),
+        tick(`row-${key}-mentionable`, 'Everybody can mention this role', now.mentionable, (mentionable) => decide(row, { mentionable })));
+    }
+    if ('set' in now) parts.push(tick(`row-${key}-set`, 'Change the permissions of this channel', now.set, (set) => decide(row, { set })));
+    if ('rights' in now && now.set !== false) parts.push(...drawRights(row));
+    return make('div', { className: 'details', id: `row-${key}-details`, hidden: !shown.has(key) }, ...parts);
+  }
+
+  function drawPlan() {
+    $('rows').replaceChildren(...plan.rows.map((row) => {
+      const select = make('select', { id: `row-${row.key}` });
+      const groups = new Map();
+      for (const option of row.options) {
+        const item = make('option', { value: option.value, textContent: option.label });
+        if (!option.group) { select.append(item); continue; }
+        if (!groups.has(option.group)) {
+          groups.set(option.group, make('optgroup', { label: option.group }));
+          select.append(groups.get(option.group));
+        }
+        groups.get(option.group).append(item);
+      }
+      select.value = row.value;
+      select.addEventListener('change', () => {
+        choices = { ...Object.fromEntries(plan.rows.map((other) => [other.key, other.value])), [row.key]: select.value };
+        // What was decided for the other channel or role does not fit this one.
+        details = Object.fromEntries(Object.entries(details).filter(([key]) => key !== row.key));
+        request(loadPlan);
+      });
+      const box = make('div', { className: 'row' }, labelled(row.label, select));
+      if (Object.keys(row.details).length) {
+        const extra = drawDetails(row);
+        const more = make('button', { type: 'button', id: `row-${row.key}-more`, textContent: 'Customise' });
+        more.setAttribute('aria-expanded', shown.has(row.key));
+        more.setAttribute('aria-controls', extra.id);
+        more.setAttribute('aria-label', `Customise: ${row.label}`);
+        more.addEventListener('click', () => {
+          if (!shown.delete(row.key)) shown.add(row.key);
+          extra.hidden = !shown.has(row.key);
+          more.setAttribute('aria-expanded', !extra.hidden);
+        });
+        box.append(more, extra);
+      }
+      return box;
+    }));
+    $('steps').replaceChildren(...plan.steps.map((text) => make('li', { textContent: text })));
+    $('status').textContent = plan.steps.length ? 'Nothing is changed until you press Set up now. Choose existing channels and roles instead, or press Customise for names, permissions and more.' : 'Everything is set up already.';
+    notices([...plan.blockers.map((text) => ['error', text]), ...plan.warnings.map((text) => ['', text])]);
+    only('plan', ...(plan.steps.length ? ['start'] : []), ...(undo ? ['undo'] : []));
+    if (undo) {
+      const back = [...(undo.settings.length ? [`these settings: ${undo.settings.join(', ')}`] : []), ...(undo.permissions.length ? [`the permissions of ${undo.permissions.join(', ')}`] : [])];
+      $('undo-text').textContent = back.length ? `This puts back ${back.join(', and ')}.` : 'This takes back what the setup did.';
+      $('undo-delete-row').hidden = !undo.created.length;
+      $('undo-delete-text').textContent = `Also delete ${undo.created.join(', ')}, with everything written in them`;
+      $('undo-delete').checked = false;
+    }
+  }
+
+  async function loadPlan() {
+    clearTimeout(pending);
+    pending = undefined;
+    plan = await doppler.call('POST', '/auto-setup/plan', { choices, details });
+    drawPlan();
+  }
+
+  // Shows a run that is going on, or the plan when there is none.
+  async function follow(announce) {
+    clearTimeout(timer);
+    timer = undefined;
+    const { connected, progress, undo: last } = await doppler.call('GET', '/auto-setup');
+    undo = last;
+    if (!connected) {
+      plan = null;
+      only();
+      $('status').textContent = 'The bot is not connected to Discord yet. Try again in a moment.';
+      return;
+    }
+    if (progress.running) {
+      plan = null;
+      only();
+      notices([]);
+      $('status').textContent = `${progress.text || 'Starting'}…`;
+      if (dialog.open) timer = setTimeout(() => request(() => follow(true)), 1000);
+      return;
+    }
+    if (!announce) { await loadPlan(); return; }
+    changed = true;
+    plan = null;
+    only();
+    const undone = progress.kind === 'undo';
+    $('status').textContent = progress.error ? (undone ? 'The undo stopped.' : 'The setup stopped.') : undone ? 'The setup is undone.' : 'Everything is set up.';
+    notices([...(progress.error ? [['error', progress.error]] : []), ...progress.notes.map((text) => ['', text])]);
+  }
+
+  async function check() {
+    const { items, ...found } = await doppler.call('GET', '/auto-setup/check');
+    fixes = found;
+    only('again', ...(Object.keys(found.fixes).length ? ['fix'] : []));
+    const wrong = items.filter((item) => item.level !== 'good').length;
+    $('status').textContent = !items.length ? 'There is nothing to check yet.' : wrong ? `${wrong} ${wrong === 1 ? 'thing needs' : 'things need'} your attention.` : 'Everything is set up properly.';
+    notices(items.map((item) => [item.level === 'warning' ? '' : item.level, item.text]));
+  }
+
+  function open(title, task, ...shown) {
+    plan = null;
+    choices = {};
+    details = {};
+    shown = new Set();
+    fixes = null;
+    clearTimeout(pending);
+    pending = undefined;
+    $('title').textContent = title;
+    $('status').textContent = 'Loading…';
+    notices([]);
+    only(...shown);
+    if (!dialog.open) dialog.showModal();
+    request(task);
+  }
+
+  $('start').addEventListener('click', () => request(async () => {
+    // Whoever presses this right after a change has not seen what it does.
+    if (pending !== undefined) { await loadPlan(); return; }
+    const body = { choices: Object.fromEntries(plan.rows.map((row) => [row.key, row.value])), details, plan: plan.plan };
+    await doppler.call('POST', '/auto-setup', body);
+    changed = true;
+    await follow(true);
+  }));
+  $('undo-start').addEventListener('click', () => {
+    const remove = undo.created.length > 0 && $('undo-delete').checked;
+    if (!confirm(remove ? `Undo the setup and delete ${undo.created.join(', ')}? Messages in them are lost, and other plugins that use them stop working.` : 'Undo the setup? What it created stays on your server.')) return;
+    request(async () => {
+      await doppler.call('POST', '/auto-setup/undo', { delete: remove });
+      changed = true;
+      await follow(true);
+    });
+  });
+  // The same plan as always, with the permissions filled in that were found to be wrong.
+  $('fix').addEventListener('click', () => {
+    const { choices: used, fixes: wanted } = fixes;
+    open('Fix permissions', async () => {
+      choices = used;
+      details = wanted;
+      await follow(false);
+    });
+  });
+  $('again').addEventListener('click', () => request(check));
+  $('close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => {
+    clearTimeout(pending);
+    pending = undefined;
+    clearTimeout(timer);
+    timer = undefined;
+    if (changed) document.getElementById('refresh').click();
+    changed = false;
+  });
+
+  const refresh = document.getElementById('refresh');
+  const buttons = make('div', { className: 'auto-setup-buttons' });
+  buttons.style.cssText = 'display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto';
+  const setup = make('button', { type: 'button', id: 'auto-setup-open', textContent: '🪄 Auto Setup' });
+  const look = make('button', { type: 'button', id: 'auto-setup-check', textContent: 'Check permissions' });
+  setup.addEventListener('click', () => open('Auto Setup', () => follow(false)));
+  look.addEventListener('click', () => open('Check permissions', check, 'again'));
+  refresh.before(buttons);
+  buttons.append(setup, look, refresh);
+})();
+</script>
+<!-- /Auto Setup -->
 </body>
 </html>

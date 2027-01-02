@@ -7,6 +7,7 @@ from .rooms import TICKET_CHANNEL_PERMISSIONS
 class TicketsSetup(Recipe):
     pieces = (
         Piece("channel", TEXT, "Ticket channel", "support", "ticket_channel_id", topic="Open a ticket to get help.",
+              locked=True, uses=("threads",),
               needs=tuple(key for key, _ in TICKET_CHANNEL_PERMISSIONS)),
         Piece("staff", ROLE, "Support role", "Support", "support_role_id", notified=True),
         Piece("log", TEXT, "Log channel", "ticket-log", "log_channel_id", STAFF, optional=True,

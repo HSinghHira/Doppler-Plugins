@@ -6,7 +6,7 @@ from .auto_setup import POSTING, ROLE, STAFF, TEXT, WAIT, Piece, Recipe, is_post
 class SuggestionsSetup(Recipe):
     pieces = (
         Piece("panel", TEXT, "Channel for ideas", "suggestions", "channel_id", topic="Send ideas and vote on them.",
-              needs=(*POSTING, "create_public_threads")),
+              needs=(*POSTING, "create_public_threads"), locked=True, uses=("threads",)),
         Piece("staff", ROLE, "Staff role", "Staff", "staff_role_id", notified=True),
         Piece("review", TEXT, "Channel for ideas to check first", "idea-review", "review_channel_id", STAFF,
               optional=True, wanted=False, topic="New ideas, for staff only."),

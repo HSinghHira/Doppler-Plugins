@@ -1,8 +1,9 @@
 """Auto Setup: the channels, roles, permissions, settings and messages a plugin needs, with one button.
 
 What a plugin needs is in its recipe.py. Nothing changes before the operator has
-seen the plan, existing channels and roles keep their permissions, and whatever
-is made is written down first, so that it can be undone.
+seen the plan, and whatever is made or changed is written down, so that it can
+be undone. In existing channels, only permissions change, and only when the plan
+says so.
 
 Every plugin with Auto Setup has the same copy of this file, because plugins
 cannot import from each other. Change template/shared/auto_setup.py.tmpl, then
@@ -13,8 +14,9 @@ import asyncio
 import functools
 import hashlib
 import json
+import re
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 
 import discord
 from aiohttp import web
@@ -46,8 +48,37 @@ def bits(*names: str) -> int:
 
 
 VIEW = bits("view_channel")
-WRITING = bits("send_messages", "create_public_threads", "create_private_threads")
-FOR_STAFF = bits("view_channel", "send_messages", "read_message_history")
+# What the operator can set for members, staff and other roles in a channel.
+RIGHTS = {
+    TEXT: {
+        "view": ("See the channel", ("view_channel",)),
+        "history": ("Read older messages", ("read_message_history",)),
+        "send": ("Write messages", ("send_messages",)),
+        "react": ("Add reactions", ("add_reactions",)),
+        "files": ("Send files and link previews", ("attach_files", "embed_links")),
+        "start": ("Start threads", ("create_public_threads", "create_private_threads")),
+        "threads": ("Write in threads", ("send_messages_in_threads",)),
+        "commands": ("Use slash commands", ("use_application_commands",)),
+        "mention": ("Mention everyone and all roles", ("mention_everyone",)),
+        "manage": ("Delete and pin messages", ("manage_messages",)),
+    },
+    VOICE: {
+        "view": ("See the channel", ("view_channel",)),
+        "connect": ("Join", ("connect",)),
+        "speak": ("Speak", ("speak",)),
+        "stream": ("Share video and screen", ("stream",)),
+        "send": ("Write in the chat", ("send_messages",)),
+    },
+}
+# 1 allows, -1 denies, and 0 leaves it to the server's roles. What is not listed is 0.
+PRESETS = {
+    READ: {"members": {"send": -1, "start": -1}},
+    WRITE: {},
+    STAFF: {"members": {"view": -1}, "staff": {"view": 1, "history": 1, "send": 1}},
+}
+SLOW = (0, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 21600)
+MAX_EXTRA = 10      # Other roles with permissions of their own, for each channel.
+COLOUR_TEXT = re.compile(r"#[0-9a-fA-F]{6}")
 FOR_BOT = bits(
     *POSTING, "attach_files", "read_message_history", "add_reactions", "manage_messages", "manage_threads",
     "create_public_threads", "create_private_threads", "send_messages_in_threads",
@@ -63,6 +94,11 @@ class Piece:
     from Verifier: it is only asked for, never made, and `gate` is the setting
     and value that make the plugin wait for it. With `must`, the plugin does
     nothing next to Verifier until it is chosen.
+
+    In a `locked` channel, members only press buttons. If the operator chooses an
+    existing one, its permissions are changed as well unless they say otherwise,
+    as with channels for staff. `uses` names the rights that members need there,
+    and `rights` what differs from the PRESETS of its `access`.
     """
 
     key: str
@@ -81,6 +117,40 @@ class Piece:
     inside: str = ""            # The category piece it belongs in.
     gate: tuple[str, str] | None = None
     must: bool = False
+    locked: bool = False
+    uses: tuple[str, ...] = ()
+    rights: dict = field(default_factory=dict, hash=False)
+
+    @property
+    def defaults(self) -> dict[str, dict[str, int]]:
+        preset = PRESETS[self.access] if self.kind == TEXT or self.access == STAFF else {}
+        known = {target: dict(values) for target, values in preset.items()}
+        for target, values in self.rights.items():
+            known[target] = {**known.get(target, {}), **values}
+        return known
+
+    @property
+    def required(self) -> tuple[str, ...]:
+        """What the bot itself needs in the channel."""
+        return ("view_channel", "connect", "manage_channels", "move_members") if self.kind == VOICE else self.needs
+
+
+@dataclass(frozen=True)
+class Planned:
+    """Stands for a role that is still to be made, or is not Discord's own."""
+
+    name: str
+    id: int = -1
+
+
+@dataclass
+class Draft:
+    """Everything the operator has decided, checked and completed."""
+
+    pieces: list[Piece]
+    rows: list[dict]
+    chosen: dict[str, str]
+    details: dict[str, dict]
 
 
 class AutoSetupError(Exception):
@@ -213,10 +283,14 @@ class AutoSetup:
         except ValueError:
             memory = {}
         memory = memory if isinstance(memory, dict) else {}
-        return {"created": [], "settings": {}, "done": {}, **memory}
+        return {"created": [], "settings": {}, "done": {}, "rights": [], "details": {}, **memory}
+
+    @staticmethod
+    def _happened(memory: dict) -> bool:
+        return bool(memory["created"] or memory["settings"] or memory["done"] or memory["rights"])
 
     async def _remember(self, memory: dict):
-        empty = not (memory["created"] or memory["settings"] or memory["done"])
+        empty = not self._happened(memory)
         await self.settings.set(KEY, "" if empty else json.dumps(memory))
 
     @staticmethod
@@ -265,7 +339,8 @@ class AutoSetup:
         ids = {item.id for _, item in existing}
         made = [entry["id"] for entry in memory["created"] if entry["key"] == piece.key]
         config = await self.settings.get(piece.setting) if piece.setting else 0
-        for item_id in (config, await self.recipe.current(piece), *reversed(made)):
+        current = 0 if piece.key == PLACE else await self.recipe.current(piece)
+        for item_id in (config, current, *reversed(made)):
             if item_id in ids:
                 return str(item_id)
         if piece.kind in (ROLE, WAIT):
@@ -276,47 +351,149 @@ class AutoSetup:
                 return str(same[0])
         return NONE if piece.kind == WAIT or (piece.optional and not piece.wanted) else NEW
 
-    async def _rows(self, guild, pieces: list[Piece], choices: dict, memory: dict) -> list[dict]:
-        rows = []
-        for piece in pieces:
+    async def _draft(self, guild, memory: dict, choices: dict, details: dict) -> Draft:
+        """Complete what the operator chose. Names that they gave replace those of the recipe."""
+        pieces, rows, chosen, known = [], [], {}, {}
+        asked = await self._asked()
+        if self.recipe.place and any(piece.kind == TEXT for piece in asked):
+            asked.append(Piece(PLACE, CATEGORY, "Put new channels in", self._title(), optional=True, wanted=False))
+        for piece in asked:
             existing, sign = self._usable(guild, piece), self._sign(piece.kind)
-            options = [] if piece.kind == WAIT else [{"value": NEW, "label": f"Create {sign}{piece.name}"}]
+            values = {str(item.id) for _, item in existing}
+            if piece.kind != WAIT:
+                values.add(NEW)
             if piece.optional or piece.kind == WAIT:
-                options.append({"value": NONE, "label": "Nobody has to wait" if piece.kind == WAIT else "Leave out"})
+                values.add(NONE)
+            value = choices.get(piece.key)
+            if value not in values:
+                value = await self._default(guild, piece, existing, memory)
+            fields = self._fields(guild, piece, value, details.get(piece.key, {}), memory["details"].get(piece.key, {}))
+            if value == NEW:
+                piece = replace(piece, name=fields["name"], topic=fields.get("topic", ""))
+            options = [] if piece.kind == WAIT else [{"value": NEW, "label": f"Create {sign}{piece.name}"}]
+            if NONE in values:
+                label = {WAIT: "Nobody has to wait"}.get(piece.kind, "Leave out")
+                options.append({"value": NONE, "label": "No category" if piece.key == PLACE else label})
             options += [{"value": str(item.id), "label": f"{sign}{item.name}", "group": group}
                         for group, item in existing]
-            values = {option["value"] for option in options}
-            chosen = choices.get(piece.key)
-            if chosen not in values:
-                chosen = await self._default(guild, piece, existing, memory)
-            rows.append({"key": piece.key, "label": piece.label, "value": chosen, "options": options})
-        if self.recipe.place and any(piece.kind == TEXT for piece in pieces):
-            options = [{"value": NONE, "label": "No category"}]
-            options += [{"value": str(category.id), "label": category.name} for category in guild.categories]
-            chosen = choices.get(PLACE)
-            rows.append({"key": PLACE, "label": "Put new channels in", "options": options,
-                         "value": chosen if chosen in {option["value"] for option in options} else NONE})
-        return rows
+            pieces.append(piece)
+            chosen[piece.key], known[piece.key] = value, fields
+            rows.append({"key": piece.key, "kind": piece.kind, "label": piece.label, "value": value,
+                         "options": options, "details": fields})
+        return Draft(pieces, rows, chosen, known)
 
-    async def plan(self, choices: dict | None = None) -> dict:
+    def _title(self) -> str:
+        return self.plugin.ctx.manifest.name[:100]
+
+    @staticmethod
+    def _text(given: dict, key: str, default: str, limit: int) -> str:
+        value = given.get(key, default)
+        if not isinstance(value, str):
+            raise AutoSetupError(f"'{key}' must be a text.")
+        if len(value := " ".join(value.split())) > limit:
+            raise AutoSetupError(f"The {key} can have at most {limit} characters.")
+        return value
+
+    @staticmethod
+    def _switch(given: dict, key: str, default: bool) -> bool:
+        if type(value := given.get(key, default)) is not bool:
+            raise AutoSetupError(f"'{key}' must be true or false.")
+        return value
+
+    def _fields(self, guild, piece: Piece, value: str, given: dict, wish: dict) -> dict:
+        """The details of one piece: what was sent, else what was chosen last time, else what is usual."""
+        found = {}
+        if value == NEW:
+            name = self._text(given, "name", piece.name, 100)
+            if piece.kind == TEXT:
+                # As Discord writes them.
+                name = name.lstrip("# ").replace(" ", "-").lower()
+            elif piece.kind == ROLE:
+                name = name.lstrip("@ ")
+                if name.casefold() in ("everyone", "here"):
+                    raise AutoSetupError("A role cannot have this name.")
+            found["name"] = name or piece.name
+            if piece.kind == TEXT:
+                found["topic"] = self._text(given, "topic", piece.topic, 1024)
+                found["slow"] = given.get("slow", 0)
+                if type(found["slow"]) is not int or found["slow"] not in SLOW:
+                    raise AutoSetupError("Choose one of the offered times for slow mode.")
+            elif piece.kind == ROLE:
+                found["colour"] = given.get("colour", "")
+                if not isinstance(found["colour"], str) or found["colour"] and \
+                        not COLOUR_TEXT.fullmatch(found["colour"]):
+                    raise AutoSetupError("The colour must look like #57F287.")
+                found["hoist"] = self._switch(given, "hoist", False)
+                # Without Mention Everyone, the bot can only notify roles that everybody can mention.
+                found["mentionable"] = self._switch(
+                    given, "mentionable", piece.notified and not guild.me.guild_permissions.mention_everyone)
+        elif value != NONE and piece.kind in RIGHTS:
+            channel = guild.get_channel(int(value))
+            # Something the operator asked for stops the setup when it is not possible. What is only usual does not.
+            found["asked"] = "set" in given
+            usual = not wish.get("keep") and (bool(wish.get("rights")) or piece.access == STAFF or piece.locked)
+            found["set"] = self._switch(given, "set", usual)
+            here = channel.permissions_for(guild.me)
+            found["possible"] = bool(here.view_channel and here.manage_roles)
+        if value != NONE and piece.kind in RIGHTS:
+            found["rights"] = self._rights(guild, piece, given.get("rights", {}), wish.get("rights", {}))
+        return found
+
+    @staticmethod
+    def _rights(guild, piece: Piece, given, wish) -> dict[str, dict[str, int]]:
+        if not isinstance(given, dict) or any(not isinstance(values, dict) for values in given.values()):
+            raise AutoSetupError("'rights' must be a JSON object.")
+        rights = {"members": {}, "staff": {}, **piece.defaults}
+        for source in (wish, given):
+            if source:
+                # Whoever is missing in it was taken off the list.
+                rights = {key: values for key, values in rights.items() if key in ("members", "staff") or key in source}
+            for target, values in source.items():
+                if target not in ("members", "staff"):
+                    role = guild.get_role(int(target)) if target.isdecimal() and len(target) < 20 else None
+                    if role is None or role.is_default():
+                        if source is wish:
+                            continue    # Deleted since.
+                        raise AutoSetupError("One of the roles does not exist any more. Look at the plan again.", 409)
+                known = dict(rights.get(target, {}))
+                for key, value in values.items():
+                    if key not in RIGHTS[piece.kind] or type(value) is not int or value not in (-1, 0, 1):
+                        raise AutoSetupError("A permission is not valid.")
+                    known[key] = value
+                rights[target] = known
+        if len(rights) > MAX_EXTRA + 2:
+            raise AutoSetupError(f"A channel can have at most {MAX_EXTRA} other roles here.")
+        return rights
+
+    async def plan(self, choices: dict | None = None, details: dict | None = None) -> dict:
         """What the setup would do now. Nothing is changed."""
         guild, memory = self._connected(), await self._memory()
-        pieces = await self._asked()
-        rows = await self._rows(guild, pieces, choices or {}, memory)
-        chosen = {row["key"]: row["value"] for row in rows}
-        names = {}
-        for row in rows:
+        draft = await self._draft(guild, memory, choices or {}, details or {})
+        chosen, names = draft.chosen, {}
+        for row in draft.rows:
             label = next(option["label"] for option in row["options"] if option["value"] == row["value"])
             names[row["key"]] = "" if row["value"] == NONE else label.removeprefix("Create ")
-        staff = names.get("staff", "")
+        staff, waiting = self._people(guild, draft)
+        place = self._place(draft)
+        pieces = [piece for piece in draft.pieces if piece.key != PLACE]
 
-        steps = []
+        steps, needs, changing = [], set(), False
+        if place == NEW:
+            steps.append(f"Create the category {names[PLACE]}.")
+            needs.add("manage_channels")
         for piece in pieces:
-            if chosen[piece.key] == NEW:
-                steps.append(self._describe(piece, names[piece.key], staff))
-            elif chosen[piece.key] != NONE and piece.kind != WAIT:
-                steps.append(f"Use {names[piece.key]} as it is.")
-        makes = NEW in chosen.values()
+            value, fields = chosen[piece.key], draft.details[piece.key]
+            if value == NEW:
+                needs.add("manage_roles" if piece.kind == ROLE else "manage_channels")
+                steps.append(self._describe(guild, piece, names[piece.key], fields, names.get("staff", "")))
+            elif value != NONE and piece.kind != WAIT:
+                changes = self._changes(guild, piece, guild.get_channel(int(value)), fields, staff, waiting)
+                if changes:
+                    changing = True
+                    needs.add("manage_roles")
+                    steps.append(f"Change the permissions of {names[piece.key]}. {self._say(guild, changes)}")
+                else:
+                    steps.append(f"Use {names[piece.key]} as it is.")
         # An ID that no setting has yet stands for what is still to be made.
         using = {piece.key: {NEW: -1, NONE: 0}.get(chosen[piece.key]) for piece in pieces}
         using = {key: int(chosen[key]) if value is None else value for key, value in using.items()}
@@ -329,27 +506,75 @@ class AutoSetup:
             steps.append("Post a short explanation in each new channel for members.")
         ending = await self.recipe.steps(using, names)
         steps += ending
-        if not (makes or changed or ending):
+        if not (NEW in using.values() or -1 in using.values() or changing or changed or ending):
             steps = []
-        place = self._find(guild, CATEGORY, int(chosen[PLACE])) if chosen.get(PLACE, NONE) != NONE else None
-        blockers, warnings = self._check(guild, pieces, chosen, place)
-        shown = json.dumps([chosen, steps, blockers])
+        blockers, warnings = self._check(guild, pieces, draft, place, staff, waiting)
+        shown = json.dumps([chosen, steps, blockers, draft.details])
         return {
-            "rows": rows, "steps": steps, "blockers": blockers, "warnings": warnings,
+            "rows": draft.rows, "steps": steps, "blockers": blockers, "warnings": warnings, "needs": sorted(needs),
+            "rights": {kind: [{"key": key, "label": label} for key, (label, _) in rights.items()]
+                       for kind, rights in RIGHTS.items()},
+            "presets": PRESETS, "slow": SLOW, "waiting": waiting.name if waiting else "",
+            "roles": [{"value": str(role.id), "label": role.name} for role in sorted(guild.roles, reverse=True)
+                      if not role.is_default()],
             "plan": hashlib.sha256(shown.encode()).hexdigest(),
         }
 
     @staticmethod
-    def _describe(piece: Piece, name: str, staff: str) -> str:
+    def _people(guild, draft: Draft) -> tuple:
+        """The staff role, and the role that members get from Verifier. A role that is not made yet is `Planned`."""
+        found = {}
+        for piece in draft.pieces:
+            if piece.key == "staff" or piece.kind == WAIT:
+                value = draft.chosen[piece.key]
+                role = {NEW: Planned(piece.name), NONE: None}.get(value) or (
+                    guild.get_role(int(value)) if value not in (NEW, NONE) else None)
+                found["staff" if piece.key == "staff" else "waiting"] = role
+        return found.get("staff"), found.get("waiting")
+
+    @staticmethod
+    def _place(draft: Draft) -> str:
+        """The category for new channels: its ID, or whether to make one. None is made for nothing."""
+        value = draft.chosen.get(PLACE, NONE)
+        new = any(piece.kind == TEXT and draft.chosen[piece.key] == NEW for piece in draft.pieces)
+        return value if new else NONE
+
+    @staticmethod
+    def _describe(guild, piece: Piece, name: str, fields: dict, staff: str) -> str:
         if piece.kind == ROLE:
-            return f"Create the role {name}, without any permissions."
-        if piece.kind in (CATEGORY, VOICE):
-            return f"Create the {'category' if piece.kind == CATEGORY else 'voice channel'} {name}."
-        return f"Create {name}. " + {
-            READ: "Members can read it, but not write there.",
-            WRITE: "Members can read it and write there.",
-            STAFF: f"Only {staff + ' and ' if staff else ''}administrators can see it.",
-        }[piece.access]
+            extra = [text for key, text in (("hoist", "shown separately"), ("mentionable", "everybody can mention it"))
+                     if fields[key]]
+            return f"Create the role {name}, without any permissions{''.join(f', {text}' for text in extra)}."
+        if piece.kind == CATEGORY:
+            return f"Create the category {name}."
+        rights, parts = fields["rights"], []
+        members = rights["members"]
+        others = {key: values for key, values in rights.items() if key not in ("members", "staff")}
+        if members.get("view", 0) < 0:
+            inside = [staff] if staff and rights["staff"].get("view", 0) > 0 else []
+            inside += [f"@{guild.get_role(int(key)).name}" for key, values in others.items()
+                       if values.get("view", 0) > 0]
+            parts.append(f"Only {', '.join(inside) + ' and ' if inside else ''}administrators can see it")
+        elif piece.kind == TEXT:
+            parts.append("Members can read it, but not write there" if members.get("send", 0) < 0
+                         else "Members can read it and write there")
+        said = {"members": ("view", "send") if piece.kind == TEXT else ("view",), "staff": ()}
+        for target, values in rights.items():
+            who = {"members": "Members", "staff": staff}.get(target) or ""
+            if target not in ("members", "staff"):
+                who = f"@{guild.get_role(int(target)).name}"
+            usual = piece.defaults.get(target, {})
+            differs = {key: value for key, value in values.items()
+                       if value and value != usual.get(key, 0) and key not in said.get(target, ())}
+            for sign, word in ((1, "yes"), (-1, "no")):
+                wanted = [RIGHTS[piece.kind][key][0].lower() for key, value in differs.items() if value == sign]
+                if who and wanted:
+                    parts.append(f"{who}: {word} to {', '.join(wanted)}")
+        if fields.get("slow"):
+            parts.append(f"Slow mode of {fields['slow']} seconds")
+        kind = "the voice channel " if piece.kind == VOICE else ""
+        return f"Create {kind}{name}. " + "".join(f"{part}. " for part in parts).strip() if parts \
+            else f"Create {kind}{name}."
 
     async def _values(self, pieces: list[Piece], using: dict[str, int]) -> dict:
         values = {}
@@ -360,14 +585,23 @@ class AutoSetup:
                     values[piece.gate[0]] = piece.gate[1]
         return {**values, **await self.recipe.values(using)}
 
-    def _check(self, guild, pieces: list[Piece], chosen: dict, place) -> tuple[list[str], list[str]]:
+    def _check(self, guild, pieces: list[Piece], draft: Draft, place: str, staff, waiting) -> tuple[list, list]:
         """What is in the way, and what the operator should think about."""
-        blockers, warnings, needed = [], [], set()
+        blockers, warnings, needed, chosen = [], [], set(), draft.chosen
         everyone, me = guild.default_role, guild.me
+        if place == NEW:
+            needed.add("manage_channels")
+        place = self._find(guild, CATEGORY, int(place)) if place not in (NEW, NONE) else None
+        own = me.guild_permissions
         for piece in pieces:
-            value = chosen[piece.key]
+            value, fields = chosen[piece.key], draft.details[piece.key]
+            if "rights" in fields and fields.get("set", True):
+                self._consider(guild, piece, value, fields, staff, own, warnings)
             if value == NEW:
                 needed.add("manage_roles" if piece.kind == ROLE else "manage_channels")
+                if piece.access == STAFF and piece.kind == TEXT and \
+                        fields["rights"]["members"].get("view", 0) >= 0:
+                    warnings.append(f"Everybody can see #{piece.name}, and with it what is meant for staff.")
                 if piece.kind == TEXT:
                     needed.update(piece.needs)
                 elif piece.kind == VOICE:
@@ -379,10 +613,17 @@ class AutoSetup:
                         "gets in unverified. If there is none yet, run the setup on the Verifier page first.")
             elif piece.kind == TEXT:
                 channel = guild.get_channel(int(value))
-                here = channel.permissions_for(me)
+                # With its permissions set, the bot gets what it has on the server.
+                changes = fields["set"] and fields["possible"]
+                here = own if changes else channel.permissions_for(me)
                 if missing := [nice(name) for name in piece.needs if not getattr(here, name)]:
                     blockers.append(f"The bot needs {', '.join(missing)} in #{channel.name}.")
-                if piece.access == STAFF and channel.permissions_for(everyone).view_channel:
+                hidden = changes and fields["rights"]["members"].get("view", 0) < 0
+                if fields["set"] and not fields["possible"]:
+                    text = f"The bot needs View Channel and Manage Permissions in #{channel.name} to change who can " \
+                           "do what there."
+                    (blockers if fields["asked"] else warnings).append(text)
+                if piece.access == STAFF and not hidden and channel.permissions_for(everyone).view_channel:
                     warnings.append(f"Everybody can see #{channel.name}, and with it what is meant for staff.")
             elif piece.kind == ROLE and piece.notified and not me.guild_permissions.mention_everyone:
                 role = guild.get_role(int(value))
@@ -396,7 +637,8 @@ class AutoSetup:
             if not (here.view_channel and here.manage_channels):
                 blockers.append(f"The bot needs View Channel and Manage Channels in the category {place.name}.")
         public = [piece for piece in pieces
-                  if piece.kind == TEXT and piece.access != STAFF and chosen[piece.key] == NEW]
+                  if piece.kind == TEXT and chosen[piece.key] == NEW
+                  and draft.details[piece.key]["rights"]["members"].get("view", 0) == 0]
         opened = any(role.permissions.view_channel and not role.managed and not role.permissions.administrator
                      for role in guild.roles if not role.is_default())
         if public and place is None and not everyone.permissions.view_channel and not opened \
@@ -405,16 +647,139 @@ class AutoSetup:
                             "see the channels for members.")
         return blockers, warnings
 
+    @staticmethod
+    def _consider(guild, piece: Piece, value: str, fields: dict, staff, own, warnings: list[str]):
+        """Point out permissions that do not work out."""
+        rights, labels = fields["rights"], RIGHTS[piece.kind]
+        name = piece.name if value == NEW else guild.get_channel(int(value)).name
+        name = f"#{name}" if piece.kind == TEXT else name
+        wanted = {bit for target, values in rights.items() if target != "staff" or staff is not None
+                  for key, decided in values.items() if decided for bit in labels[key][1]}
+        if missing := sorted(nice(bit) for bit in wanted if not getattr(own, bit)):
+            warnings.append(f"The bot cannot decide about {', '.join(missing)} in {name}, because it does not have "
+                            "that permission itself.")
+        if piece.access == STAFF:
+            return
+        uses = {"view", *(("send",) if piece.access == WRITE and piece.kind == TEXT else ()),
+                *(("connect",) if piece.kind == VOICE else ()), *piece.uses}
+        let_in = [values for target, values in rights.items() if target not in ("members", "staff")]
+        lost = [labels[key][0].lower() for key in labels if key in uses and rights["members"].get(key, 0) < 0
+                and not any(values.get(key, 0) > 0 for values in let_in)]
+        if lost:
+            warnings.append(f"Members need this in {name} to take part, but you deny it: {', '.join(lost)}.")
+
+    # ------------------------------------------------------------ permissions
+
+    @staticmethod
+    def _pairs(overwrites: dict) -> dict:
+        return {target: tuple(side.value for side in overwrite.pair()) for target, overwrite in overwrites.items()}
+
+    @staticmethod
+    def _apply(guild, piece: Piece, rights: dict, pairs: dict, staff, waiting) -> dict:
+        """What the operator decided, on top of the permissions in `pairs`."""
+        pairs, everyone = dict(pairs), guild.default_role
+        people = {"staff": staff, **{key: guild.get_role(int(key)) for key in rights if key.isdecimal()}}
+        listed = [role.id for role in people.values() if role is not None]
+
+        def change(target, allow: int = 0, deny: int = 0):
+            old_allow, old_deny = pairs.get(target, (0, 0))
+            pairs[target] = (old_allow & ~deny | allow, old_deny & ~allow | deny)
+
+        for key, (_, names) in RIGHTS[piece.kind].items():
+            value, mask = rights["members"].get(key, 0), bits(*names)
+            if value > 0:
+                change(waiting or everyone, allow=mask)
+            elif value < 0:
+                change(everyone, deny=mask)
+                # Otherwise a role that had its own permission here would still have it. Staff and bots keep theirs.
+                for target, (allow, deny) in list(pairs.items()):
+                    if allow & mask and isinstance(target, discord.Role) and target.id not in listed \
+                            and not target.is_default() and not target.managed \
+                            and not any(getattr(target.permissions, power) for power in POWERS):
+                        pairs[target] = (allow & ~mask, deny)
+        for target, role in people.items():
+            for key, value in rights[target].items() if role is not None else ():
+                mask = bits(*RIGHTS[piece.kind][key][1])
+                change(role, allow=mask if value > 0 else 0, deny=mask if value < 0 else 0)
+        return pairs
+
+    def _changes(self, guild, piece: Piece, channel, fields: dict, staff, waiting) -> list[tuple]:
+        """How the permissions of an existing channel change: who, before, and after."""
+        if not fields.get("set") or not fields["possible"]:
+            return []
+        before, me = self._pairs(channel.overwrites), guild.me
+        after, own = self._apply(guild, piece, fields["rights"], before, staff, waiting), usable(me)
+        if waiting is not None and fields["rights"]["members"].get("view", 0) >= 0 \
+                and not channel.permissions_for(waiting).view_channel:
+            allow, deny = after.get(waiting, (0, 0))
+            after[waiting] = (allow | VIEW, deny & ~VIEW)
+        here = channel.permissions_for(me)
+        needed = bits(*piece.required)
+        if not me.guild_permissions.administrator and (
+                after != before or any(not getattr(here, name) for name in piece.required)):
+            allow, deny = after.get(me, (0, 0))
+            after[me] = (allow | needed, deny & ~needed)
+        found = []
+        for target, (allow, deny) in after.items():
+            old = before.get(target, (0, 0))
+            # Discord refuses changes to permissions the bot does not have.
+            new = (old[0] & ~own | allow & own, old[1] & ~own | deny & own)
+            if new != old:
+                found.append((target, before.get(target), new))
+        # The bot first, so that it does not lock itself out.
+        return sorted(found, key=lambda change: change[0].id != me.id)
+
+    @staticmethod
+    def _say(guild, changes: list[tuple]) -> str:
+        def listed(value: int) -> str:
+            names = (name for name, has in discord.Permissions(value) if has)
+            return ", ".join(nice("view_channel" if name == "read_messages" else name) for name in names)
+
+        parts = []
+        for target, before, (allow, deny) in changes:
+            old_allow, old_deny = before or (0, 0)
+            who = "The bot" if target.id == guild.me.id else \
+                "@everyone" if target.id == guild.id else f"@{target.name}"
+            said = [f"{word} {listed(value)}" for word, value in (
+                ("allow", allow & ~old_allow), ("deny", deny & ~old_deny),
+                ("no longer decide about", (old_allow | old_deny) & ~(allow | deny))) if value]
+            parts.append(f"{who}: {'; '.join(said)}.")
+        return " ".join(parts)
+
+    async def _set_rights(self, guild, channel, changes: list[tuple], memory: dict):
+        for target, before, after in changes:
+            entry = next((entry for entry in memory["rights"]
+                          if entry["channel"] == channel.id and entry["target"] == target.id), None)
+            if entry is None:
+                entry = {"channel": channel.id, "target": target.id, "before": before, "after": after}
+                memory["rights"].append(entry)
+            entry["after"] = after
+            await self._remember(memory)
+            with explain(f"change the permissions of {channel.name}"):
+                await self._overwrite(channel, target, after, REASON)
+
+    @staticmethod
+    async def _overwrite(channel, target, pair, reason: str):
+        overwrite = None if pair is None or not any(pair) else discord.PermissionOverwrite.from_pair(
+            discord.Permissions(pair[0]), discord.Permissions(pair[1]))
+        await channel.set_permissions(target, overwrite=overwrite, reason=reason)
+
     # --------------------------------------------------------------- checking
 
     async def check(self) -> dict:
         """Whether everything in use exists and has the right permissions. Nothing is changed."""
         guild, memory, config = self._connected(), await self._memory(), await self.settings.all()
         found: list[dict] = []
+        fixes: dict[str, dict] = {}
 
-        def add(level: str, text: str):
+        def add(level: str, text: str, piece: Piece | None = None, rights: dict | None = None):
+            """With `piece`, setting the permissions of its channel helps. `rights` is what that needs besides."""
             if all(entry["text"] != text for entry in found):
                 found.append({"level": level, "text": text})
+                if piece is not None:
+                    wanted = fixes.setdefault(piece.key, {"set": True, "rights": {}})["rights"]
+                    for target, values in (rights or {}).items():
+                        wanted.setdefault(target, {}).update(values)
 
         pieces, items = await self._asked(), {}
         for piece in pieces:
@@ -439,7 +804,8 @@ class AutoSetup:
                 if piece.kind in (ROLE, WAIT):
                     self._check_role(guild, piece, item, add)
                 elif piece.kind != CATEGORY:
-                    self._check_channel(guild, piece, item, items.get("staff"), waiting, add)
+                    rights = self._rights(guild, piece, {}, memory["details"].get(piece.key, {}).get("rights", {}))
+                    self._check_channel(guild, piece, item, rights, items.get("staff"), waiting, add)
                 if len(found) == before:
                     add("good", f"{name} is set up properly.")
         channel_id, message_id = await self.recipe.message()
@@ -451,7 +817,13 @@ class AutoSetup:
         for problem in await self.recipe.problems(guild):
             add("warning", problem)
         order = {"error": 0, "warning": 1, "good": 2}
-        return {"items": sorted(found, key=lambda entry: order[entry["level"]])}
+        for key, fix in fixes.items():
+            # Kept as they were chosen, because what is sent replaces the list of roles.
+            for target in memory["details"].get(key, {}).get("rights", {}):
+                if target.isdecimal() and guild.get_role(int(target)) is not None:
+                    fix["rights"].setdefault(target, {})
+        return {"items": sorted(found, key=lambda entry: order[entry["level"]]),
+                "choices": {key: str(items[key].id) for key in fixes}, "fixes": fixes}
 
     @staticmethod
     def _check_role(guild, piece: Piece, role, add):
@@ -472,34 +844,56 @@ class AutoSetup:
                            "Everyone.")
 
     @staticmethod
-    def _check_channel(guild, piece: Piece, channel, staff, waiting, add):
+    def _check_channel(guild, piece: Piece, channel, rights: dict, staff, waiting, add):
         everyone, name = guild.default_role, f"#{channel.name}"
-        needs = ("view_channel", "connect", "manage_channels", "move_members") if piece.kind == VOICE else piece.needs
-        here = channel.permissions_for(guild.me)
-        if missing := [nice(need) for need in needs if not getattr(here, need)]:
-            add("error", f"The bot needs {', '.join(missing)} in {name}.")
-        if piece.access == STAFF:
+        here, own, labels = channel.permissions_for(guild.me), guild.me.guild_permissions, RIGHTS[piece.kind]
+        if missing := [need for need in piece.required if not getattr(here, need)]:
+            able = here.view_channel and here.manage_roles and all(getattr(own, need) for need in missing)
+            add("error", f"The bot needs {', '.join(map(nice, missing))} in {name}.", piece if able else None)
+        for target, values in rights.items():
+            role = staff if target == "staff" else guild.get_role(int(target)) if target.isdecimal() else None
+            if role is None:
+                continue
+            theirs = channel.permissions_for(role)
+            for key, value in values.items():
+                able = all(getattr(theirs, bit) for bit in labels[key][1])
+                if value > 0 and not able:
+                    verb = "see" if key == "view" else f"{labels[key][0].lower()} in"
+                    add("warning", f"@{role.name} cannot {verb} {name}.", piece)
+                elif value < 0 and any(getattr(theirs, bit) for bit in labels[key][1]):
+                    add("warning", f"@{role.name} can {labels[key][0].lower()} in {name}, which you do not want.",
+                        piece)
+        wanted = rights["members"]
+        if piece.access == STAFF and wanted.get("view", 0) < 0:
             if channel.permissions_for(everyone).view_channel:
-                add("error", f"Everybody can see {name}, but it is meant for staff. Take View Channel from @everyone.")
-            if staff is not None and not channel.permissions_for(staff).view_channel:
-                add("warning", f"@{staff.name} cannot see {name}.")
+                add("error", f"Everybody can see {name}, but it is meant for staff. Take View Channel from @everyone.",
+                    piece)
+            return
+        right = channel.permissions_for(waiting or everyone)
+        if right.view_channel:
+            for key, value in wanted.items():
+                if value < 0 and key != "view" and any(getattr(right, bit) for bit in labels[key][1]):
+                    if key == "send":
+                        add("warning", f"Members can write in {name}. Take Send Messages from @everyone there to keep "
+                                       "it tidy.", piece)
+                    elif value != piece.defaults.get("members", {}).get(key, 0):
+                        add("warning", f"Members can {labels[key][0].lower()} in {name}, which you do not want.", piece)
+        if wanted.get("view", 0) < 0 or piece.access == STAFF:
             return
         # Where @everyone sees nothing by default, some other role lets members in.
         members = [waiting] if waiting is not None else [
             role for role in guild.roles
             if role.is_default() or not (role.managed or any(getattr(role.permissions, power) for power in POWERS))]
-        rights = [channel.permissions_for(role) for role in members]
-        if not any(right.view_channel for right in rights):
-            add("warning", f"Members cannot see {name}.")
-        elif piece.kind == VOICE:
-            if not any(right.view_channel and right.connect for right in rights):
-                add("warning", f"Members cannot join {name}.")
-        elif piece.access == READ:
-            right = channel.permissions_for(waiting or everyone)
-            if right.view_channel and right.send_messages:
-                add("warning", f"Members can write in {name}. Take Send Messages from @everyone there to keep it tidy.")
-        elif not any(right.view_channel and right.send_messages for right in rights):
-            add("warning", f"Members cannot write in {name}.")
+        found = [channel.permissions_for(role) for role in members]
+        if not any(right.view_channel for right in found):
+            add("warning", f"Members cannot see {name}.", piece if waiting is not None else None)
+            return
+        needed = {"connect"} if piece.kind == VOICE else {"send"} if piece.access == WRITE else set()
+        for key in labels:
+            if key in needed | set(piece.uses) and wanted.get(key, 0) >= 0 and not any(
+                    right.view_channel and getattr(right, labels[key][1][0]) for right in found):
+                verb = {"send": "write in", "connect": "join"}.get(key) or f"{labels[key][0].lower()} in"
+                add("warning", f"Members cannot {verb} {name}.", piece, {"members": {key: 1}})
 
     # ---------------------------------------------------------------- running
 
@@ -511,23 +905,22 @@ class AutoSetup:
         # Before anything is awaited, so that a second press cannot start another.
         self.progress = self._progress(kind, True)
 
-    async def start(self, choices: dict, shown: str) -> dict:
+    async def start(self, choices: dict, shown: str, details: dict | None = None) -> dict:
         """Carry out the plan the operator has seen, or refuse if it is not the same any more."""
         self._begin("setup")
         try:
-            plan = await self.plan(choices)
+            plan = await self.plan(choices, details)
             if plan["blockers"]:
                 raise AutoSetupError(plan["blockers"][0], 409)
             if plan["plan"] != shown:
                 raise AutoSetupError("The server has changed since you looked. Check the plan again.", 409)
             if not plan["steps"]:
                 raise AutoSetupError("There is nothing left to set up.", 409)
-            pieces = await self._asked()
+            draft = await self._draft(self._connected(), await self._memory(), choices, details or {})
         except BaseException:
             self.progress["running"] = False
             raise
-        chosen = {row["key"]: row["value"] for row in plan["rows"]}
-        self.task = asyncio.create_task(self._run(self._setup(pieces, chosen)), name="auto-setup")
+        self.task = asyncio.create_task(self._run(self._setup(draft)), name="auto-setup")
         return self.progress
 
     async def _run(self, work):
@@ -547,22 +940,41 @@ class AutoSetup:
             raise AutoSetupError("The plugin was restarted meanwhile. Run the setup again to go on.", 503)
         self.progress["text"] = text
 
-    async def _setup(self, pieces: list[Piece], chosen: dict):
+    async def _setup(self, draft: Draft):
         guild, memory = self._connected(), await self._memory()
+        place, chosen = self._place(draft), {**draft.chosen}
+        pieces = [piece for piece in draft.pieces if piece.key != PLACE or place == NEW]
         using = {piece.key: 0 if chosen[piece.key] in (NEW, NONE) else int(chosen[piece.key]) for piece in pieces}
-        place = int(chosen[PLACE]) if chosen.get(PLACE, NONE) != NONE else 0
+        place = 0 if place in (NEW, NONE) else int(place)
         # Roles first, because channels refer to them, and categories before what is in them.
         order = {ROLE: 0, CATEGORY: 1}
         for piece in sorted(pieces, key=lambda piece: order.get(piece.kind, 2)):
             if chosen[piece.key] != NEW:
                 continue
             self._doing(f"Creating {self._sign(piece.kind)}{piece.name}")
-            item = await self._make(guild, piece, using, pieces, place)
+            item = await self._make(guild, piece, draft.details[piece.key], using, pieces, using.get(PLACE, 0) or place)
             using[piece.key] = item.id
             memory["created"].append({"key": piece.key, "kind": piece.kind, "id": item.id, "greeted": not piece.intro})
             await self._remember(memory)
             await self._announced(guild, piece.kind, item.id)
 
+        staff = guild.get_role(using.get("staff", 0))
+        waiting = guild.get_role(next((using[piece.key] for piece in pieces if piece.kind == WAIT), 0))
+        for piece in pieces:
+            fields = draft.details[piece.key]
+            if "rights" in fields and fields.get("set", True):
+                memory["details"][piece.key] = {"rights": fields["rights"]}
+            elif "rights" in fields:
+                memory["details"][piece.key] = {"keep": True}
+            else:
+                memory["details"].pop(piece.key, None)
+            if chosen[piece.key] not in (NEW, NONE) and fields.get("set"):
+                channel = guild.get_channel(int(chosen[piece.key]))
+                self._doing(f"Setting the permissions of {channel.name}")
+                await self._set_rights(
+                    guild, channel, self._changes(guild, piece, channel, fields, staff, waiting), memory)
+
+        pieces = [piece for piece in pieces if piece.key != PLACE]
         self._doing("Saving the settings")
         for key, value in (await self._values(pieces, using)).items():
             before = await self.settings.get(key)
@@ -579,49 +991,38 @@ class AutoSetup:
         finally:
             await self._remember(memory)
 
-    async def _make(self, guild, piece: Piece, using: dict, pieces: list[Piece], place: int):
+    async def _make(self, guild, piece: Piece, fields: dict, using: dict, pieces: list[Piece], place: int):
         with explain(f"create {self._sign(piece.kind)}{piece.name}"):
             if piece.kind == ROLE:
-                # Without Mention Everyone, the bot can only notify roles that everybody can mention.
-                mentionable = piece.notified and not guild.me.guild_permissions.mention_everyone
                 return await guild.create_role(
-                    name=piece.name, permissions=discord.Permissions.none(), mentionable=mentionable, reason=REASON)
+                    name=piece.name, permissions=discord.Permissions.none(), mentionable=fields["mentionable"],
+                    hoist=fields["hoist"], colour=discord.Colour(int(fields["colour"][1:] or "0", 16)), reason=REASON)
             if piece.kind == CATEGORY:
                 return await guild.create_category(piece.name, reason=REASON)
             category = self._find(guild, CATEGORY, using[piece.inside] if piece.inside else place)
             waiting = next((using[other.key] for other in pieces if other.kind == WAIT), 0)
-            rules = self._overwrites(guild, piece, category, guild.get_role(using.get("staff", 0)),
+            rules = self._overwrites(guild, piece, fields["rights"], category, guild.get_role(using.get("staff", 0)),
                                      guild.get_role(waiting))
             if piece.kind == VOICE:
                 return await guild.create_voice_channel(
                     piece.name, category=category, overwrites=rules, reason=REASON)
             return await guild.create_text_channel(
-                piece.name, category=category, overwrites=rules, topic=piece.topic or None, reason=REASON)
+                piece.name, category=category, overwrites=rules, topic=piece.topic or None,
+                slowmode_delay=fields["slow"], reason=REASON)
 
-    @staticmethod
-    def _overwrites(guild, piece: Piece, category, staff, waiting) -> dict:
+    def _overwrites(self, guild, piece: Piece, rights: dict, category, staff, waiting) -> dict:
         """The permissions of a new channel. Discord does not take over those of the category by itself."""
         own, everyone, pairs = usable(guild.me), guild.default_role, {}
-
-        def add(target, allow: int = 0, deny: int = 0):
-            old_allow, old_deny = pairs.get(target, (0, 0))
-            pairs[target] = (old_allow & ~deny | allow, old_deny & ~allow | deny)
-
-        if piece.access == STAFF:
-            # Not the category's: a role that it lets in would see what is meant for staff.
-            add(everyone, deny=VIEW)
-            if staff is not None:
-                add(staff, allow=FOR_STAFF)
-        else:
-            for target, overwrite in category.overwrites.items() if category is not None else ():
-                if target.id != guild.me.id:
-                    allow, deny = (side.value for side in overwrite.pair())
-                    add(target, allow & ~WRITING if piece.access == READ else allow, deny)
-            if piece.access == READ and piece.kind == TEXT:
-                add(everyone, deny=WRITING)
-            if waiting is not None and not everyone.permissions.view_channel and not waiting.permissions.view_channel:
-                add(waiting, allow=VIEW)
-        add(guild.me, allow=FOR_BOT_VOICE if piece.kind == VOICE else FOR_BOT)
+        # Not in one for staff: a role that the category lets in would see what is not meant for it.
+        if piece.access != STAFF and category is not None:
+            pairs = {target: pair for target, pair in self._pairs(category.overwrites).items()
+                     if target.id != guild.me.id}
+        pairs = self._apply(guild, piece, rights, pairs, staff, waiting)
+        if rights["members"].get("view", 0) == 0 and waiting is not None \
+                and not everyone.permissions.view_channel and not waiting.permissions.view_channel:
+            allow, deny = pairs.get(waiting, (0, 0))
+            pairs[waiting] = (allow | VIEW, deny & ~VIEW)
+        pairs[guild.me] = (FOR_BOT_VOICE if piece.kind == VOICE else FOR_BOT, 0)
         return {
             target: discord.PermissionOverwrite.from_pair(
                 discord.Permissions(allow & own), discord.Permissions(deny & own))
@@ -658,12 +1059,14 @@ class AutoSetup:
     async def undoable(self) -> dict | None:
         """What undoing would take back, or None."""
         guild, memory = self.guild, await self._memory()
-        if guild is None or not (memory["created"] or memory["settings"] or memory["done"]):
+        if guild is None or not self._happened(memory):
             return None
         labels = {setting.key: setting.label for setting in self.settings.schema}
         return {
             "created": [name for entry in memory["created"] if (name := self._name(guild, entry))],
             "settings": [labels[key] for key in memory["settings"] if key in labels],
+            "permissions": list(dict.fromkeys(
+                f"#{channel.name}" for entry in memory["rights"] if (channel := guild.get_channel(entry["channel"])))),
         }
 
     async def status(self) -> dict:
@@ -700,6 +1103,12 @@ class AutoSetup:
                     notes.append(f"Left as it is, because somebody changed it since: {declared[key].label}.")
             del memory["settings"][key]
             await self._remember(memory)
+        self._doing("Putting the permissions back")
+        # The bot's own last, so that it can still change the others.
+        for entry in sorted(memory["rights"], key=lambda entry: entry["target"] == guild.me.id):
+            await self._restore(guild, entry, notes)
+            memory["rights"].remove(entry)
+            await self._remember(memory)
         ours = {entry["id"] for entry in memory["created"]}
         for entry in reversed(memory["created"][:]):
             if delete:
@@ -707,6 +1116,23 @@ class AutoSetup:
                 await self._delete(guild, entry, ours, notes)
             memory["created"].remove(entry)
             await self._remember(memory)
+
+    async def _restore(self, guild, entry: dict, notes: list[str]):
+        channel = guild.get_channel(entry["channel"])
+        target = guild.me if entry["target"] == guild.me.id else guild.get_role(entry["target"])
+        if channel is None or target is None:
+            return
+        now = self._pairs(channel.overwrites).get(target, (0, 0))
+        if now != tuple(entry["after"]):
+            note = f"The permissions of #{channel.name} stay as they are where somebody changed them since."
+            if note not in notes:
+                notes.append(note)
+            return
+        with explain(f"change the permissions of {channel.name}"):
+            try:
+                await self._overwrite(channel, target, entry["before"], UNDO_REASON)
+            except discord.NotFound:
+                pass    # Already gone.
 
     async def _delete(self, guild, entry: dict, ours: set[int], notes: list[str]):
         item = self._find(guild, entry["kind"], entry["id"])
@@ -787,11 +1213,19 @@ class AutoSetup:
             raise AutoSetupError("'choices' must be a JSON object with texts.")
         return choices
 
+    @staticmethod
+    def _details(body: dict) -> dict:
+        details = body.get("details", {})
+        if not isinstance(details, dict) or any(not isinstance(value, dict) for value in details.values()):
+            raise AutoSetupError("'details' must be a JSON object with an object for each part.")
+        return details
+
     async def _get(self, request) -> dict:
         return await self.status()
 
     async def _plan(self, request) -> dict:
-        return await self.plan(self._choices(await self._read(request)))
+        body = await self._read(request)
+        return await self.plan(self._choices(body), self._details(body))
 
     async def _check_now(self, request) -> dict:
         return await self.check()
@@ -800,7 +1234,7 @@ class AutoSetup:
         body = await self._read(request)
         if not isinstance(body.get("plan"), str):
             raise AutoSetupError("Look at the plan before you start the setup.")
-        return await self.start(self._choices(body), body["plan"])
+        return await self.start(self._choices(body), body["plan"], self._details(body))
 
     async def _start_undo(self, request) -> dict:
         delete = (await self._read(request)).get("delete", False)

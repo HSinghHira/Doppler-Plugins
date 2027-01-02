@@ -15,7 +15,7 @@ OFFERED = (
 
 class RolesSetup(Recipe):
     pieces = (
-        Piece("channel", TEXT, "Channel", "roles", topic="Choose your roles here."),
+        Piece("channel", TEXT, "Channel", "roles", topic="Choose your roles here.", locked=True),
         *(Piece(key, ROLE, f"{emoji} Role", name, optional=True, given=True) for key, name, emoji in OFFERED),
         Piece("wait", WAIT, "Members need this role first", setting="required_role_id",
               gate=("who", "role"), must=True),

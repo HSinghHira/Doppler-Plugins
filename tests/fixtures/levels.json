@@ -2069,13 +2069,15 @@
         "settings": [
           "Level-up channel",
           "Announce level-ups"
-        ]
+        ],
+        "permissions": []
       }
     },
     "POST /auto-setup/plan": {
       "rows": [
         {
           "key": "channel",
+          "kind": "text",
           "label": "Level-up channel",
           "value": "new",
           "options": [
@@ -2084,49 +2086,70 @@
               "label": "Create #level-ups"
             },
             {
-              "value": "1234567890123457382",
+              "value": "1234567890123457598",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457383",
+              "value": "1234567890123457599",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457384",
+              "value": "1234567890123457600",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457385",
+              "value": "1234567890123457601",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "level-ups",
+            "topic": "Who reached a new level.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "send": -1,
+                "start": -1
+              },
+              "staff": {}
+            }
+          }
         },
         {
           "key": "place",
+          "kind": "category",
           "label": "Put new channels in",
+          "value": "none",
           "options": [
+            {
+              "value": "new",
+              "label": "Create Levels"
+            },
             {
               "value": "none",
               "label": "No category"
             },
             {
-              "value": "1234567890123457379",
-              "label": "Information"
+              "value": "1234567890123457595",
+              "label": "Information",
+              "group": ""
             },
             {
-              "value": "1234567890123457380",
-              "label": "Community"
+              "value": "1234567890123457596",
+              "label": "Community",
+              "group": ""
             },
             {
-              "value": "1234567890123457381",
-              "label": "Staff"
+              "value": "1234567890123457597",
+              "label": "Staff",
+              "group": ""
             }
           ],
-          "value": "none"
+          "details": {}
         }
       ],
       "steps": [
@@ -2136,7 +2159,130 @@
       ],
       "blockers": [],
       "warnings": [],
-      "plan": "359cec3f1eb68d3b1b9e1daa27ab9b2d47cdb0e350541619af98f5a7ce879e38"
+      "needs": [
+        "manage_channels"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457594",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457602",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457603",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457604",
+          "label": "Member"
+        }
+      ],
+      "plan": "da5c32d15c88ac714721b89d94e6363e7f7db788465c837ea79f9d9bcdb9b603"
     },
     "GET /auto-setup/check": {
       "items": [
@@ -2148,7 +2294,9 @@
           "level": "good",
           "text": "#level-ups is set up properly."
         }
-      ]
+      ],
+      "choices": {},
+      "fixes": {}
     },
     "POST /auto-setup": {
       "kind": "setup",

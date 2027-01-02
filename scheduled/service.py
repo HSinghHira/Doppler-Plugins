@@ -357,10 +357,14 @@ class ScheduleService:
 
     # ---------------------------------------------------------------- reading
 
-    def options(self) -> dict:
+    async def options(self) -> dict:
         guild = self._connected()
         everyone = guild.me.guild_permissions.mention_everyone
+        channel = guild.get_channel(await self.settings.get("default_channel_id"))
+        role = guild.get_role(await self.settings.get("default_role_id"))
         return {
+            # Only what exists: the form would otherwise show a deleted channel or role.
+            "usual": {"channel_id": str(channel.id) if channel else "", "mention": str(role.id) if role else "none"},
             "channels": [
                 {"id": str(channel.id), "name": channel.name, "category": category.name if category else "",
                  "missing": self.missing(channel), "news": channel.is_news()}

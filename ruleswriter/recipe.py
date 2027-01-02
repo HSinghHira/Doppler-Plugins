@@ -6,7 +6,8 @@ from .rules import RuleSet
 
 
 class RulesSetup(Recipe):
-    pieces = (Piece("channel", TEXT, "Channel for the rules", "rules", topic="Please read these first."),)
+    pieces = (Piece("channel", TEXT, "Channel for the rules", "rules", topic="Please read these first.",
+                    locked=True),)
 
     async def _first(self) -> RuleSet | None:
         """The rules that are posted, or else the first that could be."""

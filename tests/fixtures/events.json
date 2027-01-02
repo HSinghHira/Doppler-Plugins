@@ -755,13 +755,15 @@
         "settings": [
           "Usual channel",
           "Usual role to notify"
-        ]
+        ],
+        "permissions": []
       }
     },
     "POST /auto-setup/plan": {
       "rows": [
         {
           "key": "channel",
+          "kind": "text",
           "label": "Channel",
           "value": "new",
           "options": [
@@ -770,29 +772,42 @@
               "label": "Create #events"
             },
             {
-              "value": "1234567890123457301",
+              "value": "1234567890123457502",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457302",
+              "value": "1234567890123457503",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457303",
+              "value": "1234567890123457504",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457304",
+              "value": "1234567890123457505",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "events",
+            "topic": "New events are posted here.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "send": -1,
+                "start": -1
+              },
+              "staff": {}
+            }
+          }
         },
         {
           "key": "role",
+          "kind": "role",
           "label": "Role to notify",
           "value": "new",
           "options": [
@@ -805,60 +820,199 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457297",
+              "value": "1234567890123457498",
               "label": "@Doppler",
               "group": ""
             },
             {
-              "value": "1234567890123457305",
+              "value": "1234567890123457506",
               "label": "@Admins",
               "group": ""
             },
             {
-              "value": "1234567890123457306",
+              "value": "1234567890123457507",
               "label": "@Staff",
               "group": ""
             },
             {
-              "value": "1234567890123457307",
+              "value": "1234567890123457508",
               "label": "@Member",
               "group": ""
             }
-          ]
+          ],
+          "details": {
+            "name": "Events",
+            "colour": "",
+            "hoist": false,
+            "mentionable": true
+          }
         },
         {
           "key": "place",
+          "kind": "category",
           "label": "Put new channels in",
+          "value": "none",
           "options": [
+            {
+              "value": "new",
+              "label": "Create Events"
+            },
             {
               "value": "none",
               "label": "No category"
             },
             {
-              "value": "1234567890123457298",
-              "label": "Information"
+              "value": "1234567890123457499",
+              "label": "Information",
+              "group": ""
             },
             {
-              "value": "1234567890123457299",
-              "label": "Community"
+              "value": "1234567890123457500",
+              "label": "Community",
+              "group": ""
             },
             {
-              "value": "1234567890123457300",
-              "label": "Staff"
+              "value": "1234567890123457501",
+              "label": "Staff",
+              "group": ""
             }
           ],
-          "value": "none"
+          "details": {}
         }
       ],
       "steps": [
         "Create #events. Members can read it, but not write there.",
-        "Create the role @Events, without any permissions.",
+        "Create the role @Events, without any permissions, everybody can mention it.",
         "Fill in these settings: Usual channel, Usual role to notify.",
         "Post a short explanation in each new channel for members."
       ],
       "blockers": [],
       "warnings": [],
-      "plan": "359beed535cde77b40b97016e3f790a65a3732c2ea3b1488c1cae3e0394f0efd"
+      "needs": [
+        "manage_channels",
+        "manage_roles"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457498",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457506",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457507",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457508",
+          "label": "Member"
+        }
+      ],
+      "plan": "1151d3240bfacf60c985ffa3f9aaca1cff1556bea75ade3d06730dd327808e86"
     },
     "GET /auto-setup/check": {
       "items": [
@@ -874,7 +1028,9 @@
           "level": "good",
           "text": "@Events is set up properly."
         }
-      ]
+      ],
+      "choices": {},
+      "fixes": {}
     },
     "POST /auto-setup": {
       "kind": "setup",

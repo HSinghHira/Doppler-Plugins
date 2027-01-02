@@ -493,7 +493,8 @@ async def test_untrusted_source(doppler, http):
     assert endpoints.declared() == []
     assert (await plan.command("add", channel=plan.channel, text="x", time="18:00")).startswith("✅")
     (entry,) = await doppler.registry.describe()
-    assert [setting["key"] for setting in entry["settings_schema"]] == ["timezone", "late_hours"]
+    assert [setting["key"] for setting in entry["settings_schema"]] == [
+        "timezone", "late_hours", "default_channel_id", "default_role_id"]
 
 
 async def test_newer_database_is_left_alone(plan):

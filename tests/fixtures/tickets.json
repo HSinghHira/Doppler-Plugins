@@ -1248,13 +1248,15 @@
           "Ticket channel",
           "Support role",
           "Log channel"
-        ]
+        ],
+        "permissions": []
       }
     },
     "POST /auto-setup/plan": {
       "rows": [
         {
           "key": "channel",
+          "kind": "text",
           "label": "Ticket channel",
           "value": "new",
           "options": [
@@ -1263,29 +1265,42 @@
               "label": "Create #support"
             },
             {
-              "value": "1234567890123457494",
+              "value": "1234567890123457789",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457495",
+              "value": "1234567890123457790",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457496",
+              "value": "1234567890123457791",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457497",
+              "value": "1234567890123457792",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "support",
+            "topic": "Open a ticket to get help.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "send": -1,
+                "start": -1
+              },
+              "staff": {}
+            }
+          }
         },
         {
           "key": "staff",
+          "kind": "role",
           "label": "Support role",
           "value": "new",
           "options": [
@@ -1294,29 +1309,36 @@
               "label": "Create @Support"
             },
             {
-              "value": "1234567890123457490",
+              "value": "1234567890123457785",
               "label": "@Doppler",
               "group": ""
             },
             {
-              "value": "1234567890123457498",
+              "value": "1234567890123457793",
               "label": "@Admins",
               "group": ""
             },
             {
-              "value": "1234567890123457499",
+              "value": "1234567890123457794",
               "label": "@Staff",
               "group": ""
             },
             {
-              "value": "1234567890123457500",
+              "value": "1234567890123457795",
               "label": "@Member",
               "group": ""
             }
-          ]
+          ],
+          "details": {
+            "name": "Support",
+            "colour": "",
+            "hoist": false,
+            "mentionable": true
+          }
         },
         {
           "key": "log",
+          "kind": "text",
           "label": "Log channel",
           "value": "new",
           "options": [
@@ -1329,29 +1351,45 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457494",
+              "value": "1234567890123457789",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457495",
+              "value": "1234567890123457790",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457496",
+              "value": "1234567890123457791",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457497",
+              "value": "1234567890123457792",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {
+            "name": "ticket-log",
+            "topic": "Tickets that were opened and closed.",
+            "slow": 0,
+            "rights": {
+              "members": {
+                "view": -1
+              },
+              "staff": {
+                "view": 1,
+                "history": 1,
+                "send": 1
+              }
+            }
+          }
         },
         {
           "key": "transcripts",
+          "kind": "text",
           "label": "Transcript channel",
           "value": "none",
           "options": [
@@ -1364,54 +1402,64 @@
               "label": "Leave out"
             },
             {
-              "value": "1234567890123457494",
+              "value": "1234567890123457789",
               "label": "#announcements",
               "group": "Information"
             },
             {
-              "value": "1234567890123457495",
+              "value": "1234567890123457790",
               "label": "#general",
               "group": "Community"
             },
             {
-              "value": "1234567890123457496",
+              "value": "1234567890123457791",
               "label": "#a-very-long-channel-name-that-somebody-really-made",
               "group": "Community"
             },
             {
-              "value": "1234567890123457497",
+              "value": "1234567890123457792",
               "label": "#team",
               "group": "Staff"
             }
-          ]
+          ],
+          "details": {}
         },
         {
           "key": "place",
+          "kind": "category",
           "label": "Put new channels in",
+          "value": "none",
           "options": [
+            {
+              "value": "new",
+              "label": "Create Tickets"
+            },
             {
               "value": "none",
               "label": "No category"
             },
             {
-              "value": "1234567890123457491",
-              "label": "Information"
+              "value": "1234567890123457786",
+              "label": "Information",
+              "group": ""
             },
             {
-              "value": "1234567890123457492",
-              "label": "Community"
+              "value": "1234567890123457787",
+              "label": "Community",
+              "group": ""
             },
             {
-              "value": "1234567890123457493",
-              "label": "Staff"
+              "value": "1234567890123457788",
+              "label": "Staff",
+              "group": ""
             }
           ],
-          "value": "none"
+          "details": {}
         }
       ],
       "steps": [
         "Create #support. Members can read it, but not write there.",
-        "Create the role @Support, without any permissions.",
+        "Create the role @Support, without any permissions, everybody can mention it.",
         "Create #ticket-log. Only @Support and administrators can see it.",
         "Fill in these settings: Ticket channel, Support role, Log channel.",
         "Post a short explanation in each new channel for members.",
@@ -1419,7 +1467,131 @@
       ],
       "blockers": [],
       "warnings": [],
-      "plan": "bb9376d8d759de2d63e3be3d866a63af7ded8f69b4f1bf339680513099cbd47d"
+      "needs": [
+        "manage_channels",
+        "manage_roles"
+      ],
+      "rights": {
+        "text": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "history",
+            "label": "Read older messages"
+          },
+          {
+            "key": "send",
+            "label": "Write messages"
+          },
+          {
+            "key": "react",
+            "label": "Add reactions"
+          },
+          {
+            "key": "files",
+            "label": "Send files and link previews"
+          },
+          {
+            "key": "start",
+            "label": "Start threads"
+          },
+          {
+            "key": "threads",
+            "label": "Write in threads"
+          },
+          {
+            "key": "commands",
+            "label": "Use slash commands"
+          },
+          {
+            "key": "mention",
+            "label": "Mention everyone and all roles"
+          },
+          {
+            "key": "manage",
+            "label": "Delete and pin messages"
+          }
+        ],
+        "voice": [
+          {
+            "key": "view",
+            "label": "See the channel"
+          },
+          {
+            "key": "connect",
+            "label": "Join"
+          },
+          {
+            "key": "speak",
+            "label": "Speak"
+          },
+          {
+            "key": "stream",
+            "label": "Share video and screen"
+          },
+          {
+            "key": "send",
+            "label": "Write in the chat"
+          }
+        ]
+      },
+      "presets": {
+        "read": {
+          "members": {
+            "send": -1,
+            "start": -1
+          }
+        },
+        "write": {},
+        "staff": {
+          "members": {
+            "view": -1
+          },
+          "staff": {
+            "view": 1,
+            "history": 1,
+            "send": 1
+          }
+        }
+      },
+      "slow": [
+        0,
+        5,
+        10,
+        15,
+        30,
+        60,
+        120,
+        300,
+        600,
+        900,
+        1800,
+        3600,
+        7200,
+        21600
+      ],
+      "waiting": "",
+      "roles": [
+        {
+          "value": "1234567890123457785",
+          "label": "Doppler"
+        },
+        {
+          "value": "1234567890123457793",
+          "label": "Admins"
+        },
+        {
+          "value": "1234567890123457794",
+          "label": "Staff"
+        },
+        {
+          "value": "1234567890123457795",
+          "label": "Member"
+        }
+      ],
+      "plan": "b5287915cb5e99bb26282df91da7605fb18d79e53e7ba60b1ffeaa2139da6af1"
     },
     "GET /auto-setup/check": {
       "items": [
@@ -1447,7 +1619,9 @@
           "level": "good",
           "text": "The message is posted in #support."
         }
-      ]
+      ],
+      "choices": {},
+      "fixes": {}
     },
     "POST /auto-setup": {
       "kind": "setup",

@@ -57,7 +57,7 @@ class Endpoints:
         return await self.service.overview()
 
     async def options(self, request) -> dict:
-        return self.service.options()
+        return await self.service.options()
 
     async def preview(self, request) -> dict:
         return await self.service.preview((await _read(request)).get("schedule"))
